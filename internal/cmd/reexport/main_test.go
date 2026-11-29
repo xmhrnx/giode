@@ -9,7 +9,7 @@ import (
 // TestUpToDate fails when reexport.go wasn't regenerated after package
 // ui changed: run go generate in the repository root.
 func TestUpToDate(t *testing.T) {
-	want, err := generate("../../../ui")
+	want, err := generate("../../../ui", "../../../app")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -4,13 +4,23 @@
 // wired up with plain Go callbacks, while raw Gio remains fully
 // available for low-level customization.
 //
-// The package re-exports the public API of its subpackages
-// (styles/properties, elements, components, router) for single-import
-// ergonomics; the subpackages remain importable directly.
+// This package is a single import for the common API: it re-exports
+// package app (App, Config, New and the window) and package ui (the
+// elements, components, styles and router), so giode.New and app.New,
+// giode.Box and ui.Box are the same thing. reexport.go is generated from
+// both by go generate.
 //
-// The re-exports live in package ui, which a custom host (a GLFW
-// window, see docs/low-level.md) imports instead to get the same names
-// without App and Gio's window layer; reexport.go is generated from it.
+// The rest of Giode lives in packages grouped by what they do:
+//
+//	app/       the App: its window, frame loop, menus, tray and portals
+//	ui/        elements, components, styles, fonts, i18n, router, state, ...
+//	system/    the operating system: clipboard, files, sharing,
+//	           notifications, printing, biometrics, background work, ...
+//	media/     audio, video, camera, the photo library, screen capture, OCR
+//	services/  sign-in, push, in-app purchases, reviews, support, calls, MCP
+//
+// A custom host (a GLFW window, see docs/low-level.md) imports ui
+// instead, to get the same names without App and Gio's window layer.
 package giode
 
 //go:generate go run ./internal/cmd/reexport
