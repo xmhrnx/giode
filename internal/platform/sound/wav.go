@@ -1,5 +1,5 @@
 // Package sound plays short WAV sounds on each platform, for
-// giode.App.PlaySound.
+// package media/sound.
 package sound
 
 import (

@@ -1,8 +1,12 @@
-package app
+// Package power keeps the screen on and the app running: for on-device
+// generation the user is watching, an agent run, a long download.
+package power
 
 import (
 	"context"
 
+	"github.com/xmhrnx/giode/app"
+	"github.com/xmhrnx/giode/internal/apphost"
 	"github.com/xmhrnx/giode/internal/platform/keepawake"
 	"github.com/xmhrnx/giode/internal/platform/notify"
 )
@@ -11,8 +15,8 @@ import (
 // set and the app is shown - for on-device generation the user is
 // watching. On desktops it holds off the screen saver and display
 // sleep.
-func (a *App) KeepScreenOn(on bool) error {
-	return keepawake.KeepScreenOn(context.Background(), a.host(), on)
+func KeepScreenOn(a *app.App, on bool) error {
+	return keepawake.KeepScreenOn(context.Background(), apphost.Of(a), on)
 }
 
 // KeepAlive asks the system to keep the app running work it started -
@@ -27,10 +31,11 @@ func (a *App) KeepScreenOn(on bool) error {
 //     the service (see docs/platform.md), which gogio can't do yet;
 //     without it KeepAlive returns an error wrapping ErrNotSupported,
 //     so the app can tell the user to keep it open (with
-//     KeepScreenOn) or save its progress in OnBackground.
+//     KeepScreenOn) or save its progress in Config.OnBackground.
 //
 // reason is shown where the platform shows one (Android's
 // notification, Linux's inhibitor list, macOS's power assertions).
-func (a *App) KeepAlive(reason string) (release func(), err error) {
-	return keepawake.KeepAlive(a.host(), reason, func() { notify.AskOnce(a.host()) })
+func KeepAlive(a *app.App, reason string) (release func(), err error) {
+	h := apphost.Of(a)
+	return keepawake.KeepAlive(h, reason, func() { notify.AskOnce(h) })
 }

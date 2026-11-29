@@ -3,31 +3,35 @@
 ## Layout
 
 ```
-giode.go / app.go / config.go / drag.go / reexport.go
-    Root package: App, Config, Run, and re-exports generated from ui
-    (go generate; internal/cmd/reexport).
-    icon*.go            Runtime window icon (Windows)
+giode.go, reexport.go
+    The root package: a single import that re-exports packages app and ui
+    (reexport.go is generated: go generate; internal/cmd/reexport).
+app/
+    The App: New, Config, Run, the window and its state, the frame loop,
+    menus, the tray, portal windows, clipboard, accessibility preferences
+    host/            Window-free platform services for custom hosts: KeepScreenOn,
+                     KeepAwake, LockInstance, ServeClipboard
 ui/
-    The re-exported names and Frame, without App or gioui.org/app: for custom hosts
-host/
-    Window-free platform services: KeepScreenOn, KeepAwake, LockInstance, ServeClipboard
-styles/
-    styles.go        Styles aggregate
-    merge.go         Merge(base, over)
-    properties/      One file per CSS property (colors resolve via calcColor)
-elements/
-    Stateless building blocks (Box, Row, Stack, Text, Divider, Raw, Responsive)
-components/
-    One directory per component, one file per function or struct
-    kit/               Public helpers for custom components
-router/
-    Navigation
-fonts/
-    Font and shaper registry
+    The re-exported UI names and Frame, without App or gioui.org/app: for custom hosts
+    styles/          Styles, Merge, and properties/ (one file per CSS property)
+    elements/        Stateless building blocks (Box, Row, Stack, Text, Canvas, ...)
+    components/      One directory per component; kit/ has helpers for custom ones
+    fonts/ i18n/ router/ state/ form/ richdoc/ formula/ datetime/ shortcut/
+system/
+    The operating system: files, share, open, notification, haptic, power,
+    securestore, settings, device, elevate, background, biometric, printing,
+    spellcheck, telecom, multicast, android, pty, update, crash
+media/
+    Playback (package media itself), sound, audio, camera, video, gallery,
+    takephoto, screencap, ocr, dictate
+services/
+    auth, passkey, push, store, review, support, rtc, mcp
+internal/
+    Platform code shared by the packages above (internal/platform/...), the
+    bridge they reach the App through (apphost), generators (cmd/)
 examples/
-    hello, showcase, custom
+    Example apps
 ```
-
 
 ## Adding a property
 

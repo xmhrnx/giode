@@ -6,25 +6,47 @@ recognition, biometrics, printing and dictation.
 File dialogs, sharing, the Back button and background/foreground callbacks are in
 [window.md](window.md).
 
+Each service is a package of its own, imported where it's used, and most take the app as an
+argument (`*giode.App`, the same type as `*app.App`):
+
+| Package | Holds |
+| --- | --- |
+| `github.com/xmhrnx/giode/system/files` | file dialogs, file, folder, photo and media pickers, Downloads |
+| `github.com/xmhrnx/giode/system/share` | the share sheet |
+| `github.com/xmhrnx/giode/system/open` | links, files in their default app, folders in the file manager |
+| `github.com/xmhrnx/giode/system/notification` | notifications, simple (`Notify`) and rich (`Show`) |
+| `github.com/xmhrnx/giode/system/haptic` | haptic feedback |
+| `github.com/xmhrnx/giode/system/power` | keeping the screen on and the app running |
+| `github.com/xmhrnx/giode/system/securestore` | secrets in the platform's credential store |
+| `github.com/xmhrnx/giode/system/settings` | saved settings and progress |
+| `github.com/xmhrnx/giode/system/device` | the device's memory, form factor, OS and model |
+| `github.com/xmhrnx/giode/system/elevate` | administrator rights |
+| `github.com/xmhrnx/giode/system/...` | `background`, `biometric`, `printing`, `spellcheck`, `telecom`, `multicast`, `android`, `pty`, `update`, `crash` |
+| `github.com/xmhrnx/giode/media/...` | `sound`, `audio`, `camera`, `video`, `gallery`, `takephoto`, `screencap`, `ocr`, `dictate`, and `media` itself (players) |
+| `github.com/xmhrnx/giode/services/...` | `auth`, `passkey`, `push`, `store`, `review`, `support`, `rtc`, `mcp` |
+
+The clipboard, safe area, theme and window state stay on the App: `app.SetClipboard`,
+`app.ReadClipboardImage`, `giode.SafeArea()`, `Config.FollowSystemTheme`.
+
 | | Android | iOS | macOS | Windows | Linux | Web |
 | --- | --- | --- | --- | --- | --- | --- |
-| `OpenURL` | ✓ | ✓ | ✓ | ✓ | ✓ (`xdg-open`) | ✓ |
+| `open.URL` | ✓ | ✓ | ✓ | ✓ | ✓ (`xdg-open`) | ✓ |
 | `SafeArea`, `EdgeToEdge` | ✓ | ✓ | no insets | no insets | no insets | no insets |
 | `FollowSystemTheme`, `SystemDarkMode` | ✓ | ✓ | ✓ | ✓ | ✓ (XDG portal) | ✓ |
-| `Device` | ✓ | ✓ | ✓ | ✓ | ✓ | OS only |
-| `Haptic` | ✓ | ✓ | – | – | – | – |
-| `Notify` | ✓ | ✓ | ✓ | ✓ | ✓ | – |
-| `KeepScreenOn` | ✓ | ✓ | ✓ | ✓ | ✓ | – |
-| `KeepAlive` | manifest entry (see below) | ~30 s | ✓ | ✓ | ✓ (logind) | – |
-| `SecureStore` | Keystore | Keychain | Keychain | DPAPI | Secret Service | – |
+| `device.Get` | ✓ | ✓ | ✓ | ✓ | ✓ | OS only |
+| `haptic.Play` | ✓ | ✓ | – | – | – | – |
+| `notification.Notify` | ✓ | ✓ | ✓ | ✓ | ✓ | – |
+| `power.KeepScreenOn` | ✓ | ✓ | ✓ | ✓ | ✓ | – |
+| `power.KeepAlive` | manifest entry (see below) | ~30 s | ✓ | ✓ | ✓ (logind) | – |
+| `securestore` | Keystore | Keychain | Keychain | DPAPI | Secret Service | – |
 | `settings` package | ✓ | ✓ | ✓ | ✓ | ✓ | local storage |
-| `PickFiles` | ✓ | ✓ | ✓ | ✓ | ✓ (portal) | ✓ |
+| `files.Pick` | ✓ | ✓ | ✓ | ✓ | ✓ (portal) | ✓ |
 | `PickedFile.Path` | – | – | ✓ | ✓ | ✓ | – |
-| `PickFolder` | – | – | ✓ | ✓ | ✓ (portal, zenity, kdialog) | – |
-| `RestartElevated` | – | – | admin prompt | UAC | pkexec | – |
-| `PickPhoto` / `takephoto.Take` | ✓ / ✓ | ✓ / Info.plist key | file / – | file / – | file / – | file / – |
-| `PickPhotos` (several) | ✓ | ✓ (iOS 14+) | files | files | files | – |
-| `PickMedia` (originals) | ✓ (Photo Picker) | ✓ (iOS 14+) | files | files | files | – |
+| `files.PickFolder` | – | – | ✓ | ✓ | ✓ (portal, zenity, kdialog) | – |
+| `elevate.Restart` | – | – | admin prompt | UAC | pkexec | – |
+| `files.PickPhoto` / `takephoto.Take` | ✓ / ✓ | ✓ / Info.plist key | file / – | file / – | file / – | file / – |
+| `files.PickPhotos` (several) | ✓ | ✓ (iOS 14+) | files | files | files | – |
+| `files.PickMedia` (originals) | ✓ (Photo Picker) | ✓ (iOS 14+) | files | files | files | – |
 | `gallery.Save` | Pictures (Android 10+) | Photos, Info.plist key | ~/Pictures | Pictures | XDG Pictures | – |
 | `camera` package (live preview) | Camera2 | AVFoundation, Info.plist key | AVFoundation | Media Foundation | Video4Linux | – |
 | `audio` package (streams) | AudioRecord, AudioTrack | audio units, Info.plist key | audio units | WASAPI | PulseAudio, PipeWire | – |
@@ -32,22 +54,22 @@ File dialogs, sharing, the Back button and background/foreground callbacks are i
 | `biometric` package | BiometricPrompt (9+) | Face ID / Touch ID | Touch ID | Windows Hello | fprintd | – |
 | `printing` package | print service (PDF) | print panel | print panel | Print verb | print portal (PDF), `lp` | – |
 | `dictate.Start` | ✓ | Info.plist keys | – | – | – | – |
-| `Share` (`ShareFiles` too) | share sheet | share sheet | share picker | share sheet | reveal / clipboard | – |
+| `share.Share` (`share.Files` too) | share sheet | share sheet | share picker | share sheet | reveal / clipboard | – |
 | `ReadClipboardImage` | ✓ | ✓ | ✓ | ✓ | `wl-paste` or `xclip` | ✓ (async clipboard) |
-| `PlaySound` | AudioTrack | AVAudioPlayer | NSSound | PlaySound (one at a time) | `pw-play`, `paplay` or `aplay` | Web Audio |
+| `sound.Play` | AudioTrack | AVAudioPlayer | NSSound | PlaySound (one at a time) | `pw-play`, `paplay` or `aplay` | Web Audio |
 | `OnShareReceived` (share target) | `app.share_target` | share extension, `app.share_target` | – | – | – | – |
-| `SaveToDownloads` | Download (Android 10+) | Documents, in Files | Downloads | Downloads | XDG Downloads | – |
-| `OpenDownloads` / `OpenFolder` | ✓ / – | Files app | Finder | Explorer | `xdg-open` | – |
-| `OpenWith` | `ACTION_VIEW` | "Open in…" menu | default app | default app | OpenURI portal or `xdg-open` | – |
+| `files.SaveToDownloads` | Download (Android 10+) | Documents, in Files | Downloads | Downloads | XDG Downloads | – |
+| `files.OpenDownloads` / `open.Folder` | ✓ / – | Files app | Finder | Explorer | `xdg-open` | – |
+| `open.With` | `ACTION_VIEW` | "Open in…" menu | default app | default app | OpenURI portal or `xdg-open` | – |
 | `multicast` package | Wi-Fi multicast lock | not needed | not needed | not needed | not needed | – |
 
-"–" means the call returns `ErrNotSupported` (or, for `Haptic`, does nothing). The iOS
+"–" means the call returns `ErrNotSupported` (or, for `haptic.Play`, does nothing). The iOS
 code is compiled in CI but hasn't run on a device.
 
 ## Links
 
 ```go
-err := app.OpenURL(ctx, "https://gioui.org")
+err := open.URL(ctx, app, "https://gioui.org")
 ```
 
 Opens the link in the app that handles it. Only `http`, `https`, `mailto`, `tel` and `sms`
@@ -74,33 +96,33 @@ at startup and when it changes (checked every few seconds and whenever the windo
 focus); `Config.OnSystemThemeChange` is called on changes. `giode.SystemDarkMode()` reads
 it once.
 
-`giode.Device()` returns `TotalRAM`, `Class` (phone, tablet - a window whose shorter side is
+`device.Get()` returns `TotalRAM`, `Class` (phone, tablet - a window whose shorter side is
 at least 600dp - or desktop), `OS`, `OSVersion` and `Model`.
 
 ## Haptics and notifications
 
 ```go
-giode.Haptic(giode.HapticSuccess) // HapticLight, HapticMedium, HapticHeavy, HapticSuccess, HapticWarning
-err := app.Notify("Research finished", "3 sources, 2 minutes")
+haptic.Play(haptic.Success) // Light, Medium, Heavy, Success, Warning
+err := notification.Notify(app, "Research finished", "3 sources, 2 minutes")
 ```
 
-`OnLongPress` plays `HapticHeavy`. On Android, haptics follow the user's touch feedback
-setting. `Notify` asks for permission the first time on iOS, macOS and Android 13+, and
+`OnLongPress` plays `haptic.Heavy`. On Android, haptics follow the user's touch feedback
+setting. `notification.Notify` asks for permission the first time on iOS, macOS and Android 13+, and
 shows that notification if the user allows; while notifications stay off it returns
 `ErrNotificationsOff` (the user can turn them on in the system's notification settings for
-the app). `RequestNotificationPermission` asks at a moment the app chooses - when the user
+the app). `notification.RequestPermission` asks at a moment the app chooses - when the user
 turns a notification setting on, say - and reports whether they're allowed. On Android,
-`KeepAlive` asks too: its foreground-service notification needs the permission. On iOS and
+`power.KeepAlive` asks too: its foreground-service notification needs the permission. On iOS and
 macOS notifications show as banners while the app is in front too, which the system
 otherwise hides; macOS needs an app bundle (a `giode build`, not `go run`). Windows and Linux
 use `gioui.org/x/notify`.
 
 ## Sounds
 
-`PlaySound` plays a short sound - a chime when a task is done, an alert - and returns
+`sound.Play` plays a short sound - a chime when a task is done, an alert - and returns
 straight away, without waiting for it to finish. It takes the contents of a WAV file: PCM
 samples of 8, 16, 24 or 32 bits, or 32-bit floats, mono or stereo. Embed one, or make one
-in code with `EncodeWAV`, which turns samples from -1 to 1 into a 16-bit mono WAV:
+in code with `sound.EncodeWAV`, which turns samples from -1 to 1 into a 16-bit mono WAV:
 
 ```go
 const rate = 44100
@@ -111,7 +133,7 @@ for i := range samples {
 	fade := 1 - float64(i)/float64(len(samples))
 	samples[i] = float32(volume * 0.3 * fade * math.Sin(2*math.Pi*520*t)) // soft and low
 }
-err := app.PlaySound(giode.EncodeWAV(samples, rate))
+err := sound.Play(sound.EncodeWAV(samples, rate))
 ```
 
 Scale the samples for the volume; there's no separate setting. Sounds overlap, except on
@@ -120,7 +142,7 @@ such a WAV, and `ErrNotSupported` where nothing can play it.
 
 | Platform | Plays through |
 | --- | --- |
-| Windows | `PlaySound` (winmm) |
+| Windows | `sound.Play` (winmm) |
 | macOS | `NSSound` |
 | iOS | `AVAudioPlayer` in the ambient session: mixed with other audio, silent in silent mode |
 | Android | `AudioTrack`, as a notification sound |
@@ -129,10 +151,10 @@ such a WAV, and `ErrNotSupported` where nothing can play it.
 
 ## Staying awake
 
-`app.KeepScreenOn(true)` keeps the screen on while the app is shown, for on-device
+`power.KeepScreenOn(app, true)` keeps the screen on while the app is shown, for on-device
 generation the user is watching.
 
-`release, err := app.KeepAlive("Researching")` keeps work running: desktops don't go to
+`release, err := power.KeepAlive(app, "Researching")` keeps work running: desktops don't go to
 idle sleep, and iOS grants its short background grace period (about 30 seconds).
 
 On Android it starts a foreground service, which keeps the app running after it leaves
@@ -152,8 +174,8 @@ only runs a service the app's manifest declares:
 
 The [giode CLI](https://github.com/xmhrnx/giode-cli) adds them when `giode.toml` has
 `keep_alive = true` under `[android]`; gogio alone can't. Without the declaration
-`KeepAlive` returns an error wrapping `ErrNotSupported`; keep the app open with
-`KeepScreenOn` and save progress in `OnBackground` as a fallback. Android 15
+`power.KeepAlive` returns an error wrapping `ErrNotSupported`; keep the app open with
+`power.KeepScreenOn` and save progress in `OnBackground` as a fallback. Android 15
 limits `dataSync` services to six hours a day, after which the service stops.
 
 ## Sleep and wake
@@ -203,15 +225,15 @@ progress.Update(func(done map[string]bool) map[string]bool {
 - `settings.Default` is the app's store, with `Get`, `Set`, `Delete`, `Has` and `Keys`;
   `settings.Open(path)` makes another at a path of your own, and `BindTo` binds to it.
 - The methods may be called from any goroutine. They don't encrypt: keep tokens and keys in
-  `SecureStore` (below).
+  `securestore` (below).
 
 ## Secure storage
 
 ```go
-giode.SecureStore.Service = "com.example.pocketagent" // set once, before use
-err := giode.SecureStore.Set("anthropic.key", []byte(key))
-key, err := giode.SecureStore.Get("anthropic.key") // ErrNotFound if unset
-err = giode.SecureStore.Delete("anthropic.key")
+securestore.Service = "com.example.pocketagent" // set once, before use
+err := securestore.Set("anthropic.key", []byte(key))
+key, err := securestore.Get("anthropic.key") // ErrNotFound if unset
+err = securestore.Delete("anthropic.key")
 ```
 
 Values live in the platform's credential store: the Android Keystore (AES-GCM with a key
@@ -223,38 +245,38 @@ off the UI goroutine.
 ## Picking files and photos
 
 ```go
-files, err := app.PickFiles(ctx, giode.PickOptions{Types: []string{"image/*", "application/pdf"}, Multiple: true})
-for _, f := range files {
+picked, err := files.Pick(ctx, app, files.PickOptions{Types: []string{"image/*", "application/pdf"}, Multiple: true})
+for _, f := range picked {
 	fmt.Println(f.Name, f.MIME, f.Size) // "Q3 report.pdf", "application/pdf", 182345
 }
 
-photo, err := app.PickPhoto(ctx, giode.PhotoOptions{Source: giode.PhotoLibrary, MaxSide: 2048})
+photo, err := files.PickPhoto(ctx, app, files.PhotoOptions{Source: files.PhotoLibrary, MaxSide: 2048})
 ```
 
 `PickedFile` is an `io.ReadCloser` with `Name`, `MIME` (from the extension, or sniffed from
 the content) and `Size` (-1 when unknown). On desktops `Path` is the file's absolute path,
 for work that needs the file rather than a stream (a disk image read at random offsets); on
 iOS it's the picker's copy in the app's temporary directory; it's empty on Android and the
-web. On iOS and Android `PickFiles` (and `OpenFiles`) uses the system document picker,
+web. On iOS and Android `files.Pick` (and `files.OpenMany`) uses the system document picker,
 with several files at once when `Multiple` is set.
 
-`PickMedia` picks photos and videos, several at once, and returns the original files (HEIC,
+`files.PickMedia` picks photos and videos, several at once, and returns the original files (HEIC,
 MOV ... at full size, not converted), in the order picked: on iOS through the Photos picker
 (iOS 14 and later) and on Android through the system Photo Picker (Android 13, or 11 and 12
 with the updated media module), neither needing a permission; elsewhere, and on Android
 without the Photo Picker, through the file picker for images and videos.
 
 ```go
-files, err := app.PickMedia(ctx, giode.MediaOptions{}) // Limit: 0 for any number; Photos, Videos: both by default
-``` `PickPhoto` returns an upright JPEG scaled to
+media, err := files.PickMedia(ctx, app, files.MediaOptions{}) // Limit: 0 for any number; Photos, Videos: both by default
+``` `files.PickPhoto` returns an upright JPEG scaled to
 `MaxSide`: Android's photo picker (Android 13+, the image picker before) or camera, and
 PHPicker on iOS 14+, decode HEIC on the device, so HEIC never reaches the app. On desktops
-it picks an image file (JPEG, PNG, GIF, WebP). Like `OpenFile`, these block: call them
+it picks an image file (JPEG, PNG, GIF, WebP). Like `files.Open`, these block: call them
 from a goroutine.
 
-Taking a photo with the camera (`Source: giode.Camera`) needs the `takephoto` package
+Taking a photo with the camera (`Source: files.Camera`) needs the `takephoto` package
 imported, so that only apps that take photos carry the camera code (the App Store asks any
-iOS app whose binary uses the camera for a purpose string); without it `PickPhoto` returns
+iOS app whose binary uses the camera for a purpose string); without it `files.PickPhoto` returns
 an error wrapping `ErrNotSupported`. `takephoto.Take(ctx, app, maxSide)` is the same call.
 The iOS camera needs `NSCameraUsageDescription` in Info.plist (`ios.usage.camera`; see
 [Info.plist keys on iOS](#infoplist-keys-on-ios)); without it it returns an error wrapping
@@ -266,11 +288,11 @@ import "github.com/xmhrnx/giode/media/takephoto"
 photo, err := takephoto.Take(ctx, app, 2048)
 ```
 
-`PickPhotos` picks several at once, up to a limit (0 for as many as the picker allows), in
+`files.PickPhotos` picks several at once, up to a limit (0 for as many as the picker allows), in
 the order picked, each an upright JPEG scaled to `MaxSide`:
 
 ```go
-pages, err := app.PickPhotos(ctx, giode.PhotoOptions{MaxSide: 2400}, 0)
+pages, err := files.PickPhotos(ctx, app, files.PhotoOptions{MaxSide: 2400}, 0)
 ```
 
 On desktops both decode the file in Go and turn it upright by its EXIF orientation, as the
@@ -281,8 +303,7 @@ for videos) through MediaStore, Android 10 or later and no permission; the iOS p
 library, asking for add-only access the first time (`ios.usage.photos_add`); the Pictures
 folder on desktops. The last argument is the album folder, the app's name when empty. It is
 a package of its own so that only apps that save photos carry the photo library code;
-importing it also makes `app.SaveToPhotos` work, which otherwise returns an error wrapping
-`ErrNotSupported`.
+picking photos (`files.PickPhoto` above) needs no permission and stays in package files.
 
 ```go
 import "github.com/xmhrnx/giode/media/gallery"
@@ -290,7 +311,7 @@ import "github.com/xmhrnx/giode/media/gallery"
 err := gallery.Save(ctx, app, "/path/page-1.jpg", "Scans")
 ```
 
-`giode.ShareFiles{Paths: pages}` shares several files in one share sheet (`Share` above
+`share.Files{Paths: pages}` shares several files in one share sheet (`share.Share` above
 took one). The MIME type is the files' shared type, `image/*` for mixed images, or `*/*`.
 
 `ReadClipboardImage` reads an image from the clipboard - a screenshot, or an image copied
@@ -319,11 +340,11 @@ field's `OnPaste` hook - see [Input](components/input.md).
 
 ## Downloads and folders
 
-`SaveToDownloads` copies a file into the Downloads folder, in a subfolder (the app's name
+`files.SaveToDownloads` copies a file into the Downloads folder, in a subfolder (the app's name
 when empty), and returns where it went; a name that's taken gets " (2)" and so on:
 
 ```go
-dst, err := app.SaveToDownloads(ctx, "/tmp/received/photo.jpg", "EasySend")
+dst, err := files.SaveToDownloads(ctx, app, "/tmp/received/photo.jpg", "EasySend")
 ```
 
 Android 10 and later put it in Download/EasySend through MediaStore, no permission needed,
@@ -344,7 +365,7 @@ in a file manager would, rather than through the share sheet:
 
 ```go
 go func() {
-	if err := app.OpenWith(ctx, received.Path); err != nil {
+	if err := open.With(ctx, app, received.Path); err != nil {
 		toast.Show(err.Error())
 	}
 }()
@@ -354,17 +375,17 @@ Android sends an `ACTION_VIEW` intent with the type guessed from the extension: 
 default app opens it, or Android asks which app to use. The file is handed over read-only as
 a `content://` URI from Giode's own content provider, which `giode build` declares; apps
 built some other way hand over a copy in Downloads instead (Android 10 or later). With no
-app for the type it returns an error, so offer `Share` then. iOS shows the "Open in…" menu
+app for the type it returns an error, so offer `share.Share` then. iOS shows the "Open in…" menu
 of the apps that open the file, or a Quick Look preview, with its share button, when none
 does. Desktops open the file's default app: NSWorkspace on macOS (the sandbox allows it),
 ShellExecute on Windows (which asks with "Open with" when the type has no app), and on
 Linux the desktop portal's OpenURI, which Flatpak and Snap apps need: the file is handed
-over as an open descriptor, so a sandboxed app's files open too, and `OpenWith` waits for
+over as an open descriptor, so a sandboxed app's files open too, and `open.With` waits for
 the portal's answer, returning `ErrCanceled` when the user dismisses its app chooser.
 Without a portal it runs `xdg-open`. The web returns `ErrNotSupported`.
 
-`OpenURL` refuses `file:` URLs on purpose, so links in untrusted content can't open local
-files; `OpenWith` is the way to open a file the app chose.
+`open.URL` refuses `file:` URLs on purpose, so links in untrusted content can't open local
+files; `open.With` is the way to open a file the app chose.
 
 ## Receiving shares
 
@@ -527,14 +548,14 @@ without a portal, go to CUPS's `lp` on the default printer, without a dialog. Th
 
 ## Administrator rights
 
-`giode.IsElevated()` reports whether the app runs elevated (UAC on Windows, root on Linux
-and macOS). `app.RestartElevated(args...)` asks the user for administrator rights, starts a
+`elevate.IsElevated()` reports whether the app runs elevated (UAC on Windows, root on Linux
+and macOS). `elevate.Restart(app, args...)` asks the user for administrator rights, starts a
 new copy of the app with them (with `args`, or this launch's arguments when nil) and quits
-this one; it returns `ErrDeclined` when the user refuses, leaving this copy running.
+this one; it returns `elevate.ErrDeclined` when the user refuses, leaving this copy running.
 
 ```go
-if !giode.IsElevated() {
-	err := app.RestartElevated() // UAC, pkexec or the macOS password prompt
+if !elevate.IsElevated() {
+	err := elevate.Restart(app) // UAC, pkexec or the macOS password prompt
 }
 ```
 
@@ -558,8 +579,7 @@ for r := range results {
 }
 ```
 
-`app.Dictate` does the same once the package is imported; without it, it returns an error
-wrapping `ErrNotSupported`. On Android it uses `SpeechRecognizer`, asking for the
+On Android it uses `SpeechRecognizer`, asking for the
 microphone permission the first time; the package adds it to the manifest. On iOS it uses
 `SFSpeechRecognizer` with the microphone, asking for both permissions the first time, and
 ends after a two second pause, as Android does. It needs `NSMicrophoneUsageDescription`
@@ -659,12 +679,12 @@ Mac App Store builds (`giode build mas`) run in the App Sandbox, with the entitl
 - `SetLaunchAtLogin` registers a login item with SMAppService, which needs macOS 13. Below
   13 it returns `ErrNotSupported`, so hide the setting there. `LaunchedAtLogin` is false in
   the sandbox.
-- A folder from `PickFolder` keeps a security-scoped bookmark in the app's container, and
+- A folder from `files.PickFolder` keeps a security-scoped bookmark in the app's container, and
   giode reopens it at every start, so a download folder chosen once keeps working. This
   needs `files.user-selected.read-write`, which adds the bookmark entitlement.
-- `OpenURL`, `OpenFolder`, `OpenWith` and `Share` (which shows the file in Finder on desktops) go
+- `open.URL`, `open.Folder`, `open.With` and `share.Share` (which shows the file in Finder on desktops) go
   through NSWorkspace rather than running `open`.
-  `SaveToDownloads` writes through the container's link to the user's Downloads, which
+  `files.SaveToDownloads` writes through the container's link to the user's Downloads, which
   needs `files.downloads.read-write`.
 - The single-instance lock lives in the container's temporary folder. A second launch
   hands its arguments over a local connection, which needs `network.client` and

@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/xmhrnx/giode/system/open"
 	"net/url"
 	"strings"
 	"sync"
@@ -126,7 +127,7 @@ func (s *Support) Donate() {
 		return
 	}
 	go func() {
-		if err := s.app.OpenURL(context.Background(), s.o.DonateURL); err != nil {
+		if err := open.URL(context.Background(), s.app, s.o.DonateURL); err != nil {
 			s.app.Post(func() { s.toasts.Show(giode.ToastError, "Couldn't open "+s.o.DonateURL) })
 		}
 	}()
@@ -257,7 +258,7 @@ func (s *Support) submit() {
 			s.details.SetText("")
 			if issue != "" {
 				s.toasts.ShowAction(giode.ToastSuccess, "Thanks, your report was sent.", "View", func() {
-					go s.app.OpenURL(context.Background(), issue)
+					go open.URL(context.Background(), s.app, issue)
 				})
 			} else {
 				s.toasts.Show(giode.ToastSuccess, "Thanks, your report was sent.")

@@ -13,7 +13,7 @@ import android.content.pm.ServiceInfo;
 import android.os.Build;
 import android.os.IBinder;
 
-// KeepAliveService is the foreground service behind App.KeepAlive on
+// KeepAliveService is the foreground service behind power.KeepAlive on
 // Android: while it runs, Android keeps the app's process running (and
 // unfrozen) after it leaves the screen, showing an ongoing
 // notification. The app's manifest must declare it:

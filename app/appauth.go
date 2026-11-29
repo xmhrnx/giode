@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"errors"
+	"github.com/xmhrnx/giode/system/securestore"
 	"net/url"
 	"runtime"
 	"strings"
@@ -63,7 +64,7 @@ func (s *authState) waiting() bool {
 // the provider and in giode.toml. The redirect is handled before
 // Config.OnOpenURL sees it.
 //
-// Tokens are kept in SecureStore. Sessions' methods block on the
+// Tokens are kept in package system/securestore. Sessions' methods block on the
 // network: call them off the UI goroutine.
 func (a *App) Auth(p auth.Provider) *auth.Session {
 	if p.Name == "" {
@@ -95,7 +96,7 @@ func (h appAuthHost) OpenBrowser(ctx context.Context, u string) error {
 	if err := signin.OpenPage(ctx, h.a.host(), u); !errors.Is(err, ErrNotSupported) {
 		return err
 	}
-	return h.a.OpenURL(ctx, u)
+	return h.a.openURL(ctx, u)
 }
 
 func (h appAuthHost) WaitForURL(ctx context.Context, match func(*url.URL) bool) (*url.URL, error) {
@@ -129,11 +130,11 @@ func (h appAuthHost) AuthSession(ctx context.Context, authURL, scheme string, ep
 	return signin.Session(ctx, h.a.host(), authURL, scheme, ephemeral)
 }
 
-func (h appAuthHost) SecretGet(name string) ([]byte, error) { return SecureStore.Get(name) }
-func (h appAuthHost) SecretSet(name string, v []byte) error { return SecureStore.Set(name, v) }
+func (h appAuthHost) SecretGet(name string) ([]byte, error) { return securestore.Get(name) }
+func (h appAuthHost) SecretSet(name string, v []byte) error { return securestore.Set(name, v) }
 func (h appAuthHost) SecretDelete(name string) error {
-	err := SecureStore.Delete(name)
-	if errors.Is(err, ErrNotFound) {
+	err := securestore.Delete(name)
+	if errors.Is(err, securestore.ErrNotFound) {
 		return nil
 	}
 	return err

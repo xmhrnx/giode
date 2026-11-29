@@ -7,6 +7,8 @@ import (
 	"bytes"
 	"context"
 	"fmt"
+	"github.com/xmhrnx/giode/system/files"
+	"github.com/xmhrnx/giode/system/share"
 	"image"
 	"image/color"
 	"image/jpeg"
@@ -202,7 +204,7 @@ func (s *scanner) addJPEG(data []byte, name string) {
 }
 
 func (s *scanner) importPhotos() {
-	files, err := s.app.PickPhotos(context.Background(), giode.PhotoOptions{MaxSide: 2400}, 0)
+	files, err := files.PickPhotos(context.Background(), s.app, files.PhotoOptions{MaxSide: 2400}, 0)
 	if err != nil {
 		s.setStatus("photos: %v", err)
 		return
@@ -238,7 +240,7 @@ func (s *scanner) paths() []string {
 }
 
 func (s *scanner) share() {
-	if err := s.app.Share(context.Background(), giode.ShareFiles{Paths: s.paths(), Title: "Scans"}); err != nil {
+	if err := share.Share(context.Background(), s.app, share.Files{Paths: s.paths(), Title: "Scans"}); err != nil {
 		s.setStatus("share: %v", err)
 	}
 }

@@ -28,13 +28,3 @@ func TestFrameContext_SafeAreaAndEdgeToEdge(t *testing.T) {
 		t.Errorf("edge to edge: %v, want the whole window", got)
 	}
 }
-
-func TestDevice(t *testing.T) {
-	d := Device()
-	if d.OS == "" || d.Class != DeviceDesktop {
-		t.Errorf("Device() = %+v", d)
-	}
-	if d.TotalRAM == 0 {
-		t.Error("TotalRAM unknown on Linux")
-	}
-}

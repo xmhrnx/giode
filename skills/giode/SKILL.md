@@ -61,10 +61,17 @@ in this conversation; the API is alpha and changes. Map:
 - **Everything UI runs on one goroutine.** The view, `Layout` methods and event handlers
   (`OnClick`, `OnChange`) run there. Background work hands results back with `app.Post(fn)`.
   Changing data the current frame is still reading (deleting the clicked row) goes in
-  `giode.AfterLayout(fn)`. Blocking calls (`OpenFile`, `PickFiles`, `PickFolder`,
-  `SaveFile`, `RestartElevated` prompts) must run in a goroutine, never in a click handler.
+  `giode.AfterLayout(fn)`. Blocking calls (`files.Open`, `files.Pick`, `files.PickFolder`,
+  `files.Save`, `elevate.Restart` prompts) must run in a goroutine, never in a click handler.
 - **Lengths are dp.** `Width`, `Padding`, `FontSize`, `Gap`, `BorderRadius` are density
   independent; `Width: -1` / `Height: -1` fill the available space.
+- **One import for the App and the UI; a package per platform service.** `giode` re-exports
+  `app` (`giode.New`, `giode.Config`, `*giode.App` = `*app.App`) and `ui` (elements, components,
+  styles). OS services are packages taking the app: `system/files` (`files.Open`, `files.Pick`),
+  `system/share`, `system/open` (`open.URL`), `system/notification`, `system/haptic`,
+  `system/power`, `system/securestore`, `system/device`, `system/elevate`, `media/sound`,
+  `services/passkey`, and the rest under `system/`, `media/` and `services/`. Deeper UI
+  packages live under `ui/` (`github.com/xmhrnx/giode/ui/components/titlebar`).
 - **Raw Gio is always reachable**: `giode.Raw(func(gtx giode.Context) giode.Dimensions)` (`giode.Context`/`Dimensions` are Gio's layout types, so custom components need no Gio import),
   `app.RunRaw`, `app.Window()`.
 
@@ -135,14 +142,14 @@ IconVG), `Markdown`, `RichText`, `Table`, `Canvas`. Constructors and options are
 
 ## Platform features (on `*giode.App` unless noted)
 
-File dialogs `OpenFile`/`OpenFiles`/`SaveFile`/`PickFiles` (`PickedFile.Path` on desktops),
-`PickFolder`, `PickPhoto`, `PickPhotos` (several, upright JPEGs), `PickMedia` (photos and videos as original files, the Photos picker on iOS), taking a photo (`takephoto.Take`) and saving to the gallery (`gallery.Save`) and dictation (`dictate.Start`) in opt-in packages so only apps using them carry the camera, photo library and microphone code,
-`SaveToDownloads`, `OpenDownloads`, `OpenFolder`, `ReadClipboardImage`, `PlaySound` (with `EncodeWAV` for tones made in code); `Share` (`ShareFiles` for several);
-receiving shares (`Config.OnShareReceived` with giode.toml's `app.share_target`); `Notify` (`RequestNotificationPermission`, `ErrNotificationsOff`); `OpenURL`; clipboard; `KeepAlive`,
-`KeepScreenOn`; `Tray` (`SetCloseToTray`, `SetMinimizeToTray` at runtime); start at login
+File dialogs `files.Open`/`files.OpenMany`/`files.Save`/`files.Pick` (`PickedFile.Path` on desktops),
+`files.PickFolder`, `files.PickPhoto`, `files.PickPhotos` (several, upright JPEGs), `files.PickMedia` (photos and videos as original files, the Photos picker on iOS), taking a photo (`takephoto.Take`) and saving to the gallery (`gallery.Save`) and dictation (`dictate.Start`) in opt-in packages so only apps using them carry the camera, photo library and microphone code,
+`files.SaveToDownloads`, `files.OpenDownloads`, `open.Folder`, `ReadClipboardImage`, `sound.Play` (with `sound.EncodeWAV` for tones made in code); `share.Share` (`share.Files` for several);
+receiving shares (`Config.OnShareReceived` with giode.toml's `app.share_target`); `notification.Notify` (`notification.RequestPermission`, `ErrNotificationsOff`); `open.URL`; clipboard; `power.KeepAlive`,
+`power.KeepScreenOn`; `Tray` (`SetCloseToTray`, `SetMinimizeToTray` at runtime); start at login
 (`SetLaunchAtLogin`, `LaunchAtLogin`, `giode.LaunchedAtLogin()`, `Config.StartInTray`; MSIX
 needs `[windows.msix] startup_task = true`); window control (`Minimize`, `Maximize`, `SetFullscreen`,
-`SetAlwaysOnTop`, `MoveTo`, `Screen`, `RequestClose` - closes like the system button, honouring close-to-tray); `giode.IsElevated()` and `RestartElevated` (UAC,
+`SetAlwaysOnTop`, `MoveTo`, `Screen`, `RequestClose` - closes like the system button, honouring close-to-tray); `elevate.IsElevated()` and `elevate.Restart` (UAC,
 pkexec, macOS admin prompt); single-instance lock (`Config.SingleInstanceLock`); context
 actions in file managers; secure storage; push, in-app purchases and review prompts in
 sub-packages; a live camera viewfinder with analysis frames, capture, torch and focus in

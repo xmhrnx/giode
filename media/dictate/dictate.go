@@ -12,7 +12,7 @@
 // It is a package of its own so that only apps that dictate link the
 // speech recognizer and record from the microphone: the App Store asks
 // any app whose binary does for microphone and speech recognition
-// purpose strings. Importing it also makes giode.App.Dictate work.
+// purpose strings.
 //
 // Android (SpeechRecognizer; the package adds the microphone permission
 // to the manifest) and iOS (SFSpeechRecognizer; set
@@ -25,13 +25,19 @@ package dictate
 import (
 	"context"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/app"
+	"github.com/xmhrnx/giode/internal/apphost"
 	"github.com/xmhrnx/giode/internal/optin"
+	"github.com/xmhrnx/giode/internal/platform/speech"
 )
 
 // Transcript is one result: the text recognized so far, replaced by
 // each later result, until the Final one.
-type Transcript = giode.Transcript
+type Transcript struct {
+	Text  string
+	Final bool
+	Err   error
+}
 
 func init() {
 	optin.DictateLinked = true
@@ -43,7 +49,18 @@ func init() {
 // channel closes after the Final one, which comes when the user stops
 // speaking. Cancelling ctx stops listening early; a final result still
 // follows. lang is a BCP 47 tag ("en-US"), or "" for the device's
-// language. It is a's Dictate.
-func Start(ctx context.Context, a *giode.App, lang string) (<-chan Transcript, error) {
-	return a.Dictate(ctx, lang)
+// language.
+func Start(ctx context.Context, a *app.App, lang string) (<-chan Transcript, error) {
+	in, err := speech.Listen(ctx, apphost.Of(a), lang)
+	if err != nil {
+		return nil, err
+	}
+	out := make(chan Transcript, 16)
+	go func() {
+		defer close(out)
+		for r := range in {
+			out <- Transcript{Text: r.Text, Final: r.Final, Err: r.Err}
+		}
+	}()
+	return out, nil
 }

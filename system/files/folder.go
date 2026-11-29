@@ -1,9 +1,11 @@
-package app
+package files
 
 import (
 	"context"
 	"sync"
 
+	"github.com/xmhrnx/giode/app"
+	"github.com/xmhrnx/giode/internal/apphost"
 	"github.com/xmhrnx/giode/internal/platform/picker"
 )
 
@@ -23,18 +25,17 @@ type FolderOptions struct {
 // PickFolder shows the platform's folder picker and returns the path of
 // the folder the user chose: IFileOpenDialog on Windows, NSOpenPanel on
 // macOS, the XDG desktop portal on Linux (zenity or kdialog when no
-// portal runs). Like OpenFile it blocks until the user decides: call it
-// from a goroutine. It returns ErrCanceled when the user closes the
-// picker, and ErrNotSupported on Android, iOS and the web, where apps
-// get no plain paths to the user's folders.
+// portal runs). It returns ErrCanceled when the user closes the
+// picker, and giode.ErrNotSupported on Android, iOS and the web, where
+// apps get no plain paths to the user's folders.
 //
 // In the macOS App Sandbox (Mac App Store builds), access to the folder
 // would end when the app quits; giode keeps a security-scoped bookmark
 // of it and reopens it at every start, so the path keeps working.
-func (a *App) PickFolder(ctx context.Context, opts FolderOptions) (string, error) {
-	return await(ctx, func() (string, error) {
+func PickFolder(ctx context.Context, a *app.App, opts FolderOptions) (string, error) {
+	return apphost.Await(ctx, func() (string, error) {
 		pickMu.Lock()
 		defer pickMu.Unlock()
-		return picker.PickFolder(a.host(), opts.Title, opts.Directory)
+		return picker.PickFolder(apphost.Of(a), opts.Title, opts.Directory)
 	}, func(string) {})
 }

@@ -4,7 +4,7 @@
 // the app icon's badge count. Listen receives what the user did with
 // them, also when that started the app.
 //
-// For a plain notification, App.Notify is enough.
+// For a plain notification, Notify is enough.
 //
 // What each system does:
 //
@@ -29,7 +29,7 @@
 //     runs.
 //
 // On Android 13 and later, iOS and macOS, notifications need the
-// user's permission: ask with App.RequestNotificationPermission.
+// user's permission: ask with RequestPermission.
 // Show returns giode.ErrNotificationsOff when they're off.
 package notification
 

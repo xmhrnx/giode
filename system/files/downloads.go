@@ -1,10 +1,11 @@
-package app
+package files
 
 import (
 	"context"
 	"os"
 
-	"github.com/xmhrnx/giode/internal/platform"
+	"github.com/xmhrnx/giode/app"
+	"github.com/xmhrnx/giode/internal/apphost"
 	"github.com/xmhrnx/giode/internal/platform/shell"
 )
 
@@ -25,45 +26,23 @@ import (
 //     file's path.
 //
 // A file of the same name isn't overwritten: the copy gets " (2)" and
-// so on. It copies the whole file: call it from a goroutine.
-func (a *App) SaveToDownloads(ctx context.Context, path, folder string) (string, error) {
+// so on. It copies the whole file.
+func SaveToDownloads(ctx context.Context, a *app.App, path, folder string) (string, error) {
 	if _, err := os.Stat(path); err != nil {
 		return "", err
 	}
-	return shell.SaveToDownloads(ctx, path, ShareFile{Path: path}.mimeType(), a.folderName(folder))
+	return shell.SaveToDownloads(ctx, path, apphost.MIMEType(path), folderName(a, folder))
 }
 
 // OpenDownloads shows where SaveToDownloads puts files: the Downloads
 // app on Android, the app's folder in the Files app on iOS, and
 // Downloads/<folder> in the file manager on desktops (folder is the
 // app's name when empty).
-func (a *App) OpenDownloads(ctx context.Context, folder string) error {
-	return shell.OpenDownloads(ctx, a.host(), a.folderName(folder))
-}
-
-// OpenFolder opens the folder at path in the file manager: Explorer,
-// Finder or the desktop's file manager; on iOS the Files app, for
-// folders inside the app's Documents. Android returns ErrNotSupported:
-// use OpenDownloads. To point at one file inside its folder, Share a
-// ShareFile instead.
-func (a *App) OpenFolder(ctx context.Context, path string) error {
-	st, err := os.Stat(path)
-	if err != nil {
-		return err
-	}
-	if !st.IsDir() {
-		return &os.PathError{Op: "open folder", Path: path, Err: os.ErrInvalid}
-	}
-	return shell.OpenFolder(ctx, a.host(), path)
+func OpenDownloads(ctx context.Context, a *app.App, folder string) error {
+	return shell.OpenDownloads(ctx, apphost.Of(a), folderName(a, folder))
 }
 
 // folderName is folder, else the app's name.
-func (a *App) folderName(folder string) string {
-	if folder == "" {
-		folder = AppName
-		if folder == "" {
-			folder = a.Title()
-		}
-	}
-	return platform.SanitizeFileName(folder)
+func folderName(a *app.App, folder string) string {
+	return apphost.FolderName(apphost.Of(a), app.AppName, folder)
 }

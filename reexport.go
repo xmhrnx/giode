@@ -1625,35 +1625,22 @@ type ContextAction = app.ContextAction
 // UUID (version 5) of "giode-context-action:" + prefix + "." + id.
 var ContextActionCLSID = app.ContextActionCLSID
 
-// DeviceClass is a device's form factor.
-type DeviceClass = app.DeviceClass
+// ErrCanceled is returned when the user closes a dialog, picker or
+// prompt without choosing: the file dialogs of package system/files,
+// an app chooser.
+var ErrCanceled = app.ErrCanceled
 
-const (
-	DevicePhone   = app.DevicePhone
-	DeviceTablet  = app.DeviceTablet
-	DeviceDesktop = app.DeviceDesktop
-)
+// ErrNotSupported is returned by features the current platform lacks.
+var ErrNotSupported = app.ErrNotSupported
 
-// DeviceInfo describes the device the app runs on.
-type DeviceInfo = app.DeviceInfo
+// ErrNotificationsOff is returned when the user turned the app's
+// notifications off (or didn't allow them).
+var ErrNotificationsOff = app.ErrNotificationsOff
 
-// Device returns information about the device, for choosing a
-// suitable on-device model or layout. Class uses the window size, so
-// call it once the first frame has been laid out (in OnReady or the
-// view).
-var Device = app.Device
-
-// Transcript is one result of Dictate: the text recognized so far,
-// replaced by each later result, until the Final one.
-type Transcript = app.Transcript
-
-// ErrDeclined is returned by RestartElevated when the user refuses the
-// administrator prompt.
-var ErrDeclined = app.ErrDeclined
-
-// IsElevated reports whether the app runs with administrator rights:
-// elevated by UAC on Windows, as root on Linux and macOS.
-var IsElevated = app.IsElevated
+// PickedFile is a file the user picked (with package system/files) or
+// another app shared (SharedContent), open for reading, with what's
+// known about it.
+type PickedFile = app.PickedFile
 
 // FileDragKind is the stage of a FileDrag.
 type FileDragKind = app.FileDragKind
@@ -1675,16 +1662,6 @@ const (
 // for highlighting where they can be dropped.
 type FileDrag = app.FileDrag
 
-// ErrCanceled is returned by OpenFile, OpenFiles and SaveFile when the
-// user closes the dialog without choosing a file.
-var ErrCanceled = app.ErrCanceled
-
-// ErrNotSupported is returned by features the current platform lacks.
-var ErrNotSupported = app.ErrNotSupported
-
-// FileFilter limits the files OpenFile and OpenFiles offer.
-type FileFilter = app.FileFilter
-
 // FrameStats summarizes how long recent frames took, from
 // App.FrameStats.
 type FrameStats = app.FrameStats
@@ -1692,26 +1669,6 @@ type FrameStats = app.FrameStats
 // FrameTiming is the average, 95th percentile and worst of a frame
 // phase.
 type FrameTiming = app.FrameTiming
-
-// HapticKind is a kind of haptic feedback.
-type HapticKind = app.HapticKind
-
-const (
-	// HapticLight is a light tap, for selections and key presses.
-	HapticLight = app.HapticLight
-	// HapticMedium is a firmer tap, for confirming a control.
-	HapticMedium = app.HapticMedium
-	// HapticHeavy is the long-press feedback.
-	HapticHeavy = app.HapticHeavy
-	// HapticSuccess confirms a completed action (send, approve).
-	HapticSuccess = app.HapticSuccess
-	// HapticWarning flags a rejected or risky action.
-	HapticWarning = app.HapticWarning
-)
-
-// Haptic plays haptic feedback through the most recently created App;
-// see App.Haptic.
-var Haptic = app.Haptic
 
 // SafeArea returns the parts of the window covered by system UI - the
 // status bar, the navigation bar or home indicator, a notch or camera
@@ -1830,40 +1787,6 @@ var ReducedMotion = app.ReducedMotion
 // ErrNotSupported where it can't be read.
 var SystemReducedMotion = app.SystemReducedMotion
 
-// ErrNotificationsOff is returned by Notify when the user turned the
-// app's notifications off (or didn't allow them).
-var ErrNotificationsOff = app.ErrNotificationsOff
-
-// PickedFile is a file the user picked, open for reading, with what's
-// known about it.
-type PickedFile = app.PickedFile
-
-// PickOptions configures PickFiles.
-type PickOptions = app.PickOptions
-
-// PhotoSource selects where PickPhoto takes the photo from.
-type PhotoSource = app.PhotoSource
-
-const (
-	// PhotoLibrary picks an existing photo: the system photo picker on
-	// Android, an image file elsewhere.
-	PhotoLibrary = app.PhotoLibrary
-	// Camera takes a new photo with the camera: Android, and iOS when
-	// the app's Info.plist has NSCameraUsageDescription. It needs the
-	// github.com/xmhrnx/giode/media/takephoto package imported, so that only
-	// apps that take photos carry the camera code.
-	Camera = app.Camera
-)
-
-// PhotoOptions configures PickPhoto.
-type PhotoOptions = app.PhotoOptions
-
-// FolderOptions configures PickFolder.
-type FolderOptions = app.FolderOptions
-
-// MediaOptions configures PickMedia.
-type MediaOptions = app.MediaOptions
-
 // PortalFrame selects the frame around a portal window.
 type PortalFrame = app.PortalFrame
 
@@ -1897,58 +1820,10 @@ type PortalOptions = app.PortalOptions
 // close button, and Back closes it.
 type PortalWindow = app.PortalWindow
 
-// ErrNotFound is returned by SecureStore.Get for a name with no value.
-var ErrNotFound = app.ErrNotFound
-
-// SecureStorage keeps small secrets - API keys, tokens - in the
-// platform's credential store rather than a file: the Keychain on iOS
-// and macOS (accessible after first unlock, this device only, on iOS),
-// the Android Keystore (values encrypted with a key that never leaves
-// the device), the Secret Service (GNOME Keyring, KWallet) on Linux,
-// and DPAPI-encrypted files on Windows. Values copied off the device,
-// such as in a backup, can't be read elsewhere.
-//
-// Use the SecureStore value; its methods may be called from any
-// goroutine, but can block (a Linux keyring may prompt to unlock), so
-// keep them off the UI goroutine.
-type SecureStorage = app.SecureStorage
-
-// SecureStore is the app's secure storage; see SecureStorage.
-var SecureStore = app.SecureStore
-
-// Shareable is something App.Share can hand to the system: ShareText,
-// ShareFile or ShareFiles.
-type Shareable = app.Shareable
-
-// ShareText shares text, such as a link or a note.
-type ShareText = app.ShareText
-
-// ShareFile shares the file at Path.
-type ShareFile = app.ShareFile
-
-// ShareFiles shares several files at once: the pages of a scan as
-// JPEGs, a batch of exports. On desktops it shows the first in the file
-// manager.
-type ShareFiles = app.ShareFiles
-
 // SharedContent is what another app shared with this one through the
 // system share sheet: files, text (a note, a link) or both. See
 // Config.OnShareReceived.
 type SharedContent = app.SharedContent
-
-// EncodeWAV returns a mono 16-bit WAV of samples, each from -1 to 1,
-// at sampleRate per second - for PlaySound, with tones generated in
-// code:
-//
-//	const rate = 44100
-//	samples := make([]float32, rate/5) // 0.2 s
-//	for i := range samples {
-//		t := float64(i) / rate
-//		fade := 1 - float64(i)/float64(len(samples))
-//		samples[i] = float32(0.2 * fade * math.Sin(2*math.Pi*440*t))
-//	}
-//	app.PlaySound(giode.EncodeWAV(samples, rate))
-var EncodeWAV = app.EncodeWAV
 
 // Orientation restricts how a mobile app may be rotated.
 type Orientation = app.Orientation

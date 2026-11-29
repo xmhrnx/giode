@@ -60,6 +60,6 @@ func (r *Requests[T]) Wait(ctx context.Context, id int, ch chan T) (T, error) {
 }
 
 // AfterNotifier, when set, runs after giode creates its system
-// notifier (App.Notify), which on macOS takes over the notification
+// notifier (notification.Notify), which on macOS takes over the notification
 // center's delegate.
 var AfterNotifier func()

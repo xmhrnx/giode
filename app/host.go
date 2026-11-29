@@ -8,6 +8,9 @@ import (
 	"gioui.org/app"
 	"gioui.org/f32"
 	"gioui.org/io/pointer"
+	"gioui.org/x/explorer"
+
+	"github.com/xmhrnx/giode/internal/apphost"
 
 	"github.com/xmhrnx/giode/internal/platform"
 	"github.com/xmhrnx/giode/internal/platform/a11y"
@@ -17,6 +20,19 @@ import (
 type appHost struct{ a *App }
 
 func (a *App) host() platform.Host { return appHost{a} }
+
+// Explorer is the App's Gio file dialogs, for the packages outside app
+// (system/files) that show them.
+func (h appHost) Explorer() *explorer.Explorer { return h.a.explorer }
+
+func init() {
+	apphost.Register(func(a any) apphost.Host { return appHost{a.(*App)} }, func() (apphost.Host, bool) {
+		if a := currentApp.Load(); a != nil {
+			return appHost{a}, true
+		}
+		return nil, false
+	})
+}
 
 func (h appHost) NativeHandle() uintptr     { return h.a.NativeHandle() }
 func (h appHost) NativeView() app.ViewEvent { return h.a.NativeView() }
@@ -67,3 +83,6 @@ func (h a11yHost) Tap(r image.Rectangle) bool {
 	}()
 	return true
 }
+
+// hapticHeavy is haptic.Heavy, the long-press feedback.
+const hapticHeavy = 2

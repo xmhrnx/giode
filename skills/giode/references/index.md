@@ -21,8 +21,8 @@ and the [FAQ](faq.md) answers the common questions.
 - **Mobile (Android)** — the Back button closes the topmost overlay and goes back through
   the router (`HandleBack` for your own handlers); 48dp touch targets, long-press
   tooltips, on-screen keyboard types and bottom-sheet pickers on touch screens; system
-  bar colors that follow the theme; `OpenFile`/`SaveFile` through the system picker and
-  `Share` through the share sheet.
+  bar colors that follow the theme; `files.Open`/`files.Save` through the system picker and
+  `share.Share` through the share sheet.
 - **Elements** — `Box`, `Row`, `Stack`, `Text`, `Divider`, `Table`/`TableHeader`/
   `TableRow`/`TableCell`, `Raw`, `Responsive`, most with `OnHover` for pointer-reactive
   styling.
@@ -72,19 +72,20 @@ and the [FAQ](faq.md) answers the common questions.
 
 ## Packages
 
-The root package `giode` re-exports the whole API for single-import ergonomics. The
-underlying packages stay importable directly:
+The root package `giode` re-exports the App and the UI for single-import ergonomics. The
+underlying packages stay importable directly, and the platform services are packages of
+their own:
 
 | Package | Contents |
 | --- | --- |
-| `ui/styles/properties` | One file per CSS-like property |
-| `styles` | The `Styles` aggregate, `Merge`, `Hex` |
-| `elements` | Stateless building blocks |
-| `ui/components/*` | Stateful components, one directory each |
-| `ui/components/kit` | Helpers for custom components |
-| `state` | The generic `State[T]` global-state primitive |
-| `router` | Navigation |
-| `fonts` | Font/shaper registry |
+| `app` | The App: `New`, `Config`, `Run`, the window, menus, tray, portals |
+| `ui/styles`, `ui/styles/properties` | The `Styles` aggregate, `Merge`, `Hex`; one file per CSS-like property |
+| `ui/elements` | Stateless building blocks |
+| `ui/components/*` | Stateful components, one directory each; `kit` has helpers for custom ones |
+| `ui/state`, `ui/router`, `ui/fonts`, `ui/i18n` | State, navigation, fonts, translations |
+| `system/*` | Files, sharing, links, notifications, haptics, power, secure storage, settings, ... (see [Platform services](platform.md)) |
+| `media/*` | Playback, sound, audio, camera, video, the photo library, screen capture, OCR, dictation |
+| `services/*` | Sign-in, passkeys, push, in-app purchases, reviews, support, calls, MCP |
 
 ## About this documentation
 

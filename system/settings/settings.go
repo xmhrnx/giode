@@ -1,7 +1,7 @@
 // Package settings keeps small values that outlive the app - settings,
 // progress, the last opened file - as JSON in the app's data directory
 // (the browser's local storage on the web). It's for plain data: keep
-// secrets in giode.SecureStore.
+// secrets in package system/securestore.
 //
 //	settings.Save("theme", "dark")
 //	theme := settings.Value("theme", "light")

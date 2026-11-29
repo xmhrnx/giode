@@ -135,7 +135,7 @@ the full history; [Giode's website](https://xmhrnx.github.io/giode/#/examples) h
   - Touch-friendly defaults: 48dp touch targets, long-press tooltips, taps that land
     anywhere in a text field, on-screen keyboard types, and pickers that open as a bottom
     sheet on narrow screens.
-  - `OpenFile`/`SaveFile` through the system picker, `Share` through the share sheet, and
+  - `files.Open`/`files.Save` through the system picker, `share.Share` through the share sheet, and
     `OnBackground`/`OnForeground` for saving before Android pauses the app.
 - **Performance**: `Memo` replays unchanged parts of the UI from cache, so large views stay
   cheap to redraw.

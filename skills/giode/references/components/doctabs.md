@@ -93,7 +93,7 @@ giode.Stack(giode.Styles{Width: -1, Height: -1}, tabs, editorView)
 tabs.TabMenu(func(id string, m *giode.MenuElement) {
 	m.Separator().
 		Item("Copy Path", func() { app.SetClipboard(id) }).
-		Item("Reveal in Folder", func() { app.Share(ctx, giode.ShareFile{Path: id}) })
+		Item("Reveal in Folder", func() { share.Share(ctx, app, share.File{Path: id}) })
 })
 ```
 

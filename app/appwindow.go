@@ -20,6 +20,7 @@ import (
 	"github.com/xmhrnx/giode/internal/platform/a11y"
 	"github.com/xmhrnx/giode/internal/platform/filedrag"
 	"github.com/xmhrnx/giode/internal/platform/giopatch"
+	"github.com/xmhrnx/giode/internal/platform/keepawake"
 	"github.com/xmhrnx/giode/internal/textrender"
 	"github.com/xmhrnx/giode/ui/components/menu"
 	"github.com/xmhrnx/giode/ui/elements"
@@ -239,7 +240,7 @@ func New(cfg Config) *App {
 	a.window.Option(opts...)
 	a.explorer = explorer.NewExplorer(a.window)
 	elements.SetLinkOpener(a.openLink)
-	elements.SetLongPressFeedback(func() { a.Haptic(HapticHeavy) })
+	elements.SetLongPressFeedback(func() { go keepawake.Haptic(a.host(), hapticHeavy) })
 	if cfg.Center {
 		a.window.Perform(system.ActionCenter)
 	}

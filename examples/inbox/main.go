@@ -86,7 +86,7 @@ func main() {
 
 	ask := giode.Button("Allow notifications").OnClick(func() {
 		go func() {
-			ok, err := app.RequestNotificationPermission(context.Background())
+			ok, err := notification.RequestPermission(context.Background(), app)
 			app.Post(func() { logf("allowed: %v %v", ok, err) })
 		}()
 	})

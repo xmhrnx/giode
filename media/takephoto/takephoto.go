@@ -6,7 +6,7 @@
 // It is a package of its own so that only apps that take photos carry
 // the camera code: the App Store asks any iOS app whose binary uses the
 // camera for a camera purpose string. Importing it also makes
-// giode.App.PickPhoto's Camera source work.
+// files.PickPhoto's Camera source work.
 //
 // Android (the system camera app) and iOS (UIImagePickerController; set
 // ios.usage.camera in giode.toml, the Info.plist's
@@ -18,8 +18,9 @@ package takephoto
 import (
 	"context"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/app"
 	"github.com/xmhrnx/giode/internal/optin"
+	"github.com/xmhrnx/giode/system/files"
 )
 
 func init() {
@@ -31,6 +32,6 @@ func init() {
 // (0 keeps its size). It blocks until the user decides: call it from a
 // goroutine. It returns giode.ErrCanceled when the user backs out. It is
 // a.PickPhoto with the Camera source.
-func Take(ctx context.Context, a *giode.App, maxSide int) (giode.PickedFile, error) {
-	return a.PickPhoto(ctx, giode.PhotoOptions{Source: giode.Camera, MaxSide: maxSide})
+func Take(ctx context.Context, a *app.App, maxSide int) (app.PickedFile, error) {
+	return files.PickPhoto(ctx, a, files.PhotoOptions{Source: files.Camera, MaxSide: maxSide})
 }

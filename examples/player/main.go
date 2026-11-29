@@ -5,6 +5,7 @@ package main
 
 import (
 	"context"
+	"github.com/xmhrnx/giode/system/files"
 	"image"
 	"io"
 	"log"
@@ -55,7 +56,7 @@ func main() {
 	}
 	pickVideo := giode.Button("Open file").OnClick(func() {
 		go func() {
-			files, err := app.PickFiles(context.Background(), giode.PickOptions{Types: []string{"video/*", "audio/*"}})
+			files, err := files.Pick(context.Background(), app, files.PickOptions{Types: []string{"video/*", "audio/*"}})
 			if err != nil || len(files) == 0 {
 				return
 			}
@@ -71,7 +72,7 @@ func main() {
 	})
 	pickCaptions := giode.Button("Add captions").OnClick(func() {
 		go func() {
-			files, err := app.PickFiles(context.Background(), giode.PickOptions{Types: []string{"srt", "vtt"}})
+			files, err := files.Pick(context.Background(), app, files.PickOptions{Types: []string{"srt", "vtt"}})
 			if err != nil || len(files) == 0 {
 				return
 			}

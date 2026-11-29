@@ -36,7 +36,7 @@ type tokenResult struct {
 }
 
 func init() {
-	// gioui.org/x/notify, behind App.Notify on macOS, takes over the
+	// gioui.org/x/notify, behind notification.Notify on macOS, takes over the
 	// notification center's delegate; giode/services/push takes it back, passing
 	// local notifications on.
 	bridge.AfterNotifier = func() { C.giodePushReclaimDelegate() }

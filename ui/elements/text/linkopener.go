@@ -3,7 +3,7 @@ package text
 import "sync/atomic"
 
 // linkOpener opens links no OnLink handler took; the app sets it to
-// App.OpenURL.
+// open.URL (package system/open).
 var linkOpener atomic.Pointer[func(url string)]
 
 // SetLinkOpener sets what opens a Link whose paragraph has no OnLink

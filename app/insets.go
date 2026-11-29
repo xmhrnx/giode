@@ -14,7 +14,7 @@ import (
 )
 
 // currentApp is the most recently created App, for the package-level
-// functions that need its window (SafeArea, Haptic).
+// functions that need its window (SafeArea, haptic.Play).
 var currentApp atomic.Pointer[App]
 
 // safeArea holds the last frame's insets, in dp.

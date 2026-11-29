@@ -7,6 +7,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"github.com/xmhrnx/giode/system/files"
 	"image"
 	"io"
 	"log"
@@ -36,7 +37,7 @@ func main() {
 		go func() { show(takephoto.Take(context.Background(), app, 2048)) }()
 	})
 	pick := giode.Button("Choose a photo", giode.Styles{BorderRadius: 8}).OnClick(func() {
-		go func() { show(app.PickPhoto(context.Background(), giode.PhotoOptions{MaxSide: 2048})) }()
+		go func() { show(files.PickPhoto(context.Background(), app, files.PhotoOptions{MaxSide: 2048})) }()
 	})
 
 	app = giode.New(giode.Config{Title: "Attach", Size: image.Pt(420, 240), Background: "theme.background"})

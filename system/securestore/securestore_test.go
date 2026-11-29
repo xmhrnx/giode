@@ -1,4 +1,4 @@
-package app
+package securestore
 
 import (
 	"errors"
@@ -14,24 +14,24 @@ func TestSecureStore(t *testing.T) {
 	if os.Getenv("GIODE_TEST_KEYRING") == "" {
 		t.Skip("set GIODE_TEST_KEYRING=1 to run against the real credential store")
 	}
-	s := &SecureStorage{Service: "org.giode.test"}
-	if err := s.Set("api key", []byte("sk-secret")); err != nil {
+	Service = "org.giode.test"
+	if err := Set("api key", []byte("sk-secret")); err != nil {
 		t.Fatalf("Set: %v", err)
 	}
-	if err := s.Set("api key", []byte("sk-replaced")); err != nil {
+	if err := Set("api key", []byte("sk-replaced")); err != nil {
 		t.Fatalf("Set again: %v", err)
 	}
-	v, err := s.Get("api key")
+	v, err := Get("api key")
 	if err != nil || string(v) != "sk-replaced" {
 		t.Fatalf("Get = %q, %v; want the replaced value", v, err)
 	}
-	if err := s.Delete("api key"); err != nil {
+	if err := Delete("api key"); err != nil {
 		t.Fatalf("Delete: %v", err)
 	}
-	if _, err := s.Get("api key"); !errors.Is(err, ErrNotFound) {
+	if _, err := Get("api key"); !errors.Is(err, ErrNotFound) {
 		t.Errorf("Get after Delete: %v, want ErrNotFound", err)
 	}
-	if err := s.Delete("api key"); err != nil {
+	if err := Delete("api key"); err != nil {
 		t.Errorf("Delete of a missing name: %v", err)
 	}
 }

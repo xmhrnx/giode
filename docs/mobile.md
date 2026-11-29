@@ -11,7 +11,7 @@ The [giode CLI](https://github.com/xmhrnx/giode-cli) wraps everything below:
 `giode build android` reads the app's name, ID, version, icon and permissions from
 `giode.toml`, `giode run android` builds, installs and launches on a connected device,
 and `giode doctor` checks the tools listed here. It also adds what gogio can't: the
-foreground service `KeepAlive` needs, any manifest permission, and Info.plist keys on
+foreground service `power.KeepAlive` needs, any manifest permission, and Info.plist keys on
 iOS. The rest of this section uses gogio directly.
 
 Install the tools once:
@@ -61,7 +61,7 @@ Android gives the app the whole screen, so these `Config` fields have no effect 
 | `Icon` | The launcher icon comes from gogio's `-icon` at build time. |
 | `Title` | The label under the icon comes from gogio's `-name`. |
 | `SingleInstanceLock` | Android already runs one instance per app; the lock is ignored. |
-| `OnFileDrop` | Windows only. Use `OpenFile` instead. |
+| `OnFileDrop` | Windows only. Use `files.Open` instead. |
 
 Fields that matter more on a phone: `StatusBar`/`NavigationBar` (system bar colors, by
 default `Background`, following theme changes), `Orientation`, `OnBackground` and
@@ -97,9 +97,9 @@ Apps can't read or write the user's files by path. Use:
 
 - `app.DataDir()` (from `gioui.org/app`) for the app's own files - settings, drafts,
   caches. It's private to the app and removed with it. Call it from `main` or later.
-- `App.OpenFile`, `OpenFiles` and `SaveFile` to let the user pick a file through the system
+- `files.Open`, `files.OpenMany` and `files.Save` to let the user pick a file through the system
   picker - see [window.md](window.md#opening-and-saving-files).
-- `App.Share` to hand a file or text to another app through the share sheet - see
+- `share.Share` to hand a file or text to another app through the share sheet - see
   [window.md](window.md#sharing).
 
 Save anything the user would hate to lose in `Config.OnBackground`: Android may end a

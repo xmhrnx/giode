@@ -14,7 +14,7 @@ import java.io.File;
 import java.io.FileNotFoundException;
 
 // FileProvider hands the app's files to other apps as content:// URIs,
-// read-only, for giode.App.OpenWith: Android refuses file:// URIs
+// read-only, for open.With (package system/open): Android refuses file:// URIs
 // across apps. It isn't exported: another app reads a file only through
 // a URI the app granted it, one file at a time. giode build declares it
 // from android_manifest.xml beside this file:

@@ -1,6 +1,6 @@
 # Notifications
 
-`App.Notify` shows a plain notification: a title and a body. The `notification` package
+`notification.Notify` shows a plain notification: a title and a body. The `notification` package
 shows richer ones, with buttons, a reply field, threads, channels, replacement and the
 badge count. It also tells the app what the user did with them, including when that
 started the app.

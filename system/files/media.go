@@ -1,9 +1,11 @@
-package app
+package files
 
 import (
 	"context"
 	"errors"
 
+	"github.com/xmhrnx/giode/app"
+	"github.com/xmhrnx/giode/internal/apphost"
 	"github.com/xmhrnx/giode/internal/platform/picker"
 )
 
@@ -25,23 +27,22 @@ type MediaOptions struct {
 // need no permission, and they're where most of what a phone user sends
 // lives. Elsewhere, and on Android without the Photo Picker, it's the
 // file picker for images and videos. On iOS and desktops each
-// file's Path is set (a temporary copy on iOS). It blocks until the
-// user decides: call it from a goroutine. It returns ErrCanceled when
-// the user picks nothing.
+// file's Path is set (a temporary copy on iOS). It returns ErrCanceled
+// when the user picks nothing.
 //
-//	files, err := app.PickMedia(ctx, giode.MediaOptions{})
-func (a *App) PickMedia(ctx context.Context, opts MediaOptions) ([]PickedFile, error) {
+//	picked, err := files.PickMedia(ctx, app, files.MediaOptions{})
+func PickMedia(ctx context.Context, a *app.App, opts MediaOptions) ([]app.PickedFile, error) {
 	if !opts.Photos && !opts.Videos {
 		opts.Photos, opts.Videos = true, true
 	}
-	rcs, err := picker.PickMedia(ctx, a.host(), opts.Limit, opts.Photos, opts.Videos)
+	rcs, err := picker.PickMedia(ctx, apphost.Of(a), opts.Limit, opts.Photos, opts.Videos)
 	if errors.Is(err, picker.ErrUseFallback) {
-		return a.pickMediaFiles(ctx, opts)
+		return pickMediaFiles(ctx, a, opts)
 	}
 	if err != nil {
 		return nil, err
 	}
-	files := make([]PickedFile, len(rcs))
+	files := make([]app.PickedFile, len(rcs))
 	for i, f := range rcs {
 		files[i] = describe(f)
 	}
@@ -49,7 +50,7 @@ func (a *App) PickMedia(ctx context.Context, opts MediaOptions) ([]PickedFile, e
 }
 
 // pickMediaFiles is PickMedia through the file picker.
-func (a *App) pickMediaFiles(ctx context.Context, opts MediaOptions) ([]PickedFile, error) {
+func pickMediaFiles(ctx context.Context, a *app.App, opts MediaOptions) ([]app.PickedFile, error) {
 	var types []string
 	if opts.Photos {
 		types = append(types, "image/*")
@@ -57,7 +58,7 @@ func (a *App) pickMediaFiles(ctx context.Context, opts MediaOptions) ([]PickedFi
 	if opts.Videos {
 		types = append(types, "video/*")
 	}
-	files, err := a.PickFiles(ctx, PickOptions{Types: types, Multiple: opts.Limit != 1})
+	files, err := Pick(ctx, a, PickOptions{Types: types, Multiple: opts.Limit != 1})
 	if err != nil {
 		return nil, err
 	}

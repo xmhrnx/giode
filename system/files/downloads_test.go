@@ -1,12 +1,14 @@
 //go:build linux && !android
 
-package app
+package files
 
 import (
 	"context"
 	"os"
 	"path/filepath"
 	"testing"
+
+	"github.com/xmhrnx/giode/app"
 )
 
 func TestSaveToDownloads(t *testing.T) {
@@ -18,23 +20,20 @@ func TestSaveToDownloads(t *testing.T) {
 	src := filepath.Join(t.TempDir(), "photo.jpg")
 	os.WriteFile(src, []byte("jpeg"), 0o644)
 
-	a := New(Config{Title: "Easy/Send"})
-	got, err := a.SaveToDownloads(context.Background(), src, "")
+	a := app.New(app.Config{Title: "Easy/Send"})
+	got, err := SaveToDownloads(context.Background(), a, src, "")
 	if err != nil {
 		t.Fatal(err)
 	}
 	if want := filepath.Join(home, "Téléchargements", "Easy-Send", "photo.jpg"); got != want {
 		t.Errorf("saved to %s, want %s", got, want)
 	}
-	again, _ := a.SaveToDownloads(context.Background(), src, "Inbox")
-	again2, _ := a.SaveToDownloads(context.Background(), src, "Inbox")
+	again, _ := SaveToDownloads(context.Background(), a, src, "Inbox")
+	again2, _ := SaveToDownloads(context.Background(), a, src, "Inbox")
 	if filepath.Base(again) != "photo.jpg" || filepath.Base(again2) != "photo (2).jpg" {
 		t.Errorf("second copy named %s, then %s", again, again2)
 	}
 	if b, _ := os.ReadFile(again2); string(b) != "jpeg" {
 		t.Errorf("copy holds %q", b)
-	}
-	if err := a.OpenFolder(context.Background(), src); err == nil {
-		t.Error("OpenFolder accepted a file")
 	}
 }

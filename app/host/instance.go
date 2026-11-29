@@ -158,7 +158,7 @@ func WaitForUpdate() {
 }
 
 // WaitArg is the argument an app restarted with other rights (see
-// giode's App.RestartElevated) gets before its own, naming the old
+// elevate.Restart) gets before its own, naming the old
 // process to wait for: elevation (UAC, pkexec, an administrator prompt)
 // doesn't pass the environment on.
 const WaitArg = "--giode-wait-pid="

@@ -36,7 +36,7 @@ block on the network, so call them off the UI goroutine.
 | `SignOut(ctx)` | Revokes the refresh token where the provider supports it, and forgets the tokens |
 | `EndBrowserSession(ctx, idToken)` | Also signs out of the provider's web session (its end-session page) |
 
-Tokens are stored in `giode.SecureStore` (the Keychain, the Android Keystore, the Secret
+Tokens are stored in `securestore` (the Keychain, the Android Keystore, the Secret
 Service or DPAPI) under `auth.<name>`, so a signed-in user stays signed in across restarts.
 
 ## Providers
@@ -111,12 +111,12 @@ server's options to the platform and the result back:
 ```go
 // Registering, for a signed-in user:
 opts := fetch("/passkeys/register/options")     // the server's JSON options
-resp, err := app.CreatePasskey(ctx, opts)
+resp, err := passkey.Create(ctx, app, opts)
 post("/passkeys/register", resp)                // the server verifies and stores it
 
 // Signing in:
 opts = fetch("/passkeys/login/options")
-resp, err = app.SignInWithPasskey(ctx, opts)
+resp, err = passkey.SignIn(ctx, app, opts)
 switch {
 case errors.Is(err, auth.ErrNoPasskey):         // offer another way in
 case errors.Is(err, auth.ErrCanceled):

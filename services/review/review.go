@@ -6,7 +6,7 @@
 // times a year) and don't report whether it did or what the user chose,
 // so ask at a natural pause after the user did something worthwhile,
 // not from a button: for a "Rate us" button, open the store page with
-// App.OpenURL.
+// open.URL (package system/open).
 package review
 
 import (

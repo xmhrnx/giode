@@ -28,6 +28,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/xmhrnx/giode/system/device"
 	"io"
 	"net/http"
 	"runtime"
@@ -98,7 +99,7 @@ const (
 // build, the OS, its version, the CPU, the device model and the
 // locale.
 func (r *Report) System() {
-	d := giode.Device()
+	d := device.Get()
 	r.Version, r.Build = giode.AppVersion, giode.AppBuild
 	r.OS, r.OSVersion, r.Arch, r.Model = d.OS, d.OSVersion, runtime.GOARCH, d.Model
 	r.Locale = giode.Locale()

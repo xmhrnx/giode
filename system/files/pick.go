@@ -1,4 +1,4 @@
-package app
+package files
 
 import (
 	"bufio"
@@ -17,31 +17,14 @@ import (
 
 	_ "golang.org/x/image/webp"
 
+	"github.com/xmhrnx/giode/app"
+	"github.com/xmhrnx/giode/internal/apphost"
 	"github.com/xmhrnx/giode/internal/optin"
 	"github.com/xmhrnx/giode/internal/platform"
 	"github.com/xmhrnx/giode/internal/platform/picker"
 )
 
-// PickedFile is a file the user picked, open for reading, with what's
-// known about it.
-type PickedFile struct {
-	io.ReadCloser
-	// Name is the display name ("Q3 report.pdf"), without a directory.
-	Name string
-	// MIME is the content type, from the name's extension or, failing
-	// that, the first bytes of the content.
-	MIME string
-	// Size is the length in bytes, or -1 when unknown.
-	Size int64
-	// Path is the file's absolute path on desktops, for work that
-	// needs the file itself rather than a stream (opening a disk image
-	// at random offsets, reopening it later); on iOS, the path of the
-	// picker's copy in the app's temporary directory. It's empty on
-	// Android and the web, whose pickers give content without a path.
-	Path string
-}
-
-// PickOptions configures PickFiles.
+// PickOptions configures Pick.
 type PickOptions struct {
 	// Types limits the files offered, as MIME types ("application/pdf",
 	// "image/*") or extensions ("md", ".txt"). Empty allows any file.
@@ -88,30 +71,29 @@ func pickExtensions(types []string) []string {
 	return exts
 }
 
-// PickFiles shows the platform's file picker (see OpenFile) and returns
+// Pick shows the platform's file picker (see Open) and returns
 // the picked files with their names, types and sizes - the display name
 // and size from the picker on Android and iOS, from the file itself on
-// desktops. Like OpenFile it blocks until the user decides: call it from
-// a goroutine. It returns ErrCanceled when the user closes the picker.
+// desktops. It returns ErrCanceled when the user closes the picker.
 //
-//	files, err := app.PickFiles(ctx, giode.PickOptions{Types: []string{"image/*", "application/pdf"}, Multiple: true})
-func (a *App) PickFiles(ctx context.Context, opts PickOptions) ([]PickedFile, error) {
+//	picked, err := files.Pick(ctx, app, files.PickOptions{Types: []string{"image/*", "application/pdf"}, Multiple: true})
+func Pick(ctx context.Context, a *app.App, opts PickOptions) ([]app.PickedFile, error) {
 	exts := pickExtensions(opts.Types)
 	var raw []io.ReadCloser
 	if opts.Multiple {
-		fs, err := a.OpenFiles(ctx, FileFilter{Extensions: exts})
+		fs, err := OpenMany(ctx, a, Filter{Extensions: exts})
 		if err != nil {
 			return nil, err
 		}
 		raw = fs
 	} else {
-		f, err := a.OpenFile(ctx, FileFilter{Extensions: exts})
+		f, err := Open(ctx, a, Filter{Extensions: exts})
 		if err != nil {
 			return nil, err
 		}
 		raw = []io.ReadCloser{f}
 	}
-	files := make([]PickedFile, len(raw))
+	files := make([]app.PickedFile, len(raw))
 	for i, f := range raw {
 		files[i] = describe(f)
 	}
@@ -119,8 +101,8 @@ func (a *App) PickFiles(ctx context.Context, opts PickOptions) ([]PickedFile, er
 }
 
 // describe fills in what's known about a picked file.
-func describe(f io.ReadCloser) PickedFile {
-	p := PickedFile{ReadCloser: f, Size: -1}
+func describe(f io.ReadCloser) app.PickedFile {
+	p := app.PickedFile{ReadCloser: f, Size: -1}
 	switch v := f.(type) {
 	case *os.File:
 		p.Name = filepath.Base(v.Name())
@@ -164,8 +146,8 @@ const (
 	PhotoLibrary PhotoSource = iota
 	// Camera takes a new photo with the camera: Android, and iOS when
 	// the app's Info.plist has NSCameraUsageDescription. It needs the
-	// github.com/xmhrnx/giode/media/takephoto package imported, so that only
-	// apps that take photos carry the camera code.
+	// github.com/xmhrnx/giode/media/takephoto package imported, so that
+	// only apps that take photos carry the camera code.
 	Camera
 )
 
@@ -184,46 +166,46 @@ type PhotoOptions struct {
 // app. On desktops it picks an image file (JPEG, PNG, GIF, WebP) and
 // re-encodes it. It blocks until the user decides: call it from a
 // goroutine. It returns ErrCanceled when the user backs out.
-func (a *App) PickPhoto(ctx context.Context, opts PhotoOptions) (PickedFile, error) {
+func PickPhoto(ctx context.Context, a *app.App, opts PhotoOptions) (app.PickedFile, error) {
 	if opts.Source == Camera && !optin.TakePhotoLinked {
-		return PickedFile{}, platform.NotLinked("takephoto")
+		return app.PickedFile{}, platform.NotLinked("takephoto")
 	}
-	p, err := picker.PickPhoto(ctx, a.host(), opts.MaxSide, opts.Source == Camera)
+	p, err := picker.PickPhoto(ctx, apphost.Of(a), opts.MaxSide, opts.Source == Camera)
 	if errors.Is(err, picker.ErrUseFallback) {
-		return a.photoFromFile(ctx, opts)
+		return photoFromFile(ctx, a, opts)
 	}
 	if err != nil {
-		return PickedFile{}, err
+		return app.PickedFile{}, err
 	}
 	return jpegFile(p.Name, p.JPEG), nil
 }
 
 // photoFromFile is PickPhoto through the file picker, decoding and
 // re-encoding in Go.
-func (a *App) photoFromFile(ctx context.Context, opts PhotoOptions) (PickedFile, error) {
+func photoFromFile(ctx context.Context, a *app.App, opts PhotoOptions) (app.PickedFile, error) {
 	if opts.Source == Camera {
-		return PickedFile{}, ErrNotSupported
+		return app.PickedFile{}, app.ErrNotSupported
 	}
-	files, err := a.PickFiles(ctx, PickOptions{Types: []string{".jpg", ".jpeg", ".png", ".gif", ".webp"}})
+	files, err := Pick(ctx, a, PickOptions{Types: []string{".jpg", ".jpeg", ".png", ".gif", ".webp"}})
 	if err != nil {
-		return PickedFile{}, err
+		return app.PickedFile{}, err
 	}
 	f := files[0]
 	defer f.Close()
 	data, err := picker.ToJPEG(f, opts.MaxSide)
 	if err != nil {
-		return PickedFile{}, err
+		return app.PickedFile{}, err
 	}
 	return jpegFile(f.Name, data), nil
 }
 
-// jpegFile wraps JPEG bytes as a PickedFile named after the source.
-func jpegFile(name string, data []byte) PickedFile {
+// jpegFile wraps JPEG bytes as a app.PickedFile named after the source.
+func jpegFile(name string, data []byte) app.PickedFile {
 	base := strings.TrimSuffix(name, filepath.Ext(name))
 	if base == "" {
 		base = "photo"
 	}
-	return PickedFile{
+	return app.PickedFile{
 		ReadCloser: io.NopCloser(bytes.NewReader(data)),
 		Name:       base + ".jpg",
 		MIME:       "image/jpeg",

@@ -6,8 +6,8 @@
 //
 // It is a package of its own so that only apps that save to the photo
 // library carry that code: the App Store asks any iOS app whose binary
-// uses the photo library for a purpose string. Importing it also makes
-// giode.App.SaveToPhotos work.
+// uses the photo library for a purpose string. To let the user pick
+// photos, use package system/files, which needs no permission.
 //
 // On Android it saves through MediaStore, Android 10 or later, with no
 // permission needed. On iOS it adds to the photo library, asking for
@@ -19,8 +19,12 @@ package gallery
 import (
 	"context"
 
-	"github.com/xmhrnx/giode"
+	"os"
+
+	"github.com/xmhrnx/giode/app"
+	"github.com/xmhrnx/giode/internal/apphost"
 	"github.com/xmhrnx/giode/internal/optin"
+	"github.com/xmhrnx/giode/internal/platform/picker"
 )
 
 func init() {
@@ -30,8 +34,19 @@ func init() {
 // Save adds the picture or video at path to the photo gallery, under
 // album (a folder name; the app's name when empty; iOS ignores it). The
 // type comes from the extension (.jpg, .png, .heic, .mp4, .mov ...). It
-// copies the whole file: call it from a goroutine. It is
-// a.SaveToPhotos.
-func Save(ctx context.Context, a *giode.App, path, album string) error {
-	return a.SaveToPhotos(ctx, path, album)
+// copies the whole file: call it from a goroutine.
+//
+// On Android it goes to Pictures/<album> (Movies for videos). On
+// desktops it's copied into the user's Pictures folder, under album.
+func Save(ctx context.Context, a *app.App, path, album string) error {
+	if _, err := os.Stat(path); err != nil {
+		return err
+	}
+	if album == "" {
+		album = app.AppName
+		if album == "" {
+			album = a.Title()
+		}
+	}
+	return picker.SaveToPhotos(ctx, path, apphost.MIMEType(path), album)
 }

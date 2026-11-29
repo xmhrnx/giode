@@ -25,8 +25,12 @@ go test ./...
   `input.Router` and checking what they do; see any `*_test.go` under `ui/components/`.
 - **Platform code.** Files are split by build tags (`_android.go`, `_darwin.go`,
   `_windows.go`, ...). Say in the pull request which platforms you could test on.
-- **Re-exports.** The root package's short names are generated from package `ui`: add a
-  name there and run `go generate` in the repository root.
+- **Re-exports.** The root package's short names are generated from packages `ui` and
+  `app`: add a name there and run `go generate` in the repository root.
+- **Where code goes.** The App's own state and methods live in `app/`; UI in `ui/`;
+  operating-system services in `system/`, media in `media/` and network services in
+  `services/`, one package each, taking the `*app.App` as an argument. Platform code they
+  share goes under `internal/platform/`.
 
 ## Writing docs
 

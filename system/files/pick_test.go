@@ -1,4 +1,4 @@
-package app
+package files
 
 import (
 	"bytes"
@@ -97,5 +97,12 @@ func TestTypeByExtension_NoSystemTable(t *testing.T) {
 	}
 	if got := pickExtensions([]string{"text/markdown"}); !slices.Contains(got, ".md") {
 		t.Errorf("text/markdown gave %v", got)
+	}
+}
+
+func TestExtensions_AddLeadingDot(t *testing.T) {
+	got := extensions([]Filter{{Extensions: []string{"wav", ".mp3", ""}}, {Extensions: []string{"ogg"}}})
+	if want := []string{".wav", ".mp3", ".ogg"}; !slices.Equal(got, want) {
+		t.Errorf("extensions = %v, want %v", got, want)
 	}
 }

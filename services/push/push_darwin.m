@@ -16,7 +16,7 @@
 // giode/services/push adds the remote notification methods to Gio's application
 // delegate, and becomes the notification center's delegate to see
 // notifications arriving in the foreground and taps on them. Other
-// notifications (App.Notify's) go to the delegate it replaced.
+// notifications (notification.Notify's) go to the delegate it replaced.
 
 static void onMain(dispatch_block_t b) {
 	if ([NSThread isMainThread]) {

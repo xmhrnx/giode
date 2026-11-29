@@ -11,7 +11,7 @@ import (
 	"github.com/xmhrnx/giode/internal/platform"
 )
 
-// androidHaptic maps giode.HapticKind to
+// androidHaptic maps haptic.Kind to
 // android.view.HapticFeedbackConstants.
 var androidHaptic = [...]int{
 	3,  // HapticLight: KEYBOARD_TAP

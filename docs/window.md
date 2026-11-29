@@ -128,7 +128,7 @@ go build
 
 ```go
 go func() {
-	f, err := app.OpenFile(ctx, giode.FileFilter{Extensions: []string{"wav", "mp3"}})
+	f, err := files.Open(ctx, app, files.Filter{Extensions: []string{"wav", "mp3"}})
 	if errors.Is(err, giode.ErrCanceled) {
 		return
 	}
@@ -139,10 +139,10 @@ go func() {
 }()
 ```
 
-`OpenFile`, `OpenFiles` and `SaveFile(ctx, "speech.wav")` show the platform's own picker:
+`files.Open`, `files.OpenMany` and `files.Save(ctx, app, "speech.wav")` show the platform's own picker:
 the system picker on Android and iOS, the only way apps there can reach the user's files,
 and the native dialogs on desktops: IFileOpenDialog on Windows and NSOpenPanel on macOS
-(both attached to the app's window, choosing several files with `OpenFiles`), the XDG
+(both attached to the app's window, choosing several files with `files.OpenMany`), the XDG
 desktop portal on Linux. The rest is built on `gioui.org/x/explorer`, which giode feeds
 the window events it needs.
 
@@ -156,24 +156,24 @@ For other Gio extensions that need the window's events, set `Config.OnEvent`.
 ## Sharing
 
 ```go
-err := app.Share(ctx, giode.ShareFile{Path: p, MIME: "audio/wav"})
-err := app.Share(ctx, giode.ShareText{Text: link, Subject: "Listen to this"})
+err := share.Share(ctx, app, share.File{Path: p, MIME: "audio/wav"})
+err := share.Share(ctx, app, share.Text{Text: link, Subject: "Listen to this"})
 ```
 
-On Android, `Share` opens the system share sheet. A shared file is first copied into the
+On Android, `share.Share` opens the system share sheet. A shared file is first copied into the
 device's Downloads folder: apps built with gogio can't declare the `FileProvider` Android
 otherwise requires for handing files to other apps, and MediaStore is the provider left.
 This needs Android 10 or later. The helper is a small Java class shipped as a `.jar` in
 `internal/mobile`, which gogio packs into the APK automatically.
 
-On Windows 10 and later `Share` opens the system's share sheet for the app's window
+On Windows 10 and later `share.Share` opens the system's share sheet for the app's window
 (DataTransferManager), with the files or the text; on macOS the share picker (AirDrop, Mail,
-Messages, Notes...) under the window's top. Linux has no share sheet: `ShareText` copies the
-text to the clipboard and `ShareFile` shows the file in the file manager, as Windows and macOS
+Messages, Notes...) under the window's top. Linux has no share sheet: `share.Text` copies the
+text to the clipboard and `share.File` shows the file in the file manager, as Windows and macOS
 do when their sheet can't open. On iOS it opens
 the share sheet (`UIActivityViewController`, a popover on iPad) with the file itself; on
-the web `Share` returns `ErrNotSupported`. A large file takes a moment to copy, so
-call `Share` from a goroutine too.
+the web `share.Share` returns `ErrNotSupported`. A large file takes a moment to copy, so
+call `share.Share` from a goroutine too.
 
 ## Background and foreground
 
@@ -187,7 +187,7 @@ call `Share` from a goroutine too.
   Gio patches, which make Gio report minimized windows).
 - **iOS**: when the app enters the background and returns (`UIApplication`
   notifications). iOS suspends a backgrounded app within seconds, so save here too;
-  `KeepAlive` buys about 30 seconds (see [platform.md](platform.md#staying-awake)).
+  `power.KeepAlive` buys about 30 seconds (see [platform.md](platform.md#staying-awake)).
 
 On Android they run synchronously on the platform's main thread, on desktops on the UI
 goroutine. Keep them short, make any state they touch safe to use from another goroutine

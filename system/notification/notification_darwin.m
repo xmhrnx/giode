@@ -14,7 +14,7 @@
 
 // giode/system/notification becomes the notification center's delegate for its
 // own notifications and categories; others go to the delegate it
-// replaced (App.Notify's, giode/services/push's).
+// replaced (notification.Notify's, giode/services/push's).
 
 #define KEY @"giode.notification"
 
