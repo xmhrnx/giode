@@ -42,6 +42,11 @@ const (
 	GlyphCalendar
 	// GlyphClock is a time field's button: a clock face.
 	GlyphClock
+	// GlyphFullscreen is a window's full-screen button: arrows out to
+	// two corners, as on macOS's green button.
+	GlyphFullscreen
+	// GlyphExitFullscreen points the arrows back in.
+	GlyphExitFullscreen
 )
 
 // glyphLines holds each glyph as polylines on a 24x24 grid.
@@ -68,6 +73,14 @@ var glyphLines = map[Glyph][][]f32.Point{
 	GlyphClock: {
 		{{X: 20.00, Y: 12.00}, {X: 19.73, Y: 14.07}, {X: 18.93, Y: 16.00}, {X: 17.66, Y: 17.66}, {X: 16.00, Y: 18.93}, {X: 14.07, Y: 19.73}, {X: 12.00, Y: 20.00}, {X: 9.93, Y: 19.73}, {X: 8.00, Y: 18.93}, {X: 6.34, Y: 17.66}, {X: 5.07, Y: 16.00}, {X: 4.27, Y: 14.07}, {X: 4.00, Y: 12.00}, {X: 4.27, Y: 9.93}, {X: 5.07, Y: 8.00}, {X: 6.34, Y: 6.34}, {X: 8.00, Y: 5.07}, {X: 9.93, Y: 4.27}, {X: 12.00, Y: 4.00}, {X: 14.07, Y: 4.27}, {X: 16.00, Y: 5.07}, {X: 17.66, Y: 6.34}, {X: 18.93, Y: 8.00}, {X: 19.73, Y: 9.93}, {X: 20.00, Y: 12.00}},
 		{{X: 12, Y: 7.5}, {X: 12, Y: 12}, {X: 15, Y: 14}},
+	},
+	GlyphFullscreen: {
+		{{X: 10, Y: 5}, {X: 19, Y: 5}, {X: 19, Y: 14}, {X: 10, Y: 5}},
+		{{X: 5, Y: 10}, {X: 5, Y: 19}, {X: 14, Y: 19}, {X: 5, Y: 10}},
+	},
+	GlyphExitFullscreen: {
+		{{X: 12, Y: 3}, {X: 12, Y: 12}, {X: 21, Y: 12}, {X: 12, Y: 3}},
+		{{X: 3, Y: 12}, {X: 12, Y: 12}, {X: 12, Y: 21}, {X: 3, Y: 12}},
 	},
 	GlyphRestore: {
 		{{X: 4, Y: 8}, {X: 16, Y: 8}, {X: 16, Y: 20}, {X: 4, Y: 20}, {X: 4, Y: 8}},

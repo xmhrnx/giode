@@ -49,7 +49,7 @@ Create it once and lay it out every frame at the top of the window. Don't set
 | `Icon(el)` | Element before the title. |
 | `Leading(els...)` | Elements after the title: menus, tabs, search. |
 | `Trailing(els...)` | Elements before the window buttons. |
-| `Variant(v)` | `TitleBarWindows` (default: square buttons on the right, red close hover) or `TitleBarMac` (traffic lights on the left, centered title). |
+| `Variant(v)` | `TitleBarWindows` (default: square buttons on the right, red close hover), `TitleBarMac` (traffic lights on the left, centered title), `TitleBarGNOME` (round gray buttons on the right, centered bold title) or `TitleBarKDE` (bare glyphs on the right, round close hover). `giode.TitleBarSystemVariant()` returns the one for the system the app runs on. |
 | `Hide(buttons...)` | Removes `TitleBarMinimize`, `TitleBarMaximize` and/or `TitleBarClose`. |
 | `OnClose(fn func() bool)` | Runs on close; return `false` to keep the window open (unsaved changes). Otherwise the button closes as the system's does (`App.RequestClose`), hiding to the tray with `CloseToTray`. |
 | `Title(s)` | Replaces the title. |
@@ -70,10 +70,17 @@ The bar uses these `App` methods, which are also available on their own:
 app.WindowState()   // WindowNormal, WindowMinimized, WindowMaximized, WindowFullscreen
 app.Maximized()
 app.ToggleMaximize()
+app.Fullscreen()
+app.SetFullscreen(on)
 app.Focused()
 
 giode.Config{OnWindowStateChange: func(s giode.WindowState) { ... }}
 ```
+
+With `TitleBarMac`, the green button enters and leaves full screen, as on macOS, and
+Option-click zooms (maximizes) instead, when the bar's window can go full screen
+(`TitleBarFullscreener`: `Fullscreen() bool` and `SetFullscreen(on bool)`, which `*App` and
+`*PortalWindow` have). The other looks maximize.
 
 To build your own bar, mark its area with `kit.DragArea(gtx, size)` *before* laying out its
 contents; buttons inside carve themselves out with `kit.BlockDrag`.

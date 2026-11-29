@@ -197,10 +197,13 @@ var (
 	RegisterPortal       = base.RegisterPortal
 	RegisterPortalAt     = base.RegisterPortalAt
 	RegisterPortalAround = base.RegisterPortalAround
-	RegisterPortalEnd    = base.RegisterPortalEnd
-	RegisterOverlay      = base.RegisterOverlay
-	WindowSize           = base.WindowSize
-	DrainPortals         = base.DrainPortals
+	// RegisterPortalAroundEnd lines the content's end edge up with the
+	// trigger's.
+	RegisterPortalAroundEnd = base.RegisterPortalAroundEnd
+	RegisterPortalEnd       = base.RegisterPortalEnd
+	RegisterOverlay         = base.RegisterOverlay
+	WindowSize              = base.WindowSize
+	DrainPortals            = base.DrainPortals
 )
 
 // Back and keyboard input.

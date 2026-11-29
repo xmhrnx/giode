@@ -90,6 +90,7 @@ type PortalWindow struct {
 	title     atomic.Pointer[string]
 	focused   atomic.Bool
 	maximized atomic.Bool
+	full      atomic.Bool
 	closed    atomic.Bool
 	closeOnce sync.Once
 	// inline is set where it covers the main window instead.
@@ -265,6 +266,31 @@ func (w *PortalWindow) ToggleMaximize() {
 // Maximized reports whether it's maximized.
 func (w *PortalWindow) Maximized() bool { return w.maximized.Load() }
 
+// SetFullscreen switches it in or out of full screen. A portal covering
+// the main window instead switches the main window.
+func (w *PortalWindow) SetFullscreen(on bool) {
+	if w.inline {
+		w.a.SetFullscreen(on)
+		return
+	}
+	if w.win == nil {
+		return
+	}
+	mode := app.Windowed
+	if on {
+		mode = app.Fullscreen
+	}
+	w.run(func() { w.win.Option(mode.Option()) })
+}
+
+// Fullscreen reports whether it's full screen.
+func (w *PortalWindow) Fullscreen() bool {
+	if w.inline {
+		return w.a.Fullscreen()
+	}
+	return w.full.Load()
+}
+
 // Focused reports whether it has the keyboard focus: the window in
 // front, or for one covering the main window, the main window's.
 func (w *PortalWindow) Focused() bool {
@@ -326,6 +352,7 @@ func (w *PortalWindow) loop() {
 		case app.ConfigEvent:
 			w.focused.Store(e.Config.Focused)
 			w.maximized.Store(e.Config.Mode == app.Maximized)
+			w.full.Store(e.Config.Mode == app.Fullscreen)
 			w.win.Invalidate()
 		case app.FrameEvent:
 			a.frameMu.Lock()

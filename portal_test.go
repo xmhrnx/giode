@@ -12,6 +12,7 @@ import (
 	"gioui.org/layout"
 	"gioui.org/op"
 	"gioui.org/op/clip"
+	"github.com/xmhrnx/giode/components/titlebar"
 
 	"github.com/xmhrnx/giode/elements"
 	"github.com/xmhrnx/giode/ui"
@@ -86,3 +87,6 @@ func TestInlinePortal(t *testing.T) {
 		t.Error("OnClose didn't run")
 	}
 }
+
+var _ titlebar.Fullscreener = (*PortalWindow)(nil)
+var _ titlebar.Fullscreener = (*App)(nil)

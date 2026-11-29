@@ -100,6 +100,12 @@ func (t *TitleBar) buttonLabel(b Button) string {
 	case ButtonMinimize:
 		return i18n.T("giode.minimize")
 	case ButtonMaximize:
+		if f, ok := t.fullscreener(); ok {
+			if f.Fullscreen() {
+				return i18n.T("giode.exit_fullscreen")
+			}
+			return i18n.T("giode.fullscreen")
+		}
 		if t.win.Maximized() {
 			return i18n.T("giode.restore")
 		}
@@ -142,6 +148,12 @@ func (t *TitleBar) macButtons(focused bool) elements.Element {
 				if anyHover {
 					kit.MarkLive()
 					g := macGlyphs[b]
+					if f, ok := t.fullscreener(); ok && b == ButtonMaximize {
+						g = kit.GlyphFullscreen
+						if f.Fullscreen() {
+							g = kit.GlyphExitFullscreen
+						}
+					}
 					gs := gtx.Dp(8)
 					goff := op.Offset(image.Pt((d-gs)/2, (d-gs)/2)).Push(gtx.Ops)
 					ggtx := gtx

@@ -151,7 +151,9 @@ func (t *TitleBar) layoutMorePanel(gtx layout.Context, button image.Point, hidde
 		})
 	})
 	anchor := image.Rectangle{Min: t.moreAt, Max: t.moreAt.Add(button)}
-	elements.RegisterPortalAround(gtx, anchor, 4, elements.PlaceAuto, func() elements.Element {
+	// Lined up with the button's end, so it opens towards the middle of
+	// the bar, and kept inside the window.
+	elements.RegisterPortalAroundEnd(gtx, anchor, 4, elements.PlaceAuto, func() elements.Element {
 		items := make([]elements.Element, len(hidden))
 		for i, el := range hidden {
 			items[i] = noDrag(el)

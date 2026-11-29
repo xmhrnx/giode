@@ -21,6 +21,15 @@ type Window interface {
 	Focused() bool
 }
 
+// Fullscreener is a Window that can go full screen; *giode.App and
+// *giode.PortalWindow are. With one, VariantMac's green button enters and
+// leaves full screen, as on macOS, and Option-click zooms (maximizes)
+// instead.
+type Fullscreener interface {
+	Fullscreen() bool
+	SetFullscreen(on bool)
+}
+
 // Variant selects the look and button placement.
 type Variant string
 

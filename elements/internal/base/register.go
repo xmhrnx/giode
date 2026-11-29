@@ -72,6 +72,16 @@ func RegisterPortalAround(gtx layout.Context, trigger image.Rectangle, gap int, 
 	e.alignEnd = gtx.Locale.Direction == system.RTL
 }
 
+// RegisterPortalAroundEnd is RegisterPortalAround with the content's
+// end edge (its right edge, the left in a right-to-left layout) lined up
+// with the trigger's: for a button at the end of a bar, whose panel
+// opens back towards the middle.
+func RegisterPortalAroundEnd(gtx layout.Context, trigger image.Rectangle, gap int, place Placement, build func() Element) {
+	RegisterPortalAround(gtx, trigger, gap, place, build)
+	e := &portalQueue[len(portalQueue)-1]
+	e.alignEnd = gtx.Locale.Direction != system.RTL
+}
+
 // RegisterPortalEnd queues build like RegisterPortal with anchor as the
 // content's top-right corner rather than its top-left: a menu opened
 // at a point in a right-to-left layout extends to the left of it.

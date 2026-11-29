@@ -32,8 +32,12 @@ func (t *TitleBar) layoutSelf(gtx layout.Context) layout.Dimensions {
 	// Handles its input without an input pass; see kit.OpaqueInput.
 	kit.OpaqueInput()
 	for i := range t.buttons {
-		if t.buttons[i].Clicked(gtx) {
-			t.Press(Button(i))
+		for {
+			c, ok := t.buttons[i].Update(gtx)
+			if !ok {
+				break
+			}
+			t.press(Button(i), c.Modifiers)
 			kit.RequestFrame(gtx)
 		}
 	}

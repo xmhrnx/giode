@@ -898,16 +898,27 @@ var (
 //	bar := giode.TitleBar(app, "My app")
 var TitleBar = ui.TitleBar
 
+// TitleBarSystemVariant is the title bar look of the system the app runs
+// on: TitleBarMac on macOS, TitleBarGNOME or TitleBarKDE on Linux (from
+// the desktop it runs in), TitleBarWindows elsewhere.
+var TitleBarSystemVariant = ui.TitleBarSystemVariant
+
 type (
 	TitleBarVariant   = ui.TitleBarVariant
 	TitleBarButton    = ui.TitleBarButton
 	TitleBarWindow    = ui.TitleBarWindow
 	TitleBarPlacement = ui.TitleBarPlacement
+	// TitleBarFullscreener is a TitleBarWindow that can go full screen,
+	// as *App and *PortalWindow can: TitleBarMac's green button then
+	// enters full screen, and Option-click zooms.
+	TitleBarFullscreener = ui.TitleBarFullscreener
 )
 
 const (
 	TitleBarWindows  = ui.TitleBarWindows
 	TitleBarMac      = ui.TitleBarMac
+	TitleBarGNOME    = ui.TitleBarGNOME
+	TitleBarKDE      = ui.TitleBarKDE
 	TitleBarMinimize = ui.TitleBarMinimize
 	TitleBarMaximize = ui.TitleBarMaximize
 	TitleBarClose    = ui.TitleBarClose

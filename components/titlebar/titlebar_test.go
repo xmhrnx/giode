@@ -1,17 +1,20 @@
 package titlebar
 
 import (
+	"fmt"
 	"image"
 	"strings"
 	"testing"
 
 	"gioui.org/f32"
 	"gioui.org/io/input"
+	"gioui.org/io/key"
 	"gioui.org/io/system"
 	"gioui.org/layout"
 	"gioui.org/op"
 	"gioui.org/unit"
 
+	"github.com/xmhrnx/giode/components/button"
 	"github.com/xmhrnx/giode/elements"
 	"github.com/xmhrnx/giode/fonts"
 	"github.com/xmhrnx/giode/styles"
@@ -339,5 +342,80 @@ func TestOverflowCollapses(t *testing.T) {
 		if nd.Label == "More" {
 			t.Error("a More button in a bar wide enough for everything")
 		}
+	}
+}
+
+// The overflow panel stays inside the window, opening from the More
+// button's end towards the middle.
+func TestOverflowPanelInsideWindow(t *testing.T) {
+	fonts.UseGofont()
+	elements.SetWindowSize(image.Pt(1000, 600))
+	defer elements.SetWindowSize(image.Point{})
+	var trailing []elements.Element
+	for i := range 12 {
+		trailing = append(trailing, button.New(fmt.Sprint("A long action name ", i)))
+	}
+	bar := New(&fakeWindow{focused: true}, "Doc").Trailing(trailing...)
+	bar.moreOpen = true
+	var more image.Rectangle
+	var panel []image.Rectangle
+	for range 3 {
+		gtx := gtxFor(1000, 600, 1)
+		elements.BeginFrame()
+		elements.BeginSemantics()
+		bar.Layout(gtx)
+		elements.DrainPortals(gtx)
+		panel = panel[:0]
+		for _, n := range elements.EndSemantics() {
+			switch {
+			case n.Label == "More":
+				more = n.Bounds
+			case strings.HasPrefix(n.Label, "A long action") && n.Bounds.Min.Y > 36:
+				panel = append(panel, n.Bounds)
+			}
+		}
+		elements.EndFrame()
+	}
+	if more.Empty() || len(panel) == 0 {
+		t.Fatalf("More %v, %d items in the panel", more, len(panel))
+	}
+	for _, r := range panel {
+		if r.Max.X > 1000-8 || r.Min.X < 0 {
+			t.Errorf("panel item at %v, outside the 1000px window", r)
+		}
+		if r.Max.X > more.Max.X {
+			t.Errorf("panel item at %v ends past the More button's end %d", r, more.Max.X)
+		}
+	}
+}
+
+type fullWindow struct {
+	fakeWindow
+	full bool
+}
+
+func (w *fullWindow) Fullscreen() bool      { return w.full }
+func (w *fullWindow) SetFullscreen(on bool) { w.full = on }
+
+func TestMacGreenButtonFullscreen(t *testing.T) {
+	w := &fullWindow{}
+	bar := New(w, "App").Variant(VariantMac)
+	bar.Press(ButtonMaximize)
+	if !w.full || w.maximized {
+		t.Fatalf("green button: full=%v maximized=%v, want full screen", w.full, w.maximized)
+	}
+	bar.Press(ButtonMaximize)
+	if w.full {
+		t.Fatal("second press didn't leave full screen")
+	}
+	bar.press(ButtonMaximize, key.ModAlt)
+	if w.full || !w.maximized {
+		t.Fatalf("Option-click: full=%v maximized=%v, want zoomed", w.full, w.maximized)
+	}
+	// Other variants maximize.
+	w2 := &fullWindow{}
+	New(w2, "App").Variant(VariantWindows).Press(ButtonMaximize)
+	if w2.full || !w2.maximized {
+		t.Fatalf("Windows variant: full=%v maximized=%v, want maximized", w2.full, w2.maximized)
 	}
 }

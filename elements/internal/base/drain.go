@@ -42,7 +42,11 @@ func DrainPortals(gtx layout.Context) {
 		entries := portalQueue
 		portalQueue = nil
 		for _, e := range entries {
-			if e.hasAround && e.anchor != e.registered {
+			if e.hasAround {
+				// Measured again now: what it shows may have changed
+				// since it was registered (a panel of a bar's overflow,
+				// rebuilt as the bar was laid out), and its place
+				// depends on its size.
 				mgtx := gtx
 				mgtx.Constraints = layout.Constraints{Max: e.win}
 				e.size = Measure(mgtx, e.build()).Size

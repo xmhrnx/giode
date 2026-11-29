@@ -8,6 +8,7 @@ import (
 	"image"
 
 	"gioui.org/gesture"
+	"gioui.org/io/key"
 	"gioui.org/unit"
 	"gioui.org/widget"
 	"github.com/xmhrnx/giode/elements"
@@ -159,11 +160,19 @@ func (t *TitleBar) OnClose(fn func() bool) *TitleBar {
 }
 
 // Press performs a window button's action, as a click would.
-func (t *TitleBar) Press(b Button) {
+func (t *TitleBar) Press(b Button) { t.press(b, 0) }
+
+// press performs a button's action for a click with mods held: on
+// VariantMac the green button goes full screen, or with Option zooms.
+func (t *TitleBar) press(b Button, mods key.Modifiers) {
 	switch b {
 	case ButtonMinimize:
 		t.win.Minimize()
 	case ButtonMaximize:
+		if f, ok := t.fullscreener(); ok && !mods.Contain(key.ModAlt) {
+			f.SetFullscreen(!f.Fullscreen())
+			return
+		}
 		t.win.ToggleMaximize()
 	case ButtonClose:
 		if t.onClose != nil && !t.onClose() {
@@ -177,6 +186,16 @@ func (t *TitleBar) Press(b Button) {
 			t.win.Close()
 		}
 	}
+}
+
+// fullscreener returns the window's full-screen control when the green
+// button enters full screen: VariantMac with a Window that can.
+func (t *TitleBar) fullscreener() (Fullscreener, bool) {
+	if t.variant != VariantMac {
+		return nil, false
+	}
+	f, ok := t.win.(Fullscreener)
+	return f, ok
 }
 
 func (t *TitleBar) barHeight() unit.Dp {
