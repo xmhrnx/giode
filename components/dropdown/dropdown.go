@@ -3,7 +3,6 @@ package dropdown
 
 import (
 	"image"
-	"image/color"
 
 	"gioui.org/widget"
 
@@ -13,11 +12,13 @@ import (
 	"github.com/xmhrnx/giode/styles/properties"
 )
 
+// The defaults follow the theme (SetMode, SetPalette), as an Input
+// field does.
 var (
-	defaultBackground = color.NRGBA{R: 0x1e, G: 0x29, B: 0x3b, A: 0xff}
-	defaultText       = color.NRGBA{R: 0xe2, G: 0xe8, B: 0xf0, A: 0xff}
-	defaultBorder     = color.NRGBA{R: 0x47, G: 0x55, B: 0x69, A: 0xff}
-	defaultHover      = color.NRGBA{R: 0x33, G: 0x41, B: 0x55, A: 0xff}
+	defaultBackground properties.Color = "theme.background"
+	defaultText       properties.Color = "theme.text"
+	defaultBorder     properties.Color = "theme.border"
+	defaultHover      properties.Color = "theme.text/0.08"
 )
 
 // Select is a stateful dropdown. Create it once with New and lay it
@@ -35,6 +36,8 @@ type Select struct {
 	st        styles.Styles
 	// hover overrides the option hover background when set.
 	hover properties.Color
+	// listSt styles the open list over the field's styles (ListStyles).
+	listSt styles.Styles
 
 	sheetMode SheetMode
 	sheet     sheetState
@@ -56,6 +59,14 @@ func New(st styles.Styles, options ...string) *Select {
 	for range options {
 		s.itemClick = append(s.itemClick, new(widget.Clickable))
 	}
+	return s
+}
+
+// ListStyles styles the open list of options apart from the field:
+// its Background, Color, BorderColor, BorderWidth, BorderRadius and
+// BoxShadow, over the field's. It returns s for chaining.
+func (s *Select) ListStyles(st styles.Styles) *Select {
+	s.listSt = st
 	return s
 }
 

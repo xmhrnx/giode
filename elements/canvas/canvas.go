@@ -34,7 +34,14 @@ func Canvas(st styles.Styles, draw func(p *Painter)) base.Element {
 			size.Y = gtx.Constraints.Min.Y
 		}
 		defer clip.Rect{Max: size}.Push(gtx.Ops).Pop()
-		draw(&Painter{gtx: gtx, size: size, scale: gtx.Metric.PxPerDp})
+		scale := gtx.Metric.PxPerDp
+		if scale == 0 {
+			scale = 1
+		}
+		p := &Painter{gtx: gtx, size: size, scale: scale}
+		p.out = &p.root
+		draw(p)
+		p.flush()
 		return layout.Dimensions{Size: size}
 	}))
 }

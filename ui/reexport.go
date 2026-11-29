@@ -1341,6 +1341,42 @@ const (
 	TextAnchorBottomRight = elements.TextAnchorBottomRight
 )
 
+// Canvas stroke styles and layers: Path.StrokeWith takes a StrokeStyle
+// (caps, joins, miter limit, dashes), Painter.Layer a LayerStyle
+// (opacity, blur, blend mode).
+type (
+	StrokeStyle = elements.StrokeStyle
+	LineCap     = elements.LineCap
+	LineJoin    = elements.LineJoin
+	BlendMode   = elements.BlendMode
+	LayerStyle  = elements.LayerStyle
+)
+
+const (
+	CapButt         = elements.CapButt
+	CapRound        = elements.CapRound
+	CapSquare       = elements.CapSquare
+	JoinMiter       = elements.JoinMiter
+	JoinRound       = elements.JoinRound
+	JoinBevel       = elements.JoinBevel
+	BlendNormal     = elements.BlendNormal
+	BlendMultiply   = elements.BlendMultiply
+	BlendScreen     = elements.BlendScreen
+	BlendOverlay    = elements.BlendOverlay
+	BlendDarken     = elements.BlendDarken
+	BlendLighten    = elements.BlendLighten
+	BlendColorDodge = elements.BlendColorDodge
+	BlendColorBurn  = elements.BlendColorBurn
+	BlendHardLight  = elements.BlendHardLight
+	BlendSoftLight  = elements.BlendSoftLight
+	BlendDifference = elements.BlendDifference
+	BlendExclusion  = elements.BlendExclusion
+	BlendHue        = elements.BlendHue
+	BlendSaturation = elements.BlendSaturation
+	BlendColor      = elements.BlendColor
+	BlendLuminosity = elements.BlendLuminosity
+)
+
 // --- Selection inputs and command surfaces ---------------------------------
 
 var (

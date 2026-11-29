@@ -70,10 +70,11 @@ func (l *Laid) EachLine(fn func(glyphs []text.Glyph, dy int)) {
 }
 
 type layoutKey struct {
-	str string
-	p   text.Parameters
-	max image.Point
-	min image.Point
+	str     string
+	p       text.Parameters
+	max     image.Point
+	min     image.Point
+	spacing fixed.Int26_6
 }
 
 var layouts struct {
@@ -88,14 +89,22 @@ const splitMin = 256
 // Layout lays out str as widget.Label would with the same parameters
 // and constraints, from cache when it's been laid out before.
 func Layout(sh *text.Shaper, p text.Parameters, cs layout.Constraints, str string) *Laid {
+	return LayoutSpaced(sh, p, cs, str, 0)
+}
+
+// LayoutSpaced is Layout with spacing added after each character (a
+// grapheme cluster) of every line, in pixels; negative tightens. Lines
+// are broken before the spacing is added, so spaced out text may run
+// past MaxWidth by the spacing of a line's characters.
+func LayoutSpaced(sh *text.Shaper, p text.Parameters, cs layout.Constraints, str string, spacing fixed.Int26_6) *Laid {
 	p.MaxWidth, p.MinWidth = cs.Max.X, cs.Min.X
-	if splittable(p, str) {
+	if spacing == 0 && splittable(p, str) {
 		// Built from the cached paragraphs every time: cheap, and
 		// text that changes (a stream) doesn't leave a big entry per
 		// version behind.
 		return layoutParagraphs(sh, p, cs, str)
 	}
-	key := layoutKey{str: str, p: p, max: cs.Max, min: cs.Min}
+	key := layoutKey{str: str, p: p, max: cs.Max, min: cs.Min, spacing: spacing}
 	now := frame.Load()
 	layouts.Lock()
 	if l, ok := layouts.m[key]; ok {
@@ -105,7 +114,7 @@ func Layout(sh *text.Shaper, p text.Parameters, cs layout.Constraints, str strin
 	}
 	layouts.Unlock()
 
-	l := layoutWhole(sh, p, cs, str)
+	l := layoutWhole(sh, p, cs, str, spacing)
 	l.used = now
 	layouts.Lock()
 	if layouts.m == nil {
@@ -310,13 +319,25 @@ func lineAdvance(p text.Parameters) int {
 
 // layoutWhole lays out str in one piece, following widget.Label's
 // iteration.
-func layoutWhole(sh *text.Shaper, p text.Parameters, cs layout.Constraints, str string) *Laid {
+func layoutWhole(sh *text.Shaper, p text.Parameters, cs layout.Constraints, str string, spacing fixed.Int26_6) *Laid {
 	sh.LayoutString(p, str)
 	fonts.Shaped(len(str))
 	it := iterator{viewport: image.Rectangle{Max: cs.Max}, maxLines: p.MaxLines}
 	l := &Laid{}
 	lineStart := 0
+	// shift moves the glyphs of a line along by the spacing of the
+	// characters before them.
+	var shift fixed.Int26_6
 	for g, ok := sh.NextGlyph(); ok; g, ok = sh.NextGlyph() {
+		if spacing != 0 {
+			g.X += shift
+			if g.Flags&text.FlagClusterBreak != 0 {
+				shift += spacing
+			}
+			if g.Flags&text.FlagLineBreak != 0 {
+				shift = 0
+			}
+		}
 		visibleOrBefore := it.processGlyph(g, true)
 		if it.visible {
 			l.Glyphs = append(l.Glyphs, g)

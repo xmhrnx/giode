@@ -201,9 +201,15 @@ size := giode.Input.Select(giode.Styles{}, "Small", "Medium", "Large").
 | `SetOptions(options ...string)` | Replaces the options; the selection stays on the same text when it's still there, and otherwise moves to the first option (no OnChange). |
 | `OnChange(fn func(int))` | Change handler. |
 | `Opened() bool` | Whether the panel is open. |
+| `ListStyles(st Styles)` | Styles the open list apart from the field. |
+| `HoverColor(c Color)` | The background of the option under the pointer. |
 
 Styles: `Background` (field and panel fill), `Color` (text), `BorderColor` (field
-border), `BorderRadius` (corners), `Width` (fixed field width). The panel opens below
+border), `BorderRadius` (corners), `Width` (fixed field width). By default they follow the
+theme, as an Input field does: `theme.background`, `theme.text` and `theme.border`, in
+light and dark mode. `ListStyles(st)` styles the open list apart from the field - its
+`Background`, `Color`, `BorderColor`, `BorderWidth`, `BorderRadius` and `BoxShadow`, over
+the field's - and `HoverColor(c)` the option under the pointer. The panel opens below
 the field via a portal (see [extending.md](../extending.md#rendering-above-everything-portals)),
 so it paints above everything else regardless of tree position, and lands below the field
 wherever it sits (in a row, a scroll, a dialog), or above it when there's more room there.

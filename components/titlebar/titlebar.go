@@ -5,6 +5,8 @@
 package titlebar
 
 import (
+	"image"
+
 	"gioui.org/gesture"
 	"gioui.org/unit"
 	"gioui.org/widget"
@@ -46,6 +48,13 @@ type TitleBar struct {
 	onClose func() bool
 
 	dbl gesture.Click
+
+	// The overflow button, shown when the leading and trailing elements
+	// don't all fit: it opens the ones left out in a panel.
+	more     widget.Clickable
+	moreOpen bool
+	moreAt   image.Point
+	outside  int
 }
 
 // New returns a title bar for win. The styles argument is optional:
@@ -93,7 +102,7 @@ func (t *TitleBar) placementFor() TitlePlacement {
 	if t.placement != TitleAuto {
 		return t.placement
 	}
-	if t.variant == VariantMac {
+	if t.variant.centered() {
 		return TitleAuto
 	}
 	return TitleStart
@@ -174,8 +183,13 @@ func (t *TitleBar) barHeight() unit.Dp {
 	if t.st.Height > 0 {
 		return unit.Dp(t.st.Height)
 	}
-	if t.variant == VariantMac {
+	switch t.variant {
+	case VariantMac:
 		return 28
+	case VariantGNOME:
+		return 46
+	case VariantKDE:
+		return 30
 	}
 	return 36
 }

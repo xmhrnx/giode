@@ -85,7 +85,7 @@ func TestLayout_MatchesLabel(t *testing.T) {
 		for _, p := range []text.Parameters{params(16), {PxPerEm: fixed.I(14), MaxLines: 2, Truncator: "…"}, {PxPerEm: fixed.I(15), LineHeight: fixed.I(24), LineHeightScale: 1}, {PxPerEm: fixed.I(16), Alignment: text.Middle}} {
 			cs := layout.Constraints{Max: image.Pt(300, 1000)}
 			want, gs := labelGlyphs(sh, p, cs, str)
-			l := layoutWhole(sh, withWidth(p, cs), cs, str)
+			l := layoutWhole(sh, withWidth(p, cs), cs, str, 0)
 			if l.Dims != want {
 				t.Errorf("%q %+v: dims %+v, want %+v", str, p, l.Dims, want)
 			}
@@ -127,7 +127,7 @@ func TestLayoutParagraphs_MatchesWhole(t *testing.T) {
 		str := b.String()
 		for _, p := range []text.Parameters{params(16), {PxPerEm: fixed.I(15), LineHeight: fixed.I(22), LineHeightScale: 1}, {PxPerEm: fixed.I(13), LineHeightScale: 1.5}} {
 			cs := layout.Constraints{Max: image.Pt(280+r.Intn(300), 1<<20)}
-			whole := layoutWhole(sh, withWidth(p, cs), cs, str)
+			whole := layoutWhole(sh, withWidth(p, cs), cs, str, 0)
 			if !splittable(p, str) {
 				t.Fatalf("sample not splittable")
 			}
@@ -176,7 +176,7 @@ func TestLayout_Cached(t *testing.T) {
 	// newline, don't split further.
 	long := strings.Repeat(strings.Repeat("word ", 80)+"\n", 3)
 	l := Layout(sh, params(16), layout.Constraints{Max: image.Pt(400, 1<<20)}, long)
-	if want := layoutWhole(sh, withWidth(params(16), layout.Constraints{Max: image.Pt(400, 1<<20)}), layout.Constraints{Max: image.Pt(400, 1<<20)}, long); l.Dims != want.Dims {
+	if want := layoutWhole(sh, withWidth(params(16), layout.Constraints{Max: image.Pt(400, 1<<20)}), layout.Constraints{Max: image.Pt(400, 1<<20)}, long, 0); l.Dims != want.Dims {
 		t.Errorf("long paragraphs: dims %+v, want %+v", l.Dims, want.Dims)
 	}
 }
@@ -249,7 +249,7 @@ func TestDrawRun_MatchesVector(t *testing.T) {
 	sh := fonts.Shaper()
 	cs := layout.Constraints{Max: image.Pt(560, 400)}
 	str := "Quick brown fox, jumps! ffi Wg 0123 @#& ßé\nSecond line of text, italic-ish"
-	l := layoutWhole(sh, withWidth(params(19), cs), cs, str)
+	l := layoutWhole(sh, withWidth(params(19), cs), cs, str, 0)
 	draw := func(vec bool) *image.RGBA {
 		return render(t, 600, 120, func(ops *op.Ops) {
 			SetVectorText(vec)

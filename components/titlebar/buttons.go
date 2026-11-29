@@ -14,6 +14,7 @@ import (
 	"gioui.org/op"
 	"gioui.org/op/clip"
 	"gioui.org/op/paint"
+	"gioui.org/unit"
 	"github.com/xmhrnx/giode/components/kit"
 	"github.com/xmhrnx/giode/elements"
 	"github.com/xmhrnx/giode/i18n"
@@ -169,3 +170,80 @@ func (t *TitleBar) macButtons(focused bool) elements.Element {
 }
 
 func (a buttonActor) Click() { a.t.Press(a.b) }
+
+// --- GNOME- and KDE-style buttons -----------------------------------------------
+
+// circleButtons are GNOME's and KDE's window buttons, at the end of the
+// row: GNOME's on a light disc, KDE's bare until the pointer is over
+// them, its close button then red.
+func (t *TitleBar) circleButtons(glyphColor properties.Color) elements.Element {
+	gnome := t.variant == VariantGNOME
+	return elements.Raw(func(gtx layout.Context) layout.Dimensions {
+		d, gap, gs := gtx.Dp(24), gtx.Dp(12), unit.Dp(10)
+		if !gnome {
+			d, gap, gs = gtx.Dp(20), gtx.Dp(6), 9
+		}
+		buttons := t.visible()
+		if kit.RTL(gtx) {
+			slices.Reverse(buttons)
+		}
+		x := 0
+		for _, b := range buttons {
+			off := op.Offset(image.Pt(x, 0)).Push(gtx.Ops)
+			pop := elements.PushOffset(image.Pt(x, 0))
+			click := &t.buttons[b]
+			bgtx := gtx
+			bgtx.Constraints = layout.Exact(image.Pt(d, d))
+			click.Layout(bgtx, func(gtx layout.Context) layout.Dimensions {
+				fg := properties.CalcColor(glyphColor)
+				var bg color.NRGBA
+				switch {
+				case !gnome && b == ButtonClose && (click.Hovered() || click.Pressed()):
+					bg, fg = properties.CalcColor(closeHover), color.NRGBA{255, 255, 255, 255}
+				case click.Pressed():
+					bg = properties.CalcColor(kit.Alpha(glyphColor, 0.25))
+				case click.Hovered():
+					bg = properties.CalcColor(kit.Alpha(glyphColor, 0.16))
+				case gnome:
+					bg = properties.CalcColor(kit.Alpha(glyphColor, 0.1))
+				}
+				if bg.A > 0 {
+					paint.FillShape(gtx.Ops, bg, clip.Ellipse{Max: image.Pt(d, d)}.Op(gtx.Ops))
+				}
+				if click.Hovered() || click.Pressed() {
+					kit.MarkLive()
+					pointer.CursorPointer.Add(gtx.Ops)
+				}
+				g := t.glyphFor(b)
+				if !gnome {
+					// Breeze: a chevron down to minimize, up to
+					// maximize.
+					switch {
+					case b == ButtonMinimize:
+						g = kit.GlyphChevronDown
+					case b == ButtonMaximize && !t.win.Maximized():
+						g = kit.GlyphChevronUp
+					}
+				}
+				px := gtx.Dp(gs)
+				goff := op.Offset(image.Pt((d-px)/2, (d-px)/2)).Push(gtx.Ops)
+				ggtx := gtx
+				ggtx.Constraints = layout.Exact(image.Pt(px, px))
+				kit.DrawGlyph(ggtx, g, gs, fg)
+				goff.Pop()
+				return layout.Dimensions{Size: image.Pt(d, d)}
+			})
+			kit.BlockDrag(gtx, image.Pt(d, d))
+			elements.RecordSemantic(gtx, elements.SemanticNode{
+				Kind: elements.SemanticButton, Label: t.buttonLabel(b), Target: buttonActor{t, b},
+			}, image.Pt(d, d))
+			pop()
+			off.Pop()
+			x += d + gap
+		}
+		if x > 0 {
+			x -= gap
+		}
+		return layout.Dimensions{Size: image.Pt(x, d)}
+	})
+}

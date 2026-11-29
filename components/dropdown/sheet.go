@@ -134,7 +134,7 @@ func (s *Select) sheetRow(i int, st styles.Styles) elements.Element {
 			case click.Pressed() || click.Hovered():
 				rowSt.Background = s.hover
 				if rowSt.Background == "" {
-					rowSt.Background = properties.CalcColorReverse(defaultHover)
+					rowSt.Background = defaultHover
 				}
 			case i == s.selected:
 				rowSt.Background = kit.Alpha(st.Color, 0.12)

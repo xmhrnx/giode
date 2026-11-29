@@ -51,7 +51,7 @@ func (m *Menu) panel(gtx layout.Context) layout.Dimensions {
 func (m *Menu) panelStyles() styles.Styles {
 	st := styles.Merge(styles.Styles{
 		FlexDirection: properties.FlexDirectionColumn,
-		Background:    properties.CalcColorReverse(defaultBackground),
+		Background:    defaultBackground,
 		BorderRadius:  8,
 		// A border and a shadow keep the menu apart from panels of
 		// the same color under it.
@@ -59,7 +59,7 @@ func (m *Menu) panelStyles() styles.Styles {
 		BorderColor: defaultBorder,
 		BoxShadow:   defaultShadow,
 		Padding:     properties.UniformInset(defaultPanelPadding),
-		Color:       properties.CalcColorReverse(defaultText),
+		Color:       defaultText,
 	}, m.styles)
 	st.FlexDirection = properties.FlexDirectionColumn
 	return st

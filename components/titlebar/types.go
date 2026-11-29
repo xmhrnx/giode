@@ -5,6 +5,10 @@
 package titlebar
 
 import (
+	"os"
+	"runtime"
+	"strings"
+
 	"github.com/xmhrnx/giode/components/kit"
 )
 
@@ -27,7 +31,41 @@ const (
 	// VariantMac places round close, minimize and maximize "traffic
 	// light" buttons on the left and centers the title.
 	VariantMac Variant = "mac"
+	// VariantGNOME is a GNOME (libadwaita) header bar: taller, a bold
+	// centered title, and round buttons on a light disc at the right.
+	// GNOME shows only the close button by default; Hide(ButtonMinimize,
+	// ButtonMaximize) matches that.
+	VariantGNOME Variant = "gnome"
+	// VariantKDE is a KDE Plasma (Breeze) title bar: a centered title
+	// and minimize, maximize and close buttons at the right, as chevrons
+	// and a cross, the close one turning red under the pointer.
+	VariantKDE Variant = "kde"
 )
+
+// SystemVariant returns the variant of the platform the app runs on:
+// VariantMac on macOS, VariantKDE in a KDE Plasma session on Linux and
+// the BSDs, VariantGNOME in other Linux desktops, VariantWindows
+// elsewhere.
+func SystemVariant() Variant {
+	switch runtime.GOOS {
+	case "darwin", "ios":
+		return VariantMac
+	case "linux", "freebsd", "openbsd", "netbsd", "dragonfly":
+		desktop := strings.ToUpper(os.Getenv("XDG_CURRENT_DESKTOP") + ":" + os.Getenv("DESKTOP_SESSION"))
+		if strings.Contains(desktop, "KDE") || strings.Contains(desktop, "PLASMA") {
+			return VariantKDE
+		}
+		return VariantGNOME
+	}
+	return VariantWindows
+}
+
+// circular reports whether the variant has round buttons at the end of
+// the row, as GNOME and KDE do.
+func (v Variant) circular() bool { return v == VariantGNOME || v == VariantKDE }
+
+// centered reports whether the variant centers the title over the bar.
+func (v Variant) centered() bool { return v == VariantMac || v.circular() }
 
 // TitlePlacement selects where the title goes.
 type TitlePlacement uint8

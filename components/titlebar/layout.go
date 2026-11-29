@@ -89,42 +89,61 @@ func (t *TitleBar) layoutSelf(gtx layout.Context) layout.Dimensions {
 	if pad == (properties.Inset{}) {
 		pad = properties.SymmetricInset(12, 0)
 	}
-	// The window buttons sit flush with the right edge, outside the
-	// padding, as on Windows; the mac ones are part of the row.
+	// Windows' buttons sit flush with the right edge, outside the
+	// padding; the others are part of the row.
 	bw := 0
-	if t.variant != VariantMac {
+	if !t.variant.centered() {
 		bw = t.windowsButtonsWidth(gtx)
 	}
 	rowW := max(0, size.X-bw)
 
 	// Everything but the title keeps its natural width; the title gets
 	// what's left and ends in an ellipsis, so a long one never pushes
-	// the menus under the window buttons.
+	// the menus under the window buttons. When the leading and trailing
+	// elements don't fit even so, the ones nearest the middle go into
+	// the overflow button's panel.
 	gap := gtx.Dp(8)
 	mgtx := gtx
 	mgtx.Constraints = layout.Constraints{Max: image.Pt(rowW, h)}
+	width := func(el elements.Element) int {
+		if el == nil {
+			return 0
+		}
+		return elements.Measure(mgtx, el).Size.X
+	}
+	var startFixed, endFixed []elements.Element
+	if t.variant == VariantMac {
+		startFixed = append(startFixed, t.macButtons(focused))
+	}
+	if t.icon != nil {
+		startFixed = append(startFixed, t.icon)
+	}
+	if t.variant.circular() {
+		endFixed = append(endFixed, t.circleButtons(textColor))
+	}
+	padX := gtx.Dp(unit.Dp(pad.Left)) + gtx.Dp(unit.Dp(pad.Right))
+	leading, trailing, hidden := t.fit(gtx, rowW-padX, startFixed, endFixed, width)
+	var left, right []elements.Element
+	left = append(append(left, startFixed...), leading...)
+	right = append(right, trailing...)
+	if len(hidden) > 0 {
+		right = append(right, t.moreButton(gtx, textColor, hidden))
+	} else {
+		t.moreOpen = false
+	}
+	right = append(right, endFixed...)
 	measure := func(els []elements.Element) (w, n int) {
 		for _, el := range els {
 			if el == nil {
 				continue
 			}
-			w += elements.Measure(mgtx, el).Size.X
+			w += width(el)
 			n++
 		}
 		return w, n
 	}
-	var left, right []elements.Element
-	if t.variant == VariantMac {
-		left = append(left, t.macButtons(focused))
-	}
-	if t.icon != nil {
-		left = append(left, t.icon)
-	}
-	left = append(left, t.leading...)
-	right = append(right, t.trailing...)
 	leftW, leftN := measure(left)
 	rightW, rightN := measure(right)
-	padX := gtx.Dp(unit.Dp(pad.Left)) + gtx.Dp(unit.Dp(pad.Right))
 
 	placement := t.placementFor()
 	var titleMax int
@@ -145,8 +164,12 @@ func (t *TitleBar) layoutSelf(gtx layout.Context) layout.Dimensions {
 	if t.titleMax > 0 {
 		titleMax = min(titleMax, gtx.Dp(t.titleMax))
 	}
+	titleWeight := st.FontWeight
+	if titleWeight == "" && t.variant == VariantGNOME {
+		titleWeight = properties.FontWeightBold
+	}
 	titleText := elements.Text(t.title, styles.Styles{
-		Color: textColor, FontSize: st.FontSize, FontWeight: st.FontWeight,
+		Color: textColor, FontSize: st.FontSize, FontWeight: titleWeight,
 		TextOverflow: properties.TextOverflowEllipsis, MaxLines: 1,
 	})
 	titleBox := elements.Raw(func(gtx layout.Context) layout.Dimensions {
@@ -156,22 +179,22 @@ func (t *TitleBar) layoutSelf(gtx layout.Context) layout.Dimensions {
 	})
 
 	var row []elements.Element
-	if t.variant == VariantMac {
-		row = append(row, t.macButtons(focused))
-	}
-	if t.icon != nil {
-		row = append(row, noDrag(t.icon))
+	for _, el := range startFixed {
+		if el == t.icon {
+			el = noDrag(el)
+		}
+		row = append(row, el)
 	}
 	switch placement {
 	case TitleAuto:
 		// The title is centered over the whole bar below; reserve the
 		// flexible space here.
-		row = append(row, t.wrap(t.leading)...)
+		row = append(row, t.wrap(leading)...)
 		row = append(row, elements.Box(styles.Styles{FlexGrow: 1}))
 	case TitleCenter:
 		// Centered in the space after the leading elements. The spacer
 		// stays part of the drag area: the title takes no presses.
-		row = append(row, t.wrap(t.leading)...)
+		row = append(row, t.wrap(leading)...)
 		row = append(row, elements.Box(styles.Styles{FlexGrow: 1, Height: -1}, elements.Raw(func(gtx layout.Context) layout.Dimensions {
 			sz := gtx.Constraints.Max
 			if sz.X >= 1e6 {
@@ -190,17 +213,18 @@ func (t *TitleBar) layoutSelf(gtx layout.Context) layout.Dimensions {
 		})))
 	default:
 		row = append(row, elements.Box(styles.Styles{Padding: properties.Inset{End: 8}}, titleBox))
-		row = append(row, t.wrap(t.leading)...)
+		row = append(row, t.wrap(leading)...)
 		row = append(row, elements.Box(styles.Styles{FlexGrow: 1}))
 	}
-	row = append(row, t.wrap(t.trailing)...)
+	row = append(row, t.wrap(right[:len(right)-len(endFixed)])...)
+	row = append(row, endFixed...)
 
 	content := elements.Row(styles.Styles{
 		Width: -1, Height: -1, Align: properties.AlignCenter, Gap: 8,
 		Wrap: properties.WrapNoWrap, Padding: pad,
 	}, row...)
 
-	if t.variant == VariantMac {
+	if t.variant.centered() {
 		content.Layout(gtx)
 		if placement != TitleAuto {
 			elements.RecordSemantic(gtx, elements.SemanticNode{Kind: elements.SemanticText, Label: t.title}, size)

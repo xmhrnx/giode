@@ -1199,6 +1199,42 @@ const (
 	TextAnchorBottomRight = ui.TextAnchorBottomRight
 )
 
+// Canvas stroke styles and layers: Path.StrokeWith takes a StrokeStyle
+// (caps, joins, miter limit, dashes), Painter.Layer a LayerStyle
+// (opacity, blur, blend mode).
+type (
+	StrokeStyle = ui.StrokeStyle
+	LineCap     = ui.LineCap
+	LineJoin    = ui.LineJoin
+	BlendMode   = ui.BlendMode
+	LayerStyle  = ui.LayerStyle
+)
+
+const (
+	CapButt         = ui.CapButt
+	CapRound        = ui.CapRound
+	CapSquare       = ui.CapSquare
+	JoinMiter       = ui.JoinMiter
+	JoinRound       = ui.JoinRound
+	JoinBevel       = ui.JoinBevel
+	BlendNormal     = ui.BlendNormal
+	BlendMultiply   = ui.BlendMultiply
+	BlendScreen     = ui.BlendScreen
+	BlendOverlay    = ui.BlendOverlay
+	BlendDarken     = ui.BlendDarken
+	BlendLighten    = ui.BlendLighten
+	BlendColorDodge = ui.BlendColorDodge
+	BlendColorBurn  = ui.BlendColorBurn
+	BlendHardLight  = ui.BlendHardLight
+	BlendSoftLight  = ui.BlendSoftLight
+	BlendDifference = ui.BlendDifference
+	BlendExclusion  = ui.BlendExclusion
+	BlendHue        = ui.BlendHue
+	BlendSaturation = ui.BlendSaturation
+	BlendColor      = ui.BlendColor
+	BlendLuminosity = ui.BlendLuminosity
+)
+
 var (
 	// Combobox is a searchable field that picks one option, from a list
 	// or an asynchronous source; see combobox.New.

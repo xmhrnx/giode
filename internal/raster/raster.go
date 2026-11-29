@@ -182,3 +182,9 @@ func Draw(ops *op.Ops, img paint.ImageOp) {
 	img.Add(ops)
 	paint.PaintOp{}.Add(ops)
 }
+
+// AddPath feeds path to a rasterx filler, stroker or dasher, its points
+// mapped by pt.
+func AddPath(a rasterx.Adder, path []Segment, pt func(f32.Point) fixed.Point26_6) {
+	addPath(a, path, pt)
+}

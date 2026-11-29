@@ -97,7 +97,7 @@ func (s *Select) optionRow(i int, st styles.Styles) elements.Element {
 			if click.Hovered() {
 				rowSt.Background = s.hover
 				if rowSt.Background == "" {
-					rowSt.Background = properties.CalcColorReverse(defaultHover)
+					rowSt.Background = defaultHover
 				}
 				pointer.CursorPointer.Add(gtx.Ops)
 			}

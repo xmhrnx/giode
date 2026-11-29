@@ -104,6 +104,9 @@ func merge(base, over Styles) Styles {
 	if over.TabWidth != 0 {
 		base.TabWidth = over.TabWidth
 	}
+	if over.LetterSpacing != 0 {
+		base.LetterSpacing = over.LetterSpacing
+	}
 	if over.MaxLines != 0 {
 		base.MaxLines = over.MaxLines
 	}

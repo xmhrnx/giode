@@ -281,3 +281,63 @@ func TestTitleCenteredAfterMenus(t *testing.T) {
 		}
 	}
 }
+
+// GNOME and KDE bars put round buttons at the right end of the row.
+func TestLinuxVariants(t *testing.T) {
+	fonts.UseGofont()
+	for _, v := range []Variant{VariantGNOME, VariantKDE} {
+		w := &fakeWindow{focused: true}
+		elements.BeginSemantics()
+		dims := New(w, "Files").Variant(v).Layout(gtxFor(600, 400, 1))
+		nodes := elements.EndSemantics()
+		want := map[Variant]int{VariantGNOME: 46, VariantKDE: 30}[v]
+		if dims.Size.Y != want {
+			t.Errorf("%s: height %d, want %d", v, dims.Size.Y, want)
+		}
+		var close image.Rectangle
+		n := 0
+		for _, nd := range nodes {
+			if nd.Kind == elements.SemanticButton {
+				n++
+				if nd.Label == "Close" {
+					close = nd.Bounds
+				}
+			}
+		}
+		if n != 3 || close.Max.X < 570 || close.Max.X > 600 || close.Dx() != close.Dy() {
+			t.Errorf("%s: %d buttons, close at %v: want 3, a round close button at the right end", v, n, close)
+		}
+	}
+}
+
+// Leading and trailing elements that don't fit go into the overflow
+// button's panel instead of being cut off.
+func TestOverflowCollapses(t *testing.T) {
+	fonts.UseGofont()
+	box := func() elements.Element { return elements.Box(styles.Styles{Width: 80, Height: 20}) }
+	bar := New(&fakeWindow{focused: true}, "Doc").Leading(box(), box()).Trailing(box(), box(), box())
+	elements.BeginSemantics()
+	bar.Layout(gtxFor(500, 400, 1))
+	nodes := elements.EndSemantics()
+	var more image.Rectangle
+	for _, nd := range nodes {
+		if nd.Kind == elements.SemanticButton && nd.Label == "More" {
+			more = nd.Bounds
+		}
+	}
+	if more.Empty() {
+		t.Fatal("no More button with 400px of elements in a 500px bar")
+	}
+	lead, trail, hidden := bar.fit(gtxFor(500, 400, 1), 500-24-138, nil, nil, func(elements.Element) int { return 80 })
+	if len(hidden) == 0 || len(lead)+len(trail)+len(hidden) != 5 || len(lead) != 2 {
+		t.Errorf("fit: %d leading, %d trailing, %d hidden: want the trailing ones to go first", len(lead), len(trail), len(hidden))
+	}
+	// Wide enough: nothing hidden, no button.
+	elements.BeginSemantics()
+	bar.Layout(gtxFor(1200, 400, 1))
+	for _, nd := range elements.EndSemantics() {
+		if nd.Label == "More" {
+			t.Error("a More button in a bar wide enough for everything")
+		}
+	}
+}

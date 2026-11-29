@@ -112,6 +112,7 @@ Styles compose with `Merge(base, overrides...)` or the method form
 | `LineHeight` | sp | — | Distance between baselines. |
 | `MaxLines` | int | — | Limits the number of lines. |
 | `TabWidth` | int | columns | Distance between tab stops (default 4). Tabs are expanded to spaces, since fonts rarely have a tab glyph; in a monospaced font code lines up exactly. |
+| `LetterSpacing` | float | sp | Extra space after each character; negative tightens. `Text` and `Painter.Text` take it. Lines are broken before it's added, so wrapped spaced-out text can run a little past its width; selectable text ignores it. |
 | `TextOverflow` | string | `TextOverflowClip` (default), `TextOverflowEllipsis` | Ends cut-off text with "…"; implies one line without `MaxLines`. |
 | `TextTransform` | string | `TextTransformUppercase`, `TextTransformLowercase`, `TextTransformCapitalize` | |
 | `TextDecoration` | string | `TextDecorationNone` (default), `TextDecorationUnderline`, `TextDecorationLineThrough` | |

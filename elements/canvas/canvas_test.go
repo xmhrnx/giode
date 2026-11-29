@@ -38,19 +38,19 @@ func TestArcFollowsCircle(t *testing.T) {
 	for _, sweep := range []float32{90, -135, 360} {
 		pa := p.Path()
 		pa.ArcAround(50, 50, 40, 30, sweep)
-		start := pa.segs[0].pts[0]
+		start := pa.segs[0].Pts[0]
 		if x, y := polar(50, 50, 40, 30); dist(start, f32.Pt(x, y)) > 0.01 {
 			t.Errorf("sweep %v starts at %v, want (%v, %v)", sweep, start, x, y)
 		}
 		prev := start
 		for _, s := range pa.segs[1:] {
 			for _, tt := range []float32{0.25, 0.5, 0.75, 1} {
-				pt := cubic(prev, s.pts[0], s.pts[1], s.pts[2], tt)
+				pt := cubic(prev, s.Pts[0], s.Pts[1], s.Pts[2], tt)
 				if r := dist(pt, f32.Pt(50, 50)); math.Abs(float64(r-40)) > 0.05 {
 					t.Fatalf("sweep %v: point %v is %v from the center, want 40", sweep, pt, r)
 				}
 			}
-			prev = s.pts[2]
+			prev = s.Pts[2]
 		}
 		if x, y := polar(50, 50, 40, 30+sweep); dist(prev, f32.Pt(x, y)) > 0.01 {
 			t.Errorf("sweep %v ends at %v, want (%v, %v)", sweep, prev, x, y)

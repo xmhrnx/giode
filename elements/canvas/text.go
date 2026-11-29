@@ -48,28 +48,47 @@ func (p *Painter) TextRotated(x, y float32, s string, anchor TextAnchor, deg flo
 	if len(st) > 0 {
 		s0 = st[0]
 	}
-	el := text.Text(s, s0)
+	gtx := p.textContext(s0)
+	size := base.Measure(gtx, text.Text(s, s0)).Size
+	p.record(cmd{kind: cmdText, text: &textCmd{at: p.pt(x, y), s: s, anchor: anchor, deg: deg, st: s0, size: size}})
+	return float32(size.X) / p.scale, float32(size.Y) / p.scale
+}
+
+// textContext is the context text is laid out in: as wide as MaxWidth,
+// or unbounded.
+func (p *Painter) textContext(st styles.Styles) layout.Context {
 	gtx := p.gtx
 	maxW := 1 << 20
-	if s0.MaxWidth > 0 {
-		maxW = int(float32(s0.MaxWidth) * p.scale)
+	if st.MaxWidth > 0 {
+		maxW = int(float32(st.MaxWidth) * p.scale)
 	}
 	gtx.Constraints = layout.Constraints{Max: image.Pt(maxW, 1<<20)}
-	size := base.Measure(gtx, el).Size
-	dx, dy := anchorOffset(anchor, size)
-	at := p.pt(x, y)
-	if deg == 0 {
-		// Whole pixels, for crisp glyphs.
-		off := image.Pt(int(math.Round(float64(at.X)))-dx, int(math.Round(float64(at.Y)))-dy)
+	return gtx
+}
+
+// textTransform places a text of t: whole pixels when it isn't turned,
+// for crisp glyphs.
+func textTransform(t *textCmd) f32.Affine2D {
+	dx, dy := anchorOffset(t.anchor, t.size)
+	if t.deg == 0 {
+		return f32.Affine2D{}.Offset(f32.Pt(float32(int(math.Round(float64(t.at.X)))-dx), float32(int(math.Round(float64(t.at.Y)))-dy)))
+	}
+	return f32.Affine2D{}.Offset(f32.Pt(float32(-dx), float32(-dy))).
+		Rotate(f32.Point{}, t.deg*math.Pi/180).Offset(t.at)
+}
+
+// drawTextGPU draws a recorded text as a Text element.
+func (p *Painter) drawTextGPU(t *textCmd) {
+	gtx := p.textContext(t.st)
+	tr := textTransform(t)
+	if t.deg == 0 {
+		off := image.Pt(int(tr.Transform(f32.Point{}).X), int(tr.Transform(f32.Point{}).Y))
 		defer op.Offset(off).Push(gtx.Ops).Pop()
 		defer base.PushOffset(off)()
 	} else {
-		tr := f32.Affine2D{}.Offset(f32.Pt(float32(-dx), float32(-dy))).
-			Rotate(f32.Point{}, deg*math.Pi/180).Offset(at)
 		defer op.Affine(tr).Push(gtx.Ops).Pop()
 	}
-	el.Layout(gtx)
-	return float32(size.X) / p.scale, float32(size.Y) / p.scale
+	text.Text(t.s, t.st).Layout(gtx)
 }
 
 // MeasureText returns the size Text would draw s at, in dp.

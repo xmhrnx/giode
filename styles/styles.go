@@ -86,6 +86,9 @@ type Styles struct {
 	// TabWidth is the distance between tab stops in text, in columns
 	// (default 4).
 	TabWidth properties.TabWidth
+	// LetterSpacing adds space after each character of text, in sp;
+	// negative tightens. Text and Canvas text take it.
+	LetterSpacing properties.LetterSpacing
 	// Cursor is the cursor shown while hovering.
 	Cursor properties.Cursor
 	// Fit controls how images scale into their box.

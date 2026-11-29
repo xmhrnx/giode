@@ -45,5 +45,5 @@ func (m *Menu) disabledText() properties.Color {
 	if m.disabledColor != "" {
 		return m.disabledColor
 	}
-	return properties.CalcColorReverse(defaultDisabled)
+	return defaultDisabled
 }

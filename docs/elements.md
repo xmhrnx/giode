@@ -344,12 +344,52 @@ giode.Canvas(giode.Styles{Width: 240, Height: 160}, func(p *giode.Painter) {
 | `Line(x1, y1, x2, y2, width, color)` | a straight line |
 | `Arc(cx, cy, r, width, start, sweep, color)` | a stroked arc with round ends; a sweep of 360 is a ring |
 | `Sector(cx, cy, inner, outer, start, sweep, fill)` | a pie slice (inner 0) or donut segment |
-| `Text(x, y, s, anchor, styles)` | text with its anchor point at (x, y): `TextAnchorCenter`, `TextAnchorLeft`, `TextAnchorBottom`, … Styled like a `Text` element (`Color`, `FontSize`, `FontWeight`, `FontFamily`, `Background`, `Padding`; `MaxWidth` wraps it). Returns its size in dp. |
+| `Text(x, y, s, anchor, styles)` | text with its anchor point at (x, y): `TextAnchorCenter`, `TextAnchorLeft`, `TextAnchorBottom`, … Styled like a `Text` element (`Color`, `FontSize`, `FontWeight`, `FontFamily`, `LetterSpacing`, `LineHeight`, `TextAlign`; `MaxWidth` wraps it). Returns its size in dp. |
 | `TextRotated(x, y, s, anchor, deg, styles)` | the same, turned `deg` degrees clockwise around the anchor: `-90` for a y axis label |
 | `MeasureText(s, styles)` | the size `Text` would draw `s` at, in dp |
-| `Path()` | a `*giode.CanvasPath`: `MoveTo`, `LineTo`, `QuadTo`, `CubeTo`, `ArcAround`, `Close`, then `Fill(color)` or `Stroke(width, color)` |
+| `Path()` | a `*giode.CanvasPath`: `MoveTo`, `LineTo`, `QuadTo`, `CubeTo`, `ArcAround`, `Close`, then `Fill(color)`, `Stroke(width, color)` (butt caps, round joins) or `StrokeWith(width, color, giode.StrokeStyle{...})` |
+| `Layer(giode.LayerStyle{...}, func(p))` | what the function paints, as one layer: faded, blurred and blended with what's under it as a whole |
 | `Width()`, `Height()` | the canvas size in dp |
-| `Context()` | the Gio context, for raw drawing in pixels |
+| `Context()` | the Gio context, for raw drawing in pixels, on top of what was painted before |
+
+**Strokes.** `StrokeWith` takes a `StrokeStyle`, as SVG and PDF strokes do: `Cap`
+(`CapButt`, `CapRound`, `CapSquare`), `Join` (`JoinMiter`, `JoinRound`, `JoinBevel`),
+`MiterLimit` (in stroke widths, 4 by default) and `Dashes` (on and off lengths in dp,
+`{6, 3}`) with a `DashOffset`.
+
+```go
+path := p.Path()
+path.MoveTo(10, 40)
+path.LineTo(60, 10)
+path.LineTo(110, 40)
+path.StrokeWith(8, "theme.primary", giode.StrokeStyle{Cap: giode.CapRound, Join: giode.JoinRound})
+```
+
+**Layers.** `Layer` draws its contents as a group, the way a design tool's group or a PDF
+transparency group is drawn. `LayerStyle` has these fields:
+- `Opacity` (0 to 1) fades the whole layer, so its overlapping shapes don't show through
+  each other.
+- `Blur` blurs it by a Gaussian with that standard deviation in dp, as CSS `blur()` does.
+- `Blend` combines it with what's under it, as CSS `mix-blend-mode` and PDF do.
+  `BlendMultiply`, `BlendScreen`, `BlendOverlay`, `BlendDarken`, `BlendLighten`,
+  `BlendColorDodge`, `BlendColorBurn`, `BlendHardLight`, `BlendSoftLight`,
+  `BlendDifference`, `BlendExclusion`, `BlendHue`, `BlendSaturation`, `BlendColor` and
+  `BlendLuminosity` follow the W3C compositing formulas.
+
+```go
+p.Layer(giode.LayerStyle{Blend: giode.BlendMultiply, Opacity: 0.8}, func(p *giode.Painter) {
+	p.Circle(60, 60, 40, "#3b82f6")
+	p.Circle(100, 60, 40, "#facc15")
+})
+```
+
+A canvas is drawn on the GPU, faded layers included. A blurred layer is rasterized on
+the CPU and drawn as an image. Blend modes need the pixels under the layer, which the GPU
+renderer doesn't give, so a canvas that uses one is rasterized on the CPU as a whole: its
+shapes, strokes and text (as glyph outlines, so letter spacing and rotation apply) are
+drawn into an image, cached while what it draws doesn't change. Raw drawing through
+`Context()` doesn't take part in blending. Color emoji and characters from the system's
+fallback fonts have no outlines to draw there and are left out.
 
 ## Formulas
 

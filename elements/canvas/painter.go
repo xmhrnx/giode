@@ -6,8 +6,6 @@ import (
 
 	"gioui.org/f32"
 	"gioui.org/layout"
-	"gioui.org/op/clip"
-	"gioui.org/op/paint"
 
 	"github.com/xmhrnx/giode/elements/internal/base"
 	"github.com/xmhrnx/giode/styles/properties"
@@ -18,6 +16,10 @@ type Painter struct {
 	gtx   layout.Context
 	size  image.Point
 	scale float32
+	// root is what's recorded since the last flush; out is where
+	// commands go, root or a Layer's.
+	root []cmd
+	out  *[]cmd
 }
 
 // Width returns the canvas's width in dp.
@@ -26,16 +28,23 @@ func (p *Painter) Width() float32 { return float32(p.size.X) / p.scale }
 // Height returns the canvas's height in dp.
 func (p *Painter) Height() float32 { return float32(p.size.Y) / p.scale }
 
-// Context returns the Gio context, for raw drawing in pixels.
-func (p *Painter) Context() layout.Context { return p.gtx }
+// Context returns the Gio context, for raw drawing in pixels. What was
+// painted before is drawn first, so raw drawing goes on top of it; it
+// doesn't take part in a Layer's blending, and inside a Layer it goes
+// under the layer.
+func (p *Painter) Context() layout.Context {
+	if p.out == &p.root {
+		p.flush()
+	}
+	return p.gtx
+}
 
 func (p *Painter) pt(x, y float32) f32.Point { return f32.Pt(x*p.scale, y*p.scale) }
 
 // Rect fills a rectangle with corner radius r.
 func (p *Painter) Rect(x, y, w, h, r float32, fill properties.Color) {
 	rect := image.Rectangle{Min: p.pt(x, y).Round(), Max: p.pt(x+w, y+h).Round()}
-	defer clip.UniformRRect(rect, int(r*p.scale+0.5)).Push(p.gtx.Ops).Pop()
-	paint.Fill(p.gtx.Ops, base.ResolveColor(fill))
+	p.record(cmd{kind: cmdRect, rect: rect, radius: int(r*p.scale + 0.5), col: base.ResolveColor(fill)})
 }
 
 // Circle fills a circle of radius r centered at (cx, cy).

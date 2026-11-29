@@ -38,7 +38,7 @@ func (m *Menu) row(item *Item, index, width int, st styles.Styles) elements.Elem
 		// panel happens to have been given.
 		sep := m.separatorColor
 		if sep == "" {
-			sep = properties.CalcColorReverse(defaultSeparator)
+			sep = defaultSeparator
 		}
 		divider := elements.Divider(styles.Styles{Color: sep, Height: 1})
 		if width > 0 {
@@ -114,7 +114,7 @@ func (r *menuRow) Layout(gtx layout.Context) layout.Dimensions {
 		if hovered || keyed {
 			st.Background = r.menu.hoverColor
 			if st.Background == "" {
-				st.Background = properties.CalcColorReverse(defaultHover)
+				st.Background = defaultHover
 			}
 			if hovered {
 				pointer.CursorPointer.Add(gtx.Ops)

@@ -31,10 +31,10 @@ func (s *Select) layoutSelf(gtx layout.Context) layout.Dimensions {
 	// Handles its input without an input pass; see kit.OpaqueInput.
 	kit.OpaqueInput()
 	st := styles.Merge(styles.Styles{
-		Background:   properties.CalcColorReverse(defaultBackground),
-		Color:        properties.CalcColorReverse(defaultText),
+		Background:   defaultBackground,
+		Color:        defaultText,
 		BorderWidth:  1,
-		BorderColor:  properties.CalcColorReverse(defaultBorder),
+		BorderColor:  defaultBorder,
 		BorderRadius: 6,
 		Padding:      properties.SymmetricInset(12, 8),
 	}, s.st)
@@ -93,7 +93,7 @@ func (s *Select) layoutSelf(gtx layout.Context) layout.Dimensions {
 		if s.useSheet() {
 			elements.RegisterOverlay(func() elements.Element {
 				return elements.Raw(func(gtx layout.Context) layout.Dimensions {
-					return s.layoutSheet(gtx, st)
+					return s.layoutSheet(gtx, styles.Merge(st, s.listSt))
 				})
 			})
 			return fieldDims
@@ -115,7 +115,7 @@ func (s *Select) layoutSelf(gtx layout.Context) layout.Dimensions {
 		elements.RegisterPortalAround(gtx, trigger, listGap, elements.PlaceAuto, func() elements.Element {
 			return elements.Raw(func(gtx layout.Context) layout.Dimensions {
 				field := image.Rectangle{Min: s.at, Max: s.at.Add(fieldSize)}
-				return s.dropdown(gtx, st, fieldSize.X, listHeight(gtx, field, elements.WindowSize()))
+				return s.dropdown(gtx, styles.Merge(st, s.listSt), fieldSize.X, listHeight(gtx, field, elements.WindowSize()))
 			})
 		})
 	}

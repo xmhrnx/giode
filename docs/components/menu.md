@@ -161,7 +161,9 @@ Escape) closes every open submenu with it.
 | `OpenAt(p f32.Point)` / `Toggle(p f32.Point)` | Opens (or toggles) the menu at a window position in pixels. |
 
 Styles: `Background`, `BorderRadius`, `BorderWidth`, `BorderColor`, `BoxShadow`, `Padding`,
-`Color` (item text). Menus have a 1dp `theme.border` border and a soft shadow by default, so
+`Color` (item text). By default a menu follows the theme: the `theme.background` color
+with `theme.text` items, `theme.muted` disabled ones and `theme.border` separators, in light
+and dark mode. Menus have a 1dp `theme.border` border and a soft shadow by default, so
 they stand out over panels of their own color; set `BorderColor: "transparent"`, or a
 `BoxShadow` with a transparent `Color`, to drop them. Select and autocomplete lists share the
 shadow.

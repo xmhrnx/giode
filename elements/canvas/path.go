@@ -3,24 +3,20 @@ package canvas
 import (
 	"math"
 
+	"slices"
+
 	"gioui.org/f32"
-	"gioui.org/op/clip"
-	"gioui.org/op/paint"
 
 	"github.com/xmhrnx/giode/elements/internal/base"
+	"github.com/xmhrnx/giode/internal/raster"
 	"github.com/xmhrnx/giode/styles/properties"
 )
 
 // Path is a shape built from lines and curves, in dp.
 type Path struct {
 	p    *Painter
-	segs []pathSeg
+	segs []raster.Segment // pixels
 	open bool
-}
-
-type pathSeg struct {
-	op  byte // 'M', 'L', 'Q', 'C', 'Z'
-	pts [3]f32.Point
 }
 
 // Path returns an empty path to build and then Fill or Stroke.
@@ -28,7 +24,7 @@ func (p *Painter) Path() *Path { return &Path{p: p} }
 
 // MoveTo starts a new subpath at (x, y).
 func (pa *Path) MoveTo(x, y float32) {
-	pa.segs = append(pa.segs, pathSeg{op: 'M', pts: [3]f32.Point{pa.p.pt(x, y)}})
+	pa.segs = append(pa.segs, raster.Segment{Op: 'M', Pts: [3]f32.Point{pa.p.pt(x, y)}})
 	pa.open = true
 }
 
@@ -86,42 +82,22 @@ func (pa *Path) arc(cx, cy, r, start, sweep float32, join bool) {
 
 // Close closes the current subpath with a line to its start.
 func (pa *Path) Close() {
-	pa.segs = append(pa.segs, pathSeg{op: 'Z'})
+	pa.segs = append(pa.segs, raster.Segment{Op: 'Z'})
 	pa.open = false
 }
 
 func (pa *Path) add(op byte, pts ...f32.Point) {
 	if !pa.open {
 		// A path must start somewhere: at the first point.
-		pa.segs = append(pa.segs, pathSeg{op: 'M', pts: [3]f32.Point{pts[len(pts)-1]}})
+		pa.segs = append(pa.segs, raster.Segment{Op: 'M', Pts: [3]f32.Point{pts[len(pts)-1]}})
 		pa.open = true
 		if op == 'L' {
 			return
 		}
 	}
-	s := pathSeg{op: op}
-	copy(s.pts[:], pts)
+	s := raster.Segment{Op: op}
+	copy(s.Pts[:], pts)
 	pa.segs = append(pa.segs, s)
-}
-
-func (pa *Path) spec() clip.PathSpec {
-	var path clip.Path
-	path.Begin(pa.p.gtx.Ops)
-	for _, s := range pa.segs {
-		switch s.op {
-		case 'M':
-			path.MoveTo(s.pts[0])
-		case 'L':
-			path.LineTo(s.pts[0])
-		case 'Q':
-			path.QuadTo(s.pts[0], s.pts[1])
-		case 'C':
-			path.CubeTo(s.pts[0], s.pts[1], s.pts[2])
-		case 'Z':
-			path.Close()
-		}
-	}
-	return path.End()
 }
 
 // Fill fills the area the path encloses (nonzero winding) with c.
@@ -129,15 +105,31 @@ func (pa *Path) Fill(c properties.Color) {
 	if len(pa.segs) == 0 {
 		return
 	}
-	defer clip.Outline{Path: pa.spec()}.Op().Push(pa.p.gtx.Ops).Pop()
-	paint.Fill(pa.p.gtx.Ops, base.ResolveColor(c))
+	pa.p.record(cmd{kind: cmdFill, segs: slices.Clone(pa.segs), col: base.ResolveColor(c)})
 }
 
-// Stroke draws the path's outline width dp wide in c.
+// Stroke draws the path's outline width dp wide in c, with butt caps
+// and round joins.
 func (pa *Path) Stroke(width float32, c properties.Color) {
 	if len(pa.segs) == 0 || width <= 0 {
 		return
 	}
-	defer clip.Stroke{Path: pa.spec(), Width: width * pa.p.scale}.Op().Push(pa.p.gtx.Ops).Pop()
-	paint.Fill(pa.p.gtx.Ops, base.ResolveColor(c))
+	pa.p.record(cmd{kind: cmdStroke, segs: slices.Clone(pa.segs), width: width * pa.p.scale, col: base.ResolveColor(c)})
+}
+
+// StrokeWith draws the path's outline width dp wide in c, with the caps,
+// joins, miter limit and dashes of s.
+func (pa *Path) StrokeWith(width float32, c properties.Color, s StrokeStyle) {
+	if len(pa.segs) == 0 || width <= 0 {
+		return
+	}
+	if len(s.Dashes) > 0 {
+		d := make([]float32, len(s.Dashes))
+		for i, v := range s.Dashes {
+			d[i] = v * pa.p.scale
+		}
+		s.Dashes = d
+	}
+	s.DashOffset *= pa.p.scale
+	pa.p.record(cmd{kind: cmdStroke, segs: slices.Clone(pa.segs), width: width * pa.p.scale, col: base.ResolveColor(c), styled: true, style: s})
 }

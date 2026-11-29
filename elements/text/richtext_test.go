@@ -222,3 +222,19 @@ func TestTextKeepsWordsWhole(t *testing.T) {
 		t.Errorf("two words in a narrow box took %dpx, want two lines of %dpx", h, one)
 	}
 }
+
+// LetterSpacing widens text by the spacing of each character.
+func TestTextLetterSpacing(t *testing.T) {
+	fonts.UseGofont()
+	w := func(st styles.Styles) int {
+		h := &textHarness{now: time.Unix(0, 0), view: func() base.Element { return Text("spacing", st) }}
+		h.frame()
+		return h.dims.Size.X
+	}
+	plain := w(styles.Styles{FontSize: 16})
+	spaced := w(styles.Styles{FontSize: 16, LetterSpacing: 3})
+	// Seven characters: six gaps between them.
+	if d := spaced - plain; d < 6*3-1 || d > 7*3+1 {
+		t.Errorf("3sp spacing widened 7 characters by %dpx, want about 18", d)
+	}
+}
