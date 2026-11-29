@@ -18,7 +18,7 @@
 | `giode bump [major\|minor\|patch\|build]` | Raises `app.version` and always `app.build`. In CI, `$GIODE_VERSION` (a tag like `v1.4.2`) and `$GIODE_BUILD` override both. |
 | `giode ci` | Writes `.github/workflows/release.yml`: on a version tag (or a published release, with `ci.trigger = "release"`), runs the tests, builds packages for the platforms in `app.platforms` (iOS included), signed with the repository's secrets when present, and attaches them to the GitHub release. |
 | `giode licenses` | Writes the licenses of the app's Go modules (on any platform) and Go's to `assets/licenses.json` (or `app.licenses`, refreshed on every build) for `giode.LicensesView`. |
-| `giode upgrade [version]` | Updates the project's giode dependency and tidies `go.mod`. A project still importing `github.com/mehran9675/giode` is moved to `github.com/xmhrnx/giode`. |
+| `giode upgrade [version]` | Updates the project's giode dependency and tidies `go.mod`. It first rewrites the project's imports: `github.com/mehran9675/giode` becomes `github.com/xmhrnx/giode`, and packages giode has moved get their new paths (`components/...` and `elements` under `ui/`, `camera` under `media/`, `notification` under `system/`, `auth` under `services/`, ...). Calls to App methods that moved into packages (`app.OpenFile` is now `files.Open(ctx, app)`) are left for you: see [Platform services](../platform.md). |
 | `giode manifest [android\|ios\|macos]` | Prints what `giode.toml` adds to the manifest and Info.plist. |
 | `giode clean` | Removes `dist`. |
 | `giode self-update` | Updates the CLI to the latest release. |
