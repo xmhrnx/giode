@@ -16,6 +16,7 @@ given and centres the content, laid out to fit, at scale 1.
 | Two fingers | Pinch to zoom around their midpoint; moving them moves the content. |
 | One finger | Pans once the content is zoomed in past the view. |
 | Double tap | Zooms in at the tap to `DoubleTapScale` (2.5), or back out to 1. |
+| Trackpad pinch | Zooms at the pointer, by the pinch's scale. On macOS, Wayland and X11 this needs a build made with the Giode CLI, whose patched Gio delivers pinches (as Ctrl or Cmd and the wheel); Windows sends them that way itself. |
 | Ctrl / Cmd + wheel or trackpad scroll | Zooms at the pointer. |
 | Wheel | Pans a zoomed view, then lets a list around it scroll. With `WheelZoom(true)` it zooms instead. |
 

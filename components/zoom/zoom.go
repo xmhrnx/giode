@@ -19,7 +19,9 @@ import (
 //   - one finger pans the content once it's zoomed in;
 //   - a double tap zooms in at the tap (to DoubleTapScale) or back out;
 //   - on desktops, Ctrl (Cmd on macOS) with the wheel or a trackpad
-//     zooms at the pointer, and the wheel pans a zoomed view.
+//     zooms at the pointer, as does a trackpad pinch (delivered that way
+//     by Windows, and by the Giode CLI's patched Gio on macOS, Wayland
+//     and X11), and the wheel pans a zoomed view.
 //
 // Zoom fills the space it's given and centres the content, laid out to
 // fit it, at scale 1. Gestures the content handles itself (a crop
