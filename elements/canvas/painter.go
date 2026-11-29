@@ -20,6 +20,11 @@ type Painter struct {
 	// commands go, root or a Layer's.
 	root []cmd
 	out  *[]cmd
+	// xf maps what's drawn, in pixels, onto the canvas: Transform's.
+	xf f32.Affine2D
+	// inRecording is set while a Recording's ops are built, whose
+	// coordinates aren't the canvas's.
+	inRecording bool
 }
 
 // Width returns the canvas's width in dp.
@@ -30,8 +35,9 @@ func (p *Painter) Height() float32 { return float32(p.size.Y) / p.scale }
 
 // Context returns the Gio context, for raw drawing in pixels. What was
 // painted before is drawn first, so raw drawing goes on top of it; it
-// doesn't take part in a Layer's blending, and inside a Layer it goes
-// under the layer.
+// isn't transformed by Transform, doesn't take part in a Layer's
+// blending, and inside a Layer or a Record it goes under them. RawPath
+// strokes with the canvas's caps, joins and dashes there.
 func (p *Painter) Context() layout.Context {
 	if p.out == &p.root {
 		p.flush()
@@ -39,6 +45,7 @@ func (p *Painter) Context() layout.Context {
 	return p.gtx
 }
 
+// pt is (x, y) in pixels, before the transform.
 func (p *Painter) pt(x, y float32) f32.Point { return f32.Pt(x*p.scale, y*p.scale) }
 
 // Rect fills a rectangle with corner radius r.

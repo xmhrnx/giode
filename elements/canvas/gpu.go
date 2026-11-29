@@ -2,6 +2,7 @@ package canvas
 
 import (
 	"image"
+	"math"
 
 	"gioui.org/f32"
 	"gioui.org/op"
@@ -19,6 +20,10 @@ func (p *Painter) drawGPU(cmds []cmd) {
 	for _, c := range cmds {
 		switch c.kind {
 		case cmdFill:
+			if c.brush != nil {
+				p.fillBrushGPU(c)
+				continue
+			}
 			st := clip.Outline{Path: pathSpec(ops, c.segs)}.Op().Push(ops)
 			paint.Fill(ops, c.col)
 			st.Pop()
@@ -44,6 +49,8 @@ func (p *Painter) drawGPU(cmds []cmd) {
 			p.drawTextGPU(c.text)
 		case cmdLayer:
 			p.drawLayerGPU(c)
+		case cmdDraw:
+			p.drawRecordingGPU(c)
 		}
 	}
 }
@@ -53,6 +60,10 @@ func (p *Painter) drawGPU(cmds []cmd) {
 func (p *Painter) drawLayerGPU(c cmd) {
 	ops := p.gtx.Ops
 	if c.layer.Blur > 0 {
+		if p.inRecording {
+			// Drawn where the recording is drawn: see drawRecordingGPU.
+			return
+		}
 		img := raster.Image(softKey{hashCmds([]cmd{c}), p.size}, func() *image.RGBA {
 			dst := image.NewRGBA(image.Rectangle{Max: p.size})
 			p.renderSoft(dst, []cmd{c})
@@ -195,4 +206,81 @@ func setStroke(d *rasterx.Dasher, width float32, s StrokeStyle) {
 		dashes = append(dashes, float64(v))
 	}
 	d.SetStroke(fixed.Int26_6(width*64), fixed.Int26_6(limit*64), capF, nil, gap, join, dashes, float64(s.DashOffset))
+}
+
+// fillBrushGPU fills a path with a gradient or an image.
+func (p *Painter) fillBrushGPU(c cmd) {
+	ops := p.gtx.Ops
+	b := c.brush
+	defer clip.Outline{Path: pathSpec(ops, c.segs)}.Op().Push(ops).Pop()
+	if b.img != nil {
+		sz := b.img.rgba.Bounds().Size()
+		if sz.X == 0 || sz.Y == 0 {
+			return
+		}
+		place := f32.Affine2D{}.Scale(f32.Point{}, f32.Pt(b.rect.Dx()/float32(sz.X), b.rect.Dy()/float32(sz.Y))).Offset(b.rect.Min)
+		defer op.Affine(b.xf.Mul(place)).Push(ops).Pop()
+		defer clip.Rect{Max: sz}.Push(ops).Pop()
+		b.img.op.Add(ops)
+		paint.PaintOp{}.Add(ops)
+		return
+	}
+	// A gradient is drawn as an image of the colors over the path's
+	// bounds, clipped by the path; on the canvas it covers no more than
+	// the canvas, and in a recording, at most maxGradientPx a side,
+	// stretched past that.
+	bounds := segBounds(c.segs)
+	if !p.inRecording {
+		bounds = bounds.Intersect(image.Rectangle{Max: p.size})
+	}
+	if bounds.Empty() {
+		return
+	}
+	k := min(1, float32(maxGradientPx)/float32(max(bounds.Dx(), bounds.Dy())))
+	isz := image.Pt(max(1, int(float32(bounds.Dx())*k+0.5)), max(1, int(float32(bounds.Dy())*k+0.5)))
+	img := raster.Image(gradKey{hashCmds([]cmd{c}), bounds, isz}, func() *image.RGBA {
+		dst := image.NewRGBA(image.Rectangle{Max: isz})
+		kx, ky := float32(bounds.Dx())/float32(isz.X), float32(bounds.Dy())/float32(isz.Y)
+		inv := b.xf.Invert()
+		g := b.grad
+		for y := range isz.Y {
+			for x := range isz.X {
+				q := f32.Pt(float32(bounds.Min.X)+(float32(x)+0.5)*kx, float32(bounds.Min.Y)+(float32(y)+0.5)*ky)
+				col := g.at(g.offset(inv.Transform(q)))
+				o := y*dst.Stride + x*4
+				dst.Pix[o], dst.Pix[o+1], dst.Pix[o+2], dst.Pix[o+3] = col.R, col.G, col.B, col.A
+			}
+		}
+		return dst
+	})
+	img.Filter = paint.FilterLinear
+	tr := f32.Affine2D{}.Scale(f32.Point{}, f32.Pt(float32(bounds.Dx())/float32(isz.X), float32(bounds.Dy())/float32(isz.Y))).Offset(f32.Pt(float32(bounds.Min.X), float32(bounds.Min.Y)))
+	defer op.Affine(tr).Push(ops).Pop()
+	raster.Draw(ops, img)
+}
+
+// maxGradientPx caps the side of a gradient's image in a recording.
+const maxGradientPx = 1024
+
+type gradKey struct {
+	hash   uint64
+	bounds image.Rectangle
+	size   image.Point
+}
+
+// segBounds is the smallest whole-pixel rectangle holding segs and
+// their control points.
+func segBounds(segs []raster.Segment) image.Rectangle {
+	lo, hi := f32.Pt(1e30, 1e30), f32.Pt(-1e30, -1e30)
+	n := map[byte]int{'M': 1, 'L': 1, 'Q': 2, 'C': 3}
+	for _, s := range segs {
+		for _, q := range s.Pts[:n[s.Op]] {
+			lo = f32.Pt(min(lo.X, q.X), min(lo.Y, q.Y))
+			hi = f32.Pt(max(hi.X, q.X), max(hi.Y, q.Y))
+		}
+	}
+	if lo.X > hi.X {
+		return image.Rectangle{}
+	}
+	return image.Rect(int(math.Floor(float64(lo.X))), int(math.Floor(float64(lo.Y))), int(math.Ceil(float64(hi.X))), int(math.Ceil(float64(hi.Y))))
 }

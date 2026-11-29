@@ -123,13 +123,5 @@ func (pa *Path) StrokeWith(width float32, c properties.Color, s StrokeStyle) {
 	if len(pa.segs) == 0 || width <= 0 {
 		return
 	}
-	if len(s.Dashes) > 0 {
-		d := make([]float32, len(s.Dashes))
-		for i, v := range s.Dashes {
-			d[i] = v * pa.p.scale
-		}
-		s.Dashes = d
-	}
-	s.DashOffset *= pa.p.scale
-	pa.p.record(cmd{kind: cmdStroke, segs: slices.Clone(pa.segs), width: width * pa.p.scale, col: base.ResolveColor(c), styled: true, style: s})
+	pa.p.record(cmd{kind: cmdStroke, segs: slices.Clone(pa.segs), width: width * pa.p.scale, col: base.ResolveColor(c), styled: true, style: pa.p.pxStyle(s)})
 }

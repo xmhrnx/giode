@@ -70,18 +70,18 @@ func (p *Painter) textContext(st styles.Styles) layout.Context {
 // for crisp glyphs.
 func textTransform(t *textCmd) f32.Affine2D {
 	dx, dy := anchorOffset(t.anchor, t.size)
-	if t.deg == 0 {
+	if t.deg == 0 && t.xf == (f32.Affine2D{}) {
 		return f32.Affine2D{}.Offset(f32.Pt(float32(int(math.Round(float64(t.at.X)))-dx), float32(int(math.Round(float64(t.at.Y)))-dy)))
 	}
-	return f32.Affine2D{}.Offset(f32.Pt(float32(-dx), float32(-dy))).
-		Rotate(f32.Point{}, t.deg*math.Pi/180).Offset(t.at)
+	return t.xf.Mul(f32.Affine2D{}.Offset(f32.Pt(float32(-dx), float32(-dy))).
+		Rotate(f32.Point{}, t.deg*math.Pi/180).Offset(t.at))
 }
 
 // drawTextGPU draws a recorded text as a Text element.
 func (p *Painter) drawTextGPU(t *textCmd) {
 	gtx := p.textContext(t.st)
 	tr := textTransform(t)
-	if t.deg == 0 {
+	if t.deg == 0 && t.xf == (f32.Affine2D{}) {
 		off := image.Pt(int(tr.Transform(f32.Point{}).X), int(tr.Transform(f32.Point{}).Y))
 		defer op.Offset(off).Push(gtx.Ops).Pop()
 		defer base.PushOffset(off)()

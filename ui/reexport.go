@@ -1388,6 +1388,31 @@ const (
 	BlendLuminosity = elements.BlendLuminosity
 )
 
+// Canvas transforms, gradients, images, recordings and raw paths:
+// Painter.Transform takes an Affine, Path.FillGradient a Gradient (its
+// stops are ColorStops), Painter.Record returns a Recording to Draw,
+// and RawPath strokes with caps, joins and dashes for raw Gio drawing,
+// with BlurImage and BlendImage for layers rendered to images.
+type (
+	Affine       = elements.Affine
+	Gradient     = elements.Gradient
+	GradientKind = elements.GradientKind
+	Recording    = elements.Recording
+	RawPath      = elements.RawPath
+)
+
+const (
+	GradientLinear = elements.GradientLinear
+	GradientRadial = elements.GradientRadial
+)
+
+var (
+	NewLinearGradient = elements.NewLinearGradient
+	NewRadialGradient = elements.NewRadialGradient
+	BlurImage         = elements.BlurImage
+	BlendImage        = elements.BlendImage
+)
+
 // --- Selection inputs and command surfaces ---------------------------------
 
 var (

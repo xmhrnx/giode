@@ -48,6 +48,18 @@ func (p *Painter) renderSoft(dst *image.RGBA, cmds []cmd) {
 	for _, c := range cmds {
 		switch c.kind {
 		case cmdFill:
+			if c.brush != nil {
+				if len(c.segs) == 0 {
+					continue
+				}
+				at := c.brush.sampler()
+				f := rasterx.NewFiller(b.Dx(), b.Dy(), scanner)
+				f.SetColor(rasterx.ColorFunc(func(x, y int) color.Color { return at(x, y) }))
+				raster.AddPath(f, c.segs, pt)
+				f.Draw()
+				scanner.Clear()
+				continue
+			}
 			fill(c.segs, c.col)
 		case cmdRect:
 			fill(roundRect(c.rect, c.radius), c.col)
@@ -76,6 +88,8 @@ func (p *Painter) renderSoft(dst *image.RGBA, cmds []cmd) {
 				blur(layer, c.layer.Blur)
 			}
 			composite(dst, layer, c.layer.Blend, c.layer.opacity())
+		case cmdDraw:
+			p.renderSoft(dst, transformCmds(c.rec.cmds, c.xf))
 		}
 	}
 }

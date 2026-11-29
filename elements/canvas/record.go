@@ -26,6 +26,7 @@ const (
 	cmdRect
 	cmdText
 	cmdLayer
+	cmdDraw
 )
 
 // cmd is a recorded drawing command, in pixels.
@@ -43,6 +44,11 @@ type cmd struct {
 	text   *textCmd
 	layer  LayerStyle // Blur in pixels
 	sub    []cmd
+	// brush paints a fill instead of col: a gradient or an image.
+	brush *brush
+	// rec and xf are a Draw call's.
+	rec *Recording
+	xf  f32.Affine2D
 }
 
 // textCmd is a Text call.
@@ -53,12 +59,15 @@ type textCmd struct {
 	deg    float32
 	st     styles.Styles
 	size   image.Point // as measured
+	// xf places the text, anchored at at, when it's transformed other
+	// than moved.
+	xf f32.Affine2D
 }
 
-// record adds c to what's being recorded: the canvas, or the innermost
-// Layer.
+// record adds c, in pixels before the transform, to what's being
+// recorded: the canvas, the innermost Layer or a Recording.
 func (p *Painter) record(c cmd) {
-	*p.out = append(*p.out, c)
+	*p.out = append(*p.out, applyXf(c, p.xf))
 }
 
 // Layer draws what draw paints as one layer: faded by Opacity, blurred
@@ -77,13 +86,14 @@ func (p *Painter) record(c cmd) {
 // canvas that uses one is rasterized on the CPU as a whole and drawn as
 // an image, cached while what it draws doesn't change.
 func (p *Painter) Layer(st LayerStyle, draw func(p *Painter)) {
-	st.Blur *= p.scale
+	st.Blur *= p.scale * xfScale(p.xf)
 	var sub []cmd
 	outer := p.out
 	p.out = &sub
 	draw(p)
 	p.out = outer
-	p.record(cmd{kind: cmdLayer, layer: st, sub: sub})
+	// Its contents are transformed already.
+	*p.out = append(*p.out, cmd{kind: cmdLayer, layer: st, sub: sub})
 }
 
 // flush draws what was recorded so far.
@@ -105,6 +115,9 @@ func (p *Painter) flush() {
 func blends(cmds []cmd) bool {
 	for _, c := range cmds {
 		if c.kind == cmdLayer && (c.layer.Blend != BlendNormal || blends(c.sub)) {
+			return true
+		}
+		if c.kind == cmdDraw && c.rec.blends {
 			return true
 		}
 	}

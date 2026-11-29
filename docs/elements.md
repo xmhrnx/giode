@@ -347,8 +347,11 @@ giode.Canvas(giode.Styles{Width: 240, Height: 160}, func(p *giode.Painter) {
 | `Text(x, y, s, anchor, styles)` | text with its anchor point at (x, y): `TextAnchorCenter`, `TextAnchorLeft`, `TextAnchorBottom`, … Styled like a `Text` element (`Color`, `FontSize`, `FontWeight`, `FontFamily`, `LetterSpacing`, `LineHeight`, `TextAlign`; `MaxWidth` wraps it). Returns its size in dp. |
 | `TextRotated(x, y, s, anchor, deg, styles)` | the same, turned `deg` degrees clockwise around the anchor: `-90` for a y axis label |
 | `MeasureText(s, styles)` | the size `Text` would draw `s` at, in dp |
-| `Path()` | a `*giode.CanvasPath`: `MoveTo`, `LineTo`, `QuadTo`, `CubeTo`, `ArcAround`, `Close`, then `Fill(color)`, `Stroke(width, color)` (butt caps, round joins) or `StrokeWith(width, color, giode.StrokeStyle{...})` |
+| `Path()` | a `*giode.CanvasPath`: `MoveTo`, `LineTo`, `QuadTo`, `CubeTo`, `ArcAround`, `Close`, then `Fill(color)`, `FillGradient(g)`, `FillImage(img, x, y, w, h)`, `Stroke(width, color)` (butt caps, round joins), `StrokeWith(width, color, giode.StrokeStyle{...})` or `StrokeGradient(width, g, giode.StrokeStyle{...})` |
 | `Layer(giode.LayerStyle{...}, func(p))` | what the function paints, as one layer: faded, blurred and blended with what's under it as a whole |
+| `Transform(giode.Affine, func(p))` | what the function paints, moved, turned, scaled, flipped or sheared |
+| `Image(img, x, y, w, h)` | an `image.Image` stretched over a rectangle |
+| `Record(func(p)) *giode.Recording`, `Draw(rec)` | drawing kept to draw again, transformed each time |
 | `Width()`, `Height()` | the canvas size in dp |
 | `Context()` | the Gio context, for raw drawing in pixels, on top of what was painted before |
 
@@ -383,12 +386,68 @@ p.Layer(giode.LayerStyle{Blend: giode.BlendMultiply, Opacity: 0.8}, func(p *giod
 })
 ```
 
+**Transforms.** `Transform` takes a `giode.Affine` (Gio's `f32.Affine2D`; its offsets in
+dp) and nests, the inner one applying first. Everything is transformed with what it draws:
+a scaled stroke is wider, a rotated text turns, a squashed gradient squashes.
+
+```go
+p.Transform(giode.Affine{}.Scale(f32.Point{}, f32.Pt(zoom, zoom)).Offset(pan), func(p *giode.Painter) {
+	p.Transform(giode.Affine{}.Rotate(f32.Pt(cx, cy), angle), func(p *giode.Painter) {
+		p.Rect(x, y, w, h, 6, "#4a90e2")
+	})
+	p.Transform(giode.Affine{}.Scale(f32.Pt(cx, 0), f32.Pt(-1, 1)), func(p *giode.Painter) {
+		p.Image(photo, x, y, w, h) // flipped left to right
+	})
+})
+```
+
+**Gradients and images.** `giode.NewLinearGradient(x1, y1, x2, y2, stops...)` runs from
+one point to another; `giode.NewRadialGradient(cx, cy, r, stops...)` out from a center.
+Stops are `giode.ColorStop{Offset, Color}`, as CSS gradients take, and colors past the
+first and last stops stay theirs. `FillImage` paints a path with an image stretched over
+a rectangle, clear outside it; `Image` draws one as a rectangle. An image is uploaded to
+the GPU once, the first time it's drawn: draw a new image to change it, rather than
+changing its pixels.
+
+```go
+card := p.Path()
+card.ArcAround(60, 60, 50, 0, 360)
+card.FillGradient(giode.NewRadialGradient(45, 45, 70,
+	giode.ColorStop{Offset: 0, Color: "#ffffff"},
+	giode.ColorStop{Offset: 1, Color: "theme.primary"}))
+```
+
+**Recordings.** `Record` keeps what a function paints, untransformed, and `Draw` draws it
+under the current transform, as often as needed. A design canvas records each layer when
+it changes and draws the recordings every frame as the view pans and zooms: on the GPU a
+recording is drawn from ops built the first time, and a blending canvas's image is cached
+by what its recordings hold. A recording's colors are fixed when it's recorded; record it
+again when the theme changes. Layers, blur and blend modes, gradients and images can all
+be recorded.
+
+```go
+if doc.dirty {
+	doc.rec = p.Record(doc.paint)
+}
+p.Transform(view, func(p *giode.Painter) { p.Draw(doc.rec) })
+```
+
+**Raw Gio drawing.** `giode.RawPath` is a path in pixels whose `Stroke(ops, width,
+giode.StrokeStyle{...})` returns a `clip.Op` stroked with caps, joins, miter limits and
+dashes, and whose `Fill(ops)` returns its nonzero fill; `StrokeOutline` returns the
+stroke's outline as a path, for hit testing. They go under the transform in effect, as
+any clip does. Blending and blurring read pixels the GPU renderer doesn't hand back, so
+they can't apply to arbitrary Gio ops; draw such content with the Painter (recordings
+keep it cached), or render it to an `*image.RGBA` and use `giode.BlurImage(img, sigma)`
+and `giode.BlendImage(dst, src, mode, opacity)`, which do what a blurred or blended
+`Layer` does, on premultiplied images.
+
 A canvas is drawn on the GPU, faded layers included. A blurred layer is rasterized on
 the CPU and drawn as an image. Blend modes need the pixels under the layer, which the GPU
 renderer doesn't give, so a canvas that uses one is rasterized on the CPU as a whole: its
 shapes, strokes and text (as glyph outlines, so letter spacing and rotation apply) are
 drawn into an image, cached while what it draws doesn't change. Raw drawing through
-`Context()` doesn't take part in blending. Color emoji and characters from the system's
+`Context()` doesn't take part in blending or transforms. Color emoji and characters from the system's
 fallback fonts have no outlines to draw there and are left out.
 
 ## Formulas
