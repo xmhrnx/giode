@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/xmhrnx/giode/elements"
+	"github.com/xmhrnx/giode/ui/elements"
 )
 
 // The macOS bridge's view of a node: what its NSAccessibilityElement

@@ -13,8 +13,8 @@ import (
 	"time"
 
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/audio"
-	"github.com/xmhrnx/giode/styles/properties"
+	"github.com/xmhrnx/giode/media/audio"
+	"github.com/xmhrnx/giode/ui/styles/properties"
 )
 
 func main() {

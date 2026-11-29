@@ -11,7 +11,7 @@ import (
 	"gioui.org/op"
 	"gioui.org/unit"
 
-	"github.com/xmhrnx/giode/video"
+	"github.com/xmhrnx/giode/media/video"
 )
 
 // fakeEngine records calls and keeps a position.

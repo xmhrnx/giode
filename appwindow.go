@@ -9,23 +9,23 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/xmhrnx/giode/fonts"
+	"github.com/xmhrnx/giode/ui/fonts"
 
 	"gioui.org/app"
 	"gioui.org/io/system"
 	"gioui.org/unit"
 	"gioui.org/x/explorer"
-	"github.com/xmhrnx/giode/components/menu"
-	"github.com/xmhrnx/giode/elements"
-	"github.com/xmhrnx/giode/host"
-	"github.com/xmhrnx/giode/i18n"
+	"github.com/xmhrnx/giode/app/host"
 	"github.com/xmhrnx/giode/internal/mcpbridge"
 	"github.com/xmhrnx/giode/internal/platform/a11y"
 	"github.com/xmhrnx/giode/internal/platform/filedrag"
 	"github.com/xmhrnx/giode/internal/platform/giopatch"
 	"github.com/xmhrnx/giode/internal/textrender"
-	"github.com/xmhrnx/giode/state"
-	"github.com/xmhrnx/giode/styles/properties"
+	"github.com/xmhrnx/giode/ui/components/menu"
+	"github.com/xmhrnx/giode/ui/elements"
+	"github.com/xmhrnx/giode/ui/i18n"
+	"github.com/xmhrnx/giode/ui/state"
+	"github.com/xmhrnx/giode/ui/styles/properties"
 )
 
 // App owns a window and its render loop.

@@ -181,7 +181,7 @@ own under the user's config directory on desktops, the app's private files on An
 iOS) and in local storage on the web.
 
 ```go
-import "github.com/xmhrnx/giode/settings"
+import "github.com/xmhrnx/giode/system/settings"
 
 settings.Save("theme", "dark")
 theme := settings.Value("theme", "light") // the default when nothing is saved
@@ -261,7 +261,7 @@ The iOS camera needs `NSCameraUsageDescription` in Info.plist (`ios.usage.camera
 `ErrNotSupported` rather than letting iOS end the app.
 
 ```go
-import "github.com/xmhrnx/giode/takephoto"
+import "github.com/xmhrnx/giode/media/takephoto"
 
 photo, err := takephoto.Take(ctx, app, 2048)
 ```
@@ -285,7 +285,7 @@ importing it also makes `app.SaveToPhotos` work, which otherwise returns an erro
 `ErrNotSupported`.
 
 ```go
-import "github.com/xmhrnx/giode/gallery"
+import "github.com/xmhrnx/giode/media/gallery"
 
 err := gallery.Save(ctx, app, "/path/page-1.jpg", "Scans")
 ```
@@ -423,7 +423,7 @@ viewfinder inside the app (a scanner outlining the page, auto-capture when it's 
 QR reader) use the `camera` package:
 
 ```go
-import "github.com/xmhrnx/giode/camera"
+import "github.com/xmhrnx/giode/media/camera"
 
 cam, err := camera.Open(ctx, app, camera.Options{
 	// Small grey frames for analysis, on their own goroutine, at most 15 a second.
@@ -463,7 +463,7 @@ On computers `camera.Devices(ctx)` lists the cameras and `Options.Device` picks 
 ## Text recognition
 
 ```go
-import "github.com/xmhrnx/giode/ocr"
+import "github.com/xmhrnx/giode/media/ocr"
 
 res, err := ocr.Recognize(ctx, pageImage, ocr.Options{Languages: []string{"en-US"}})
 app.SetClipboard(res.Text)
@@ -488,7 +488,7 @@ PNG bytes. On the web it returns `ErrNotSupported`.
 ## Biometric unlock
 
 ```go
-import "github.com/xmhrnx/giode/biometric"
+import "github.com/xmhrnx/giode/system/biometric"
 
 if biometric.Available() != biometric.None {
 	err := biometric.Authenticate(ctx, app, biometric.Options{
@@ -514,7 +514,7 @@ check passed; keep secrets in `SecureSet` and use the check to decide when to re
 ## Printing
 
 ```go
-import "github.com/xmhrnx/giode/printing"
+import "github.com/xmhrnx/giode/system/printing"
 
 err := printing.Print(ctx, app, "scan.pdf", printing.Options{JobName: "Receipts"})
 ```
@@ -544,12 +544,12 @@ small elevated helper process is the safer design.
 
 ## Dictation
 
-Dictation is in its own package, `github.com/xmhrnx/giode/dictate`, so that only apps
+Dictation is in its own package, `github.com/xmhrnx/giode/media/dictate`, so that only apps
 that dictate link the speech recognizer and record from the microphone: the App Store
 asks any iOS app whose binary does for microphone and speech recognition purpose strings.
 
 ```go
-import "github.com/xmhrnx/giode/dictate"
+import "github.com/xmhrnx/giode/media/dictate"
 
 results, err := dictate.Start(ctx, app, "en-US")
 for r := range results {
@@ -623,7 +623,7 @@ The `update` package updates a desktop app from a feed you host: it checks for a
 version, downloads it, verifies it, replaces the app and restarts it.
 
 ```go
-import "github.com/xmhrnx/giode/update"
+import "github.com/xmhrnx/giode/system/update"
 
 u := update.New() // feed URL, public key and version from giode.toml, via the giode CLI
 if rel, err := u.Check(ctx); err == nil && rel != nil {
@@ -678,7 +678,7 @@ The `crash` package records the app's crashes and hands them back on the next st
 every platform:
 
 ```go
-import "github.com/xmhrnx/giode/crash"
+import "github.com/xmhrnx/giode/system/crash"
 
 func main() {
 	crash.Init(crash.Options{Version: "1.4.0"})
@@ -707,7 +707,7 @@ The `push` package receives remote notifications: Firebase Cloud Messaging on An
 APNs on iOS and macOS, WNS on Windows and UnifiedPush on Linux.
 
 ```go
-import "github.com/xmhrnx/giode/push"
+import "github.com/xmhrnx/giode/services/push"
 
 func main() {
 	app := giode.New(giode.Config{Title: "Chat"})
@@ -764,7 +764,7 @@ The `store` package sells products and subscriptions through Google Play Billing
 App Store:
 
 ```go
-import "github.com/xmhrnx/giode/store"
+import "github.com/xmhrnx/giode/services/store"
 
 store.OnUpdate(func(p store.Purchase) { grant(p) }) // early: purchases finishing later
 products, err := store.Products(ctx, "pro", "coins_100")

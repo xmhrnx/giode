@@ -20,8 +20,8 @@ import (
 
 	"gioui.org/app"
 
-	"github.com/xmhrnx/giode/elements/dnd"
 	"github.com/xmhrnx/giode/internal/platform"
+	"github.com/xmhrnx/giode/ui/elements/dnd"
 )
 
 // Dragging out of the window on macOS (Draggable.Export): an

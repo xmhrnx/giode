@@ -16,8 +16,8 @@ import (
 	"gioui.org/text"
 	"golang.org/x/image/math/fixed"
 
-	"github.com/xmhrnx/giode/fonts"
 	"github.com/xmhrnx/giode/internal/linear"
+	"github.com/xmhrnx/giode/ui/fonts"
 )
 
 // frame counts frames, to tell which cached entries are in use.

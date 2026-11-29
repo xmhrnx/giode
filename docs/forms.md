@@ -5,7 +5,7 @@ the user leaves a field or tries to submit, a summary of what's wrong, required 
 whether anything changed since the form was loaded or saved.
 
 ```go
-import "github.com/xmhrnx/giode/form"
+import "github.com/xmhrnx/giode/ui/form"
 
 name, email := giode.Input.Text("Your name"), giode.Input.Text("you@example.com")
 f := form.New()

@@ -31,20 +31,20 @@ examples/
 
 ## Adding a property
 
-1. Create `styles/properties/<name>.go` with the type, constants and resolution logic.
-2. Add the field to `Styles` in `styles/styles.go`.
-3. Add the overlay rule to `Merge` in `styles/merge.go`.
+1. Create `ui/styles/properties/<name>.go` with the type, constants and resolution logic.
+2. Add the field to `Styles` in `ui/styles/styles.go`.
+3. Add the overlay rule to `Merge` in `ui/styles/merge.go`.
 4. Consume it in `elements` (or the relevant component).
 5. Re-export constants from `reexport.go` if useful.
 
 ## Adding a component
 
-1. Create `components/<name>/` with one file per function/struct.
+1. Create `ui/components/<name>/` with one file per function/struct.
 2. Stateful components hold Gio widgets (`widget.Clickable`, `widget.Editor`, gestures)
    and are created once with a `New` constructor.
 3. Build visuals out of `elements` (dogfooding) and raw Gio where needed.
 4. Accept `styles.Styles` where sensible, using `styles.Merge` for defaults.
-5. Use the `components/kit` helpers (color shading, overlay clamping) — the same
+5. Use the `ui/components/kit` helpers (color shading, overlay clamping) — the same
    helpers the built-in components use.
 6. Re-export from `reexport.go`.
 

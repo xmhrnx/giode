@@ -5,7 +5,7 @@ import (
 	"time"
 
 	"github.com/xmhrnx/giode/internal/platform/prefs"
-	"github.com/xmhrnx/giode/styles/properties"
+	"github.com/xmhrnx/giode/ui/styles/properties"
 )
 
 // System accessibility settings the app follows: high contrast, bold

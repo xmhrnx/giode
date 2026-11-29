@@ -5,7 +5,7 @@ import (
 	"image"
 	"testing"
 
-	"github.com/xmhrnx/giode/elements"
+	"github.com/xmhrnx/giode/ui/elements"
 )
 
 type a11yClicker struct{ n int }

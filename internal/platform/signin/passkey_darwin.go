@@ -17,9 +17,9 @@ import (
 	"sync"
 	"unsafe"
 
-	"github.com/xmhrnx/giode/auth"
 	"github.com/xmhrnx/giode/internal/platform"
 	"github.com/xmhrnx/giode/internal/webauthn"
+	"github.com/xmhrnx/giode/services/auth"
 )
 
 // passkeyDone is how an ASAuthorizationController request ended.

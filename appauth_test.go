@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/xmhrnx/giode/auth"
+	"github.com/xmhrnx/giode/services/auth"
 )
 
 func TestAuthRedirectSkipsOnOpenURL(t *testing.T) {

@@ -22,7 +22,7 @@ import (
 	"gioui.org/x/styledtext"
 	"golang.org/x/image/math/fixed"
 
-	"github.com/xmhrnx/giode/fonts"
+	"github.com/xmhrnx/giode/ui/fonts"
 	"golang.org/x/image/font/gofont/gobold"
 	"golang.org/x/image/font/gofont/goregular"
 )

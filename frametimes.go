@@ -11,9 +11,9 @@ import (
 	"gioui.org/op"
 	"gioui.org/unit"
 
-	"github.com/xmhrnx/giode/elements"
-	"github.com/xmhrnx/giode/styles"
-	"github.com/xmhrnx/giode/styles/properties"
+	"github.com/xmhrnx/giode/ui/elements"
+	"github.com/xmhrnx/giode/ui/styles"
+	"github.com/xmhrnx/giode/ui/styles/properties"
 )
 
 // FrameStats summarizes how long recent frames took, from

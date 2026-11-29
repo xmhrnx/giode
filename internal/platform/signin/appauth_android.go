@@ -6,9 +6,9 @@ import (
 
 	"gioui.org/app"
 
-	"github.com/xmhrnx/giode/auth"
 	"github.com/xmhrnx/giode/internal/mobile"
 	"github.com/xmhrnx/giode/internal/platform"
+	"github.com/xmhrnx/giode/services/auth"
 )
 
 // OpenPage opens a sign-in page in a Custom Tab.

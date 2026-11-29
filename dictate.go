@@ -23,7 +23,7 @@ type Transcript struct {
 // speaking. Cancelling ctx stops listening early; a final result still
 // follows.
 //
-// It needs the github.com/xmhrnx/giode/dictate package imported (see
+// It needs the github.com/xmhrnx/giode/media/dictate package imported (see
 // it): the speech recognizer and microphone code live there, so apps
 // that don't dictate don't carry them, nor face App Store questions
 // about them. Without it Dictate returns an error wrapping

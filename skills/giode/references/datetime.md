@@ -5,7 +5,7 @@ locale conventions, formatting, relative times, time zones and day arithmetic th
 saving doesn't break. Giode's date pickers and calendar views are built on it.
 
 ```go
-import "github.com/xmhrnx/giode/datetime"
+import "github.com/xmhrnx/giode/ui/datetime"
 
 datetime.Format(t, datetime.DateLong)     // "Friday, November 20, 2026" in en-US
 datetime.Format(t, datetime.Time)         // "3:04 PM", or "15:04" where clocks are 24-hour

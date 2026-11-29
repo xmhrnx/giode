@@ -22,7 +22,7 @@ go test ./...
 - **Style.** `gofmt`, doc comments on everything exported, and comments that say why
   rather than what.
 - **Tests.** Components are tested by laying them out on an `op.Ops` with a fake
-  `input.Router` and checking what they do; see any `*_test.go` under `components/`.
+  `input.Router` and checking what they do; see any `*_test.go` under `ui/components/`.
 - **Platform code.** Files are split by build tags (`_android.go`, `_darwin.go`,
   `_windows.go`, ...). Say in the pull request which platforms you could test on.
 - **Re-exports.** The root package's short names are generated from package `ui`: add a

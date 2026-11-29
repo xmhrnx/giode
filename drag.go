@@ -10,7 +10,7 @@ import (
 	"gioui.org/layout"
 	"gioui.org/op/clip"
 
-	"github.com/xmhrnx/giode/elements"
+	"github.com/xmhrnx/giode/ui/elements"
 )
 
 // layoutDrag registers a whole-window system-move area so pressing

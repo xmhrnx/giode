@@ -3,8 +3,8 @@ package giode
 import (
 	"runtime"
 
-	"github.com/xmhrnx/giode/elements"
 	"github.com/xmhrnx/giode/internal/platform/device"
+	"github.com/xmhrnx/giode/ui/elements"
 )
 
 // DeviceClass is a device's form factor.

@@ -8,7 +8,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/xmhrnx/giode/host"
+	"github.com/xmhrnx/giode/app/host"
 )
 
 var (

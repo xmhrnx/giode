@@ -11,8 +11,8 @@ import (
 	"gioui.org/layout"
 	"gioui.org/op"
 
-	"github.com/xmhrnx/giode/components/menu"
-	"github.com/xmhrnx/giode/elements"
+	"github.com/xmhrnx/giode/ui/components/menu"
+	"github.com/xmhrnx/giode/ui/elements"
 )
 
 func TestWindowPointer_ContextMenuOpensOverAnyWidget(t *testing.T) {

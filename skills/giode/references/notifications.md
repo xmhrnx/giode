@@ -6,7 +6,7 @@ badge count. It also tells the app what the user did with them, including when t
 started the app.
 
 ```go
-import "github.com/xmhrnx/giode/notification"
+import "github.com/xmhrnx/giode/system/notification"
 
 func main() {
 	app := giode.New(giode.Config{Title: "Chat"})

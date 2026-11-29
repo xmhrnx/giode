@@ -11,7 +11,7 @@ import (
 	"log"
 
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/dictate"
+	"github.com/xmhrnx/giode/media/dictate"
 )
 
 func main() {

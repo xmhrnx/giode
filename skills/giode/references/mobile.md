@@ -107,13 +107,13 @@ backgrounded app without warning, and `OnShutdown` doesn't run then.
 
 ## Calling Java
 
-The `github.com/xmhrnx/giode/android` package calls static Java methods through the
+The `github.com/xmhrnx/giode/system/android` package calls static Java methods through the
 app's class loader, so the app's own classes resolve as well as the SDK's. Put the compiled
 classes in a `.jar` in one of the app's packages (giode build adds it to the APK; with
 `android.java` in giode.toml it compiles the sources for you):
 
 ```go
-import "github.com/xmhrnx/giode/android"
+import "github.com/xmhrnx/giode/system/android"
 
 ok, err := android.CallBool("com/example/usb/Usb", "hasPermission",
 	"(Landroid/content/Context;Ljava/lang/String;)Z", android.Context(), deviceName)

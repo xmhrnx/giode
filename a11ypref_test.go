@@ -7,7 +7,7 @@ import (
 	"gioui.org/app"
 	"gioui.org/font"
 
-	"github.com/xmhrnx/giode/styles/properties"
+	"github.com/xmhrnx/giode/ui/styles/properties"
 )
 
 func TestA11yPrefs(t *testing.T) {

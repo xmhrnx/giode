@@ -77,11 +77,11 @@ underlying packages stay importable directly:
 
 | Package | Contents |
 | --- | --- |
-| `styles/properties` | One file per CSS-like property |
+| `ui/styles/properties` | One file per CSS-like property |
 | `styles` | The `Styles` aggregate, `Merge`, `Hex` |
 | `elements` | Stateless building blocks |
-| `components/*` | Stateful components, one directory each |
-| `components/kit` | Helpers for custom components |
+| `ui/components/*` | Stateful components, one directory each |
+| `ui/components/kit` | Helpers for custom components |
 | `state` | The generic `State[T]` global-state primitive |
 | `router` | Navigation |
 | `fonts` | Font/shaper registry |

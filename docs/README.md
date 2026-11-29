@@ -1,7 +1,7 @@
 # Documentation site
 
 This folder (`docs/`) holds the documentation source: one Markdown file per page, with
-`components/` and `cli/` for those sections. The website lives in [`../web`](../web), a
+`ui/components/` and `cli/` for those sections. The website lives in [`../web`](../web), a
 Vite app that renders these files next to its home and examples pages; see
 `../web/README.md` for how to run it.
 
@@ -11,7 +11,7 @@ Vite app that renders these files next to its home and examples pages; see
 2. Add an entry to `NAV` in `web/src/nav.js`.
 
 Markdown links between pages are relative to the current file (`[button](button.md)`
-inside `components/README.md`); the site resolves them, including `#section` anchors.
+inside `ui/components/README.md`); the site resolves them, including `#section` anchors.
 
 ## Supported Markdown
 

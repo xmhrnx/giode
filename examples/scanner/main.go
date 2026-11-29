@@ -22,12 +22,12 @@ import (
 	"gioui.org/op/paint"
 
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/biometric"
-	"github.com/xmhrnx/giode/camera"
-	"github.com/xmhrnx/giode/components/zoom"
-	"github.com/xmhrnx/giode/gallery"
-	"github.com/xmhrnx/giode/ocr"
-	"github.com/xmhrnx/giode/printing"
+	"github.com/xmhrnx/giode/media/camera"
+	"github.com/xmhrnx/giode/media/gallery"
+	"github.com/xmhrnx/giode/media/ocr"
+	"github.com/xmhrnx/giode/system/biometric"
+	"github.com/xmhrnx/giode/system/printing"
+	"github.com/xmhrnx/giode/ui/components/zoom"
 )
 
 // page is a scanned or imported page.

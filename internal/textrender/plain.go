@@ -13,7 +13,7 @@ import (
 	"gioui.org/text"
 	"golang.org/x/image/math/fixed"
 
-	"github.com/xmhrnx/giode/fonts"
+	"github.com/xmhrnx/giode/ui/fonts"
 )
 
 // Laid is a laid out text: its glyphs in lines, positioned as Gio's

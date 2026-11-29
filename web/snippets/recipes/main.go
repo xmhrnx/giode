@@ -15,7 +15,7 @@ import (
 	"gioui.org/widget"
 
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/styles"
+	"github.com/xmhrnx/giode/ui/styles"
 )
 
 // R1

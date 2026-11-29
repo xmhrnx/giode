@@ -12,7 +12,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/xmhrnx/giode/elements"
+	"github.com/xmhrnx/giode/ui/elements"
 )
 
 // Screen readers on Windows (Narrator, NVDA, JAWS) through UI

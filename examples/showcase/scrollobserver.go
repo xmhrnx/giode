@@ -4,7 +4,7 @@ import (
 	"fmt"
 
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/scroll"
+	"github.com/xmhrnx/giode/ui/components/scroll"
 )
 
 // scrollObserverPage demonstrates Scroll's intersection-observer-like

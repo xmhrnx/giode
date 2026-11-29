@@ -21,7 +21,7 @@ links = ["https://example.com/app/*"]   # universal links / App Links; see giode
 passkeys = ["example.com"]               # domains the app uses passkeys for; see giode links
 share_target = true           # in the share sheet for files and text; see distribution.md
 calls = true                  # voice and video calls: iOS voip and audio background modes; see ../telecom.md
-background_tasks = ["sync"]   # giode/background tasks iOS may run (BGTaskScheduler); see ../background.md
+background_tasks = ["sync"]   # giode/system/background tasks iOS may run (BGTaskScheduler); see ../background.md
 tags = ""                     # Go build tags
 renderer = "opengl"           # Gio's OpenGL renderer on macOS and iOS (Config.Renderer)
 gio_patches = true            # build against Gio with giode's patches (default true)
@@ -40,12 +40,12 @@ queries = ["com.android.chrome"]
 manifest = '<uses-feature android:name="android.hardware.camera" android:required="false"/>'
 application = '<meta-data android:name="example" android:value="1"/>'
 application_attributes = { requestLegacyExternalStorage = "true" }  # on <application>
-java = ["android/java"]       # the app's own Java sources, compiled in (see giode/android)
+java = ["android/java"]       # the app's own Java sources, compiled in (see giode/system/android)
 icon_foreground = "assets/android-foreground.png"  # adaptive icon layers (Android 8+): 108dp
 icon_background = "#0f172a"   # canvases, artwork in the middle 66dp; background a PNG or color
 icon_monochrome = "assets/android-monochrome.png" # themed icons (Android 13+), optional
 keystore = "release.keystore" # used by giode build -release
 keystore_pass_env = "GIODE_KEYSTORE_PASS"
-google_services = "google-services.json"   # from the Firebase console, for giode/push
+google_services = "google-services.json"   # from the Firebase console, for giode/services/push
 dependencies = ["com.squareup.okhttp3:okhttp:4.12.0"]  # Maven libraries built in
 libraries = ["libs/vendor.aar"]   # local .aar and .jar files built in

@@ -8,8 +8,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/xmhrnx/giode/auth"
 	"github.com/xmhrnx/giode/internal/platform/signin"
+	"github.com/xmhrnx/giode/services/auth"
 )
 
 // authState holds the app's sign-in sessions and the sign-ins waiting

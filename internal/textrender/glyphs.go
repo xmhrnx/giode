@@ -28,7 +28,7 @@ import (
 	"golang.org/x/image/math/fixed"
 	"golang.org/x/image/vector"
 
-	"github.com/xmhrnx/giode/fonts"
+	"github.com/xmhrnx/giode/ui/fonts"
 )
 
 // vectorOnly makes every run fall back to Gio's paths, for comparing

@@ -6,10 +6,10 @@ import (
 	"time"
 
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/iconbutton"
-	"github.com/xmhrnx/giode/components/slider"
-	"github.com/xmhrnx/giode/styles/properties"
-	"github.com/xmhrnx/giode/video"
+	"github.com/xmhrnx/giode/media/video"
+	"github.com/xmhrnx/giode/ui/components/iconbutton"
+	"github.com/xmhrnx/giode/ui/components/slider"
+	"github.com/xmhrnx/giode/ui/styles/properties"
 )
 
 // Material icon paths, 24×24.

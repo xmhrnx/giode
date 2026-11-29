@@ -13,7 +13,7 @@ import (
 	"gioui.org/op/clip"
 	"gioui.org/unit"
 
-	"github.com/xmhrnx/giode/elements"
+	"github.com/xmhrnx/giode/ui/elements"
 )
 
 // TestFrame checks Frame runs the steps components depend on: portals

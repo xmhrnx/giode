@@ -11,7 +11,7 @@ import (
 	"golang.org/x/sys/windows/registry"
 
 	"github.com/xmhrnx/giode/internal/platform"
-	"github.com/xmhrnx/giode/styles/properties"
+	"github.com/xmhrnx/giode/ui/styles/properties"
 )
 
 var (

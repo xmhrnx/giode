@@ -41,7 +41,7 @@ surface) therefore works unchanged.
 
 Import `github.com/xmhrnx/giode/ui` instead of the root package: it has the same
 names (`ui.Box`, `ui.Button`, `ui.Styles`, …; the root package's are generated from it)
-without `App`, so Gio's window layer isn't linked. `github.com/xmhrnx/giode/host` has
+without `App`, so Gio's window layer isn't linked. `github.com/xmhrnx/giode/app/host` has
 the window-free services: `KeepScreenOn`, `KeepAwake`, `LockInstance` (the
 single-instance lock) and `ServeClipboard`.
 
@@ -52,7 +52,7 @@ toasts misbehave:
 
 ```go
 import (
-	"github.com/xmhrnx/giode/host"
+	"github.com/xmhrnx/giode/app/host"
 	"github.com/xmhrnx/giode/ui"
 )
 
@@ -109,8 +109,8 @@ natural package:
 
 ```go
 import (
-	"github.com/xmhrnx/giode/elements"
-	"github.com/xmhrnx/giode/components/menu"
-	"github.com/xmhrnx/giode/styles/properties"
+	"github.com/xmhrnx/giode/ui/elements"
+	"github.com/xmhrnx/giode/ui/components/menu"
+	"github.com/xmhrnx/giode/ui/styles/properties"
 )
 ```

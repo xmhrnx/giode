@@ -12,7 +12,7 @@ import (
 	"log"
 
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/takephoto"
+	"github.com/xmhrnx/giode/media/takephoto"
 )
 
 func main() {

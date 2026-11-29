@@ -6,7 +6,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/xmhrnx/giode/elements"
+	"github.com/xmhrnx/giode/ui/elements"
 )
 
 type macStepper struct{ v float32 }

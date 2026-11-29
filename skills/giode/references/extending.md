@@ -61,7 +61,7 @@ themselves are made of.
 
 ## Kit helpers
 
-The `components/kit` package (re-exported from the root) provides the shared pieces
+The `ui/components/kit` package (re-exported from the root) provides the shared pieces
 component authors need:
 
 | Helper | Description |
@@ -73,7 +73,7 @@ component authors need:
 | `kit.HoverTracker` | Embeddable hover-tracking building block; gives a stateless element its own `OnHover`/`Hovered()`, the same way `Text`/`Divider`/`Image`/`Progress`/`Spinner` do. |
 | `kit.ClampPos(win, size, pos, margin)` | Keeps an overlay panel inside a window; flips above the anchor when it would overflow the bottom edge. |
 | `kit.Margin` | Default overlay-to-edge distance (8px). |
-| `kit.BlockDrag(gtx, size)` / `kit.BlockDragHere(gtx)` | Keeps a clickable/draggable/scrollable component working inside a frameless, draggable window (`Config{Frameless: true, Draggable: true}`): without it, a press on the component would be hijacked into moving the window instead of reaching the component. Call once after laying the component's own visual out, passing its measured size (`BlockDrag`), or inline if a clip scope for the component's own pointer/gesture registration is already open (`BlockDragHere`) — see `components/button`, `components/slider` for each pattern. |
+| `kit.BlockDrag(gtx, size)` / `kit.BlockDragHere(gtx)` | Keeps a clickable/draggable/scrollable component working inside a frameless, draggable window (`Config{Frameless: true, Draggable: true}`): without it, a press on the component would be hijacked into moving the window instead of reaching the component. Call once after laying the component's own visual out, passing its measured size (`BlockDrag`), or inline if a clip scope for the component's own pointer/gesture registration is already open (`BlockDragHere`) — see `ui/components/button`, `ui/components/slider` for each pattern. |
 
 ## Input inside a memo
 
@@ -171,10 +171,10 @@ import (
 	"gioui.org/widget"
 
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/icon"
-	"github.com/xmhrnx/giode/components/kit"
-	"github.com/xmhrnx/giode/elements"
-	"github.com/xmhrnx/giode/styles"
+	"github.com/xmhrnx/giode/ui/components/icon"
+	"github.com/xmhrnx/giode/ui/components/kit"
+	"github.com/xmhrnx/giode/ui/elements"
+	"github.com/xmhrnx/giode/ui/styles"
 )
 
 var gold = "#fac815"

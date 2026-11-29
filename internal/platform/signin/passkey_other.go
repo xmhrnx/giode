@@ -5,9 +5,9 @@ package signin
 import (
 	"context"
 
-	"github.com/xmhrnx/giode/auth"
 	"github.com/xmhrnx/giode/internal/platform"
 	"github.com/xmhrnx/giode/internal/webauthn"
+	"github.com/xmhrnx/giode/services/auth"
 )
 
 func PasskeyCreate(context.Context, platform.Host, webauthn.Creation, []byte) ([]byte, error) {

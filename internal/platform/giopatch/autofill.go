@@ -5,7 +5,7 @@ package giopatch
 import (
 	"gioui.org/app"
 
-	"github.com/xmhrnx/giode/components/kit"
+	"github.com/xmhrnx/giode/ui/components/kit"
 )
 
 // Text fields tell password managers and AutoFill what they hold, with

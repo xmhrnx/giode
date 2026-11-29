@@ -148,7 +148,7 @@ actions in file managers; secure storage; push, in-app purchases and review prom
 sub-packages; a live camera viewfinder with analysis frames, capture, torch and focus in
 `camera`; on-device text recognition in `ocr`; fingerprint/Face ID in `biometric`; the print
 dialog in `printing`; Android's Wi-Fi multicast lock in `multicast` (all in `references/platform.md`);
-pinch-to-zoom and pan with `giode.Zoomable` (`references/components/zoom.md`); Android Java calls through `github.com/xmhrnx/giode/android`
+pinch-to-zoom and pan with `giode.Zoomable` (`references/components/zoom.md`); Android Java calls through `github.com/xmhrnx/giode/system/android`
 (`android.CallBool(class, method, sig, args...)`).
 
 ## Translations and right-to-left

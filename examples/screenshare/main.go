@@ -12,8 +12,8 @@ import (
 	"log"
 
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/screencap"
-	"github.com/xmhrnx/giode/video"
+	"github.com/xmhrnx/giode/media/screencap"
+	"github.com/xmhrnx/giode/media/video"
 )
 
 func main() {

@@ -17,9 +17,9 @@ import (
 	"gioui.org/op"
 	"gioui.org/op/paint"
 
-	"github.com/xmhrnx/giode/components/menu"
-	"github.com/xmhrnx/giode/elements"
-	"github.com/xmhrnx/giode/styles/properties"
+	"github.com/xmhrnx/giode/ui/components/menu"
+	"github.com/xmhrnx/giode/ui/elements"
+	"github.com/xmhrnx/giode/ui/styles/properties"
 )
 
 // SetContextMenu registers a menu to open with a right-click anywhere

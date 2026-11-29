@@ -5,7 +5,7 @@ import (
 
 	"gioui.org/app"
 
-	"github.com/xmhrnx/giode/styles/properties"
+	"github.com/xmhrnx/giode/ui/styles/properties"
 )
 
 func TestSystemBars_FollowBackgroundAndTheme(t *testing.T) {

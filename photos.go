@@ -77,7 +77,7 @@ func (a *App) photosFromFiles(ctx context.Context, opts PhotoOptions, limit int)
 // user's Pictures folder, under album. album is a folder name, the app's
 // name when empty; iOS ignores it.
 //
-// It needs the github.com/xmhrnx/giode/gallery package imported, so that
+// It needs the github.com/xmhrnx/giode/media/gallery package imported, so that
 // only apps that save to the photo library carry that code; without it
 // it returns an error wrapping ErrNotSupported.
 //

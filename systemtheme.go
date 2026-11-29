@@ -4,7 +4,7 @@ import (
 	"time"
 
 	"github.com/xmhrnx/giode/internal/platform/prefs"
-	"github.com/xmhrnx/giode/styles/properties"
+	"github.com/xmhrnx/giode/ui/styles/properties"
 )
 
 // SystemDarkMode reports whether the platform is set to a dark

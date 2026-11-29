@@ -1,3 +1,0 @@
-# Firebase Cloud Messaging, for giode/push. The app also needs
-# android.google_services in giode.toml.
-com.google.firebase:firebase-messaging:24.1.0

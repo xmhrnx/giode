@@ -9,7 +9,7 @@ The `support` package gives an app a **Report a problem** form and a **Donate** 
   that require their own payments, it offers tips as in-app purchases instead.
 
 ```go
-import "github.com/xmhrnx/giode/support"
+import "github.com/xmhrnx/giode/services/support"
 
 help := support.New(app, support.Options{
 	ReportURL: "https://giode-support.you.workers.dev/report",
@@ -55,7 +55,7 @@ version, build, OS, CPU, device model and locale.
 
 ## The relay
 
-The relay is a Cloudflare Worker in [`support/relay`](../support/relay/README.md),
+The relay is a Cloudflare Worker in [`services/support/relay`](../services/support/relay/README.md),
 deployed once for all your apps. Cloudflare's free plan covers it. It:
 
 - opens an issue in the app's repository, labelled `user report` (plus `crash` when a

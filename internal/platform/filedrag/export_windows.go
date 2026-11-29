@@ -9,9 +9,9 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/xmhrnx/giode/elements/dnd"
 	"github.com/xmhrnx/giode/internal/platform"
 	"github.com/xmhrnx/giode/internal/winrt"
+	"github.com/xmhrnx/giode/ui/elements/dnd"
 )
 
 // Dragging out of the window on Windows (Draggable.Export): the shell's

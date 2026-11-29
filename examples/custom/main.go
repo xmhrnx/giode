@@ -12,10 +12,10 @@ import (
 	"gioui.org/widget"
 
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/icon"
-	"github.com/xmhrnx/giode/components/kit"
-	"github.com/xmhrnx/giode/elements"
-	"github.com/xmhrnx/giode/styles"
+	"github.com/xmhrnx/giode/ui/components/icon"
+	"github.com/xmhrnx/giode/ui/components/kit"
+	"github.com/xmhrnx/giode/ui/elements"
+	"github.com/xmhrnx/giode/ui/styles"
 )
 
 var gold = "#fac815"

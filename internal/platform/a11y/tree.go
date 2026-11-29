@@ -9,8 +9,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/xmhrnx/giode/elements"
 	"github.com/xmhrnx/giode/internal/platform"
+	"github.com/xmhrnx/giode/ui/elements"
 )
 
 // The accessibility tree platform bridges read (TalkBack on Android; the

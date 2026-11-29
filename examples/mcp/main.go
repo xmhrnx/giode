@@ -14,7 +14,7 @@ import (
 	"strings"
 
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/mcp"
+	"github.com/xmhrnx/giode/services/mcp"
 )
 
 // todos is named so the MCP state tools can read and set it.

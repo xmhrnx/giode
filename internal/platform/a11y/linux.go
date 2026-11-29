@@ -16,9 +16,9 @@ import (
 
 	"github.com/godbus/dbus/v5"
 
-	"github.com/xmhrnx/giode/elements"
 	"github.com/xmhrnx/giode/internal/platform"
 	"github.com/xmhrnx/giode/internal/platform/window"
+	"github.com/xmhrnx/giode/ui/elements"
 )
 
 // Screen readers on Linux (Orca) through AT-SPI: the app connects to the

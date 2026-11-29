@@ -8,7 +8,7 @@ import (
 
 	"gioui.org/layout"
 
-	"github.com/xmhrnx/giode/styles"
+	"github.com/xmhrnx/giode/ui/styles"
 )
 
 // Element is a laid-out formula.

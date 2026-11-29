@@ -14,10 +14,10 @@ import (
 	"time"
 
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/camera"
-	"github.com/xmhrnx/giode/rtc"
-	"github.com/xmhrnx/giode/telecom"
-	"github.com/xmhrnx/giode/video"
+	"github.com/xmhrnx/giode/media/camera"
+	"github.com/xmhrnx/giode/media/video"
+	"github.com/xmhrnx/giode/services/rtc"
+	"github.com/xmhrnx/giode/system/telecom"
 )
 
 func main() {

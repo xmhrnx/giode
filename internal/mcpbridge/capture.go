@@ -10,7 +10,7 @@ import (
 
 	"gioui.org/gpu/headless"
 	"gioui.org/op"
-	"github.com/xmhrnx/giode/elements"
+	"github.com/xmhrnx/giode/ui/elements"
 )
 
 // CaptureUnderlay reads back a frame drawn over an underlay when a

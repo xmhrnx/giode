@@ -36,7 +36,7 @@ int giodeNotifyAvailable(void) {
 }
 
 // giodeNotifyInstall makes GiodeNotifyDelegate the notification
-// center's delegate, unless the app has one (giode/push chains to it).
+// center's delegate, unless the app has one (giode/services/push chains to it).
 void giodeNotifyInstall(void) {
 	UNUserNotificationCenter *nc = [UNUserNotificationCenter currentNotificationCenter];
 	if (notifyDelegate == nil) {

@@ -164,7 +164,7 @@ const (
 	PhotoLibrary PhotoSource = iota
 	// Camera takes a new photo with the camera: Android, and iOS when
 	// the app's Info.plist has NSCameraUsageDescription. It needs the
-	// github.com/xmhrnx/giode/takephoto package imported, so that only
+	// github.com/xmhrnx/giode/media/takephoto package imported, so that only
 	// apps that take photos carry the camera code.
 	Camera
 )

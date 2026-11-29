@@ -4,7 +4,7 @@ import (
 	"log"
 
 	"github.com/xmhrnx/giode"
-	giodemenu "github.com/xmhrnx/giode/components/menu"
+	giodemenu "github.com/xmhrnx/giode/ui/components/menu"
 )
 
 // NewShowcaseMenu builds the global right-click context menu. Unlike

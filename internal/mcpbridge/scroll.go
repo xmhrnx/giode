@@ -8,7 +8,7 @@ import (
 
 	"gioui.org/op"
 
-	"github.com/xmhrnx/giode/elements"
+	"github.com/xmhrnx/giode/ui/elements"
 )
 
 // scroller is a scroll container automation can move (Scroll,

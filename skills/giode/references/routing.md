@@ -1,6 +1,6 @@
 # Routing
 
-`giode/router` is a simple navigation layer. Views are functions that build elements; the
+`giode/ui/router` is a simple navigation layer. Views are functions that build elements; the
 router renders the active one.
 
 ```go

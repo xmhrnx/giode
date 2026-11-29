@@ -9,7 +9,7 @@ user's saved passwords, existing sessions, passkeys and their company's device c
 never in a web view the app controls.
 
 ```go
-import "github.com/xmhrnx/giode/auth"
+import "github.com/xmhrnx/giode/services/auth"
 
 google := app.Auth(auth.Google("1234-abc.apps.googleusercontent.com"))
 

@@ -1,7 +1,7 @@
 package giode
 
 import (
-	"github.com/xmhrnx/giode/host"
+	"github.com/xmhrnx/giode/app/host"
 	"github.com/xmhrnx/giode/internal/platform"
 	"github.com/xmhrnx/giode/internal/platform/picker"
 

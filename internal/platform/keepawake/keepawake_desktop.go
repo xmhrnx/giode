@@ -5,7 +5,7 @@ package keepawake
 import (
 	"context"
 
-	"github.com/xmhrnx/giode/host"
+	"github.com/xmhrnx/giode/app/host"
 	"github.com/xmhrnx/giode/internal/platform"
 )
 

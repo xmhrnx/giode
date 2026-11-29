@@ -2,7 +2,7 @@
 
 Every element accepts a `giode.Styles{...}` struct. Zero values mean "unset": the element
 falls back to its default. Each property is defined in its own file under
-`styles/properties/`.
+`ui/styles/properties/`.
 
 ```go
 card := giode.Styles{

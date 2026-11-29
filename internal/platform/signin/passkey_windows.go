@@ -10,9 +10,9 @@ import (
 	"gioui.org/app"
 	"golang.org/x/sys/windows"
 
-	"github.com/xmhrnx/giode/auth"
 	"github.com/xmhrnx/giode/internal/platform"
 	"github.com/xmhrnx/giode/internal/webauthn"
+	"github.com/xmhrnx/giode/services/auth"
 )
 
 // webauthn.dll, Windows 10 1903 and later: Windows Hello passkeys,
