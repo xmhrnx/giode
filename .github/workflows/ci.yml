@@ -36,7 +36,7 @@ jobs:
         run: go test -race ./...
       - name: Test the support relay
         if: runner.os == 'Linux'
-        run: node --test support/relay/worker.test.mjs
+        run: node --test services/support/relay/worker.test.mjs
 
   android:
     # Builds the showcase as an APK, so a change that breaks Android
