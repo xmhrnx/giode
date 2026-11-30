@@ -185,6 +185,8 @@ func (a *App) runLoop(view func() elements.Element) error {
 			if ui.Frame(gtx, root) {
 				a.window.Invalidate()
 			}
+			fc := elements.FirstClickAreas()
+			a.firstClick.Store(&fc)
 			var nodes []elements.SemanticNode
 			if recordTree {
 				nodes = elements.EndSemantics()

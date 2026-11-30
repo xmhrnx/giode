@@ -40,6 +40,9 @@ Create it once and lay it out every frame at the top of the window. Don't set
   `App.WindowState()`, whether the change came from the app or the user.
 - Everything placed in `Leading`/`Trailing` stays clickable inside the drag area.
 - When the window loses focus, the title and buttons dim, as native title bars do.
+- On macOS a click on the bar of a window that isn't in front works at once - the close
+  button closes, a tab switches, a drag moves the window - as on a native title bar. A click
+  elsewhere in such a window only brings it forward, as in other Mac apps.
 - A frameless window keeps its resize borders on Windows.
 - When the leading and trailing elements don't all fit, the ones nearest the middle go
   into a "•••" button's panel: the trailing ones first, then the leading ones. The title
@@ -95,4 +98,5 @@ Option-click zooms (maximizes) instead, when the bar's window can go full screen
 `*PortalWindow` have). The other looks maximize.
 
 To build your own bar, mark its area with `kit.DragArea(gtx, size)` *before* laying out its
-contents; buttons inside carve themselves out with `kit.BlockDrag`.
+contents; buttons inside carve themselves out with `kit.BlockDrag`. Call `elements.FirstClickArea(size)` there too, so that on
+macOS its buttons work at the first click while the window is in the background.

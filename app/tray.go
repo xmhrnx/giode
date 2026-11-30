@@ -1,6 +1,7 @@
 package app
 
 import (
+	"image"
 	"runtime"
 	"sync"
 	"sync/atomic"
@@ -526,6 +527,10 @@ func init() {
 		return a11y.GetObject(a.a11yHost(), hwnd, wparam, lparam)
 	}
 	window.Hooks.WindowGone = a11y.WindowGone
+	window.Hooks.FirstMouse = func(view uintptr, p image.Point) bool {
+		a := currentApp.Load()
+		return a != nil && a.takesFirstClick(view, p)
+	}
 	window.Hooks.Reopen = func() {
 		if a := currentApp.Load(); a != nil && a.windowHidden.Load() {
 			a.ShowWindow()

@@ -1,6 +1,7 @@
 package app
 
 import (
+	"image"
 	"reflect"
 
 	"gioui.org/app"
@@ -53,7 +54,11 @@ func (a *App) NativeView() app.ViewEvent {
 // Linux, the android.view.View reference on Android. It is 0 until the
 // window exists.
 func (a *App) NativeHandle() uintptr {
-	ev := a.NativeView()
+	return viewHandle(a.NativeView())
+}
+
+// viewHandle is the native handle in a view event (see NativeHandle).
+func viewHandle(ev app.ViewEvent) uintptr {
 	if ev == nil || !ev.Valid() {
 		return 0
 	}
@@ -79,4 +84,32 @@ func (a *App) NativeHandle() uintptr {
 		}
 	}
 	return 0
+}
+
+// takesFirstClick reports whether a click at p in the window whose
+// native view is view lands in an area its last frame asked to take
+// clicks while the window isn't in front: a custom title bar's.
+func (a *App) takesFirstClick(view uintptr, p image.Point) bool {
+	in := func(areas *[]image.Rectangle) bool {
+		if areas == nil {
+			return false
+		}
+		for _, r := range *areas {
+			if p.In(r) {
+				return true
+			}
+		}
+		return false
+	}
+	if view == a.NativeHandle() {
+		return in(a.firstClick.Load())
+	}
+	a.portalMu.Lock()
+	defer a.portalMu.Unlock()
+	for _, w := range a.portals {
+		if w.nativeView.Load() == view {
+			return in(w.firstClick.Load())
+		}
+	}
+	return false
 }

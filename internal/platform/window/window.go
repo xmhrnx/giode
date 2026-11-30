@@ -3,7 +3,10 @@
 // buttons.
 package window
 
-import "errors"
+import (
+	"errors"
+	"image"
+)
 
 // Rect is an area of the desktop in dp, as giode.Rect.
 type Rect struct {
@@ -37,4 +40,8 @@ var Hooks struct {
 	// and WindowGone lets go of its providers (Windows).
 	GetObject  func(hwnd, wparam, lparam uintptr) (uintptr, bool)
 	WindowGone func(hwnd uintptr)
+	// FirstMouse reports whether a click at p (pixels, from the top
+	// left) in the window whose view is view acts while the window
+	// isn't in front (macOS), rather than only bringing it forward.
+	FirstMouse func(view uintptr, p image.Point) bool
 }

@@ -168,6 +168,8 @@ var (
 	PushOffset       = base.PushOffset
 	TrackPosition    = base.TrackPosition
 	TrackChild       = base.TrackChild
+	FirstClickArea   = base.FirstClickArea
+	FirstClickAreas  = base.FirstClickAreas
 	ReorderTracked   = base.ReorderTracked
 )
 

@@ -15,7 +15,11 @@ void giodeMenuBarApp(void);
 */
 import "C"
 
-import "github.com/xmhrnx/giode/internal/platform"
+import (
+	"image"
+
+	"github.com/xmhrnx/giode/internal/platform"
+)
 
 // CloseNeedsPatch is Linux's.
 const CloseNeedsPatch = false
@@ -73,6 +77,12 @@ func boolC(b bool) C.int {
 		return 1
 	}
 	return 0
+}
+
+//export giodeFirstMouse
+func giodeFirstMouse(view C.uintptr_t, x, y C.int) C.int {
+	f := Hooks.FirstMouse
+	return boolC(f != nil && f(uintptr(view), image.Pt(int(x), int(y))))
 }
 
 //export giodeShouldHideOnClose

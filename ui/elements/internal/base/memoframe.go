@@ -27,6 +27,8 @@ func BeginFrame() {
 	textrender.Tick()
 	clear(probes)
 	probes = probes[:0]
+	clear(firstClicks)
+	firstClicks = firstClicks[:0]
 }
 
 // EndFrame finishes a frame, releasing keyed memos (see Memo) that

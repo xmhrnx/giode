@@ -54,6 +54,9 @@ type App struct {
 	title     atomic.Pointer[string]
 
 	clip clipboardState
+	// firstClick are the areas the last frame asked to take clicks
+	// while the window isn't in front (macOS; see FirstClickArea).
+	firstClick atomic.Pointer[[]image.Rectangle]
 
 	viewMu sync.Mutex
 	view   app.ViewEvent

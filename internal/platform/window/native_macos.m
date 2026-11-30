@@ -36,10 +36,31 @@ static void giodeDrawRect(id self, SEL _cmd, NSRect r) {
 	}
 }
 
+// giodeAcceptsFirstMouse lets a click on a window that isn't in front
+// through to the app where the app asks for it (a custom title bar's
+// buttons), as a native title bar's buttons take it; elsewhere the
+// click only brings the window forward, as in other Mac apps.
+static BOOL giodeAcceptsFirstMouse(id self, SEL _cmd, NSEvent *e) {
+	NSView *v = self;
+	if (e == nil || v.window == nil) {
+		return NO;
+	}
+	NSPoint p = [v convertPoint:e.locationInWindow fromView:nil];
+	if (!v.isFlipped) {
+		p.y = v.bounds.size.height - p.y;
+	}
+	CGFloat s = v.window.backingScaleFactor;
+	return giodeFirstMouse((uintptr_t)(__bridge void *)v, (int)(p.x * s), (int)(p.y * s)) != 0;
+}
+
 __attribute__((constructor)) static void giodeInstallHiddenDraw(void) {
 	Class c = objc_getClass("GioView");
 	if (c == nil) {
 		return;
+	}
+	Method fm = class_getInstanceMethod([NSView class], @selector(acceptsFirstMouse:));
+	if (fm != NULL && !class_addMethod(c, @selector(acceptsFirstMouse:), (IMP)giodeAcceptsFirstMouse, method_getTypeEncoding(fm))) {
+		class_replaceMethod(c, @selector(acceptsFirstMouse:), (IMP)giodeAcceptsFirstMouse, method_getTypeEncoding(fm));
 	}
 	Method m = class_getInstanceMethod(c, @selector(displayLayer:));
 	if (m != NULL) {

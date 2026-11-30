@@ -91,8 +91,12 @@ type PortalWindow struct {
 	focused   atomic.Bool
 	maximized atomic.Bool
 	full      atomic.Bool
-	closed    atomic.Bool
-	closeOnce sync.Once
+	// view is its native view's handle; firstClick the areas its last
+	// frame asked to take clicks while it's not in front.
+	nativeView atomic.Uintptr
+	firstClick atomic.Pointer[[]image.Rectangle]
+	closed     atomic.Bool
+	closeOnce  sync.Once
 	// inline is set where it covers the main window instead.
 	inline bool
 	// block is the tag of the inline portal's input blocker.
@@ -349,6 +353,8 @@ func (w *PortalWindow) loop() {
 				a.logf(LogLevelError, "giode: portal window: %v", e.Err)
 			}
 			return
+		case app.ViewEvent:
+			w.nativeView.Store(viewHandle(e))
 		case app.ConfigEvent:
 			w.focused.Store(e.Config.Focused)
 			w.maximized.Store(e.Config.Mode == app.Maximized)
@@ -365,6 +371,8 @@ func (w *PortalWindow) loop() {
 			if ui.Frame(gtx, w.root()) {
 				w.win.Invalidate()
 			}
+			fc := elements.FirstClickAreas()
+			w.firstClick.Store(&fc)
 			// A focused field here isn't the main window's.
 			elements.TakeKeyboardOwner()
 			a.frameMu.Unlock()

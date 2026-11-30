@@ -88,6 +88,9 @@ func (t *TitleBar) layoutSelf(gtx layout.Context) layout.Dimensions {
 	t.dbl.Add(gtx.Ops)
 	cl.Pop()
 	kit.DragArea(gtx, size)
+	// Its buttons, tabs and drag area work at the first click while the
+	// window isn't in front, as a native title bar's do (macOS).
+	elements.FirstClickArea(size)
 
 	pad := st.Padding
 	if pad == (properties.Inset{}) {

@@ -19,6 +19,7 @@ import (
 	"github.com/xmhrnx/giode/ui/elements"
 	"github.com/xmhrnx/giode/ui/fonts"
 	"github.com/xmhrnx/giode/ui/styles"
+	"github.com/xmhrnx/giode/ui/styles/properties"
 )
 
 type fakeWindow struct {
@@ -500,5 +501,21 @@ func TestFlexDocTabs(t *testing.T) {
 	// room: the strip fits in it.
 	if strip.X == 0 || strip.X > 900-3*46-48 {
 		t.Errorf("tab strip is %dpx wide in a 900px bar", strip.X)
+	}
+}
+
+// The bar takes clicks while its window isn't in front (macOS): it
+// registers its whole area, where it ends up in the window.
+func TestFirstClickArea(t *testing.T) {
+	fonts.UseGofont()
+	bar := New(&fakeWindow{}, "Doc")
+	elements.BeginFrame()
+	gtx := gtxFor(800, 600, 1)
+	elements.Box(styles.Styles{FlexDirection: properties.FlexDirectionColumn, Width: -1, Height: -1},
+		elements.Box(styles.Styles{Height: 30, Width: -1}), bar).Layout(gtx)
+	areas := elements.FirstClickAreas()
+	elements.EndFrame()
+	if len(areas) != 1 || areas[0].Min != image.Pt(0, 30) || areas[0].Dx() != 800 || areas[0].Dy() != 36 {
+		t.Errorf("first-click areas %v, want the bar at (0,30), 800x36", areas)
 	}
 }
