@@ -42,7 +42,7 @@ func (s *selectState) layoutCopy(gtx layout.Context, size image.Point, text stri
 	if !s.all {
 		return
 	}
-	s.copy.show(image.Rectangle{Min: s.origin, Max: s.origin.Add(size)}, s.copyText, func() { s.all = false })
+	s.copy.show(func() image.Rectangle { return image.Rectangle{Min: s.origin, Max: s.origin.Add(size)} }, s.copyText, func() { s.all = false })
 }
 
 func newCopyAction() *copyAction {
@@ -58,14 +58,21 @@ func newCopyAction() *copyAction {
 	return c
 }
 
-// show registers an overlay with the Copy button above (or below) at,
-// the selection's bounds in window coordinates, and a tap-anywhere-else
-// area. A copy writes text to the clipboard; either ends the selection
-// by calling done.
-func (c *copyAction) show(at image.Rectangle, text string, done func()) {
+// show registers an overlay with the Copy button above (or below) the
+// selection, whose bounds in window coordinates at returns, and a
+// tap-anywhere-else area. A copy writes text to the clipboard; either
+// ends the selection by calling done.
+//
+// at is called when the overlay is laid out, after the rest of the
+// frame: the positions it reads (tracked with base.TrackPosition) are
+// only final once the containers around the text have placed it. Read
+// during the text's own layout, they're where it started out, missing
+// the offsets of whatever sits above it.
+func (c *copyAction) show(at func() image.Rectangle, text string, done func()) {
 	base.RegisterOverlay(func() base.Element {
 		return raw.Raw(func(gtx layout.Context) layout.Dimensions {
 			win := gtx.Constraints.Max
+			at := at()
 			if c.now {
 				c.now = false
 				done()

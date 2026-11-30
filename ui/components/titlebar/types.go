@@ -5,6 +5,9 @@
 package titlebar
 
 import (
+	"gioui.org/layout"
+	"gioui.org/unit"
+	"github.com/xmhrnx/giode/ui/elements"
 	"os"
 	"runtime"
 	"strings"
@@ -112,3 +115,35 @@ var (
 	// Traffic light glyphs, shown while the group is hovered.
 	macGlyphs = [3]kit.Glyph{ButtonMinimize: kit.GlyphMinus, ButtonMaximize: kit.GlyphPlus, ButtonClose: kit.GlyphClose}
 )
+
+// Flex marks a leading or trailing element as flexible: a tab strip, a
+// search field. It's measured at its natural width, as the others are,
+// but when the bar is too narrow for everything, it shrinks to the room
+// left, down to min (120dp when 0), instead of going into the overflow
+// button's panel; the other elements go there first. Elements that
+// shrink well, as DocTabs does (its tabs narrow, then scroll), suit it.
+//
+//	bar.Leading(menus, titlebar.Flex(tabs, 0))
+func Flex(el elements.Element, min unit.Dp) elements.Element {
+	if min <= 0 {
+		min = 120
+	}
+	return &flexElement{el: el, min: min}
+}
+
+// flexElement is an element Flex marked.
+type flexElement struct {
+	el  elements.Element
+	min unit.Dp
+	// max is the width it's given this frame, in pixels; 0 for its
+	// natural width.
+	max int
+}
+
+func (f *flexElement) Layout(gtx layout.Context) layout.Dimensions {
+	if f.max > 0 && gtx.Constraints.Max.X > f.max {
+		gtx.Constraints.Max.X = f.max
+		gtx.Constraints.Min.X = min(gtx.Constraints.Min.X, f.max)
+	}
+	return f.el.Layout(gtx)
+}

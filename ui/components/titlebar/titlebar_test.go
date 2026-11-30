@@ -15,6 +15,7 @@ import (
 	"gioui.org/unit"
 
 	"github.com/xmhrnx/giode/ui/components/button"
+	"github.com/xmhrnx/giode/ui/components/doctabs"
 	"github.com/xmhrnx/giode/ui/elements"
 	"github.com/xmhrnx/giode/ui/fonts"
 	"github.com/xmhrnx/giode/ui/styles"
@@ -331,7 +332,7 @@ func TestOverflowCollapses(t *testing.T) {
 	if more.Empty() {
 		t.Fatal("no More button with 400px of elements in a 500px bar")
 	}
-	lead, trail, hidden := bar.fit(gtxFor(500, 400, 1), 500-24-138, nil, nil, func(elements.Element) int { return 80 })
+	lead, trail, hidden, _ := bar.fit(gtxFor(500, 400, 1), 500-24-138, nil, nil, func(elements.Element) int { return 80 })
 	if len(hidden) == 0 || len(lead)+len(trail)+len(hidden) != 5 || len(lead) != 2 {
 		t.Errorf("fit: %d leading, %d trailing, %d hidden: want the trailing ones to go first", len(lead), len(trail), len(hidden))
 	}
@@ -417,5 +418,87 @@ func TestMacGreenButtonFullscreen(t *testing.T) {
 	New(w2, "App").Variant(VariantWindows).Press(ButtonMaximize)
 	if w2.full || !w2.maximized {
 		t.Fatalf("Windows variant: full=%v maximized=%v, want maximized", w2.full, w2.maximized)
+	}
+}
+
+// A flexible element - a tab strip - takes the room the others leave
+// rather than going into the overflow panel; the others go there first.
+func TestFlexTakesTheRoomLeft(t *testing.T) {
+	fonts.UseGofont()
+	given := 0
+	tabs := elements.Raw(func(gtx layout.Context) layout.Dimensions {
+		// As wide as its many tabs want, or as it's allowed.
+		given = gtx.Constraints.Max.X
+		return layout.Dimensions{Size: image.Pt(min(2000, gtx.Constraints.Max.X), 20)}
+	})
+	box := func() elements.Element { return elements.Box(styles.Styles{Width: 80, Height: 20}) }
+	moreShown := func(nodes []elements.SemanticNode) bool {
+		for _, nd := range nodes {
+			if nd.Label == "More" {
+				return true
+			}
+		}
+		return false
+	}
+	for _, tc := range []struct {
+		width    int
+		wantMore bool
+	}{
+		{1000, false}, // the tabs shrink to fit
+		{500, true},   // the trailing boxes go into the panel; the tabs stay
+	} {
+		bar := New(&fakeWindow{focused: true}, "Doc").Leading(box(), Flex(tabs, 0)).Trailing(box(), box())
+		given = 0
+		elements.BeginSemantics()
+		bar.Layout(gtxFor(tc.width, 400, 1))
+		nodes := elements.EndSemantics()
+		if got := moreShown(nodes); got != tc.wantMore {
+			t.Errorf("%dpx: More button shown %v, want %v", tc.width, got, tc.wantMore)
+		}
+		if given < 120 || given >= tc.width-80 {
+			t.Errorf("%dpx: the tab strip was given %dpx, want the room left (at least 120)", tc.width, given)
+		}
+		if tc.wantMore {
+			_, _, hidden, _ := bar.fit(gtxFor(tc.width, 400, 1), tc.width-24-138, nil, nil, func(el elements.Element) int {
+				if _, ok := el.(*flexElement); ok {
+					return 2000
+				}
+				return 80
+			})
+			for _, el := range hidden {
+				if _, ok := el.(*flexElement); ok {
+					t.Errorf("%dpx: the tab strip went into the panel", tc.width)
+				}
+			}
+		}
+	}
+}
+
+// Twenty document tabs in a flexible strip stay in the bar, narrowed
+// to the room it has: they shrink, then scroll.
+func TestFlexDocTabs(t *testing.T) {
+	fonts.UseGofont()
+	tabs := doctabs.New()
+	for i := range 20 {
+		tabs.Add(doctabs.Tab{ID: fmt.Sprint(i), Title: fmt.Sprint("Document ", i)})
+	}
+	var strip image.Point
+	measured := elements.Raw(func(gtx layout.Context) layout.Dimensions {
+		d := tabs.Layout(gtx)
+		strip = d.Size
+		return d
+	})
+	bar := New(&fakeWindow{focused: true}, "Doc").Leading(Flex(measured, 0))
+	elements.BeginSemantics()
+	bar.Layout(gtxFor(900, 400, 1))
+	for _, nd := range elements.EndSemantics() {
+		if nd.Label == "More" {
+			t.Error("the tab strip went into the overflow panel")
+		}
+	}
+	// The row is 900px less the window buttons (3 x 46) and the title's
+	// room: the strip fits in it.
+	if strip.X == 0 || strip.X > 900-3*46-48 {
+		t.Errorf("tab strip is %dpx wide in a 900px bar", strip.X)
 	}
 }

@@ -75,7 +75,7 @@ func (e *selectionAreaEl) Layout(gtx layout.Context) layout.Dimensions {
 	ps.Pop()
 
 	if s.showCopy && !s.empty() {
-		s.copy.show(s.bounds(), s.selectedText(), s.clear)
+		s.copy.show(s.bounds, s.selectedText(), s.clear)
 	}
 	return dims
 }

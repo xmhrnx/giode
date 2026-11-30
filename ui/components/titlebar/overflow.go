@@ -23,9 +23,11 @@ const moreSize = 28
 // pixels wide, besides the fixed ones and room for the title: when they
 // don't all fit, the trailing ones go first, from the middle out, then
 // the leading ones, also from the middle out, and the overflow button
-// takes their place. It returns the elements that show, in order, and
-// those left out.
-func (t *TitleBar) fit(gtx layout.Context, avail int, startFixed, endFixed []elements.Element, width func(elements.Element) int) (leading, trailing, hidden []elements.Element) {
+// takes their place. Flexible elements (Flex) count at their minimum
+// width and go last; spare is the width left for them past their
+// minimums. It returns the elements that show, in order, and those
+// left out.
+func (t *TitleBar) fit(gtx layout.Context, avail int, startFixed, endFixed []elements.Element, width func(elements.Element) int) (leading, trailing, hidden []elements.Element, spare int) {
 	gap := gtx.Dp(8)
 	fixed, n := 0, 0
 	for _, el := range append(append([]elements.Element(nil), startFixed...), endFixed...) {
@@ -37,46 +39,71 @@ func (t *TitleBar) fit(gtx layout.Context, avail int, startFixed, endFixed []ele
 		// The title keeps a little room of its own.
 		room = gtx.Dp(48) + gap
 	}
-	leadW := make([]int, len(t.leading))
-	for i, el := range t.leading {
-		leadW[i] = width(el)
+	all := append(append([]elements.Element(nil), t.leading...), t.trailing...)
+	nl := len(t.leading)
+	w := make([]int, len(all))
+	for i, el := range all {
+		w[i] = width(el)
+		if f, ok := el.(*flexElement); ok {
+			w[i] = min(w[i], gtx.Dp(f.min))
+		}
 	}
-	trailW := make([]int, len(t.trailing))
-	for i, el := range t.trailing {
-		trailW[i] = width(el)
+	shown := make([]bool, len(all))
+	for i := range shown {
+		shown[i] = true
 	}
-	// Shown: leading[:nl] and trailing[len-nt:].
-	nl, nt := len(t.leading), len(t.trailing)
 	total := func() int {
-		w, c := fixed, n
-		for _, x := range leadW[:nl] {
-			w += x
-			c++
+		sum, c := fixed, n
+		some := false
+		for i, ok := range shown {
+			if ok {
+				sum += w[i]
+				c++
+			} else {
+				some = true
+			}
 		}
-		for _, x := range trailW[len(trailW)-nt:] {
-			w += x
-			c++
-		}
-		if nl < len(t.leading) || nt < len(t.trailing) {
-			w += gtx.Dp(moreSize)
+		if some {
+			sum += gtx.Dp(moreSize)
 			c++
 		}
 		if c > 1 {
-			w += (c - 1) * gap
+			sum += (c - 1) * gap
 		}
-		return w + room
+		return sum + room
 	}
-	for total() > avail && (nl > 0 || nt > 0) {
-		if nt > 0 {
-			nt--
-		} else {
-			nl--
+	// Who goes first: the trailing elements from the middle out, then
+	// the leading ones, the flexible ones last.
+	var order []int
+	for pass := range 2 {
+		for i := nl; i < len(all); i++ {
+			if _, flex := all[i].(*flexElement); flex == (pass == 1) {
+				order = append(order, i)
+			}
+		}
+		for i := nl - 1; i >= 0; i-- {
+			if _, flex := all[i].(*flexElement); flex == (pass == 1) {
+				order = append(order, i)
+			}
 		}
 	}
-	leading = t.leading[:nl]
-	trailing = t.trailing[len(t.trailing)-nt:]
-	hidden = append(append(hidden, t.leading[nl:]...), t.trailing[:len(t.trailing)-nt]...)
-	return leading, trailing, hidden
+	for _, i := range order {
+		if total() <= avail {
+			break
+		}
+		shown[i] = false
+	}
+	for i, el := range all {
+		switch {
+		case !shown[i]:
+			hidden = append(hidden, el)
+		case i < nl:
+			leading = append(leading, el)
+		default:
+			trailing = append(trailing, el)
+		}
+	}
+	return leading, trailing, hidden, max(0, avail-total())
 }
 
 // moreButton is the overflow button: it opens a panel with the elements

@@ -1004,6 +1004,14 @@ var TitleBar = titlebar.New
 // the desktop it runs in), TitleBarWindows elsewhere.
 var TitleBarSystemVariant = titlebar.SystemVariant
 
+// TitleBarFlex marks a leading or trailing title bar element, such as
+// a DocTabs strip, as flexible: it shrinks to the room left, down to
+// min dp (120 when 0), rather than going into the overflow button's
+// panel, which takes the other elements first.
+//
+//	bar.Leading(menus, giode.TitleBarFlex(tabs, 0))
+var TitleBarFlex = titlebar.Flex
+
 type (
 	TitleBarVariant   = titlebar.Variant
 	TitleBarButton    = titlebar.Button

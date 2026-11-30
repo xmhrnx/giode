@@ -41,6 +41,18 @@ Create it once and lay it out every frame at the top of the window. Don't set
 - Everything placed in `Leading`/`Trailing` stays clickable inside the drag area.
 - When the window loses focus, the title and buttons dim, as native title bars do.
 - A frameless window keeps its resize borders on Windows.
+- When the leading and trailing elements don't all fit, the ones nearest the middle go
+  into a "•••" button's panel: the trailing ones first, then the leading ones. The title
+  shrinks first, ending in an ellipsis.
+- An element wrapped in `giode.TitleBarFlex(el, min)` - a DocTabs strip, a search field -
+  shrinks to the room the others leave instead, down to `min` dp (120 when 0), and goes into
+  the panel only when even that doesn't fit; the other elements go there first. DocTabs
+  narrows its tabs, then scrolls them:
+
+  ```go
+  tabs := giode.DocTabs()
+  bar := giode.TitleBar(app, "Editor").Leading(fileMenu, giode.TitleBarFlex(tabs, 0))
+  ```
 
 ## Options
 

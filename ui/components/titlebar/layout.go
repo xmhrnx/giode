@@ -126,7 +126,13 @@ func (t *TitleBar) layoutSelf(gtx layout.Context) layout.Dimensions {
 		endFixed = append(endFixed, t.circleButtons(textColor))
 	}
 	padX := gtx.Dp(unit.Dp(pad.Left)) + gtx.Dp(unit.Dp(pad.Right))
-	leading, trailing, hidden := t.fit(gtx, rowW-padX, startFixed, endFixed, width)
+	for _, el := range append(append([]elements.Element(nil), t.leading...), t.trailing...) {
+		if f, ok := el.(*flexElement); ok {
+			f.max = 0
+		}
+	}
+	leading, trailing, hidden, spare := t.fit(gtx, rowW-padX, startFixed, endFixed, width)
+	t.shareFlex(gtx, append(append([]elements.Element(nil), leading...), trailing...), spare, width)
 	var left, right []elements.Element
 	left = append(append(left, startFixed...), leading...)
 	right = append(right, trailing...)
@@ -266,6 +272,42 @@ func (t *TitleBar) layoutSelf(gtx layout.Context) layout.Dimensions {
 	}
 	elements.RecordSemantic(gtx, elements.SemanticNode{Kind: elements.SemanticText, Label: t.title}, size)
 	return layout.Dimensions{Size: size}
+}
+
+// shareFlex gives the flexible elements among shown the width they
+// take: their minimum (or natural width, when smaller) and an equal
+// share of spare, up to their natural width.
+func (t *TitleBar) shareFlex(gtx layout.Context, shown []elements.Element, spare int, width func(elements.Element) int) {
+	var flex []*flexElement
+	var natural []int
+	for _, el := range shown {
+		if f, ok := el.(*flexElement); ok {
+			flex = append(flex, f)
+			natural = append(natural, width(f))
+		}
+	}
+	// Those that need less than an equal share give the rest back.
+	left := len(flex)
+	done := make([]bool, len(flex))
+	for changed := true; changed && left > 0; {
+		changed = false
+		share := spare / left
+		for i, f := range flex {
+			base := min(natural[i], gtx.Dp(f.min))
+			if !done[i] && natural[i] <= base+share {
+				f.max = natural[i]
+				spare -= natural[i] - base
+				done[i] = true
+				left--
+				changed = true
+			}
+		}
+	}
+	for i, f := range flex {
+		if !done[i] {
+			f.max = min(natural[i], gtx.Dp(f.min)+spare/max(left, 1))
+		}
+	}
 }
 
 // wrap makes custom elements non-draggable over their whole area.
