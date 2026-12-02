@@ -17,16 +17,16 @@ func TestNativeFrameStyle(t *testing.T) {
 		t.Fatal("Config.NativeFrame isn't the frame's style")
 	}
 	properties.SetMode(properties.ModeDark)
-	s := a.frameStyle(a.NativeFrame())
+	s := a.frameStyle(a.NativeFrame(), a.underTitleBar())
 	if s.Dark != 2 || !s.HasTitleBar || s.TitleBar != (color.NRGBA{0x10, 0x20, 0x30, 0xff}) || s.HasText || s.Backdrop != 1 || s.Corners != 3 {
 		t.Errorf("dark theme: %+v", s)
 	}
 	properties.SetMode(properties.ModeLight)
-	if s := a.frameStyle(a.NativeFrame()); s.Dark != 1 {
+	if s := a.frameStyle(a.NativeFrame(), a.underTitleBar()); s.Dark != 1 {
 		t.Errorf("light theme: appearance %d, want light", s.Dark)
 	}
 	a.SetNativeFrame(NativeFrame{Appearance: FrameAppearanceDark, ContentUnderTitleBar: true})
-	s = a.frameStyle(a.NativeFrame())
+	s = a.frameStyle(a.NativeFrame(), a.underTitleBar())
 	if s.Dark != 2 || s.HasTitleBar {
 		t.Errorf("after SetNativeFrame: %+v", s)
 	}
@@ -36,7 +36,36 @@ func TestNativeFrameStyle(t *testing.T) {
 		t.Error("ContentUnderTitleBar applied after the window was created")
 	}
 	b := New(Config{NativeFrame: NativeFrame{ContentUnderTitleBar: true}})
-	if got := b.frameStyle(b.NativeFrame()).UnderTitleBar; got != (runtime.GOOS == "darwin") {
+	if got := b.frameStyle(b.NativeFrame(), b.underTitleBar()).UnderTitleBar; got != (runtime.GOOS == "darwin") {
 		t.Errorf("ContentUnderTitleBar on %s: %v", runtime.GOOS, got)
+	}
+}
+
+// A portal window's native frame follows the main window's until it
+// gets its own.
+func TestPortalNativeFrame(t *testing.T) {
+	a := New(Config{NativeFrame: NativeFrame{TitleBar: "#112233"}})
+	w := &PortalWindow{a: a, osFrame: true}
+	if got := w.NativeFrame().TitleBar; got != "#112233" {
+		t.Errorf("following the main window: title bar %q", got)
+	}
+	a.SetNativeFrame(NativeFrame{TitleBar: "#445566"})
+	if got := w.NativeFrame().TitleBar; got != "#445566" {
+		t.Errorf("after the main window's changed: title bar %q", got)
+	}
+	own := NativeFrame{Appearance: FrameAppearanceDark}
+	w2 := &PortalWindow{a: a, osFrame: true, nativeFrame: &own}
+	if got := w2.NativeFrame(); got.Appearance != FrameAppearanceDark || got.TitleBar != "" {
+		t.Errorf("its own frame from PortalOptions: %+v", got)
+	}
+	w.SetNativeFrame(NativeFrame{Corners: FrameCornersSquare})
+	a.SetNativeFrame(NativeFrame{TitleBar: "#778899"})
+	if got := w.NativeFrame(); got.Corners != FrameCornersSquare || got.TitleBar != "" {
+		t.Errorf("after SetNativeFrame it should keep its own: %+v", got)
+	}
+	// Without a native view there's nothing to apply to.
+	w.updateNativeFrame()
+	if w.frame.applied {
+		t.Error("applied a frame to a window that doesn't exist yet")
 	}
 }

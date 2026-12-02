@@ -484,6 +484,20 @@ bar := giode.TitleBar(app, "Notes").Variant(giode.TitleBarMac).NativeButtons().
 Elsewhere the native title bar stays, and a `TitleBar` with `NativeButtons()` is a toolbar
 under it. `Frameless` windows ignore `NativeFrame`.
 
+**Portal windows** with the native frame (`PortalFrameOS`, or `PortalFrameApp` in an app
+that keeps it) follow the main window's `NativeFrame` as it changes. `PortalOptions.NativeFrame`
+gives one a style of its own, and `PortalWindow.SetNativeFrame` changes it later. A portal
+with `ContentUnderTitleBar` on macOS gets Giode's title bar with the native buttons, which
+`PortalOptions.TitleBar` adjusts.
+
+```go
+app.OpenPortal(giode.PortalOptions{
+	Title:       "Inspector",
+	Frame:       giode.PortalFrameOS,
+	NativeFrame: &giode.NativeFrame{Backdrop: giode.FrameBackdropAcrylic, Appearance: giode.FrameAppearanceDark},
+}, inspector)
+```
+
 ## Clipboard
 
 ```go
@@ -759,7 +773,7 @@ inspector.Close()
 | Frame | |
 |---|---|
 | `PortalFrameApp` | Follows the main window: the platform's frame, or Giode's title bar when `Config.Frameless` is set. The default. |
-| `PortalFrameOS` | The platform's own title bar and borders. |
+| `PortalFrameOS` | The platform's own title bar and borders, styled by `PortalOptions.NativeFrame` (or the main window's `NativeFrame`): see [Native frame](#native-frame). |
 | `PortalFrameTitleBar` | Frameless, with Giode's [TitleBar](components/titlebar.md) across the top: the title, a drag area and the window buttons in the app's theme. `PortalOptions.TitleBar` adjusts it (variant, menus, icon). |
 | `PortalFrameNone` | No frame at all: the view fills the window and draws its own chrome. |
 

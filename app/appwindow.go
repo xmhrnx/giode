@@ -21,7 +21,6 @@ import (
 	"github.com/xmhrnx/giode/internal/platform/filedrag"
 	"github.com/xmhrnx/giode/internal/platform/giopatch"
 	"github.com/xmhrnx/giode/internal/platform/keepawake"
-	"github.com/xmhrnx/giode/internal/platform/window"
 	"github.com/xmhrnx/giode/internal/textrender"
 	"github.com/xmhrnx/giode/ui/components/menu"
 	"github.com/xmhrnx/giode/ui/elements"
@@ -59,11 +58,10 @@ type App struct {
 	// while the window isn't in front (macOS; see FirstClickArea).
 	firstClick atomic.Pointer[[]image.Rectangle]
 
-	// nativeFrame is the native frame's style (uiMu); frameApplied and
-	// frameLast what was last applied, by the frame loop.
-	nativeFrame  NativeFrame
-	frameApplied bool
-	frameLast    window.FrameStyle
+	// nativeFrame is the native frame's style (uiMu); frame what was
+	// last applied of it.
+	nativeFrame NativeFrame
+	frame       frameState
 	// systemDark is the system's appearance, while it's watched.
 	systemDark atomic.Bool
 

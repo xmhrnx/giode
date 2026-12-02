@@ -29,9 +29,10 @@ const themePoll = 3 * time.Second
 // whenever it changes, when FollowSystemTheme or OnSystemThemeChange
 // asks for it.
 func (a *App) watchSystemTheme(done <-chan struct{}) {
-	// Windows' native frame follows the system's appearance only when
-	// told: NativeFrame's FrameAppearanceSystem watches it too.
-	frame := runtime.GOOS == "windows" && !a.cfg.Frameless
+	// Windows' native frames follow the system's appearance only when
+	// told: NativeFrame's FrameAppearanceSystem watches it, for the main
+	// window or a portal window with the native frame.
+	frame := runtime.GOOS == "windows"
 	if !a.cfg.FollowSystemTheme && a.cfg.OnSystemThemeChange == nil && !frame {
 		return
 	}

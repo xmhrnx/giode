@@ -3,6 +3,7 @@ package app
 import (
 	"runtime"
 
+	"github.com/xmhrnx/giode/internal/platform"
 	"github.com/xmhrnx/giode/internal/platform/window"
 	"github.com/xmhrnx/giode/ui/styles/properties"
 )
@@ -105,13 +106,17 @@ const (
 
 // SetNativeFrame changes the native frame's style; see NativeFrame.
 // ContentUnderTitleBar only takes effect when the window is created.
+// Portal windows that follow the main window's frame change with it.
 // Safe from any goroutine.
 func (a *App) SetNativeFrame(f NativeFrame) {
 	a.uiMu.Lock()
 	a.nativeFrame = f
-	a.frameApplied = false
+	a.frame.applied = false
 	a.uiMu.Unlock()
 	a.invalidate()
+	for _, w := range a.Portals() {
+		w.frameChanged()
+	}
 }
 
 // NativeFrame returns the native frame's style.
@@ -127,13 +132,23 @@ func (a *App) underTitleBar() bool {
 	return runtime.GOOS == "darwin" && !a.cfg.Frameless && a.cfg.NativeFrame.ContentUnderTitleBar
 }
 
-// frameStyle resolves f for the platform.
-func (a *App) frameStyle(f NativeFrame) window.FrameStyle {
+// frameState is what was last applied to a window's native frame.
+type frameState struct {
+	// applied is false until the style is applied, and after it
+	// changes; guarded by the owner's lock.
+	applied bool
+	// last is what was applied; the frame loop's.
+	last window.FrameStyle
+}
+
+// frameStyle resolves f for the platform; under is whether the window
+// was created with its content under the title bar.
+func (a *App) frameStyle(f NativeFrame, under bool) window.FrameStyle {
 	s := window.FrameStyle{
 		Backdrop:      int(f.Backdrop),
 		Corners:       int(f.Corners),
 		HideTitle:     f.HideTitle,
-		UnderTitleBar: a.underTitleBar(),
+		UnderTitleBar: under,
 	}
 	switch f.Appearance {
 	case FrameAppearanceSystem:
@@ -167,30 +182,39 @@ func (a *App) frameStyle(f NativeFrame) window.FrameStyle {
 	return s
 }
 
-// updateNativeFrame applies the native frame's style when it, or the
-// theme it follows, changed; on macOS, every frame, as Gio resets parts
-// of it when it configures the window. The frame loop calls it.
+// updateNativeFrame applies the main window's native frame style; see
+// applyFrame. The frame loop calls it.
 func (a *App) updateNativeFrame() {
 	if a.cfg.Frameless {
 		return
 	}
 	a.uiMu.Lock()
 	f := a.nativeFrame
-	applied := a.frameApplied
+	applied := a.frame.applied
 	a.uiMu.Unlock()
-	if f == (NativeFrame{}) && !a.underTitleBar() {
-		return
+	if a.applyFrame(a.host(), f, a.underTitleBar(), applied, &a.frame.last) {
+		a.uiMu.Lock()
+		a.frame.applied = true
+		a.uiMu.Unlock()
 	}
-	s := a.frameStyle(f)
-	if applied && s == a.frameLast && !window.FrameNeedsRefresh {
-		return
+}
+
+// applyFrame applies f to the window h when it, or the theme it
+// follows, changed since last; on macOS, every frame, as Gio resets
+// parts of it when it configures the window. It reports whether it
+// applied it.
+func (a *App) applyFrame(h platform.Host, f NativeFrame, under, applied bool, last *window.FrameStyle) bool {
+	if f == (NativeFrame{}) && !under {
+		return false
 	}
-	if a.NativeHandle() == 0 {
-		return
+	s := a.frameStyle(f, under)
+	if applied && s == *last && !window.FrameNeedsRefresh {
+		return false
 	}
-	window.ApplyFrame(a.host(), s, a.systemDark.Load())
-	a.uiMu.Lock()
-	a.frameApplied = true
-	a.uiMu.Unlock()
-	a.frameLast = s
+	if h.NativeHandle() == 0 {
+		return false
+	}
+	window.ApplyFrame(h, s, a.systemDark.Load())
+	*last = s
+	return true
 }

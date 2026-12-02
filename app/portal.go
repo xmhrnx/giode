@@ -16,6 +16,7 @@ import (
 	"gioui.org/op/paint"
 	"gioui.org/unit"
 
+	"github.com/xmhrnx/giode/internal/platform"
 	"github.com/xmhrnx/giode/ui"
 	"github.com/xmhrnx/giode/ui/components/titlebar"
 	"github.com/xmhrnx/giode/ui/elements"
@@ -62,6 +63,13 @@ type PortalOptions struct {
 	// Background fills the window under the view; empty takes the
 	// app's Config.Background.
 	Background properties.Color
+	// NativeFrame styles its native frame - with PortalFrameOS, or
+	// PortalFrameApp in an app that keeps the native frame - as
+	// Config.NativeFrame does the main window's. nil follows the main
+	// window's, as it changes (App.SetNativeFrame). With
+	// ContentUnderTitleBar (macOS), the portal gets Giode's title bar
+	// with the native window buttons; PortalOptions.TitleBar adjusts it.
+	NativeFrame *NativeFrame
 	// AlwaysOnTop keeps it above other windows.
 	AlwaysOnTop bool
 	// Center places it in the middle of the screen.
@@ -94,9 +102,18 @@ type PortalWindow struct {
 	// view is its native view's handle; firstClick the areas its last
 	// frame asked to take clicks while it's not in front.
 	nativeView atomic.Uintptr
+	viewEvent  atomic.Value // app.ViewEvent
 	firstClick atomic.Pointer[[]image.Rectangle]
-	closed     atomic.Bool
-	closeOnce  sync.Once
+	// osFrame is set when it has the platform's frame, and under when
+	// its content runs under the title bar (macOS). nativeFrame is its
+	// own frame style, nil to follow the main window's; frame what was
+	// last applied. frameMu guards nativeFrame and frame.applied.
+	osFrame, under bool
+	frameMu        sync.Mutex
+	nativeFrame    *NativeFrame
+	frame          frameState
+	closed         atomic.Bool
+	closeOnce      sync.Once
 	// inline is set where it covers the main window instead.
 	inline bool
 	// block is the tag of the inline portal's input blocker.
@@ -147,7 +164,7 @@ func (a *App) OpenPortal(opts PortalOptions, view func() elements.Element) *Port
 	if opts.Background == "" {
 		opts.Background = a.cfg.Background
 	}
-	w := &PortalWindow{a: a, opts: opts, view: view, inline: singleWindow()}
+	w := &PortalWindow{a: a, opts: opts, view: view, inline: singleWindow(), nativeFrame: opts.NativeFrame}
 	w.title.Store(&opts.Title)
 	frame := opts.Frame
 	if frame == PortalFrameApp {
@@ -156,10 +173,18 @@ func (a *App) OpenPortal(opts PortalOptions, view func() elements.Element) *Port
 			frame = PortalFrameTitleBar
 		}
 	}
-	if frame == PortalFrameTitleBar || w.inline {
+	w.osFrame = frame == PortalFrameOS && !w.inline
+	// Content under the title bar starts from Gio's undecorated window,
+	// as the main window's does, with Giode's title bar for the title
+	// and the drag area, and the native buttons.
+	w.under = w.osFrame && runtime.GOOS == "darwin" && w.NativeFrame().ContentUnderTitleBar
+	if frame == PortalFrameTitleBar || w.inline || w.under {
 		w.tb = titlebar.New(w, opts.Title)
 		if runtime.GOOS == "darwin" {
 			w.tb.Variant(titlebar.VariantMac)
+		}
+		if w.under {
+			w.tb.NativeButtons()
 		}
 		if w.inline {
 			w.tb.Hide(titlebar.ButtonMinimize, titlebar.ButtonMaximize)
@@ -179,7 +204,7 @@ func (a *App) OpenPortal(opts PortalOptions, view func() elements.Element) *Port
 	o := []app.Option{
 		app.Title(opts.Title),
 		app.Size(unit.Dp(opts.Size.X), unit.Dp(opts.Size.Y)),
-		app.Decorated(frame == PortalFrameOS),
+		app.Decorated(frame == PortalFrameOS && !w.under),
 	}
 	switch {
 	case opts.FixedSize:
@@ -354,6 +379,7 @@ func (w *PortalWindow) loop() {
 			}
 			return
 		case app.ViewEvent:
+			w.viewEvent.Store(e)
 			w.nativeView.Store(viewHandle(e))
 		case app.ConfigEvent:
 			w.focused.Store(e.Config.Focused)
@@ -373,6 +399,7 @@ func (w *PortalWindow) loop() {
 			}
 			fc := elements.FirstClickAreas()
 			w.firstClick.Store(&fc)
+			w.updateNativeFrame()
 			// A focused field here isn't the main window's.
 			elements.TakeKeyboardOwner()
 			a.frameMu.Unlock()
@@ -427,4 +454,72 @@ func (a *App) layoutInlinePortals(gtx layout.Context) {
 		pgtx.Constraints = layout.Exact(gtx.Constraints.Max)
 		p.root().Layout(pgtx)
 	}
+}
+
+// SetNativeFrame styles its native frame, from now on apart from the
+// main window's; see PortalOptions.NativeFrame. ContentUnderTitleBar
+// only takes effect when the window is created. Safe from any
+// goroutine.
+func (w *PortalWindow) SetNativeFrame(f NativeFrame) {
+	w.frameMu.Lock()
+	w.nativeFrame = &f
+	w.frameMu.Unlock()
+	w.frameChanged()
+}
+
+// NativeFrame returns its native frame's style: its own, or the main
+// window's that it follows.
+func (w *PortalWindow) NativeFrame() NativeFrame {
+	w.frameMu.Lock()
+	own := w.nativeFrame
+	w.frameMu.Unlock()
+	if own != nil {
+		return *own
+	}
+	return w.a.NativeFrame()
+}
+
+// frameChanged has its native frame applied again with the next frame.
+func (w *PortalWindow) frameChanged() {
+	if w.win == nil {
+		return
+	}
+	w.frameMu.Lock()
+	w.frame.applied = false
+	w.frameMu.Unlock()
+	w.win.Invalidate()
+}
+
+// updateNativeFrame applies its native frame's style; see
+// App.applyFrame. Its frame loop calls it.
+func (w *PortalWindow) updateNativeFrame() {
+	if !w.osFrame {
+		return
+	}
+	f := w.NativeFrame()
+	w.frameMu.Lock()
+	applied := w.frame.applied
+	w.frameMu.Unlock()
+	if w.a.applyFrame(portalHost{w}, f, w.under, applied, &w.frame.last) {
+		w.frameMu.Lock()
+		w.frame.applied = true
+		w.frameMu.Unlock()
+	}
+}
+
+// portalHost gives the platform packages what they need of a portal
+// window.
+type portalHost struct{ w *PortalWindow }
+
+func (h portalHost) NativeHandle() uintptr { return h.w.nativeView.Load() }
+func (h portalHost) NativeView() app.ViewEvent {
+	ev, _ := h.w.viewEvent.Load().(app.ViewEvent)
+	return ev
+}
+func (h portalHost) Window() *app.Window  { return h.w.win }
+func (h portalHost) Post(f func())        { h.w.a.Post(f) }
+func (h portalHost) RunOnWindow(f func()) { h.w.win.Run(f) }
+func (h portalHost) Title() string        { return h.w.Title() }
+func (h portalHost) Logf(level platform.Level, format string, args ...any) {
+	h.w.a.logf(LogLevel(level), format, args...)
 }
