@@ -28,11 +28,13 @@ func main() {
 		Size:      image.Pt(800, 600),
 		Resizable: true,
 		Frameless: false,
-		Draggable: true,
-		Logger:    log.Default(),
-		LogLevel:  giode.LogLevelDebug,
-		OnStartup: func() { log.Println("lifecycle: startup") },
-		OnReady:   func() { log.Println("lifecycle: ready (first frame)") },
+		// The OS frame, styled to match the gallery: see frame.go.
+		NativeFrame: initialFrame,
+		Draggable:   true,
+		Logger:      log.Default(),
+		LogLevel:    giode.LogLevelDebug,
+		OnStartup:   func() { log.Println("lifecycle: startup") },
+		OnReady:     func() { log.Println("lifecycle: ready (first frame)") },
 		OnShutdown: func() {
 			log.Println("lifecycle: shutdown")
 		},
@@ -66,6 +68,7 @@ func main() {
 	statePg := NewStatePage()
 	accordionPg := NewAccordionPage()
 	paginationPg := NewPaginationPage()
+	framePg := NewFramePage(app)
 
 	app.SetContextMenu(NewShowcaseMenu())
 
@@ -102,13 +105,14 @@ func main() {
 			statePg.View(),
 			accordionPg.View(),
 			paginationPg.View(),
+			framePg.View(),
 			MenuHint(),
 		)
 	}, giode.Styles{ScrollBar: giode.ScrollBar{ThumbColor: "#3b82f6"}})
 
 	if err := app.Run(func() giode.Element {
 		return giode.Stack(giode.Styles{Width: -1, Height: -1},
-			giode.Box(giode.Styles{Width: -1, Height: -1, Background: "#0f172a"}, gallery),
+			giode.Box(giode.Styles{Width: -1, Height: -1, Background: framePg.Background()}, gallery),
 			drawerPg.Overlay(), // last, so overlays paint above the rest
 			dialogPg.Overlay(),
 		)
