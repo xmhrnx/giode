@@ -27,6 +27,33 @@ current user into `%LOCALAPPDATA%\Programs`, without an administrator prompt;
 `per_machine = true` installs for everyone into Program Files. It runs silently with
 `/S`. The uninstaller isn't signed yet.
 
+### Customizing the installer
+
+Everything under `[windows.installer]`; see the [giode.toml reference](https://github.com/xmhrnx/giode-cli#giodetoml) for each setting, and `[macos.dmg]` below for the disk image.
+
+- **Shortcuts:** `start_menu = false` leaves out the Start menu shortcut, `desktop_shortcut`
+  adds a desktop one, and `choose_shortcuts = true` adds a page where the user ticks them
+  (ticked as those two say). `run_after_install = false` drops the finish page's "Run" box.
+- **Pictures:** `welcome_image` runs down the left of the welcome and finish pages (164x314)
+  and `header_image` sits at the top right of the others (150x57); PNG or JPEG, scaled and
+  cropped to fit. `icon` gives the setup program an icon of its own.
+- **Texts:** `welcome_title`, `welcome_text`, `finish_title` and `finish_text` replace the
+  welcome and finish pages' texts; `\n` breaks a line.
+- **Pages of your own:** each `[[windows.installer.page]]` adds a page with a title, a
+  subtitle, text and a picture above it.
+- **Options:** each `[[windows.installer.option]]` adds a checkbox to an options page. The
+  choices are saved as `installer-options.json` next to the app's executable
+  (`{"launch-at-login": true, "telemetry": false}`) for the app to read on its first run; a
+  silent install (`/S`) saves the defaults.
+- **Order:** `pages` lists the pages in order, built-in (`welcome`, `license`, `shortcuts`,
+  `directory`, `options`, `install`, `finish`) and your own by `id`; a page left out isn't
+  shown. By default the order is welcome, your pages, license, shortcuts, directory, options,
+  install, finish, each when there's something for it.
+- **A script of your own:** for anything else, `giode installer-script > assets/installer.nsi.tmpl`
+  prints the NSIS script template giode uses; edit it and set `script` to its path. It gets
+  the same data as the built-in one (`{{.Name}}`, `{{.Version}}`, `{{range .Files}}`, the
+  pages and options above), so it keeps working as the app changes.
+
 `firewall = true` adds an inbound Windows Firewall rule for the app's executable on
 private and domain networks (`firewall_public = true` adds public ones), so a server or
 LAN discovery in the app works without Windows asking, and the uninstaller removes it. A
@@ -90,6 +117,21 @@ repository has `MACOS_STORE_CERT_BASE64` and `MACOS_STORE_CERT_PASS` (the Apple 
 .p12), `MACOS_INSTALLER_CERT_BASE64` and `MACOS_INSTALLER_CERT_PASS` (the installer .p12),
 and `MACOS_PROFILE_BASE64` (the profile). It attaches the .pkg to the release beside the
 .dmg; upload it with Transporter.
+
+### The disk image's window
+
+A `dmg` opens in Finder showing the app and a link to Applications to drag it onto.
+`[macos.dmg]` lays that window out: a `background` picture (with `background_2x` for Retina
+displays, combined into one TIFF), the window's size and position, the icons' size, where
+the app, the Applications link and more files (`[[macos.dmg.file]]`, a README, a license)
+sit, the disk's name and its icon (the app's by default). Without a background the window is
+640x400, the app a quarter in from the left and the link a quarter in from the right.
+
+Finder arranges the window while the image is built - the layout is saved in the disk's
+`.DS_Store` - so building needs a logged-in session that lets Terminal (or the CI agent)
+control Finder: macOS asks once, under Privacy & Security > Automation. GitHub's macOS runners
+allow it. Where Finder can't, the image is made anyway in Finder's default layout, with a
+warning.
 
 `-release` builds of `macos` and `dmg` sign with `macos.identity` (Developer ID) when it's set,
 and use `macos.profile` only without it.

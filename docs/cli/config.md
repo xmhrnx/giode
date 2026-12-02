@@ -33,9 +33,9 @@ min_sdk = 21
 target_sdk = 35
 arch = ["arm64", "amd64"]     # default: arm, arm64, 386, amd64
 permissions = ["network", "camera", "microphone", "android.permission.VIBRATE"]
-keep_alive = true             # declares giode's foreground service for App.KeepAlive
+keep_alive = true             # declares giode's foreground service for power.KeepAlive
 gio_patches = true            # build against Gio with giode's Android fixes (default true)
-notifications = true          # POST_NOTIFICATIONS for App.Notify (default true)
+notifications = true          # POST_NOTIFICATIONS for notification.Notify (default true)
 queries = ["com.android.chrome"]
 manifest = '<uses-feature android:name="android.hardware.camera" android:required="false"/>'
 application = '<meta-data android:name="example" android:value="1"/>'
