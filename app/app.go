@@ -205,6 +205,7 @@ func (a *App) runLoop(view func() elements.Element) error {
 			e.Frame(gtx.Ops)
 			a.frames.add(start, built, time.Now())
 			a.updateSystemBars()
+			a.updateNativeFrame()
 			if a.mcp != nil {
 				a.mcp.FrameDone(nodes, &ops, e.Size)
 			}

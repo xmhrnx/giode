@@ -1,6 +1,7 @@
 package app
 
 import (
+	"runtime"
 	"time"
 
 	"github.com/xmhrnx/giode/internal/platform/prefs"
@@ -28,7 +29,10 @@ const themePoll = 3 * time.Second
 // whenever it changes, when FollowSystemTheme or OnSystemThemeChange
 // asks for it.
 func (a *App) watchSystemTheme(done <-chan struct{}) {
-	if !a.cfg.FollowSystemTheme && a.cfg.OnSystemThemeChange == nil {
+	// Windows' native frame follows the system's appearance only when
+	// told: NativeFrame's FrameAppearanceSystem watches it too.
+	frame := runtime.GOOS == "windows" && !a.cfg.Frameless
+	if !a.cfg.FollowSystemTheme && a.cfg.OnSystemThemeChange == nil && !frame {
 		return
 	}
 	dark, err := readSystemDark()
@@ -36,6 +40,7 @@ func (a *App) watchSystemTheme(done <-chan struct{}) {
 		a.logf(LogLevelDebug, "giode: can't read the system theme: %v", err)
 		return
 	}
+	a.systemDark.Store(dark)
 	if a.cfg.FollowSystemTheme {
 		properties.SetMode(modeFor(dark))
 	}
@@ -54,6 +59,7 @@ func (a *App) watchSystemTheme(done <-chan struct{}) {
 				continue
 			}
 			dark = now
+			a.systemDark.Store(now)
 			a.Post(func() {
 				if a.cfg.FollowSystemTheme {
 					properties.SetMode(modeFor(now))

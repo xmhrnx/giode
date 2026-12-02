@@ -72,6 +72,7 @@ Create it once and lay it out every frame at the top of the window. Don't set
 | `TitleMaxWidth(dp)` | Caps the title's width; it ends in an ellipsis past it. |
 | `Styles(st)` | Replaces the styles: solid in a window, a transparent fade over fullscreen video. |
 | `Press(button)` | Performs a button's action programmatically. |
+| `NativeButtons()` | Draws no window buttons, leaving them to the system: for a macOS window with `NativeFrame.ContentUnderTitleBar`, it keeps room for the native traffic lights. See [Native frame](../window.md#native-frame). |
 
 Styles: `Background` (default `theme.surface`), `Color` (title and glyphs, default
 `theme.text`), `Height` (default 36dp, 28dp for the Mac look), `FontSize`, `FontWeight`,

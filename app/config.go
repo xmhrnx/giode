@@ -30,8 +30,15 @@ type Config struct {
 	// Resizable controls whether the user can resize the window. When
 	// false the size is locked to Size.
 	Resizable bool
-	// Frameless removes the OS window frame (title bar and borders).
+	// Frameless removes the OS window frame (title bar and borders),
+	// for a frame the app draws itself with TitleBar.
 	Frameless bool
+	// NativeFrame styles the OS window frame instead, through the
+	// platform's own API: light or dark, the title bar's colors, a Mica
+	// or vibrancy backdrop, Windows 11's corners, and on macOS content
+	// under the title bar with the native window buttons kept. See
+	// NativeFrame and App.SetNativeFrame.
+	NativeFrame NativeFrame
 	// Draggable makes the window movable by dragging empty
 	// (non-widget) space anywhere in it. It only applies to frameless
 	// windows. To drag by a custom title bar only, leave it off and

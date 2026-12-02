@@ -44,7 +44,9 @@ type TitleBar struct {
 
 	leading, trailing []elements.Element
 
-	hidden  [3]bool
+	hidden [3]bool
+	// native leaves the window buttons to the system (NativeButtons).
+	native  bool
 	buttons [3]widget.Clickable
 	onClose func() bool
 
@@ -135,6 +137,18 @@ func (t *TitleBar) Trailing(els ...elements.Element) *TitleBar {
 // chaining.
 func (t *TitleBar) Variant(v Variant) *TitleBar {
 	t.variant = v
+	return t
+}
+
+// NativeButtons leaves the window buttons to the system: the bar draws
+// none of its own, and with the Mac look it keeps room at its start for
+// the native traffic lights. Use it for a window whose content runs
+// under a transparent native title bar (NativeFrame.ContentUnderTitleBar
+// on macOS), with the bar's default height, which lines up with the
+// buttons. Elsewhere the native frame keeps its own title bar, and the
+// bar is a toolbar under it. It returns t for chaining.
+func (t *TitleBar) NativeButtons() *TitleBar {
+	t.native = true
 	return t
 }
 

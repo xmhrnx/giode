@@ -519,3 +519,31 @@ func TestFirstClickArea(t *testing.T) {
 		t.Errorf("first-click areas %v, want the bar at (0,30), 800x36", areas)
 	}
 }
+
+// With NativeButtons the bar draws no window buttons, and on macOS
+// keeps room for the native traffic lights.
+func TestNativeButtons(t *testing.T) {
+	fonts.UseGofont()
+	defer func(v bool) { nativeLights = v }(nativeLights)
+	for _, mac := range []bool{false, true} {
+		nativeLights = mac
+		for _, v := range []Variant{VariantWindows, VariantMac, VariantGNOME} {
+			bar := New(&fakeWindow{focused: true}, "Doc").Variant(v).NativeButtons().
+				Leading(elements.Text("File", styles.Styles{}))
+			elements.BeginSemantics()
+			bar.Layout(gtxFor(800, 400, 1))
+			var file image.Rectangle
+			for _, nd := range elements.EndSemantics() {
+				if nd.Kind == elements.SemanticButton {
+					t.Errorf("mac %v, %v: a %q button with NativeButtons", mac, v, nd.Label)
+				}
+				if nd.Label == "File" {
+					file = nd.Bounds
+				}
+			}
+			if mac && file.Min.X < 60 {
+				t.Errorf("%v on macOS: the first element at x=%d, over the traffic lights", v, file.Min.X)
+			}
+		}
+	}
+}

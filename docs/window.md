@@ -12,7 +12,8 @@ settings of desktop applications; unsupported platform features are ignored.
 | `MinSize` / `MaxSize` | `image.Point` | — | Size bounds when resizable. |
 | `MinWidth` / `MinHeight` / `MaxWidth` / `MaxHeight` | `int` | — | Per-axis size bounds; combine with `MinSize`/`MaxSize` (tighter bound wins). |
 | `Resizable` | `bool` | `false` | Allow user resizing. When false the size is locked to `Size`. |
-| `Frameless` | `bool` | `false` | Remove the OS title bar and borders. |
+| `Frameless` | `bool` | `false` | Remove the OS title bar and borders, for a frame the app draws with [TitleBar](components/titlebar.md). |
+| `NativeFrame` | `NativeFrame` | system look | Style the OS frame instead, through the platform's API: see [Native frame](#native-frame). |
 | `Draggable` | `bool` | `false` | Drag the window from empty (non-widget) space anywhere. Frameless only. For a custom title bar, use [TitleBar](components/titlebar.md) instead. |
 | `OnFileDrop` | `func(paths []string)` | `nil` | Files dropped onto the window from the file manager, on the UI goroutine; see [File drop](#file-drop). |
 | `OnFileDrag` | `func(FileDrag)` | `nil` | Files dragged over the window: enter, over, leave, drop, with the position. |
@@ -420,6 +421,68 @@ an EGL configuration with alpha. X11 keeps an opaque background.
 
 Power callbacks (sleep and wake) are `Config.OnSuspend` and `OnResume`; see
 [platform services](platform.md#sleep-and-wake).
+
+## Native frame
+
+A window has two ways to fit its frame to the app:
+
+- **A custom frame:** `Frameless: true` and a [TitleBar](components/titlebar.md) the app lays
+  out: its own buttons (Windows, Mac, GNOME or KDE look), menus, tabs and colors, the same on
+  every platform.
+- **The native frame, styled:** `NativeFrame` sets what the platform lets an app change in
+  its own frame, through the platform's API. The system still draws it, with its snap
+  layouts, accessibility and behavior.
+
+```go
+app := giode.New(giode.Config{
+	NativeFrame: giode.NativeFrame{
+		Appearance: giode.FrameAppearanceTheme, // light or dark with the app's theme
+		TitleBar:   "theme.surface",            // theme tokens follow theme switches
+		TitleText:  "theme.text",
+		Border:     "theme.border",
+		Corners:    giode.FrameCornersRound,
+	},
+})
+// Later, from any goroutine:
+app.SetNativeFrame(giode.NativeFrame{Backdrop: giode.FrameBackdropMica, Appearance: giode.FrameAppearanceDark})
+```
+
+| Field | Windows | macOS | Linux |
+| --- | --- | --- | --- |
+| `Appearance`: `FrameAppearanceSystem` (default), `Light`, `Dark`, `Theme` | Windows 10 20H1 and 11 (immersive dark mode) | `NSAppearance` | X11: `_GTK_THEME_VARIANT`, which GNOME's window manager reads |
+| `TitleBar` | Windows 11 caption color | the window's color behind a transparent title bar | – |
+| `TitleText`, `Border` | Windows 11 | – | – |
+| `Backdrop`: `FrameBackdropMica`, `Acrylic`, `Tabbed` | Windows 11 22H2 (`DWMWA_SYSTEMBACKDROP_TYPE`) | vibrancy (`NSVisualEffectView`) | – |
+| `Corners`: `FrameCornersRound`, `RoundSmall`, `Square` | Windows 11 | – | – |
+| `HideTitle` | – | ✓ | – |
+| `ContentUnderTitleBar` | – | ✓ | – |
+
+What a platform or its version lacks is left out there: the frame keeps the system's look.
+`FrameAppearanceSystem` follows the system's light or dark setting as it changes; on
+Windows, where a native frame stays light unless the app asks, Giode watches the setting for
+it. Wayland's frames are drawn by the compositor (or by Gio where it draws none), which takes
+no colors from apps.
+
+**Backdrops** fill the window behind its transparent parts with a system material: Mica
+(tinted by the wallpaper, for main windows), Acrylic (a blur of what's behind the window,
+for transient ones) or Tabbed (Mica Alt, for tabs in the title bar); on macOS the
+under-window, popover and sidebar materials. The window turns transparent for it: give it a
+transparent `Background` (`""`) and draw translucent panels where the material should show.
+
+**Content under the title bar (macOS)** extends the view under a transparent title bar that
+keeps only the native traffic lights, as Safari and Finder do. Lay out a `TitleBar` with
+`NativeButtons()` at the top of the view: it draws no buttons of its own, leaves room for
+the traffic lights, and holds the title, tabs and the drag area. At its default height it
+lines up with the buttons. It's read when the window is created.
+
+```go
+app := giode.New(giode.Config{NativeFrame: giode.NativeFrame{ContentUnderTitleBar: true}})
+bar := giode.TitleBar(app, "Notes").Variant(giode.TitleBarMac).NativeButtons().
+	Leading(giode.TitleBarFlex(tabs, 0))
+```
+
+Elsewhere the native title bar stays, and a `TitleBar` with `NativeButtons()` is a toolbar
+under it. `Frameless` windows ignore `NativeFrame`.
 
 ## Clipboard
 

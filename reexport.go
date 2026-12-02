@@ -1795,6 +1795,75 @@ var ReducedMotion = app.ReducedMotion
 // ErrNotSupported where it can't be read.
 var SystemReducedMotion = app.SystemReducedMotion
 
+// NativeFrame styles the operating system's own window frame - its
+// title bar and border - through the platform's API, for an app that
+// keeps the native frame but wants it to match the app. Set it as
+// Config.NativeFrame, or change it with App.SetNativeFrame. The zero
+// value leaves the system's frame as it is, and a setting a platform
+// or its version lacks is left out there:
+//
+//	giode.Config{NativeFrame: giode.NativeFrame{
+//		Appearance: giode.FrameAppearanceTheme, // dark with the app's dark theme
+//		TitleBar:   "theme.surface",
+//		Backdrop:   giode.FrameBackdropMica,
+//	}}
+//
+// For a frame drawn entirely by the app, set Config.Frameless and lay
+// out a TitleBar instead; NativeFrame doesn't apply to a frameless
+// window.
+//
+//	| Setting              | Windows                  | macOS                        | Linux (X11)           |
+//	| -------------------- | ------------------------ | ---------------------------- | --------------------- |
+//	| Appearance           | 10 (20H1) and 11         | ✓                            | GNOME's window manager |
+//	| TitleBar             | 11                       | ✓ (a transparent title bar)  | –                     |
+//	| TitleText, Border    | 11                       | –                            | –                     |
+//	| Backdrop             | 11 (22H2)                | ✓ (vibrancy)                 | –                     |
+//	| Corners              | 11                       | –                            | –                     |
+//	| HideTitle            | –                        | ✓                            | –                     |
+//	| ContentUnderTitleBar | –                        | ✓                            | –                     |
+type NativeFrame = app.NativeFrame
+
+// FrameAppearance is whether a native frame is light or dark.
+type FrameAppearance = app.FrameAppearance
+
+const (
+	// FrameAppearanceSystem follows the system's light or dark setting.
+	FrameAppearanceSystem = app.FrameAppearanceSystem
+	// FrameAppearanceLight and FrameAppearanceDark force one.
+	FrameAppearanceLight = app.FrameAppearanceLight
+	FrameAppearanceDark  = app.FrameAppearanceDark
+	// FrameAppearanceTheme follows the app's theme mode.
+	FrameAppearanceTheme = app.FrameAppearanceTheme
+)
+
+// FrameBackdrop is a system material behind a window's transparent
+// parts.
+type FrameBackdrop = app.FrameBackdrop
+
+const (
+	FrameBackdropNone = app.FrameBackdropNone
+	// FrameBackdropMica is Windows 11's Mica, tinted by the desktop
+	// wallpaper, for a main window; macOS's under-window material.
+	FrameBackdropMica = app.FrameBackdropMica
+	// FrameBackdropAcrylic is Windows 11's Acrylic, a blur of what's
+	// behind the window, for transient windows; macOS's popover material.
+	FrameBackdropAcrylic = app.FrameBackdropAcrylic
+	// FrameBackdropTabbed is Windows 11's Mica Alt, for windows with
+	// tabs in the title bar; macOS's sidebar material.
+	FrameBackdropTabbed = app.FrameBackdropTabbed
+)
+
+// FrameCorners is how Windows 11 rounds a window's corners.
+type FrameCorners = app.FrameCorners
+
+const (
+	// FrameCornersDefault lets the system decide.
+	FrameCornersDefault    = app.FrameCornersDefault
+	FrameCornersRound      = app.FrameCornersRound
+	FrameCornersRoundSmall = app.FrameCornersRoundSmall
+	FrameCornersSquare     = app.FrameCornersSquare
+)
+
 // PortalFrame selects the frame around a portal window.
 type PortalFrame = app.PortalFrame
 

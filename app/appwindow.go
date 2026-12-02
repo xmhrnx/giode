@@ -21,6 +21,7 @@ import (
 	"github.com/xmhrnx/giode/internal/platform/filedrag"
 	"github.com/xmhrnx/giode/internal/platform/giopatch"
 	"github.com/xmhrnx/giode/internal/platform/keepawake"
+	"github.com/xmhrnx/giode/internal/platform/window"
 	"github.com/xmhrnx/giode/internal/textrender"
 	"github.com/xmhrnx/giode/ui/components/menu"
 	"github.com/xmhrnx/giode/ui/elements"
@@ -57,6 +58,14 @@ type App struct {
 	// firstClick are the areas the last frame asked to take clicks
 	// while the window isn't in front (macOS; see FirstClickArea).
 	firstClick atomic.Pointer[[]image.Rectangle]
+
+	// nativeFrame is the native frame's style (uiMu); frameApplied and
+	// frameLast what was last applied, by the frame loop.
+	nativeFrame  NativeFrame
+	frameApplied bool
+	frameLast    window.FrameStyle
+	// systemDark is the system's appearance, while it's watched.
+	systemDark atomic.Bool
 
 	viewMu sync.Mutex
 	view   app.ViewEvent
@@ -164,7 +173,11 @@ func New(cfg Config) *App {
 			app.MaxSize(unit.Dp(cfg.Size.X), unit.Dp(cfg.Size.Y)),
 		)
 	}
-	opts = append(opts, app.Decorated(!cfg.Frameless))
+	// Content under the title bar starts from Gio's undecorated window
+	// on macOS (full-size content, a transparent title bar); Giode
+	// brings the window buttons back.
+	under := runtime.GOOS == "darwin" && cfg.NativeFrame.ContentUnderTitleBar
+	opts = append(opts, app.Decorated(!cfg.Frameless && !under))
 	switch cfg.WindowStartState {
 	case WindowStartMinimized:
 		opts = append(opts, app.Minimized.Option())
@@ -188,7 +201,7 @@ func New(cfg Config) *App {
 	if cfg.Orientation != OrientationAny {
 		opts = append(opts, cfg.Orientation.option())
 	}
-	a := &App{cfg: cfg, themeCheck: make(chan struct{}, 1), motionCheck: make(chan struct{}, 1), prefCheck: make(chan struct{}, 1)}
+	a := &App{cfg: cfg, nativeFrame: cfg.NativeFrame, themeCheck: make(chan struct{}, 1), motionCheck: make(chan struct{}, 1), prefCheck: make(chan struct{}, 1)}
 	a.closeToTray.Store(cfg.CloseToTray)
 	a.minimizeToTray.Store(cfg.MinimizeToTray)
 	a.topMost.Store(cfg.AlwaysOnTop)

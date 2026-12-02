@@ -6,6 +6,7 @@ package titlebar
 
 import (
 	"image"
+	"runtime"
 
 	"gioui.org/gesture"
 	"gioui.org/layout"
@@ -99,7 +100,7 @@ func (t *TitleBar) layoutSelf(gtx layout.Context) layout.Dimensions {
 	// Windows' buttons sit flush with the right edge, outside the
 	// padding; the others are part of the row.
 	bw := 0
-	if !t.variant.centered() {
+	if !t.variant.centered() && !t.native {
 		bw = t.windowsButtonsWidth(gtx)
 	}
 	rowW := max(0, size.X-bw)
@@ -119,13 +120,17 @@ func (t *TitleBar) layoutSelf(gtx layout.Context) layout.Dimensions {
 		return elements.Measure(mgtx, el).Size.X
 	}
 	var startFixed, endFixed []elements.Element
-	if t.variant == VariantMac {
+	switch {
+	case t.native && nativeLights:
+		// Room for the native traffic lights.
+		startFixed = append(startFixed, elements.Box(styles.Styles{Width: nativeLightsWidth, Height: 1}))
+	case t.variant == VariantMac && !t.native:
 		startFixed = append(startFixed, t.macButtons(focused))
 	}
 	if t.icon != nil {
 		startFixed = append(startFixed, t.icon)
 	}
-	if t.variant.circular() {
+	if t.variant.circular() && !t.native {
 		endFixed = append(endFixed, t.circleButtons(textColor))
 	}
 	padX := gtx.Dp(unit.Dp(pad.Left)) + gtx.Dp(unit.Dp(pad.Right))
@@ -269,7 +274,9 @@ func (t *TitleBar) layoutSelf(gtx layout.Context) layout.Dimensions {
 		}()
 		off := op.Offset(image.Pt(btnX, 0)).Push(gtx.Ops)
 		pop := elements.PushOffset(image.Pt(btnX, 0))
-		t.windowsButtons(gtx, h, textColor)
+		if !t.native {
+			t.windowsButtons(gtx, h, textColor)
+		}
 		pop()
 		off.Pop()
 	}
@@ -333,6 +340,14 @@ func noDrag(el elements.Element) elements.Element {
 // --- Windows-style buttons ---------------------------------------------------
 
 const winButtonWidth = 46
+
+// nativeLightsWidth is the room macOS's traffic lights take at the start
+// of a transparent title bar, in dp, less the bar's own padding.
+const nativeLightsWidth = 60
+
+// nativeLights reports whether the window has native traffic lights at
+// the start of its title bar; a variable for tests.
+var nativeLights = runtime.GOOS == "darwin"
 
 func (t *TitleBar) windowsButtonsWidth(gtx layout.Context) int {
 	return len(t.visible()) * gtx.Dp(winButtonWidth)
