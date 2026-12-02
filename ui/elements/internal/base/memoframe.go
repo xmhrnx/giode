@@ -29,6 +29,8 @@ func BeginFrame() {
 	probes = probes[:0]
 	clear(firstClicks)
 	firstClicks = firstClicks[:0]
+	clear(captionAreas)
+	captionAreas = captionAreas[:0]
 }
 
 // EndFrame finishes a frame, releasing keyed memos (see Memo) that

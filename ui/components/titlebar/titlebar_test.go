@@ -547,3 +547,45 @@ func TestNativeButtons(t *testing.T) {
 		}
 	}
 }
+
+// With the system's buttons over the view (Windows, content under the
+// title bar), the bar leaves them their place, is at least as tall,
+// and marks itself as the caption but for its elements.
+func TestNativeButtonsSystemRoom(t *testing.T) {
+	fonts.UseGofont()
+	defer elements.SetCaptionButtons(image.Rectangle{})
+	elements.SetCaptionButtons(image.Rect(662, 0, 800, 44))
+	bar := New(&fakeWindow{focused: true}, "Doc").NativeButtons().
+		Trailing(button.New("Share"))
+	elements.BeginFrame()
+	elements.BeginSemantics()
+	dims := bar.Layout(gtxFor(800, 400, 1))
+	nodes := elements.EndSemantics()
+	areas := elements.CaptionAreas()
+	elements.EndFrame()
+	if dims.Size.Y < 44 {
+		t.Errorf("bar is %dpx tall, under the system buttons' 44", dims.Size.Y)
+	}
+	var share image.Rectangle
+	for _, nd := range nodes {
+		if nd.Label == "Share" {
+			share = nd.Bounds
+		}
+		if nd.Kind == elements.SemanticButton && (nd.Label == "Close" || nd.Label == "Minimize") {
+			t.Errorf("drew its own %s button", nd.Label)
+		}
+	}
+	if share.Empty() || share.Max.X > 662 {
+		t.Errorf("Share at %v, over the system buttons", share)
+	}
+	mid := share.Min.Add(share.Size().Div(2))
+	if elements.CaptionHit(areas, mid) {
+		t.Error("the Share button is part of the caption: it would drag the window")
+	}
+	if !elements.CaptionHit(areas, image.Pt(300, 10)) {
+		t.Error("the bar's empty middle isn't the caption")
+	}
+	if elements.CaptionHit(areas, image.Pt(300, 200)) {
+		t.Error("below the bar is the caption")
+	}
+}

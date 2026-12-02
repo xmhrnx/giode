@@ -17,6 +17,7 @@ import (
 	"gioui.org/unit"
 
 	"github.com/xmhrnx/giode/internal/platform"
+	"github.com/xmhrnx/giode/internal/platform/window"
 	"github.com/xmhrnx/giode/ui"
 	"github.com/xmhrnx/giode/ui/components/titlebar"
 	"github.com/xmhrnx/giode/ui/elements"
@@ -104,6 +105,8 @@ type PortalWindow struct {
 	nativeView atomic.Uintptr
 	viewEvent  atomic.Value // app.ViewEvent
 	firstClick atomic.Pointer[[]image.Rectangle]
+	// captionAreas are its last frame's title bar areas (CaptionArea).
+	captionAreas atomic.Pointer[[]elements.CaptionRect]
 	// osFrame is set when it has the platform's frame, and under when
 	// its content runs under the title bar (macOS). nativeFrame is its
 	// own frame style, nil to follow the main window's; frame what was
@@ -177,7 +180,7 @@ func (a *App) OpenPortal(opts PortalOptions, view func() elements.Element) *Port
 	// Content under the title bar starts from Gio's undecorated window,
 	// as the main window's does, with Giode's title bar for the title
 	// and the drag area, and the native buttons.
-	w.under = w.osFrame && runtime.GOOS == "darwin" && w.NativeFrame().ContentUnderTitleBar
+	w.under = w.osFrame && underTitleBarHere() && w.NativeFrame().ContentUnderTitleBar
 	if frame == PortalFrameTitleBar || w.inline || w.under {
 		w.tb = titlebar.New(w, opts.Title)
 		if runtime.GOOS == "darwin" {
@@ -204,7 +207,7 @@ func (a *App) OpenPortal(opts PortalOptions, view func() elements.Element) *Port
 	o := []app.Option{
 		app.Title(opts.Title),
 		app.Size(unit.Dp(opts.Size.X), unit.Dp(opts.Size.Y)),
-		app.Decorated(frame == PortalFrameOS && !w.under),
+		app.Decorated(frame == PortalFrameOS && !(w.under && runtime.GOOS == "darwin")),
 	}
 	switch {
 	case opts.FixedSize:
@@ -381,6 +384,14 @@ func (w *PortalWindow) loop() {
 		case app.ViewEvent:
 			w.viewEvent.Store(e)
 			w.nativeView.Store(viewHandle(e))
+			if runtime.GOOS == "windows" && e.Valid() {
+				// Its own window procedure, for content under its title
+				// bar; closing and minimizing stay its own.
+				window.Subclass(portalHost{w}, e, window.SubclassOptions{Portal: true})
+				if w.under {
+					window.SetUnderTitleBar(portalHost{w})
+				}
+			}
 		case app.ConfigEvent:
 			w.focused.Store(e.Config.Focused)
 			w.maximized.Store(e.Config.Mode == app.Maximized)
@@ -393,12 +404,16 @@ func (w *PortalWindow) loop() {
 			}
 			gtx := app.NewContext(&ops, e)
 			gtx.Locale = system.Locale{Language: i18n.Locale(), Direction: i18n.Direction()}
-			paint.Fill(gtx.Ops, properties.CalcColor(w.opts.Background))
+			caption := window.CaptionButtons(portalHost{w})
+			elements.SetCaptionButtons(caption)
+			fillExcept(gtx.Ops, properties.CalcColor(w.opts.Background), e.Size, caption)
 			if ui.Frame(gtx, w.root()) {
 				w.win.Invalidate()
 			}
 			fc := elements.FirstClickAreas()
 			w.firstClick.Store(&fc)
+			ca := elements.CaptionAreas()
+			w.captionAreas.Store(&ca)
 			w.updateNativeFrame()
 			// A focused field here isn't the main window's.
 			elements.TakeKeyboardOwner()

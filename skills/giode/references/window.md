@@ -455,7 +455,7 @@ app.SetNativeFrame(giode.NativeFrame{Backdrop: giode.FrameBackdropMica, Appearan
 | `Backdrop`: `FrameBackdropMica`, `Acrylic`, `Tabbed` | Windows 11 22H2 (`DWMWA_SYSTEMBACKDROP_TYPE`) | vibrancy (`NSVisualEffectView`) | – |
 | `Corners`: `FrameCornersRound`, `RoundSmall`, `Square` | Windows 11 | – | – |
 | `HideTitle` | – | ✓ | – |
-| `ContentUnderTitleBar` | – | ✓ | – |
+| `ContentUnderTitleBar` | Windows 11 22H2 | ✓ | – (keeps its title bar) |
 
 What a platform or its version lacks is left out there: the frame keeps the system's look.
 `FrameAppearanceSystem` follows the system's light or dark setting as it changes; on
@@ -469,20 +469,36 @@ for transient ones) or Tabbed (Mica Alt, for tabs in the title bar); on macOS th
 under-window, popover and sidebar materials. The window turns transparent for it: give it a
 transparent `Background` (`""`) and draw translucent panels where the material should show.
 
-**Content under the title bar (macOS)** extends the view under a transparent title bar that
-keeps only the native traffic lights, as Safari and Finder do. Lay out a `TitleBar` with
-`NativeButtons()` at the top of the view: it draws no buttons of its own, leaves room for
-the traffic lights, and holds the title, tabs and the drag area. At its default height it
-lines up with the buttons. It's read when the window is created.
+**Content under the title bar** extends the view under the title bar, which keeps only the
+system's window buttons, drawn and handled by the system. Lay out a `TitleBar` with
+`NativeButtons()` at the top of the view for the title, tabs and the drag area; it draws no
+buttons of its own. It's read when the window is created.
+
+- **macOS:** the native traffic lights over a transparent title bar, as Safari and Finder
+  have. The bar leaves room for them at its start and lines up with them at its default
+  height.
+- **Windows 11 (22H2 and later):** minimize, maximize and close, drawn by the system at the
+  top right, with Windows 11's snap layouts on the maximize button. The window keeps its
+  native frame: it resizes from every edge, the top one included, and a maximized window's
+  content isn't cut off. The bar leaves the buttons' place clear (the system draws them
+  where the window is transparent, over its backdrop: Mica, unless `Backdrop` says
+  otherwise) and is at least as tall as they are, and its empty parts are the window's
+  caption: they drag the window, snap it, double-click to maximize and open the system menu
+  with a right-click. Its tabs, menus and buttons stay the app's. Older Windows keeps the
+  title bar.
+- **Linux:** window managers don't drop their title bar for an app, so the window keeps it,
+  and the `TitleBar` is a toolbar under it.
 
 ```go
 app := giode.New(giode.Config{NativeFrame: giode.NativeFrame{ContentUnderTitleBar: true}})
-bar := giode.TitleBar(app, "Notes").Variant(giode.TitleBarMac).NativeButtons().
+bar := giode.TitleBar(app, "Notes").Variant(giode.TitleBarSystemVariant()).NativeButtons().
 	Leading(giode.TitleBarFlex(tabs, 0))
 ```
 
-Elsewhere the native title bar stays, and a `TitleBar` with `NativeButtons()` is a toolbar
-under it. `Frameless` windows ignore `NativeFrame`.
+A custom bar of your own marks its drag area with `elements.CaptionArea(size, true)` and the
+controls on it with `elements.CaptionArea(size, false)`, as `TitleBar` does, and reads where
+the system's buttons are with `elements.CaptionButtons()`. `Frameless` windows ignore
+`NativeFrame`.
 
 **Portal windows** with the native frame (`PortalFrameOS`, or `PortalFrameApp` in an app
 that keeps it) follow the main window's `NativeFrame` as it changes. `PortalOptions.NativeFrame`

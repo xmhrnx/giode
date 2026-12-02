@@ -17,6 +17,8 @@ import (
 // Element, semantics and the shared runtime, re-exported from
 // elements/internal/base.
 type (
+	// CaptionRect is an area marked with CaptionArea, in window pixels.
+	CaptionRect = base.CaptionRect
 	// NamedKey is a key, with its modifiers, that an OnKey handler asks
 	// Gio for by name (Tab).
 	NamedKey = base.NamedKey
@@ -164,13 +166,18 @@ var (
 
 // Absolute position and tracking.
 var (
-	AbsolutePosition = base.AbsolutePosition
-	PushOffset       = base.PushOffset
-	TrackPosition    = base.TrackPosition
-	TrackChild       = base.TrackChild
-	FirstClickArea   = base.FirstClickArea
-	FirstClickAreas  = base.FirstClickAreas
-	ReorderTracked   = base.ReorderTracked
+	AbsolutePosition  = base.AbsolutePosition
+	PushOffset        = base.PushOffset
+	TrackPosition     = base.TrackPosition
+	TrackChild        = base.TrackChild
+	FirstClickArea    = base.FirstClickArea
+	FirstClickAreas   = base.FirstClickAreas
+	CaptionArea       = base.CaptionArea
+	CaptionAreas      = base.CaptionAreas
+	CaptionHit        = base.CaptionHit
+	SetCaptionButtons = base.SetCaptionButtons
+	CaptionButtons    = base.CaptionButtons
+	ReorderTracked    = base.ReorderTracked
 )
 
 // Semantic tree.

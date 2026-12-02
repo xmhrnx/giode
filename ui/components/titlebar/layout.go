@@ -70,16 +70,28 @@ func (t *TitleBar) layoutSelf(gtx layout.Context) layout.Dimensions {
 	}
 
 	h := gtx.Dp(t.barHeight())
+	// The system's window buttons over the view (Windows, with content
+	// under the title bar): the bar leaves them their place, clear, and
+	// is at least as tall.
+	sys := t.systemButtons(gtx)
+	if !sys.Empty() {
+		h = max(h, sys.Max.Y)
+	}
 	size := image.Pt(gtx.Constraints.Max.X, h)
 	if size.X >= 1e6 {
 		size.X = gtx.Constraints.Min.X
 	}
 	gtx.Constraints = layout.Exact(size)
 
-	// Background and bottom border.
-	properties.PaintBackground(gtx.Ops, size, st.Background, 0)
+	// Background and bottom border, clear of the system's buttons: the
+	// system draws them only where the window is transparent.
+	bg := size
+	if !sys.Empty() {
+		bg.X = max(0, min(size.X, sys.Min.X))
+	}
+	properties.PaintBackground(gtx.Ops, bg, st.Background, 0)
 	if bw := gtx.Dp(unit.Dp(st.BorderWidth)); bw > 0 && st.BorderColor != "" {
-		paint.FillShape(gtx.Ops, properties.CalcColor(st.BorderColor), clip.Rect{Min: image.Pt(0, h-bw), Max: size}.Op())
+		paint.FillShape(gtx.Ops, properties.CalcColor(st.BorderColor), clip.Rect{Min: image.Pt(0, h-bw), Max: bg}.Op())
 	}
 
 	// The double-click listener sits under the drag handle, which must
@@ -89,6 +101,9 @@ func (t *TitleBar) layoutSelf(gtx layout.Context) layout.Dimensions {
 	t.dbl.Add(gtx.Ops)
 	cl.Pop()
 	kit.DragArea(gtx, size)
+	// The title bar, where the system hit-tests the window itself; the
+	// elements on it mark themselves as not (noDrag).
+	elements.CaptionArea(size, true)
 	// Its buttons, tabs and drag area work at the first click while the
 	// window isn't in front, as a native title bar's do (macOS).
 	elements.FirstClickArea(size)
@@ -100,7 +115,11 @@ func (t *TitleBar) layoutSelf(gtx layout.Context) layout.Dimensions {
 	// Windows' buttons sit flush with the right edge, outside the
 	// padding; the others are part of the row.
 	bw := 0
-	if !t.variant.centered() && !t.native {
+	switch {
+	case !sys.Empty():
+		// Room for the system's buttons, from their left edge.
+		bw = max(0, size.X-sys.Min.X)
+	case !t.variant.centered() && !t.native:
 		bw = t.windowsButtonsWidth(gtx)
 	}
 	rowW := max(0, size.X-bw)
@@ -333,8 +352,24 @@ func noDrag(el elements.Element) elements.Element {
 	return elements.Raw(func(gtx layout.Context) layout.Dimensions {
 		dims := el.Layout(gtx)
 		kit.BlockDrag(gtx, dims.Size)
+		elements.CaptionArea(dims.Size, false)
 		return dims
 	})
+}
+
+// systemButtons is where the system draws the window buttons over the
+// bar, in its pixels, with NativeButtons; empty otherwise.
+func (t *TitleBar) systemButtons(gtx layout.Context) image.Rectangle {
+	if !t.native {
+		return image.Rectangle{}
+	}
+	r := elements.CaptionButtons()
+	if r.Empty() {
+		return r
+	}
+	// From the window's coordinates to the bar's, which usually sits at
+	// the window's top left.
+	return r.Sub(elements.AbsolutePosition())
 }
 
 // --- Windows-style buttons ---------------------------------------------------

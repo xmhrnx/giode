@@ -1820,7 +1820,7 @@ var SystemReducedMotion = app.SystemReducedMotion
 //	| Backdrop             | 11 (22H2)                | ✓ (vibrancy)                 | –                     |
 //	| Corners              | 11                       | –                            | –                     |
 //	| HideTitle            | –                        | ✓                            | –                     |
-//	| ContentUnderTitleBar | –                        | ✓                            | –                     |
+//	| ContentUnderTitleBar | 11 (22H2)                | ✓                            | –                     |
 type NativeFrame = app.NativeFrame
 
 // FrameAppearance is whether a native frame is light or dark.

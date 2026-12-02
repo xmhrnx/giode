@@ -140,13 +140,16 @@ func (t *TitleBar) Variant(v Variant) *TitleBar {
 	return t
 }
 
-// NativeButtons leaves the window buttons to the system: the bar draws
-// none of its own, and with the Mac look it keeps room at its start for
-// the native traffic lights. Use it for a window whose content runs
-// under a transparent native title bar (NativeFrame.ContentUnderTitleBar
-// on macOS), with the bar's default height, which lines up with the
-// buttons. Elsewhere the native frame keeps its own title bar, and the
-// bar is a toolbar under it. It returns t for chaining.
+// NativeButtons leaves the window buttons to the system, for a window
+// whose content runs under its title bar (NativeFrame.ContentUnderTitleBar):
+// the bar draws none of its own. On macOS it keeps room at its start
+// for the traffic lights, lined up at its default height. On Windows it
+// keeps the system buttons' place at its end clear (the system draws
+// them where the view is transparent), is at least as tall as they are,
+// and its empty parts are the window's caption: they drag the window,
+// double-click to maximize and open the system menu. Elsewhere the
+// native frame keeps its own title bar, and the bar is a toolbar under
+// it. It returns t for chaining.
 func (t *TitleBar) NativeButtons() *TitleBar {
 	t.native = true
 	return t

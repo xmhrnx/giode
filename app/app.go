@@ -3,6 +3,7 @@ package app
 import (
 	"github.com/xmhrnx/giode/internal/platform/giopatch"
 	"github.com/xmhrnx/giode/internal/platform/power"
+	"github.com/xmhrnx/giode/internal/platform/window"
 	"github.com/xmhrnx/giode/ui"
 
 	"context"
@@ -15,7 +16,6 @@ import (
 	"gioui.org/io/event"
 	"gioui.org/layout"
 	"gioui.org/op"
-	"gioui.org/op/paint"
 
 	"github.com/xmhrnx/giode/ui/components/menu"
 	"github.com/xmhrnx/giode/ui/elements"
@@ -163,8 +163,12 @@ func (a *App) runLoop(view func() elements.Element) error {
 			if recordTree {
 				elements.BeginSemantics()
 			}
+			// The system's window buttons over the view (Windows, with
+			// content under the title bar): their place stays clear.
+			caption := window.CaptionButtons(a.host())
+			elements.SetCaptionButtons(caption)
 			if a.cfg.Underlay == nil {
-				paint.Fill(gtx.Ops, properties.CalcColor(a.cfg.Background))
+				fillExcept(gtx.Ops, properties.CalcColor(a.cfg.Background), e.Size, caption)
 			}
 			// The same frame steps a custom host runs (ui.Frame), with the
 			// window's own layers around the view.
@@ -187,6 +191,8 @@ func (a *App) runLoop(view func() elements.Element) error {
 			}
 			fc := elements.FirstClickAreas()
 			a.firstClick.Store(&fc)
+			ca := elements.CaptionAreas()
+			a.captionAreas.Store(&ca)
 			var nodes []elements.SemanticNode
 			if recordTree {
 				nodes = elements.EndSemantics()

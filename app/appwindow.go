@@ -57,6 +57,9 @@ type App struct {
 	// firstClick are the areas the last frame asked to take clicks
 	// while the window isn't in front (macOS; see FirstClickArea).
 	firstClick atomic.Pointer[[]image.Rectangle]
+	// captionAreas are the last frame's title bar areas (CaptionArea),
+	// which Windows hit-tests with content under the title bar.
+	captionAreas atomic.Pointer[[]elements.CaptionRect]
 
 	// nativeFrame is the native frame's style (uiMu); frame what was
 	// last applied of it.

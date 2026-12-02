@@ -1,6 +1,14 @@
 package app
 
 import (
+	"image"
+	"image/color"
+
+	"gioui.org/op"
+	"gioui.org/op/clip"
+	"gioui.org/op/paint"
+
+	"github.com/xmhrnx/giode/ui/elements"
 	"runtime"
 
 	"github.com/xmhrnx/giode/internal/platform"
@@ -33,7 +41,7 @@ import (
 //	| Backdrop             | 11 (22H2)                | ✓ (vibrancy)                 | –                     |
 //	| Corners              | 11                       | –                            | –                     |
 //	| HideTitle            | –                        | ✓                            | –                     |
-//	| ContentUnderTitleBar | –                        | ✓                            | –                     |
+//	| ContentUnderTitleBar | 11 (22H2)                | ✓                            | –                     |
 type NativeFrame struct {
 	// Appearance makes the frame light or dark: FrameAppearanceSystem
 	// (the default) follows the system's setting, FrameAppearanceTheme
@@ -54,12 +62,15 @@ type NativeFrame struct {
 	// window keeps its title for the Dock, the window switcher and
 	// Mission Control.
 	HideTitle bool
-	// ContentUnderTitleBar extends the app's view under a transparent
-	// title bar that keeps only the native window buttons (macOS), as
-	// Safari and Finder do: lay out a TitleBar with NativeButtons at the
-	// top of the view for the title, tabs and drag area. Elsewhere the
-	// window keeps its native title bar. It's read when the window is
-	// created.
+	// ContentUnderTitleBar extends the app's view under the title bar,
+	// which keeps only the system's window buttons, drawn and handled by
+	// the system: the traffic lights on macOS, as Safari and Finder do;
+	// minimize, maximize (with Windows 11's snap layouts) and close on
+	// Windows 11 22H2 and later, with the window's backdrop (Mica unless
+	// Backdrop says otherwise) behind them. Lay out a TitleBar with
+	// NativeButtons at the top of the view for the title, tabs and the
+	// drag area. Elsewhere (Linux, older Windows) the window keeps its
+	// title bar. It's read when the window is created.
 	ContentUnderTitleBar bool
 }
 
@@ -129,7 +140,13 @@ func (a *App) NativeFrame() NativeFrame {
 // underTitleBar reports whether the window is created undecorated for
 // NativeFrame.ContentUnderTitleBar, which only macOS has.
 func (a *App) underTitleBar() bool {
-	return runtime.GOOS == "darwin" && !a.cfg.Frameless && a.cfg.NativeFrame.ContentUnderTitleBar
+	return underTitleBarHere() && !a.cfg.Frameless && a.cfg.NativeFrame.ContentUnderTitleBar
+}
+
+// underTitleBarHere reports whether this system can run a window's
+// content under its title bar: macOS, and Windows 11 22H2 and later.
+func underTitleBarHere() bool {
+	return runtime.GOOS == "darwin" || window.UnderTitleBarSupported()
 }
 
 // frameState is what was last applied to a window's native frame.
@@ -149,6 +166,11 @@ func (a *App) frameStyle(f NativeFrame, under bool) window.FrameStyle {
 		Corners:       int(f.Corners),
 		HideTitle:     f.HideTitle,
 		UnderTitleBar: under,
+	}
+	if under && runtime.GOOS == "windows" && s.Backdrop == 0 {
+		// Behind the caption buttons, which DWM draws where the view is
+		// clear: Mica, as Windows 11's own apps have.
+		s.Backdrop = int(FrameBackdropMica)
 	}
 	switch f.Appearance {
 	case FrameAppearanceSystem:
@@ -217,4 +239,42 @@ func (a *App) applyFrame(h platform.Host, f NativeFrame, under, applied bool, la
 	window.ApplyFrame(h, s, a.systemDark.Load())
 	*last = s
 	return true
+}
+
+// fillExcept fills a window of size with c, but for hole, where the
+// system draws over the view and needs it clear.
+func fillExcept(ops *op.Ops, c color.NRGBA, size image.Point, hole image.Rectangle) {
+	hole = hole.Intersect(image.Rectangle{Max: size})
+	if hole.Empty() {
+		paint.Fill(ops, c)
+		return
+	}
+	for _, r := range []image.Rectangle{
+		{Max: image.Pt(size.X, hole.Min.Y)},
+		{Min: image.Pt(0, hole.Min.Y), Max: image.Pt(hole.Min.X, hole.Max.Y)},
+		{Min: image.Pt(hole.Max.X, hole.Min.Y), Max: image.Pt(size.X, hole.Max.Y)},
+		{Min: image.Pt(0, hole.Max.Y), Max: size},
+	} {
+		if !r.Empty() {
+			paint.FillShape(ops, c, clip.Rect(r).Op())
+		}
+	}
+}
+
+// captionAt reports whether p, in client pixels, is on the title bar of
+// the window whose native handle is hwnd: Windows hit-tests a window
+// whose content runs under its title bar with it.
+func (a *App) captionAt(hwnd uintptr, p image.Point) bool {
+	hit := func(areas *[]elements.CaptionRect) bool {
+		return areas != nil && elements.CaptionHit(*areas, p)
+	}
+	if hwnd == a.NativeHandle() {
+		return hit(a.captionAreas.Load())
+	}
+	for _, w := range a.Portals() {
+		if w.nativeView.Load() == hwnd {
+			return hit(w.captionAreas.Load())
+		}
+	}
+	return false
 }

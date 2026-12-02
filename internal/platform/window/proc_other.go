@@ -10,7 +10,7 @@ import (
 
 // SubclassOptions says which drops the window takes (Windows).
 type SubclassOptions struct {
-	AcceptFiles, DragEvents bool
+	AcceptFiles, DragEvents, Portal bool
 }
 
 // Subclass: only Windows' windows need a procedure of giode's.

@@ -1,10 +1,14 @@
 package app
 
 import (
+	"image"
 	"image/color"
 	"runtime"
 	"testing"
 
+	"gioui.org/op"
+
+	"github.com/xmhrnx/giode/ui/elements"
 	"github.com/xmhrnx/giode/ui/styles/properties"
 )
 
@@ -67,5 +71,23 @@ func TestPortalNativeFrame(t *testing.T) {
 	w.updateNativeFrame()
 	if w.frame.applied {
 		t.Error("applied a frame to a window that doesn't exist yet")
+	}
+}
+
+// The window's background leaves the system buttons' place clear, and
+// the app answers Windows' hit test from the last frame's title bar.
+func TestCaptionButtonsHole(t *testing.T) {
+	ops := new(op.Ops)
+	fillExcept(ops, color.NRGBA{A: 255}, image.Pt(800, 600), image.Rect(662, 0, 800, 32))
+	fillExcept(ops, color.NRGBA{A: 255}, image.Pt(800, 600), image.Rectangle{})
+
+	a := New(Config{})
+	areas := []elements.CaptionRect{
+		{Rect: image.Rect(0, 0, 800, 40), Caption: true},
+		{Rect: image.Rect(100, 4, 180, 36), Caption: false}, // a tab
+	}
+	a.captionAreas.Store(&areas)
+	if !a.captionAt(a.NativeHandle(), image.Pt(400, 20)) || a.captionAt(a.NativeHandle(), image.Pt(120, 20)) || a.captionAt(a.NativeHandle(), image.Pt(400, 100)) {
+		t.Error("caption hit test: want the bar but its tab and the content")
 	}
 }

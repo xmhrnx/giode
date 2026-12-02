@@ -44,12 +44,19 @@ var (
 type dropTarget struct {
 	h       platform.Host
 	oldProc uintptr
+	// portal is set for a portal window, which closing and minimizing
+	// to the tray leave alone; under when its content runs under its
+	// title bar (SetUnderTitleBar).
+	portal, under bool
 }
 
 // SubclassOptions says which drops the window takes: WM_DROPFILES, and
 // drag enter, over and leave through OLE.
 type SubclassOptions struct {
 	AcceptFiles, DragEvents bool
+	// Portal subclasses a portal window: the tray's handling of closing
+	// and minimizing is the main window's.
+	Portal bool
 }
 
 // Subclass replaces the window's procedure, once, to receive dropped
@@ -79,7 +86,7 @@ func Subclass(h platform.Host, view app.ViewEvent, opts SubclassOptions) {
 		h.Logf(platform.Warning, "giode: file drop unavailable: no window procedure")
 		return
 	}
-	dropWindows[hwnd] = &dropTarget{h: h, oldProc: old}
+	dropWindows[hwnd] = &dropTarget{h: h, oldProc: old, portal: opts.Portal}
 	dropMu.Unlock()
 
 	go func() {
@@ -130,7 +137,12 @@ func dropWndProc(hwnd, msg, wparam, lparam uintptr) uintptr {
 		r, _, _ := procDefWindowProcW.Call(hwnd, msg, wparam, lparam)
 		return r
 	}
-	if trayWndProc(hwnd, msg, wparam) {
+	if t.under {
+		if r, ok := underProc(t, hwnd, msg, wparam, lparam); ok {
+			return r
+		}
+	}
+	if !t.portal && trayWndProc(hwnd, msg, wparam) {
 		return 0
 	}
 	switch msg {
@@ -150,7 +162,7 @@ func dropWndProc(hwnd, msg, wparam, lparam uintptr) uintptr {
 	case wmGetObject:
 		// UI Automation asking for the window's provider (lParam
 		// UiaRootObjectId, sign-extended or not).
-		if int32(uint32(lparam)) == uiaRootObjectID && Hooks.GetObject != nil {
+		if int32(uint32(lparam)) == uiaRootObjectID && Hooks.GetObject != nil && !t.portal {
 			if r, ok := Hooks.GetObject(hwnd, wparam, lparam); ok {
 				return r
 			}

@@ -44,4 +44,8 @@ var Hooks struct {
 	// left) in the window whose view is view acts while the window
 	// isn't in front (macOS), rather than only bringing it forward.
 	FirstMouse func(view uintptr, p image.Point) bool
+	// CaptionAt reports whether p (client pixels) in the window hwnd is
+	// on its title bar, for a window whose content runs under it
+	// (Windows' WM_NCHITTEST).
+	CaptionAt func(hwnd uintptr, p image.Point) bool
 }

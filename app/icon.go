@@ -6,6 +6,7 @@ import (
 	_ "image/jpeg"
 	_ "image/png"
 	"os"
+	"runtime"
 
 	"gioui.org/app"
 	"github.com/xmhrnx/giode/internal/platform/filedrag"
@@ -44,6 +45,10 @@ func (a *App) platformView(ev app.ViewEvent) {
 		a.iconApplied = true
 	}
 	window.Subclass(a.host(), ev, a.subclassOptions())
+	if a.underTitleBar() && runtime.GOOS == "windows" {
+		// Content under the native title bar (NativeFrame).
+		window.SetUnderTitleBar(a.host())
+	}
 	if a.fileDragWanted() {
 		if why := filedrag.ViewReady(ev); why != "" {
 			a.warnNoFileDrop(why)
