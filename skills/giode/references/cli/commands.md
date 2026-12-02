@@ -21,6 +21,7 @@
 | `giode upgrade [version]` | Updates the project's giode dependency and tidies `go.mod`. It first rewrites the project's imports: `github.com/mehran9675/giode` becomes `github.com/xmhrnx/giode`, and packages giode has moved get their new paths (`components/...` and `elements` under `ui/`, `camera` under `media/`, `notification` under `system/`, `auth` under `services/`, ...). Calls to App methods that moved into packages (`app.OpenFile` is now `files.Open(ctx, app)`) are left for you: see [Platform services](../platform.md). |
 | `giode manifest [android\|ios\|macos]` | Prints what `giode.toml` adds to the manifest and Info.plist. |
 | `giode installer-script` | Prints the NSIS template the Windows setup program is built from, to edit and use with `windows.installer.script`. |
+| `giode installer-preview` | Opens the setup program's own window (`[windows.installer.ui]`) on this computer, with an installation that only pretends, to design it. |
 | `giode clean` | Removes `dist`. |
 | `giode self-update` | Updates the CLI to the latest release. |
 
