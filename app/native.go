@@ -28,6 +28,7 @@ func (a *App) handleViewEvent(ev app.ViewEvent) {
 	if ev.Valid() {
 		a.menuBarView()
 	}
+	a.secureView(a.host(), ev)
 	if a.cfg.Transparent && ev.Valid() {
 		window.MakeTransparent(a.host())
 	}

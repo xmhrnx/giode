@@ -246,6 +246,52 @@ func Haptic(vm, ctx, view uintptr, c int) error {
 	})
 }
 
+// flagSecure is WindowManager.LayoutParams.FLAG_SECURE.
+const flagSecure = 0x00002000
+
+// SetSecureWindow sets or clears FLAG_SECURE on the window of view's
+// activity: its content is left out of screenshots, screen recordings
+// and casting, and the app switcher shows a blank thumbnail. Call it on
+// the main thread. It's plain JNI on framework classes, so it needs
+// nothing of giode's Java helper.
+func SetSecureWindow(vm, view uintptr, on bool) error {
+	return jni.Do(jni.JVMFor(vm), func(env jni.Env) error {
+		v := jni.Object(view)
+		c, err := jni.CallObjectMethod(env, v, jni.GetMethodID(env, jni.GetObjectClass(env, v), "getContext", "()Landroid/content/Context;"))
+		if err != nil {
+			return err
+		}
+		// The view's context is its activity, possibly wrapped.
+		activity := jni.FindClass(env, "android/app/Activity")
+		wrapper := jni.FindClass(env, "android/content/ContextWrapper")
+		getBase := jni.GetMethodID(env, wrapper, "getBaseContext", "()Landroid/content/Context;")
+		for i := 0; c != 0 && !jni.IsInstanceOf(env, c, activity); i++ {
+			if i == 8 || !jni.IsInstanceOf(env, c, wrapper) {
+				return errors.New("mobile: the view's context isn't an activity")
+			}
+			if c, err = jni.CallObjectMethod(env, c, getBase); err != nil {
+				return err
+			}
+		}
+		if c == 0 {
+			return errors.New("mobile: the view has no context")
+		}
+		win, err := jni.CallObjectMethod(env, c, jni.GetMethodID(env, activity, "getWindow", "()Landroid/view/Window;"))
+		if err != nil {
+			return err
+		}
+		if win == 0 {
+			return errors.New("mobile: the activity has no window")
+		}
+		name := "clearFlags"
+		if on {
+			name = "addFlags"
+		}
+		window := jni.FindClass(env, "android/view/Window")
+		return jni.CallVoidMethod(env, win, jni.GetMethodID(env, window, name, "(I)V"), jni.Value(flagSecure))
+	})
+}
+
 // KeepScreenOn keeps the screen on while the app is shown. Call it on
 // the main thread.
 func KeepScreenOn(vm, ctx, view uintptr, on bool) error {

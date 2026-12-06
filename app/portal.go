@@ -394,6 +394,7 @@ func (w *PortalWindow) loop() {
 				// Already shown in the default frame: style it now.
 				w.updateNativeFrame()
 			}
+			a.secureView(portalHost{w}, e)
 		case app.ConfigEvent:
 			w.focused.Store(e.Config.Focused)
 			w.maximized.Store(e.Config.Mode == app.Maximized)

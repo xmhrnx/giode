@@ -51,7 +51,9 @@ type App struct {
 	// position in dp.
 	frameGeom atomic.Pointer[frameGeom]
 	topMost   atomic.Bool
-	title     atomic.Pointer[string]
+	// secure is SecureWindow.
+	secure atomic.Bool
+	title  atomic.Pointer[string]
 
 	clip clipboardState
 	// firstClick are the areas the last frame asked to take clicks
@@ -206,11 +208,13 @@ func New(cfg Config) *App {
 	a.closeToTray.Store(cfg.CloseToTray)
 	a.minimizeToTray.Store(cfg.MinimizeToTray)
 	a.topMost.Store(cfg.AlwaysOnTop)
+	a.secure.Store(cfg.SecureWindow)
 	a.title.Store(&cfg.Title)
 	currentApp.Store(a)
 	// The idle sweep runs on the UI goroutine, before one frame.
 	textrender.SetUIRunner(a.Post)
 	a.platformInit()
+	a.watchCapture()
 	if cfg.Locale != "" {
 		i18n.SetLocale(cfg.Locale)
 	} else {

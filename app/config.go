@@ -170,6 +170,26 @@ type Config struct {
 	// macOS, and Linux on Wayland with giode build's Gio patches; X11
 	// keeps an opaque background.
 	Transparent bool
+	// SecureWindow keeps the app's windows out of screenshots, screen
+	// recordings and screen sharing, for apps that show passwords,
+	// messages or accounts. Android sets FLAG_SECURE, which also
+	// blanks the app switcher's thumbnail - taken before
+	// OnFocusChange can cover the UI. Windows excludes the window from
+	// capture (Windows 10 version 2004 on; earlier versions capture it
+	// black). macOS sets the window's sharingType to none, which
+	// capture tools on macOS 15 and later may not honor. iOS has no
+	// API for it: giode draws the UI inside a secure text field's
+	// layer, which iOS leaves out of screenshots and recordings; add
+	// OnCaptureChange to cover the UI while the screen is recorded or
+	// mirrored too. Linux and the web can't do it. Change it later with
+	// App.SetSecureWindow.
+	SecureWindow bool
+	// OnCaptureChange runs on the UI goroutine when the screen starts
+	// or stops being recorded, mirrored or shared through AirPlay, and
+	// at start if it already is (iOS; other platforms don't report
+	// it): to cover what shouldn't be seen. App.ScreenCaptured reports
+	// it at any time.
+	OnCaptureChange func(captured bool)
 	// OnKey receives the keys nothing in the UI took - app-wide
 	// shortcuts - after the focused field, dialogs, menus and the
 	// Escape and Back handlers have had theirs; see giode.OnKey. It

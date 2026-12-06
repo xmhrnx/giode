@@ -60,6 +60,9 @@ func Haptic(vm, ctx, view uintptr, c int) error { return ErrUnsupported }
 // KeepScreenOn reports ErrUnsupported outside Android.
 func KeepScreenOn(vm, ctx, view uintptr, on bool) error { return ErrUnsupported }
 
+// SetSecureWindow reports ErrUnsupported outside Android.
+func SetSecureWindow(vm, view uintptr, on bool) error { return ErrUnsupported }
+
 // SecureSet reports ErrUnsupported outside Android.
 func SecureSet(vm, ctx uintptr, name string, value []byte) error { return ErrUnsupported }
 

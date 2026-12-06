@@ -27,6 +27,8 @@ settings of desktop applications; unsupported platform features are ignored.
 | `Fullscreen` / `Maximized` / `Minimized` | `bool` | `false` | Start in the given state (used when `WindowStartState` is `WindowStartNormal`). |
 | `Center` | `bool` | `false` | Start centered on the screen. |
 | `AlwaysOnTop` | `bool` | `false` | Keep above other windows; `SetAlwaysOnTop` changes it later. |
+| `SecureWindow` | `bool` | `false` | Keep the windows out of screenshots, screen recordings and screen sharing; `SetSecureWindow` changes it later. See [Keeping windows out of screenshots](#keeping-windows-out-of-screenshots). |
+| `OnCaptureChange` | `func(captured bool)` | `nil` | Runs on the UI goroutine when the screen starts or stops being recorded or mirrored (iOS). |
 | `Logger` | `Logger` | `nil` | Receives diagnostics; any `*log.Logger` satisfies it. |
 | `LogLevel` | `LogLevel` | `LogLevelDebug` | `LogLevelDebug`, `LogLevelInfo`, `LogLevelWarning`, `LogLevelError`. |
 | `MaxFPS` | `int` | `0` | Cap the frame rate at this many frames a second, saving CPU, GPU and battery during animations and scrolling; 0 draws at the display's refresh rate. `SetMaxFPS` changes it while the app runs. Frames still follow the display's refresh: on a 60 Hz display a cap of 30 gives 30 fps, one of 50 also gives 30. |
@@ -421,6 +423,43 @@ an EGL configuration with alpha. X11 keeps an opaque background.
 
 Power callbacks (sleep and wake) are `Config.OnSuspend` and `OnResume`; see
 [platform services](platform.md#sleep-and-wake).
+
+## Keeping windows out of screenshots
+
+`Config.SecureWindow` keeps the app's windows, portal windows included, out of screenshots,
+screen recordings and screen sharing, for screens with passwords, messages or accounts.
+`App.SetSecureWindow` turns it on and off while the app runs, for one screen of the app,
+say; `App.SecureWindow` reports it.
+
+```go
+giode.New(giode.Config{SecureWindow: true})
+// or only while the account page is open:
+app.SetSecureWindow(true)
+defer app.SetSecureWindow(false)
+```
+
+| Platform | How |
+| --- | --- |
+| Android | `FLAG_SECURE` on the activity's window. Screenshots and recordings show black, and the app switcher's thumbnail is blank: it's taken before `OnFocusChange` or `OnBackground` could cover the UI. Set again when the activity is recreated. |
+| Windows | `SetWindowDisplayAffinity(WDA_EXCLUDEFROMCAPTURE)`: captures leave the window out. Before Windows 10 version 2004, `WDA_MONITOR`: the window is captured black. |
+| macOS | The window's `sharingType` is `NSWindowSharingNone`. Capture tools built on ScreenCaptureKit on macOS 15 and later may not honor it. |
+| iOS | No API: giode draws Gio's view inside the layer of a secure text field, which iOS leaves out of screenshots and recordings. Touches and the keyboard still go to the view. |
+| Linux, web | Not possible: the setting is stored and does nothing. |
+
+iOS also reports when the screen is being recorded, mirrored or shared through AirPlay:
+`Config.OnCaptureChange` runs on the UI goroutine when that starts or stops (and at start if
+it already is), and `App.ScreenCaptured` reports it at any time. Cover what shouldn't be seen
+meanwhile:
+
+```go
+captured := giode.NewState(false)
+app := giode.New(giode.Config{
+	SecureWindow:    true,
+	OnCaptureChange: func(c bool) { captured.Set(c) },
+})
+```
+
+Other platforms don't report capture: `ScreenCaptured` is false there.
 
 ## Native frame
 
