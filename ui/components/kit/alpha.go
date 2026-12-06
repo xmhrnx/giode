@@ -1,6 +1,6 @@
 package kit
 
-import "github.com/xmhrnx/giode/ui/styles/properties"
+import "github.com/xmhrnx/giode/v2/ui/styles/properties"
 
 // Alpha returns c with its alpha multiplied by a.
 func Alpha(c properties.Color, a float32) properties.Color {

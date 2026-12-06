@@ -7,7 +7,7 @@ import (
 
 	"gioui.org/io/key"
 
-	"github.com/xmhrnx/giode/ui/components/input"
+	"github.com/xmhrnx/giode/v2/ui/components/input"
 )
 
 func TestMentions(t *testing.T) {

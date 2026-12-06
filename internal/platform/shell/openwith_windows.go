@@ -5,7 +5,7 @@ import (
 	"errors"
 	"path/filepath"
 
-	"github.com/xmhrnx/giode/internal/platform"
+	"github.com/xmhrnx/giode/v2/internal/platform"
 	"golang.org/x/sys/windows"
 )
 

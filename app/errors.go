@@ -3,8 +3,8 @@ package app
 import (
 	"io"
 
-	"github.com/xmhrnx/giode/app/host"
-	"github.com/xmhrnx/giode/internal/platform"
+	"github.com/xmhrnx/giode/v2/app/host"
+	"github.com/xmhrnx/giode/v2/internal/platform"
 )
 
 // ErrCanceled is returned when the user closes a dialog, picker or

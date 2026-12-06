@@ -38,7 +38,7 @@ import (
 	"encoding/json"
 	"sync"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 // Message is a received push message.

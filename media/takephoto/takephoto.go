@@ -18,9 +18,9 @@ package takephoto
 import (
 	"context"
 
-	"github.com/xmhrnx/giode/app"
-	"github.com/xmhrnx/giode/internal/optin"
-	"github.com/xmhrnx/giode/system/files"
+	"github.com/xmhrnx/giode/v2/app"
+	"github.com/xmhrnx/giode/v2/internal/optin"
+	"github.com/xmhrnx/giode/v2/system/files"
 )
 
 func init() {

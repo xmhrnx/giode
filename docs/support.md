@@ -9,7 +9,7 @@ The `support` package gives an app a **Report a problem** form and a **Donate** 
   that require their own payments, it offers tips as in-app purchases instead.
 
 ```go
-import "github.com/xmhrnx/giode/services/support"
+import "github.com/xmhrnx/giode/v2/services/support"
 
 help := support.New(app, support.Options{
 	ReportURL: "https://giode-support.you.workers.dev/report",

@@ -4,7 +4,7 @@ import (
 	"context"
 	"image"
 
-	"github.com/xmhrnx/giode/internal/platform/clipimage"
+	"github.com/xmhrnx/giode/v2/internal/platform/clipimage"
 )
 
 // ReadClipboardImage returns the image on the system clipboard - a

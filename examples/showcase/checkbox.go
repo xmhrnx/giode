@@ -1,6 +1,6 @@
 package main
 
-import "github.com/xmhrnx/giode"
+import "github.com/xmhrnx/giode/v2"
 
 // checkboxPage holds the checkbox, created once so its checked state
 // persists across frames.

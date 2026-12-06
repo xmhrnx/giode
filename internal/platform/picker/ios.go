@@ -7,7 +7,7 @@ package picker
 */
 import "C"
 
-import "github.com/xmhrnx/giode/internal/platform"
+import "github.com/xmhrnx/giode/v2/internal/platform"
 
 // viewController is the UIViewController behind the window.
 func viewController(h platform.Host) (C.CFTypeRef, error) {

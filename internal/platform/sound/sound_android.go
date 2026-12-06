@@ -5,7 +5,7 @@ package sound
 import (
 	"gioui.org/app"
 
-	"github.com/xmhrnx/giode/internal/mobile"
+	"github.com/xmhrnx/giode/v2/internal/mobile"
 )
 
 // playSound plays the samples, as 16-bit PCM, through an AudioTrack.

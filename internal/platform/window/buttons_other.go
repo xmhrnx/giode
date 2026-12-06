@@ -2,7 +2,7 @@
 
 package window
 
-import "github.com/xmhrnx/giode/internal/platform"
+import "github.com/xmhrnx/giode/v2/internal/platform"
 
 // Buttons removes the title bar buttons asked for.
 func Buttons(h platform.Host, noMin, noMax, noClose bool) {}

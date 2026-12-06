@@ -10,9 +10,9 @@ import (
 	"gioui.org/op"
 	"gioui.org/unit"
 
-	"github.com/xmhrnx/giode/ui/elements/internal/base"
-	"github.com/xmhrnx/giode/ui/fonts"
-	"github.com/xmhrnx/giode/ui/styles"
+	"github.com/xmhrnx/giode/v2/ui/elements/internal/base"
+	"github.com/xmhrnx/giode/v2/ui/fonts"
+	"github.com/xmhrnx/giode/v2/ui/styles"
 )
 
 func TestCanvasSize(t *testing.T) {

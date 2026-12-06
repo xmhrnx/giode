@@ -8,8 +8,8 @@ import (
 	"gioui.org/layout"
 	"gioui.org/op"
 
-	"github.com/xmhrnx/giode/ui/elements"
-	"github.com/xmhrnx/giode/ui/fonts"
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/fonts"
 )
 
 const doc = "# Title\n\n" +

@@ -10,7 +10,7 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"github.com/xmhrnx/giode/services/store"
+	"github.com/xmhrnx/giode/v2/services/store"
 )
 
 func TestSend(t *testing.T) {

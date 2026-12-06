@@ -18,7 +18,7 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/xmhrnx/giode/ui/state"
+	"github.com/xmhrnx/giode/v2/ui/state"
 )
 
 // Store is a set of named values kept as one JSON document. Its methods

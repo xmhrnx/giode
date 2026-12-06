@@ -3,7 +3,7 @@ package box
 import (
 	"strconv"
 
-	"github.com/xmhrnx/giode/ui/elements/internal/base"
+	"github.com/xmhrnx/giode/v2/ui/elements/internal/base"
 )
 
 // Describe names the box for diagnostics: its kind and the first text

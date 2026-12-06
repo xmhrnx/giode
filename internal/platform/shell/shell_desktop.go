@@ -9,9 +9,9 @@ import (
 	"path/filepath"
 	"runtime"
 
-	"github.com/xmhrnx/giode/internal/platform"
-	"github.com/xmhrnx/giode/internal/platform/dirs"
-	"github.com/xmhrnx/giode/internal/platform/sandbox"
+	"github.com/xmhrnx/giode/v2/internal/platform"
+	"github.com/xmhrnx/giode/v2/internal/platform/dirs"
+	"github.com/xmhrnx/giode/v2/internal/platform/sandbox"
 )
 
 // OpenURL opens u with open (NSWorkspace), xdg-open or the URL handler.

@@ -18,7 +18,7 @@ import "C"
 import (
 	"image"
 
-	"github.com/xmhrnx/giode/internal/platform"
+	"github.com/xmhrnx/giode/v2/internal/platform"
 )
 
 // CloseNeedsPatch is Linux's.

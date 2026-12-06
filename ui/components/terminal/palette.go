@@ -3,7 +3,7 @@ package terminal
 import (
 	"image/color"
 
-	"github.com/xmhrnx/giode/ui/styles/properties"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
 // Palette is a terminal's colors. Each is any Color, a "theme.*" token

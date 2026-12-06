@@ -6,7 +6,7 @@ import (
 
 	"gioui.org/app"
 
-	"github.com/xmhrnx/giode/ui/components/kit"
+	"github.com/xmhrnx/giode/v2/ui/components/kit"
 )
 
 func TestWatchMotion(t *testing.T) {

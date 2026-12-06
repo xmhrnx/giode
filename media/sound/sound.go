@@ -5,7 +5,7 @@
 // package media.
 package sound
 
-import "github.com/xmhrnx/giode/internal/platform/sound"
+import "github.com/xmhrnx/giode/v2/internal/platform/sound"
 
 // Play plays a short sound - the contents of a WAV file - and
 // returns without waiting for it to finish: a chime when a task is

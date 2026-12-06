@@ -6,8 +6,8 @@ import (
 	"strings"
 	"sync/atomic"
 
-	"github.com/xmhrnx/giode/internal/platform/login"
-	"github.com/xmhrnx/giode/internal/platform/systray"
+	"github.com/xmhrnx/giode/v2/internal/platform/login"
+	"github.com/xmhrnx/giode/v2/internal/platform/systray"
 )
 
 // AppID is the app's reverse-DNS ID from giode.toml (app.id): the giode

@@ -12,7 +12,7 @@ import (
 	"gioui.org/io/pointer"
 	"gioui.org/layout"
 
-	"github.com/xmhrnx/giode/internal/textrender"
+	"github.com/xmhrnx/giode/v2/internal/textrender"
 )
 
 // selArea is a selection area's persistent state.

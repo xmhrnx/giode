@@ -5,7 +5,7 @@ import (
 	"gioui.org/op"
 	"gioui.org/unit"
 
-	"github.com/xmhrnx/giode/ui/elements/internal/base"
+	"github.com/xmhrnx/giode/v2/ui/elements/internal/base"
 )
 
 // boxBody lays out a clickable box's own content inside its Pressable.

@@ -9,9 +9,9 @@ import (
 	"gioui.org/io/pointer"
 	"gioui.org/layout"
 
-	"github.com/xmhrnx/giode/ui/elements/internal/base"
-	"github.com/xmhrnx/giode/ui/styles"
-	"github.com/xmhrnx/giode/ui/styles/properties"
+	"github.com/xmhrnx/giode/v2/ui/elements/internal/base"
+	"github.com/xmhrnx/giode/v2/ui/styles"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
 // Pressable makes any content clickable. Its content is rebuilt every

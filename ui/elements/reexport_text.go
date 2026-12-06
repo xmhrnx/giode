@@ -1,7 +1,7 @@
 package elements
 
 import (
-	"github.com/xmhrnx/giode/ui/elements/text"
+	"github.com/xmhrnx/giode/v2/ui/elements/text"
 )
 
 // Text, RichText and selection, re-exported from elements/text.

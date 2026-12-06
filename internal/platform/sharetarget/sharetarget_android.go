@@ -3,7 +3,7 @@ package sharetarget
 import (
 	"gioui.org/app"
 
-	"github.com/xmhrnx/giode/internal/mobile"
+	"github.com/xmhrnx/giode/v2/internal/mobile"
 )
 
 // Listen hands what other apps share with this one (through

@@ -11,11 +11,11 @@ import (
 	"gioui.org/unit"
 	"gioui.org/widget"
 
-	"github.com/xmhrnx/giode/ui/components/kit"
-	"github.com/xmhrnx/giode/ui/elements/internal/base"
-	"github.com/xmhrnx/giode/ui/fonts"
-	"github.com/xmhrnx/giode/ui/styles"
-	"github.com/xmhrnx/giode/ui/styles/properties"
+	"github.com/xmhrnx/giode/v2/ui/components/kit"
+	"github.com/xmhrnx/giode/v2/ui/elements/internal/base"
+	"github.com/xmhrnx/giode/v2/ui/fonts"
+	"github.com/xmhrnx/giode/v2/ui/styles"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
 // Selectable makes the text selectable. With a mouse, drag to select,

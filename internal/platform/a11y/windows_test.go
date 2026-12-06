@@ -9,8 +9,8 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/xmhrnx/giode/internal/winrt"
-	"github.com/xmhrnx/giode/ui/elements"
+	"github.com/xmhrnx/giode/v2/internal/winrt"
+	"github.com/xmhrnx/giode/v2/ui/elements"
 )
 
 type uiaClickable struct{ clicked int }

@@ -13,9 +13,9 @@ import (
 	"gioui.org/op"
 	"gioui.org/unit"
 
-	cinput "github.com/xmhrnx/giode/ui/components/input"
-	"github.com/xmhrnx/giode/ui/elements"
-	"github.com/xmhrnx/giode/ui/fonts"
+	cinput "github.com/xmhrnx/giode/v2/ui/components/input"
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/fonts"
 )
 
 type harness struct {

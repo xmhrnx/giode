@@ -5,7 +5,7 @@ package audio
 import (
 	"context"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 func devices(context.Context, bool) ([]Device, error) { return nil, giode.ErrNotSupported }

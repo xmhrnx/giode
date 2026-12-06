@@ -101,7 +101,7 @@ installation that only pretends, to design it page by page.
 
 For a window of any design at all, write it yourself: set `ui_package` to a package of the
 project with `func Run(i *setup.Installer) error` (package
-`github.com/xmhrnx/giode/system/setup`). Lay out a Giode app as you like; `i.Info` has the
+`github.com/xmhrnx/giode/v2/system/setup`). Lay out a Giode app as you like; `i.Info` has the
 app's name, version, license, options and pages from giode.toml, `i.DefaultChoices()` the
 starting choices, `i.Install(choices, progress)` installs (from a goroutine, reporting
 progress from 0 to 1), and `i.Launch(dir)` starts the app. `setup.DefaultUI(i)` is the
@@ -110,7 +110,7 @@ built-in window, to start from.
 ```go
 package installer
 
-import "github.com/xmhrnx/giode/system/setup"
+import "github.com/xmhrnx/giode/v2/system/setup"
 
 func Run(i *setup.Installer) error {
 	// Your own window; or start from the built-in one:

@@ -8,9 +8,9 @@ import (
 	"gioui.org/layout"
 	"gioui.org/op"
 
-	"github.com/xmhrnx/giode/ui/elements/internal/base"
-	"github.com/xmhrnx/giode/ui/elements/text"
-	"github.com/xmhrnx/giode/ui/styles"
+	"github.com/xmhrnx/giode/v2/ui/elements/internal/base"
+	"github.com/xmhrnx/giode/v2/ui/elements/text"
+	"github.com/xmhrnx/giode/v2/ui/styles"
 )
 
 // TextAnchor is the point of a text that Painter.Text puts at (x, y).

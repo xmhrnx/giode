@@ -7,8 +7,8 @@ import (
 
 	"gioui.org/io/key"
 
-	"github.com/xmhrnx/giode/internal/platform/menubar"
-	"github.com/xmhrnx/giode/ui/shortcut"
+	"github.com/xmhrnx/giode/v2/internal/platform/menubar"
+	"github.com/xmhrnx/giode/v2/ui/shortcut"
 )
 
 // MenuBarMenu is a menu of the application's native menu bar: on macOS

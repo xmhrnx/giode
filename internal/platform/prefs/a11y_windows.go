@@ -10,8 +10,8 @@ import (
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
 
-	"github.com/xmhrnx/giode/internal/platform"
-	"github.com/xmhrnx/giode/ui/styles/properties"
+	"github.com/xmhrnx/giode/v2/internal/platform"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
 var (

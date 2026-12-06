@@ -1,6 +1,6 @@
 package main
 
-import "github.com/xmhrnx/giode"
+import "github.com/xmhrnx/giode/v2"
 
 // tooltipPage holds the tooltip, created once so its hover state
 // persists across frames.

@@ -9,7 +9,7 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/xmhrnx/giode/internal/platform/filedrag"
+	"github.com/xmhrnx/giode/v2/internal/platform/filedrag"
 	"golang.org/x/sys/windows"
 )
 

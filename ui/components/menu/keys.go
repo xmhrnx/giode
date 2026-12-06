@@ -6,7 +6,7 @@ import (
 	"gioui.org/layout"
 	"gioui.org/op/clip"
 
-	"github.com/xmhrnx/giode/ui/components/kit"
+	"github.com/xmhrnx/giode/v2/ui/components/kit"
 )
 
 // navKeys are the keys an open menu takes: Up and Down move the

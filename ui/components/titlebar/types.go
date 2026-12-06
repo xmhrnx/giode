@@ -7,12 +7,12 @@ package titlebar
 import (
 	"gioui.org/layout"
 	"gioui.org/unit"
-	"github.com/xmhrnx/giode/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/elements"
 	"os"
 	"runtime"
 	"strings"
 
-	"github.com/xmhrnx/giode/ui/components/kit"
+	"github.com/xmhrnx/giode/v2/ui/components/kit"
 )
 
 // Window is what a title bar controls. *giode.App implements it.

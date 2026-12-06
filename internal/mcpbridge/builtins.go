@@ -11,9 +11,9 @@ import (
 	"time"
 
 	"gioui.org/op"
-	"github.com/xmhrnx/giode/services/mcp"
-	"github.com/xmhrnx/giode/ui/state"
-	"github.com/xmhrnx/giode/ui/styles/properties"
+	"github.com/xmhrnx/giode/v2/services/mcp"
+	"github.com/xmhrnx/giode/v2/ui/state"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
 func (b *Bridge) registerBuiltins() {

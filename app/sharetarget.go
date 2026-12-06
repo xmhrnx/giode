@@ -7,9 +7,9 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/xmhrnx/giode/internal/mobile"
-	"github.com/xmhrnx/giode/internal/platform"
-	"github.com/xmhrnx/giode/internal/platform/sharetarget"
+	"github.com/xmhrnx/giode/v2/internal/mobile"
+	"github.com/xmhrnx/giode/v2/internal/platform"
+	"github.com/xmhrnx/giode/v2/internal/platform/sharetarget"
 )
 
 // SharedContent is what another app shared with this one through the

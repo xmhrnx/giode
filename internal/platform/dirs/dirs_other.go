@@ -2,7 +2,7 @@
 
 package dirs
 
-import "github.com/xmhrnx/giode/internal/platform"
+import "github.com/xmhrnx/giode/v2/internal/platform"
 
 // Android's folders are MediaStore collections, reached through Java;
 // the web has none.

@@ -6,7 +6,7 @@
 // See the "Extending the library" documentation for a full recipe.
 package kit
 
-import "github.com/xmhrnx/giode/ui/styles/properties"
+import "github.com/xmhrnx/giode/v2/ui/styles/properties"
 
 // Scale multiplies each channel of c by f, clamping to the valid
 // range.

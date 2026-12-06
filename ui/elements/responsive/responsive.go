@@ -4,7 +4,7 @@ import (
 	"gioui.org/layout"
 	"gioui.org/unit"
 
-	"github.com/xmhrnx/giode/ui/elements/internal/base"
+	"github.com/xmhrnx/giode/v2/ui/elements/internal/base"
 )
 
 // Breakpoint is a simplified media query: it matches when the

@@ -15,9 +15,9 @@ import (
 	"gioui.org/op/paint"
 
 	"gioui.org/unit"
-	"github.com/xmhrnx/giode/ui/components/kit"
-	"github.com/xmhrnx/giode/ui/elements/box"
-	"github.com/xmhrnx/giode/ui/elements/internal/base"
+	"github.com/xmhrnx/giode/v2/ui/components/kit"
+	"github.com/xmhrnx/giode/v2/ui/elements/box"
+	"github.com/xmhrnx/giode/v2/ui/elements/internal/base"
 )
 
 // dragSlop is how far a mouse press, or a touch with TouchImmediate,

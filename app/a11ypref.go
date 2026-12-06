@@ -4,8 +4,8 @@ import (
 	"math"
 	"time"
 
-	"github.com/xmhrnx/giode/internal/platform/prefs"
-	"github.com/xmhrnx/giode/ui/styles/properties"
+	"github.com/xmhrnx/giode/v2/internal/platform/prefs"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
 // System accessibility settings the app follows: high contrast, bold

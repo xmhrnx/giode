@@ -11,7 +11,7 @@ import (
 	"gioui.org/layout"
 	"gioui.org/op"
 
-	"github.com/xmhrnx/giode/ui/fonts"
+	"github.com/xmhrnx/giode/v2/ui/fonts"
 )
 
 // OnKey gets only the keys nothing else took, though the view

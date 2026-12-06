@@ -3,7 +3,7 @@ package box
 import (
 	"gioui.org/op"
 
-	"github.com/xmhrnx/giode/ui/elements/internal/base"
+	"github.com/xmhrnx/giode/v2/ui/elements/internal/base"
 )
 
 // wrapItem is one measured child: its recorded paint ops (so it is

@@ -7,7 +7,7 @@ import (
 	"fmt"
 
 	"github.com/godbus/dbus/v5"
-	"github.com/xmhrnx/giode/internal/platform"
+	"github.com/xmhrnx/giode/v2/internal/platform"
 )
 
 // The freedesktop Secret Service API, implemented by GNOME Keyring and

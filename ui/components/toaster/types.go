@@ -6,7 +6,7 @@ package toaster
 import (
 	"time"
 
-	"github.com/xmhrnx/giode/ui/styles/properties"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
 // Kind selects a toast's accent color.

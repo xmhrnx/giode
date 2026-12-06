@@ -20,7 +20,7 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 func requestPermission(context.Context, *giode.App) (bool, error) {

@@ -7,9 +7,9 @@ import (
 
 	"gioui.org/f32"
 
-	"github.com/xmhrnx/giode/internal/raster"
-	"github.com/xmhrnx/giode/ui/elements/internal/base"
-	"github.com/xmhrnx/giode/ui/styles/properties"
+	"github.com/xmhrnx/giode/v2/internal/raster"
+	"github.com/xmhrnx/giode/v2/ui/elements/internal/base"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
 // Path is a shape built from lines and curves, in dp.

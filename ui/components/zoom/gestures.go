@@ -11,7 +11,7 @@ import (
 	"gioui.org/io/key"
 	"gioui.org/io/pointer"
 	"gioui.org/layout"
-	"github.com/xmhrnx/giode/ui/components/kit"
+	"github.com/xmhrnx/giode/v2/ui/components/kit"
 )
 
 // gestureStart is what a pinch or pan is measured from.

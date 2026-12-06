@@ -7,7 +7,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/xmhrnx/giode/internal/mobile"
+	"github.com/xmhrnx/giode/v2/internal/mobile"
 )
 
 // The share extension (iOS) leaves each share in a folder of its own in

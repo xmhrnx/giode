@@ -15,7 +15,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/xmhrnx/giode/system/update"
+	"github.com/xmhrnx/giode/v2/system/update"
 )
 
 // The single-instance lock is a file in the temporary directory holding

@@ -14,8 +14,8 @@ import (
 	"gioui.org/op"
 	"gioui.org/op/clip"
 	"gioui.org/op/paint"
-	"github.com/xmhrnx/giode/ui/components/kit"
-	"github.com/xmhrnx/giode/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/components/kit"
+	"github.com/xmhrnx/giode/v2/ui/elements"
 )
 
 // Layout updates the sheet and, while it's visible, registers the

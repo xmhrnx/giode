@@ -7,8 +7,8 @@ import (
 	"bytes"
 	"context"
 	"fmt"
-	"github.com/xmhrnx/giode/system/files"
-	"github.com/xmhrnx/giode/system/share"
+	"github.com/xmhrnx/giode/v2/system/files"
+	"github.com/xmhrnx/giode/v2/system/share"
 	"image"
 	"image/color"
 	"image/jpeg"
@@ -23,13 +23,13 @@ import (
 	"gioui.org/op/clip"
 	"gioui.org/op/paint"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/media/camera"
-	"github.com/xmhrnx/giode/media/gallery"
-	"github.com/xmhrnx/giode/media/ocr"
-	"github.com/xmhrnx/giode/system/biometric"
-	"github.com/xmhrnx/giode/system/printing"
-	"github.com/xmhrnx/giode/ui/components/zoom"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/media/camera"
+	"github.com/xmhrnx/giode/v2/media/gallery"
+	"github.com/xmhrnx/giode/v2/media/ocr"
+	"github.com/xmhrnx/giode/v2/system/biometric"
+	"github.com/xmhrnx/giode/v2/system/printing"
+	"github.com/xmhrnx/giode/v2/ui/components/zoom"
 )
 
 // page is a scanned or imported page.

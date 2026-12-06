@@ -4,7 +4,7 @@ import (
 	"sync"
 
 	"gioui.org/f32"
-	"github.com/xmhrnx/giode/internal/raster"
+	"github.com/xmhrnx/giode/v2/internal/raster"
 )
 
 // segment is one command of a compiled path, in absolute coordinates.

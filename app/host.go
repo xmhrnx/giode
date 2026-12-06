@@ -10,10 +10,10 @@ import (
 	"gioui.org/io/pointer"
 	"gioui.org/x/explorer"
 
-	"github.com/xmhrnx/giode/internal/apphost"
+	"github.com/xmhrnx/giode/v2/internal/apphost"
 
-	"github.com/xmhrnx/giode/internal/platform"
-	"github.com/xmhrnx/giode/internal/platform/a11y"
+	"github.com/xmhrnx/giode/v2/internal/platform"
+	"github.com/xmhrnx/giode/v2/internal/platform/a11y"
 )
 
 // appHost gives the platform packages what they need of the App.

@@ -9,7 +9,7 @@ import (
 	"gioui.org/io/pointer"
 	"gioui.org/layout"
 	"gioui.org/widget"
-	"github.com/xmhrnx/giode/ui/components/kit"
+	"github.com/xmhrnx/giode/v2/ui/components/kit"
 )
 
 // Layout lays out the row and its revealed actions.

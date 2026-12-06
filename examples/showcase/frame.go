@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"image"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 // framePage styles the window's native frame with giode.NativeFrame:

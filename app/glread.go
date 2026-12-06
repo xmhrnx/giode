@@ -3,7 +3,7 @@ package app
 import (
 	"image"
 
-	"github.com/xmhrnx/giode/internal/platform/gl"
+	"github.com/xmhrnx/giode/v2/internal/platform/gl"
 )
 
 // readFramebuffer reads an OpenGL target's pixels into an image, top

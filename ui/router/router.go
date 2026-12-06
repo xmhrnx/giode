@@ -4,7 +4,7 @@ import (
 	"gioui.org/layout"
 	"gioui.org/widget"
 
-	"github.com/xmhrnx/giode/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/elements"
 )
 
 // Router is a stateful navigator. Create it once with New and lay it

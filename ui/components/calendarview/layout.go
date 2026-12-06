@@ -4,7 +4,7 @@ import (
 	"sort"
 	"time"
 
-	"github.com/xmhrnx/giode/ui/datetime"
+	"github.com/xmhrnx/giode/v2/ui/datetime"
 )
 
 // Event placement, apart from drawing: which column of a day's time grid

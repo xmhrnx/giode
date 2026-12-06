@@ -1,7 +1,7 @@
 package elements
 
 import (
-	"github.com/xmhrnx/giode/ui/elements/box"
+	"github.com/xmhrnx/giode/v2/ui/elements/box"
 )
 
 // Box and Pressable, re-exported from elements/box.

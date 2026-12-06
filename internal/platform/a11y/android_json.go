@@ -3,7 +3,7 @@ package a11y
 import (
 	"encoding/json"
 
-	"github.com/xmhrnx/giode/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/elements"
 )
 
 // Android's AccessibilityNodeInfo action IDs.

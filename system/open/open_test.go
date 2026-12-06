@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/xmhrnx/giode/app"
+	"github.com/xmhrnx/giode/v2/app"
 )
 
 // With opens files and Folder folders: anything else is an error before

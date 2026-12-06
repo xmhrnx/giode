@@ -3,11 +3,11 @@ package table
 import (
 	"gioui.org/layout"
 
-	"github.com/xmhrnx/giode/ui/elements/box"
-	"github.com/xmhrnx/giode/ui/elements/glyph"
-	"github.com/xmhrnx/giode/ui/elements/internal/base"
-	"github.com/xmhrnx/giode/ui/styles"
-	"github.com/xmhrnx/giode/ui/styles/properties"
+	"github.com/xmhrnx/giode/v2/ui/elements/box"
+	"github.com/xmhrnx/giode/v2/ui/elements/glyph"
+	"github.com/xmhrnx/giode/v2/ui/elements/internal/base"
+	"github.com/xmhrnx/giode/v2/ui/styles"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
 // tableRowElement is a row of cells. Its own Layout lays the cells

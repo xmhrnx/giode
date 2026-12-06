@@ -6,10 +6,10 @@ import (
 
 	"gioui.org/widget"
 
-	"github.com/xmhrnx/giode/ui/components/scroll"
-	"github.com/xmhrnx/giode/ui/elements"
-	"github.com/xmhrnx/giode/ui/styles"
-	"github.com/xmhrnx/giode/ui/styles/properties"
+	"github.com/xmhrnx/giode/v2/ui/components/scroll"
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/styles"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
 // The defaults follow the theme (SetMode, SetPalette), as an Input

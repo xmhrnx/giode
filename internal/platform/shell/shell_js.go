@@ -4,7 +4,7 @@ import (
 	"context"
 	"syscall/js"
 
-	"github.com/xmhrnx/giode/internal/platform"
+	"github.com/xmhrnx/giode/v2/internal/platform"
 )
 
 // OpenURL opens u in a new tab.

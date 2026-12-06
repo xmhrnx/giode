@@ -1,6 +1,6 @@
 package main
 
-import "github.com/xmhrnx/giode"
+import "github.com/xmhrnx/giode/v2"
 
 // DividerShowcase is stateless, so it can be built fresh every frame
 // like Text.

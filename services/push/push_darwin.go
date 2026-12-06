@@ -18,8 +18,8 @@ import (
 	"errors"
 	"sync"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/internal/bridge"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/internal/bridge"
 )
 
 var (

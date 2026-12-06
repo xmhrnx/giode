@@ -6,8 +6,8 @@ import (
 	"slices"
 
 	"gioui.org/app"
-	"github.com/xmhrnx/giode/internal/platform/a11y"
-	"github.com/xmhrnx/giode/internal/platform/window"
+	"github.com/xmhrnx/giode/v2/internal/platform/a11y"
+	"github.com/xmhrnx/giode/v2/internal/platform/window"
 )
 
 // handleViewEvent records the platform view and applies what needs

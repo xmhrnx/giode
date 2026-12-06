@@ -11,8 +11,8 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/system/android"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/system/android"
 )
 
 //go:generate javac --release 8 -classpath $ANDROID_HOME/platforms/android-34/android.jar -d $TEMP/giode_notification/classes notification_android.java NotificationReceiver.java NotificationActivity.java

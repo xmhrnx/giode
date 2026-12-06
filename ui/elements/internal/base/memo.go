@@ -9,8 +9,8 @@ import (
 	"gioui.org/op"
 	"gioui.org/unit"
 
-	"github.com/xmhrnx/giode/ui/components/kit"
-	"github.com/xmhrnx/giode/ui/state"
+	"github.com/xmhrnx/giode/v2/ui/components/kit"
+	"github.com/xmhrnx/giode/v2/ui/state"
 )
 
 // MemoCache caches the painted output of a subtree across frames, so

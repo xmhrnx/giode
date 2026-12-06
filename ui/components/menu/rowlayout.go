@@ -7,11 +7,11 @@ import (
 	"gioui.org/io/pointer"
 	"gioui.org/layout"
 	"gioui.org/unit"
-	"github.com/xmhrnx/giode/ui/components/kit"
-	"github.com/xmhrnx/giode/ui/elements"
-	"github.com/xmhrnx/giode/ui/shortcut"
-	"github.com/xmhrnx/giode/ui/styles"
-	"github.com/xmhrnx/giode/ui/styles/properties"
+	"github.com/xmhrnx/giode/v2/ui/components/kit"
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/shortcut"
+	"github.com/xmhrnx/giode/v2/ui/styles"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
 // menuRow is a hoverable, clickable item row - or, when item.submenu

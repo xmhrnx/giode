@@ -3,8 +3,8 @@ package app
 import (
 	"time"
 
-	"github.com/xmhrnx/giode/internal/platform/prefs"
-	"github.com/xmhrnx/giode/ui/components/kit"
+	"github.com/xmhrnx/giode/v2/internal/platform/prefs"
+	"github.com/xmhrnx/giode/v2/ui/components/kit"
 )
 
 // MotionPreference is whether animations play (Config.Motion).

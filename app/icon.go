@@ -9,8 +9,8 @@ import (
 	"runtime"
 
 	"gioui.org/app"
-	"github.com/xmhrnx/giode/internal/platform/filedrag"
-	"github.com/xmhrnx/giode/internal/platform/window"
+	"github.com/xmhrnx/giode/v2/internal/platform/filedrag"
+	"github.com/xmhrnx/giode/v2/internal/platform/window"
 )
 
 // decodeIcon parses PNG or JPEG icon bytes into an image.

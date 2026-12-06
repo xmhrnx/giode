@@ -6,9 +6,9 @@ package treeview
 
 import (
 	"gioui.org/layout"
-	"github.com/xmhrnx/giode/ui/components/kit"
-	"github.com/xmhrnx/giode/ui/components/virtuallist"
-	"github.com/xmhrnx/giode/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/components/kit"
+	"github.com/xmhrnx/giode/v2/ui/components/virtuallist"
+	"github.com/xmhrnx/giode/v2/ui/elements"
 )
 
 // Layout lays out the visible rows.

@@ -1,6 +1,6 @@
 package main
 
-import "github.com/xmhrnx/giode"
+import "github.com/xmhrnx/giode/v2"
 
 type dropdownPage struct {
 	dropdown giode.Element

@@ -13,8 +13,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/xmhrnx/giode/internal/platform"
-	"github.com/xmhrnx/giode/internal/platform/picker"
+	"github.com/xmhrnx/giode/v2/internal/platform"
+	"github.com/xmhrnx/giode/v2/internal/platform/picker"
 )
 
 func TestPickExtensions(t *testing.T) {

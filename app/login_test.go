@@ -3,7 +3,7 @@ package app
 import (
 	"testing"
 
-	"github.com/xmhrnx/giode/internal/platform/systray"
+	"github.com/xmhrnx/giode/v2/internal/platform/systray"
 )
 
 func TestTraySetters(t *testing.T) {

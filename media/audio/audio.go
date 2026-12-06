@@ -34,7 +34,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 // ErrPermissionDenied is returned when the user didn't allow the

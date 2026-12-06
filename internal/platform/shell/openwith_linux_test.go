@@ -13,7 +13,7 @@ import (
 	"testing"
 
 	"github.com/godbus/dbus/v5"
-	"github.com/xmhrnx/giode/internal/platform"
+	"github.com/xmhrnx/giode/v2/internal/platform"
 )
 
 // fakeOpenURI is the portal's OpenURI: it reads the file it's handed

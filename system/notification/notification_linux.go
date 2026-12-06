@@ -15,7 +15,7 @@ import (
 	"gioui.org/app"
 	"github.com/godbus/dbus/v5"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 // Linux notifications go to the freedesktop notification service

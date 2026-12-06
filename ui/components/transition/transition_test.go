@@ -8,9 +8,9 @@ import (
 	"gioui.org/layout"
 	"gioui.org/op"
 
-	"github.com/xmhrnx/giode/ui/elements"
-	"github.com/xmhrnx/giode/ui/styles"
-	"github.com/xmhrnx/giode/ui/styles/properties"
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/styles"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
 // frames lays t out at the given times, returning the sizes reported.

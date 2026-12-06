@@ -5,9 +5,9 @@ import (
 
 	"github.com/go-fonts/stix/stix2mathregular"
 
-	"github.com/xmhrnx/giode/internal/mathhook"
-	"github.com/xmhrnx/giode/ui/fonts"
-	"github.com/xmhrnx/giode/ui/styles"
+	"github.com/xmhrnx/giode/v2/internal/mathhook"
+	"github.com/xmhrnx/giode/v2/ui/fonts"
+	"github.com/xmhrnx/giode/v2/ui/styles"
 )
 
 // Family is the font formulas are set in, STIX Two Math (SIL Open Font

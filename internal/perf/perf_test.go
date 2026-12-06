@@ -18,8 +18,8 @@ import (
 	"gioui.org/op"
 	"gioui.org/unit"
 
-	"github.com/xmhrnx/giode/internal/textrender"
-	"github.com/xmhrnx/giode/ui"
+	"github.com/xmhrnx/giode/v2/internal/textrender"
+	"github.com/xmhrnx/giode/v2/ui"
 )
 
 // host lays a view out frame after frame the way App does, with a real

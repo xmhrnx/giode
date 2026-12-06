@@ -18,8 +18,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/media/video"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/media/video"
 )
 
 // State is where a player is.

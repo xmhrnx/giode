@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/xmhrnx/giode/internal/platform"
+	"github.com/xmhrnx/giode/v2/internal/platform"
 )
 
 // PlaySound hands the WAV to the first player it finds, without

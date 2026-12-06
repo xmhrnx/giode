@@ -3,7 +3,7 @@
 package app
 
 import (
-	"github.com/xmhrnx/giode/ui"
+	"github.com/xmhrnx/giode/v2/ui"
 	"testing"
 	"time"
 )

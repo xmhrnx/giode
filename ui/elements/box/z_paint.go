@@ -6,7 +6,7 @@ import (
 
 	"gioui.org/op"
 
-	"github.com/xmhrnx/giode/ui/elements/internal/base"
+	"github.com/xmhrnx/giode/v2/ui/elements/internal/base"
 )
 
 // zPaint is a child's recorded drawing and where it goes, painted once

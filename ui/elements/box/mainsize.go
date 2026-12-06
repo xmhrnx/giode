@@ -3,7 +3,7 @@ package box
 import (
 	"gioui.org/layout"
 
-	"github.com/xmhrnx/giode/ui/elements/internal/base"
+	"github.com/xmhrnx/giode/v2/ui/elements/internal/base"
 )
 
 // mainSized wraps an element to force its size on the flex main axis,

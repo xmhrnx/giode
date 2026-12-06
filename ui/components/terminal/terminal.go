@@ -16,11 +16,11 @@ import (
 	"gioui.org/layout"
 	"gioui.org/unit"
 
-	"github.com/xmhrnx/giode/system/pty"
-	"github.com/xmhrnx/giode/ui/components/input"
-	"github.com/xmhrnx/giode/ui/elements"
-	"github.com/xmhrnx/giode/ui/state"
-	"github.com/xmhrnx/giode/ui/styles/properties"
+	"github.com/xmhrnx/giode/v2/system/pty"
+	"github.com/xmhrnx/giode/v2/ui/components/input"
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/state"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
 // Terminal draws an Emulator's screen in a monospace font and sends it

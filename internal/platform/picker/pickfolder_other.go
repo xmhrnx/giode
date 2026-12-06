@@ -2,7 +2,7 @@
 
 package picker
 
-import "github.com/xmhrnx/giode/internal/platform"
+import "github.com/xmhrnx/giode/v2/internal/platform"
 
 // PickFolder: phones and the web give apps no plain paths to folders.
 func PickFolder(h platform.Host, title, dir string) (string, error) {

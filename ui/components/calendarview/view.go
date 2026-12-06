@@ -12,15 +12,15 @@ import (
 	"gioui.org/op/paint"
 	"gioui.org/unit"
 
-	"github.com/xmhrnx/giode/ui/components/button"
-	"github.com/xmhrnx/giode/ui/components/iconbutton"
-	"github.com/xmhrnx/giode/ui/components/kit"
-	"github.com/xmhrnx/giode/ui/components/segmented"
-	"github.com/xmhrnx/giode/ui/datetime"
-	"github.com/xmhrnx/giode/ui/elements"
-	"github.com/xmhrnx/giode/ui/i18n"
-	"github.com/xmhrnx/giode/ui/styles"
-	"github.com/xmhrnx/giode/ui/styles/properties"
+	"github.com/xmhrnx/giode/v2/ui/components/button"
+	"github.com/xmhrnx/giode/v2/ui/components/iconbutton"
+	"github.com/xmhrnx/giode/v2/ui/components/kit"
+	"github.com/xmhrnx/giode/v2/ui/components/segmented"
+	"github.com/xmhrnx/giode/v2/ui/datetime"
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/i18n"
+	"github.com/xmhrnx/giode/v2/ui/styles"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
 // Mode is what a CalendarView shows.

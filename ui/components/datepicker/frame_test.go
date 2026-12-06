@@ -3,7 +3,7 @@ package datepicker
 import (
 	"gioui.org/layout"
 
-	"github.com/xmhrnx/giode/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/elements"
 )
 
 // frame runs a frame's steps as ui.Frame does (ui can't be imported

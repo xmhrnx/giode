@@ -1,6 +1,6 @@
 package app
 
-import "github.com/xmhrnx/giode/internal/platform"
+import "github.com/xmhrnx/giode/v2/internal/platform"
 
 // invalidate asks the window, and the portal windows, for a frame, or
 // wakes the UI goroutine while it's hidden. On macOS, Gio's Invalidate

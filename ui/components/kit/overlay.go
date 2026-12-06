@@ -2,7 +2,7 @@ package kit
 
 import (
 	"gioui.org/f32"
-	"github.com/xmhrnx/giode/ui/styles/properties"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
 // Margin is the default distance kept between an overlay and the

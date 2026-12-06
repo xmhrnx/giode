@@ -1,7 +1,7 @@
 package box
 
 import (
-	"github.com/xmhrnx/giode/ui/styles/properties"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
 // justifySpacing splits leftover main-axis space into a leading

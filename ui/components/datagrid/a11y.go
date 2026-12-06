@@ -6,7 +6,7 @@ import (
 
 	"gioui.org/layout"
 
-	"github.com/xmhrnx/giode/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/elements"
 )
 
 // recordTable reports the grid to screen readers and automation: a

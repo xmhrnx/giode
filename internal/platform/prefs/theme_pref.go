@@ -6,7 +6,7 @@ import (
 	"errors"
 
 	"gioui.org/x/pref/theme"
-	"github.com/xmhrnx/giode/internal/platform"
+	"github.com/xmhrnx/giode/v2/internal/platform"
 )
 
 func Dark() (bool, error) {

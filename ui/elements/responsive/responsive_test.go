@@ -6,7 +6,7 @@ import (
 
 	"gioui.org/unit"
 
-	"github.com/xmhrnx/giode/ui/elements/internal/base"
+	"github.com/xmhrnx/giode/v2/ui/elements/internal/base"
 )
 
 func TestCompactOutsideResponsive(t *testing.T) {

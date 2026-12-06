@@ -5,8 +5,8 @@
 package haptic
 
 import (
-	"github.com/xmhrnx/giode/internal/apphost"
-	"github.com/xmhrnx/giode/internal/platform/keepawake"
+	"github.com/xmhrnx/giode/v2/internal/apphost"
+	"github.com/xmhrnx/giode/v2/internal/platform/keepawake"
 )
 
 // Kind is a kind of haptic feedback.

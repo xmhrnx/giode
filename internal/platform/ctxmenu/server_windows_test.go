@@ -12,8 +12,8 @@ import (
 	"unicode/utf16"
 	"unsafe"
 
-	"github.com/xmhrnx/giode/internal/platform/filedrag"
-	"github.com/xmhrnx/giode/internal/winrt"
+	"github.com/xmhrnx/giode/v2/internal/platform/filedrag"
+	"github.com/xmhrnx/giode/v2/internal/winrt"
 	"golang.org/x/sys/windows"
 )
 

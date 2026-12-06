@@ -10,7 +10,7 @@ import (
 	"gioui.org/op"
 	"gioui.org/unit"
 
-	"github.com/xmhrnx/giode/ui/fonts"
+	"github.com/xmhrnx/giode/v2/ui/fonts"
 )
 
 func TestLayoutRich_MaxLines(t *testing.T) {

@@ -10,9 +10,9 @@ import (
 	"gioui.org/op/clip"
 	"gioui.org/op/paint"
 
-	"github.com/xmhrnx/giode/internal/textrender"
-	"github.com/xmhrnx/giode/ui/elements/internal/base"
-	"github.com/xmhrnx/giode/ui/styles/properties"
+	"github.com/xmhrnx/giode/v2/internal/textrender"
+	"github.com/xmhrnx/giode/v2/ui/elements/internal/base"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
 func (b *BoxElement) layoutBody(gtx layout.Context) layout.Dimensions {

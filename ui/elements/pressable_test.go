@@ -12,7 +12,7 @@ import (
 	"gioui.org/layout"
 	"gioui.org/op"
 
-	"github.com/xmhrnx/giode/ui/styles"
+	"github.com/xmhrnx/giode/v2/ui/styles"
 )
 
 // harness lays out an element against a real Gio router, so tests can

@@ -10,8 +10,8 @@ import (
 	"errors"
 	"unsafe"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/internal/bridge"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/internal/bridge"
 )
 
 //go:generate sh -c "javac --release 8 -nowarn -classpath $ANDROID_HOME/platforms/android-34/android.jar -d $TEMP/giode_review/stubs $(find ../internal/androidstubs -name '*.java')"

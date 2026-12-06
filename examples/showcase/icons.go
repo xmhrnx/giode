@@ -3,7 +3,7 @@ package main
 import (
 	"embed"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 // Giode ships no icon set: an app brings the icons it uses. These are

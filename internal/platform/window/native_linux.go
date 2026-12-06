@@ -7,7 +7,7 @@ import (
 
 	"gioui.org/io/system"
 
-	"github.com/xmhrnx/giode/internal/platform"
+	"github.com/xmhrnx/giode/v2/internal/platform"
 )
 
 // Hide unmaps an X11 window. Wayland can't hide a window without

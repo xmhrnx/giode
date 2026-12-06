@@ -22,10 +22,10 @@ import (
 	"gioui.org/text"
 	"golang.org/x/image/math/fixed"
 
-	"github.com/xmhrnx/giode/system/pty"
-	"github.com/xmhrnx/giode/ui/components/kit"
-	"github.com/xmhrnx/giode/ui/fonts"
-	"github.com/xmhrnx/giode/ui/styles/properties"
+	"github.com/xmhrnx/giode/v2/system/pty"
+	"github.com/xmhrnx/giode/v2/ui/components/kit"
+	"github.com/xmhrnx/giode/v2/ui/fonts"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
 func ptySize(cols, rows int) pty.Size { return pty.Size{Cols: cols, Rows: rows} }

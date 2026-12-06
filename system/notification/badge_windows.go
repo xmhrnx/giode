@@ -7,7 +7,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/xmhrnx/giode/internal/winrt"
+	"github.com/xmhrnx/giode/v2/internal/winrt"
 )
 
 // The badge on Windows is an overlay icon on the app's taskbar buttons

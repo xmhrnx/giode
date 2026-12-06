@@ -10,7 +10,7 @@ The call's audio and video go through [rtc](rtc.md); `telecom` is only the ringi
 controls.
 
 ```go
-import "github.com/xmhrnx/giode/system/telecom"
+import "github.com/xmhrnx/giode/v2/system/telecom"
 
 telecom.Setup(app, telecom.Handler{
 	OnAnswer: func(id string) { join(id) },          // the user answered

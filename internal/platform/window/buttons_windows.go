@@ -1,6 +1,6 @@
 package window
 
-import "github.com/xmhrnx/giode/internal/platform"
+import "github.com/xmhrnx/giode/v2/internal/platform"
 
 // Window buttons on Windows: the minimize and maximize boxes are window
 // styles; close is the system menu's Close item, grayed (WM_CLOSE is

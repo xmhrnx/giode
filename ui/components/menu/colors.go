@@ -1,8 +1,8 @@
 package menu
 
 import (
-	"github.com/xmhrnx/giode/ui/components/kit"
-	"github.com/xmhrnx/giode/ui/styles/properties"
+	"github.com/xmhrnx/giode/v2/ui/components/kit"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
 // The defaults follow the theme (SetMode, SetPalette): a menu is the

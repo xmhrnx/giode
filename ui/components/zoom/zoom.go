@@ -9,7 +9,7 @@ import (
 
 	"gioui.org/f32"
 	"gioui.org/io/pointer"
-	"github.com/xmhrnx/giode/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/elements"
 )
 
 // Zoom shows its content scaled and moved by the user's gestures:

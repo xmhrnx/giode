@@ -7,7 +7,7 @@ package transition
 import (
 	"time"
 
-	"github.com/xmhrnx/giode/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/elements"
 )
 
 // Transition animates a component in and out. Create it once with New

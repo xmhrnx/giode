@@ -12,7 +12,7 @@ import (
 	"gioui.org/f32"
 	"golang.org/x/sys/windows"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 // Media Foundation's source reader, through COM.

@@ -3,8 +3,8 @@ package richedit
 import (
 	"image"
 
-	"github.com/xmhrnx/giode/internal/textrender"
-	"github.com/xmhrnx/giode/ui/richdoc"
+	"github.com/xmhrnx/giode/v2/internal/textrender"
+	"github.com/xmhrnx/giode/v2/ui/richdoc"
 )
 
 // Coordinates here are the content's: x from the editor's left, y from

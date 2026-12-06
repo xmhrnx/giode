@@ -18,7 +18,7 @@ import (
 	"gioui.org/io/pointer"
 	"gioui.org/op"
 
-	"github.com/xmhrnx/giode/ui/elements/internal/base"
+	"github.com/xmhrnx/giode/v2/ui/elements/internal/base"
 )
 
 // session is the drag in progress.

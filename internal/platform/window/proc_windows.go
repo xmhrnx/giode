@@ -4,9 +4,9 @@ import (
 	"sync"
 
 	"gioui.org/app"
-	"github.com/xmhrnx/giode/internal/platform"
-	"github.com/xmhrnx/giode/internal/platform/filedrag"
-	"github.com/xmhrnx/giode/internal/platform/shell"
+	"github.com/xmhrnx/giode/v2/internal/platform"
+	"github.com/xmhrnx/giode/v2/internal/platform/filedrag"
+	"github.com/xmhrnx/giode/v2/internal/platform/shell"
 	"golang.org/x/sys/windows"
 )
 

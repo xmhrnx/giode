@@ -5,7 +5,7 @@ package speech
 import (
 	"context"
 
-	"github.com/xmhrnx/giode/internal/platform"
+	"github.com/xmhrnx/giode/v2/internal/platform"
 )
 
 func Listen(ctx context.Context, h platform.Host, lang string) (<-chan Result, error) {

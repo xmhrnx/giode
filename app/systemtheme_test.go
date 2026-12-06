@@ -6,7 +6,7 @@ import (
 
 	"gioui.org/app"
 
-	"github.com/xmhrnx/giode/ui/styles/properties"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
 func TestWatchSystemTheme(t *testing.T) {

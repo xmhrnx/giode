@@ -11,8 +11,8 @@ import (
 	"os"
 
 	"gioui.org/f32"
-	"github.com/xmhrnx/giode/ui/elements"
-	"github.com/xmhrnx/giode/ui/styles"
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/styles"
 )
 
 // Document is a parsed SVG icon: its viewBox and every painted shape,

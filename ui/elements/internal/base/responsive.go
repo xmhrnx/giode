@@ -1,7 +1,7 @@
 package base
 
 import (
-	"github.com/xmhrnx/giode/ui/components/kit"
+	"github.com/xmhrnx/giode/v2/ui/components/kit"
 )
 
 // breakpointStack holds the names of the breakpoints whose views are

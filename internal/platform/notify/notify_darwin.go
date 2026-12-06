@@ -21,8 +21,8 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/xmhrnx/giode/internal/bridge"
-	"github.com/xmhrnx/giode/internal/platform"
+	"github.com/xmhrnx/giode/v2/internal/bridge"
+	"github.com/xmhrnx/giode/v2/internal/platform"
 )
 
 // Notifications on iOS and macOS go through UNUserNotificationCenter,

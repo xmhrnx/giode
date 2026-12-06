@@ -8,7 +8,7 @@ import (
 	"slices"
 
 	"gioui.org/io/key"
-	"github.com/xmhrnx/giode/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/elements"
 )
 
 // find returns the loaded node with key, searching visible rows first.

@@ -7,7 +7,7 @@ import (
 	"gioui.org/op"
 	"gioui.org/op/clip"
 
-	"github.com/xmhrnx/giode/internal/raster"
+	"github.com/xmhrnx/giode/v2/internal/raster"
 )
 
 // RawPath is a path in pixels for drawing with Gio ops directly, with

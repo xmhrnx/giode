@@ -3,8 +3,8 @@ package base
 import (
 	"image/color"
 
-	"github.com/xmhrnx/giode/internal/textrender"
-	"github.com/xmhrnx/giode/ui/styles/properties"
+	"github.com/xmhrnx/giode/v2/internal/textrender"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
 // Inherited color.

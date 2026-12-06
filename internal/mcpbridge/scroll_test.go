@@ -4,7 +4,7 @@ import (
 	"image"
 	"testing"
 
-	"github.com/xmhrnx/giode/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/elements"
 )
 
 func TestRevealStep(t *testing.T) {

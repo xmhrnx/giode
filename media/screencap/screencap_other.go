@@ -5,7 +5,7 @@ package screencap
 import (
 	"context"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 func sources(context.Context) ([]Source, error) { return nil, giode.ErrNotSupported }

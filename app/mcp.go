@@ -6,11 +6,11 @@ import (
 
 	"gioui.org/f32"
 	"gioui.org/io/event"
-	"github.com/xmhrnx/giode/internal/mcpbridge"
-	"github.com/xmhrnx/giode/internal/platform"
-	"github.com/xmhrnx/giode/internal/platform/filedrag"
-	"github.com/xmhrnx/giode/internal/platform/giopatch"
-	"github.com/xmhrnx/giode/services/mcp"
+	"github.com/xmhrnx/giode/v2/internal/mcpbridge"
+	"github.com/xmhrnx/giode/v2/internal/platform"
+	"github.com/xmhrnx/giode/v2/internal/platform/filedrag"
+	"github.com/xmhrnx/giode/v2/internal/platform/giopatch"
+	"github.com/xmhrnx/giode/v2/services/mcp"
 )
 
 // MCPOptions configures the built-in MCP server enabled with

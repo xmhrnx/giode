@@ -6,12 +6,12 @@ import (
 	"os"
 	"strconv"
 
-	"github.com/xmhrnx/giode/internal/platform"
-	"github.com/xmhrnx/giode/internal/platform/elevate"
+	"github.com/xmhrnx/giode/v2/internal/platform"
+	"github.com/xmhrnx/giode/v2/internal/platform/elevate"
 
-	"github.com/xmhrnx/giode/app"
-	"github.com/xmhrnx/giode/app/host"
-	"github.com/xmhrnx/giode/internal/apphost"
+	"github.com/xmhrnx/giode/v2/app"
+	"github.com/xmhrnx/giode/v2/app/host"
+	"github.com/xmhrnx/giode/v2/internal/apphost"
 )
 
 // ErrDeclined is returned by Restart when the user refuses the

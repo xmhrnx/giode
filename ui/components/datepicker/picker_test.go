@@ -8,7 +8,7 @@ import (
 	"gioui.org/f32"
 	"gioui.org/io/key"
 
-	"github.com/xmhrnx/giode/ui/datetime"
+	"github.com/xmhrnx/giode/v2/ui/datetime"
 )
 
 func TestDatePickerTyping(t *testing.T) {

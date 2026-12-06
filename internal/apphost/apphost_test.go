@@ -10,8 +10,8 @@ import (
 
 	"gioui.org/x/explorer"
 
-	"github.com/xmhrnx/giode/app/host"
-	"github.com/xmhrnx/giode/internal/platform"
+	"github.com/xmhrnx/giode/v2/app/host"
+	"github.com/xmhrnx/giode/v2/internal/platform"
 )
 
 type closer struct{ closed chan struct{} }

@@ -3,8 +3,8 @@ package tabs
 import (
 	"testing"
 
-	"github.com/xmhrnx/giode/ui/elements"
-	"github.com/xmhrnx/giode/ui/styles"
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/styles"
 )
 
 func view() elements.Element { return elements.Box(styles.Styles{}) }

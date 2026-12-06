@@ -14,9 +14,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/system/background"
-	"github.com/xmhrnx/giode/system/notification"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/system/background"
+	"github.com/xmhrnx/giode/v2/system/notification"
 )
 
 func main() {

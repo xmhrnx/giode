@@ -1,6 +1,6 @@
 package main
 
-import "github.com/xmhrnx/giode"
+import "github.com/xmhrnx/giode/v2"
 
 // accordionPage holds the accordion, created once so its expand/
 // collapse state persists across frames.

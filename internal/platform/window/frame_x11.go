@@ -30,7 +30,7 @@ import (
 
 	"gioui.org/app"
 
-	"github.com/xmhrnx/giode/internal/platform"
+	"github.com/xmhrnx/giode/v2/internal/platform"
 )
 
 // ApplyFrame asks the window manager for a light or dark frame; X11 has

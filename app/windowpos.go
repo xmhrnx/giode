@@ -5,7 +5,7 @@ import (
 	"image"
 
 	"gioui.org/app"
-	"github.com/xmhrnx/giode/internal/platform/window"
+	"github.com/xmhrnx/giode/v2/internal/platform/window"
 )
 
 // Rect is an area of the desktop in dp: X and Y are its top left

@@ -5,12 +5,12 @@ import (
 
 	"gioui.org/layout"
 
-	"github.com/xmhrnx/giode/ui/components/scroll"
-	"github.com/xmhrnx/giode/ui/datetime"
-	"github.com/xmhrnx/giode/ui/elements"
-	"github.com/xmhrnx/giode/ui/i18n"
-	"github.com/xmhrnx/giode/ui/styles"
-	"github.com/xmhrnx/giode/ui/styles/properties"
+	"github.com/xmhrnx/giode/v2/ui/components/scroll"
+	"github.com/xmhrnx/giode/v2/ui/datetime"
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/i18n"
+	"github.com/xmhrnx/giode/v2/ui/styles"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
 // agenda is the agenda view's state: its scroll and rows, kept by

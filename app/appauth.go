@@ -3,14 +3,14 @@ package app
 import (
 	"context"
 	"errors"
-	"github.com/xmhrnx/giode/system/securestore"
+	"github.com/xmhrnx/giode/v2/system/securestore"
 	"net/url"
 	"runtime"
 	"strings"
 	"sync"
 
-	"github.com/xmhrnx/giode/internal/platform/signin"
-	"github.com/xmhrnx/giode/services/auth"
+	"github.com/xmhrnx/giode/v2/internal/platform/signin"
+	"github.com/xmhrnx/giode/v2/services/auth"
 )
 
 // authState holds the app's sign-in sessions and the sign-ins waiting

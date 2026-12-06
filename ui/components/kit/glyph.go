@@ -8,7 +8,7 @@ import (
 	"gioui.org/layout"
 	"gioui.org/unit"
 
-	"github.com/xmhrnx/giode/internal/raster"
+	"github.com/xmhrnx/giode/v2/internal/raster"
 )
 
 // Glyph is one of the few small indicator shapes components draw

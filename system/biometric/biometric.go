@@ -24,7 +24,7 @@ import (
 	"context"
 	"errors"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 // Kind is the kind of biometric a device has.

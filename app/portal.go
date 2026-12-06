@@ -16,14 +16,14 @@ import (
 	"gioui.org/op/paint"
 	"gioui.org/unit"
 
-	"github.com/xmhrnx/giode/internal/platform"
-	"github.com/xmhrnx/giode/internal/platform/window"
-	"github.com/xmhrnx/giode/ui"
-	"github.com/xmhrnx/giode/ui/components/titlebar"
-	"github.com/xmhrnx/giode/ui/elements"
-	"github.com/xmhrnx/giode/ui/i18n"
-	"github.com/xmhrnx/giode/ui/styles"
-	"github.com/xmhrnx/giode/ui/styles/properties"
+	"github.com/xmhrnx/giode/v2/internal/platform"
+	"github.com/xmhrnx/giode/v2/internal/platform/window"
+	"github.com/xmhrnx/giode/v2/ui"
+	"github.com/xmhrnx/giode/v2/ui/components/titlebar"
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/i18n"
+	"github.com/xmhrnx/giode/v2/ui/styles"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
 // PortalFrame selects the frame around a portal window.

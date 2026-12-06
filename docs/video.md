@@ -5,7 +5,7 @@ decoder, a call's remote track, a screen capture) and its `View` element draws t
 one.
 
 ```go
-import "github.com/xmhrnx/giode/media/video"
+import "github.com/xmhrnx/giode/v2/media/video"
 
 s := video.NewSurface(app)
 

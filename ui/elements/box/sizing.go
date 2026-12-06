@@ -3,8 +3,8 @@ package box
 import (
 	"gioui.org/layout"
 
-	"github.com/xmhrnx/giode/ui/elements/internal/base"
-	"github.com/xmhrnx/giode/ui/styles"
+	"github.com/xmhrnx/giode/v2/ui/elements/internal/base"
+	"github.com/xmhrnx/giode/v2/ui/styles"
 )
 
 // applyMinMax clamps the resolved constraints with the min/max size

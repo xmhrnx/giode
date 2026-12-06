@@ -4,7 +4,7 @@ package imageutil
 import (
 	"image"
 
-	"github.com/xmhrnx/giode/ui/styles"
+	"github.com/xmhrnx/giode/v2/ui/styles"
 )
 
 // New renders img as a stateless element. Width and Height fix the

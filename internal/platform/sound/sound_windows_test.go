@@ -5,7 +5,7 @@ package sound
 import (
 	"testing"
 
-	"github.com/xmhrnx/giode/internal/platform"
+	"github.com/xmhrnx/giode/v2/internal/platform"
 )
 
 // Windows plays the WAV from memory without waiting; a buffer that

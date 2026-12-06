@@ -3,7 +3,7 @@ package app
 import (
 	"strings"
 
-	"github.com/xmhrnx/giode/internal/platform/ctxmenu"
+	"github.com/xmhrnx/giode/v2/internal/platform/ctxmenu"
 )
 
 // Explorer starts a program once per selected file for a command-line

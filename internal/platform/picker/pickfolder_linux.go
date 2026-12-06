@@ -12,7 +12,7 @@ import (
 	"strings"
 
 	"github.com/godbus/dbus/v5"
-	"github.com/xmhrnx/giode/internal/platform"
+	"github.com/xmhrnx/giode/v2/internal/platform"
 )
 
 // PickFolder asks the desktop portal, else zenity, qarma or kdialog.

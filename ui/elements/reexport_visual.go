@@ -1,12 +1,12 @@
 package elements
 
 import (
-	"github.com/xmhrnx/giode/ui/elements/canvas"
-	"github.com/xmhrnx/giode/ui/elements/divider"
-	"github.com/xmhrnx/giode/ui/elements/glyph"
-	"github.com/xmhrnx/giode/ui/elements/raw"
-	"github.com/xmhrnx/giode/ui/elements/responsive"
-	"github.com/xmhrnx/giode/ui/elements/table"
+	"github.com/xmhrnx/giode/v2/ui/elements/canvas"
+	"github.com/xmhrnx/giode/v2/ui/elements/divider"
+	"github.com/xmhrnx/giode/v2/ui/elements/glyph"
+	"github.com/xmhrnx/giode/v2/ui/elements/raw"
+	"github.com/xmhrnx/giode/v2/ui/elements/responsive"
+	"github.com/xmhrnx/giode/v2/ui/elements/table"
 )
 
 // Raw, Divider, Glyph, Canvas, Responsive and Table, re-exported from

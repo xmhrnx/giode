@@ -6,7 +6,7 @@ import (
 	"context"
 	"io"
 
-	"github.com/xmhrnx/giode/internal/platform"
+	"github.com/xmhrnx/giode/v2/internal/platform"
 )
 
 // Desktops and the web pick photos and media with the file picker.

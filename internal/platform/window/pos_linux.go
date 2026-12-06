@@ -5,7 +5,7 @@ package window
 import (
 	"gioui.org/app"
 
-	"github.com/xmhrnx/giode/internal/platform"
+	"github.com/xmhrnx/giode/v2/internal/platform"
 )
 
 // Window placement on Linux works on X11. Wayland gives apps no

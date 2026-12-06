@@ -10,16 +10,16 @@ import (
 	"sync"
 	"time"
 
-	"github.com/xmhrnx/giode/system/open"
+	"github.com/xmhrnx/giode/v2/system/open"
 
 	"gioui.org/layout"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/services/store"
-	"github.com/xmhrnx/giode/system/crash"
-	"github.com/xmhrnx/giode/ui/components/checkbox"
-	"github.com/xmhrnx/giode/ui/components/input"
-	"github.com/xmhrnx/giode/ui/components/sheet"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/services/store"
+	"github.com/xmhrnx/giode/v2/system/crash"
+	"github.com/xmhrnx/giode/v2/ui/components/checkbox"
+	"github.com/xmhrnx/giode/v2/ui/components/input"
+	"github.com/xmhrnx/giode/v2/ui/components/sheet"
 )
 
 // Support is the report form and the tips sheet. Lay it out anywhere in

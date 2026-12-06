@@ -16,8 +16,8 @@ import (
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/internal/winrt"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/internal/winrt"
 )
 
 // Windows notifications are toasts. An unpackaged app registers its

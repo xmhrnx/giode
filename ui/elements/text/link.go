@@ -3,7 +3,7 @@ package text
 import (
 	"gioui.org/gesture"
 
-	"github.com/xmhrnx/giode/ui/elements/internal/base"
+	"github.com/xmhrnx/giode/v2/ui/elements/internal/base"
 )
 
 // linkKey identifies a link's click state across frames.

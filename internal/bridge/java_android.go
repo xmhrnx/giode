@@ -1,6 +1,6 @@
 package bridge
 
-import "github.com/xmhrnx/giode/system/android"
+import "github.com/xmhrnx/giode/v2/system/android"
 
 // The Java helpers giode's platform packages use; see package android.
 var (

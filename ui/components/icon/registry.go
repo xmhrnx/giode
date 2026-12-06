@@ -10,8 +10,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/xmhrnx/giode/ui/elements"
-	"github.com/xmhrnx/giode/ui/styles"
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/styles"
 )
 
 // Registry is a named collection of icons. Most apps use the package

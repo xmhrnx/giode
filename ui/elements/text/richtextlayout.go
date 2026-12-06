@@ -16,11 +16,11 @@ import (
 	"gioui.org/op/paint"
 	"gioui.org/unit"
 
-	"github.com/xmhrnx/giode/internal/textrender"
-	"github.com/xmhrnx/giode/ui/components/kit"
-	"github.com/xmhrnx/giode/ui/elements/internal/base"
-	"github.com/xmhrnx/giode/ui/fonts"
-	"github.com/xmhrnx/giode/ui/styles/properties"
+	"github.com/xmhrnx/giode/v2/internal/textrender"
+	"github.com/xmhrnx/giode/v2/ui/components/kit"
+	"github.com/xmhrnx/giode/v2/ui/elements/internal/base"
+	"github.com/xmhrnx/giode/v2/ui/fonts"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
 // resolvedSpan is a span with its paragraph styles applied.

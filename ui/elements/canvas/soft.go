@@ -10,10 +10,10 @@ import (
 	"github.com/srwiley/rasterx"
 	"golang.org/x/image/math/fixed"
 
-	"github.com/xmhrnx/giode/internal/raster"
-	"github.com/xmhrnx/giode/internal/textrender"
-	"github.com/xmhrnx/giode/ui/elements/text"
-	"github.com/xmhrnx/giode/ui/fonts"
+	"github.com/xmhrnx/giode/v2/internal/raster"
+	"github.com/xmhrnx/giode/v2/internal/textrender"
+	"github.com/xmhrnx/giode/v2/ui/elements/text"
+	"github.com/xmhrnx/giode/v2/ui/fonts"
 )
 
 // drawSoftware rasterizes cmds on the CPU and draws them as an image,

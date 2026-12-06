@@ -8,9 +8,9 @@ import (
 	"gioui.org/text"
 	"gioui.org/widget"
 
-	"github.com/xmhrnx/giode/ui/elements"
-	"github.com/xmhrnx/giode/ui/state"
-	"github.com/xmhrnx/giode/ui/styles"
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/state"
+	"github.com/xmhrnx/giode/v2/ui/styles"
 )
 
 // Input is a stateful text field, single-line by default. Create it

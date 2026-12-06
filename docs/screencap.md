@@ -4,7 +4,7 @@ The `screencap` package captures a display as a stream of frames: for sharing th
 a call, recording it, or remote support.
 
 ```go
-import "github.com/xmhrnx/giode/media/screencap"
+import "github.com/xmhrnx/giode/v2/media/screencap"
 
 srcs, err := screencap.Sources(ctx) // the displays
 c, err := screencap.Start(ctx, app, screencap.Options{Source: srcs[0].ID, FPS: 15},

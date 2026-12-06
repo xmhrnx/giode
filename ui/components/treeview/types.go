@@ -5,7 +5,7 @@
 package treeview
 
 import (
-	"github.com/xmhrnx/giode/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/elements"
 )
 
 // Node is one item of the tree.

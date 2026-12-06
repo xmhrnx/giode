@@ -8,7 +8,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/xmhrnx/giode/app/host"
+	"github.com/xmhrnx/giode/v2/app/host"
 )
 
 var (
@@ -27,5 +27,5 @@ var (
 // NotLinked is the error of a feature whose opt-in package (see
 // internal/optin) the app doesn't import.
 func NotLinked(pkg string) error {
-	return fmt.Errorf("%w: this needs the github.com/xmhrnx/giode/%s package imported", ErrNotSupported, pkg)
+	return fmt.Errorf("%w: this needs the github.com/xmhrnx/giode/v2/%s package imported", ErrNotSupported, pkg)
 }

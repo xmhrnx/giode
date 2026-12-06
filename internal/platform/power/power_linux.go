@@ -6,7 +6,7 @@ import (
 	"os"
 
 	"github.com/godbus/dbus/v5"
-	"github.com/xmhrnx/giode/internal/platform"
+	"github.com/xmhrnx/giode/v2/internal/platform"
 )
 
 // Sleep on Linux is systemd-logind's: its PrepareForSleep signal comes

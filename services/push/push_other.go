@@ -5,7 +5,7 @@ package push
 import (
 	"context"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 func start(a *giode.App) error { return giode.ErrNotSupported }

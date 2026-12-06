@@ -3,8 +3,8 @@ package text
 import (
 	"strings"
 
-	"github.com/xmhrnx/giode/ui/elements/internal/base"
-	"github.com/xmhrnx/giode/ui/styles"
+	"github.com/xmhrnx/giode/v2/ui/elements/internal/base"
+	"github.com/xmhrnx/giode/v2/ui/styles"
 )
 
 // RichTextElement is a wrapping paragraph of differently styled spans.

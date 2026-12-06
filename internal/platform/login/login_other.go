@@ -2,7 +2,7 @@
 
 package login
 
-import "github.com/xmhrnx/giode/internal/platform"
+import "github.com/xmhrnx/giode/v2/internal/platform"
 
 func Set(Entry, bool) error { return platform.ErrNotSupported }
 

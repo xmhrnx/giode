@@ -3,9 +3,9 @@ package notification
 import (
 	"context"
 
-	"github.com/xmhrnx/giode/app"
-	"github.com/xmhrnx/giode/internal/apphost"
-	"github.com/xmhrnx/giode/internal/platform/notify"
+	"github.com/xmhrnx/giode/v2/app"
+	"github.com/xmhrnx/giode/v2/internal/apphost"
+	"github.com/xmhrnx/giode/v2/internal/platform/notify"
 )
 
 // ErrNotificationsOff is returned by Notify when the user turned the

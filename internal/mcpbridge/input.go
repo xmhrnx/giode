@@ -16,8 +16,8 @@ import (
 	"gioui.org/io/pointer"
 	"gioui.org/op"
 
-	"github.com/xmhrnx/giode/internal/platform/filedrag"
-	"github.com/xmhrnx/giode/services/mcp"
+	"github.com/xmhrnx/giode/v2/internal/platform/filedrag"
+	"github.com/xmhrnx/giode/v2/services/mcp"
 )
 
 // pointerState is the simulated mouse: where it is and what's held.

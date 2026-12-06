@@ -12,9 +12,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/media/audio"
-	"github.com/xmhrnx/giode/ui/styles/properties"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/media/audio"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
 func main() {

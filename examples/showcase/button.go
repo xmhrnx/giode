@@ -3,7 +3,7 @@ package main
 import (
 	"fmt"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 // buttonPage holds the buttons and the counter, created once so the

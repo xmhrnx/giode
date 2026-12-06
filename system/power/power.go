@@ -5,10 +5,10 @@ package power
 import (
 	"context"
 
-	"github.com/xmhrnx/giode/app"
-	"github.com/xmhrnx/giode/internal/apphost"
-	"github.com/xmhrnx/giode/internal/platform/keepawake"
-	"github.com/xmhrnx/giode/internal/platform/notify"
+	"github.com/xmhrnx/giode/v2/app"
+	"github.com/xmhrnx/giode/v2/internal/apphost"
+	"github.com/xmhrnx/giode/v2/internal/platform/keepawake"
+	"github.com/xmhrnx/giode/v2/internal/platform/notify"
 )
 
 // KeepScreenOn keeps the screen from dimming and locking while on is

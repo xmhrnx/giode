@@ -252,7 +252,7 @@ With `Math: true`, formulas are set, as in GitHub's Markdown, once package `form
 imported (which adds its 0.8 MB math font):
 
 ```go
-import _ "github.com/xmhrnx/giode/ui/formula"
+import _ "github.com/xmhrnx/giode/v2/ui/formula"
 
 giode.Markdown(reply, giode.MarkdownOptions{Math: true})
 ```
@@ -456,7 +456,7 @@ Package `formula` typesets mathematics written in LaTeX notation, for apps built
 equations and derivations:
 
 ```go
-import "github.com/xmhrnx/giode/ui/formula"
+import "github.com/xmhrnx/giode/v2/ui/formula"
 
 formula.New(`v = \sqrt{\frac{2GM}{r}}`, giode.Styles{FontSize: 20})
 formula.New(`\oint \vec{E}\cdot d\vec{A} = \frac{Q}{\varepsilon_0}`)

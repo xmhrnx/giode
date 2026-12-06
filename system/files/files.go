@@ -23,9 +23,9 @@ import (
 	"io"
 	"strings"
 
-	"github.com/xmhrnx/giode/app"
-	"github.com/xmhrnx/giode/internal/apphost"
-	"github.com/xmhrnx/giode/internal/platform/picker"
+	"github.com/xmhrnx/giode/v2/app"
+	"github.com/xmhrnx/giode/v2/internal/apphost"
+	"github.com/xmhrnx/giode/v2/internal/platform/picker"
 )
 
 // ErrCanceled is returned when the user closes a dialog or picker

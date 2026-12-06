@@ -4,7 +4,7 @@ package progress
 import (
 	"image/color"
 
-	"github.com/xmhrnx/giode/ui/styles"
+	"github.com/xmhrnx/giode/v2/ui/styles"
 )
 
 var (

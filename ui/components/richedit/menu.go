@@ -3,8 +3,8 @@ package richedit
 import (
 	"strings"
 
-	"github.com/xmhrnx/giode/ui/components/menu"
-	"github.com/xmhrnx/giode/ui/richdoc"
+	"github.com/xmhrnx/giode/v2/ui/components/menu"
+	"github.com/xmhrnx/giode/v2/ui/richdoc"
 )
 
 // menuKey is what the editor's menu was built for.

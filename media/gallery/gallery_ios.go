@@ -18,8 +18,8 @@ import (
 	"sync"
 	"unsafe"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/internal/optin"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/internal/optin"
 )
 
 func init() {

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 // statePage demonstrates giode.State: counter is shared global state,

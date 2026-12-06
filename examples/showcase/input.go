@@ -1,8 +1,8 @@
 package main
 
 import (
-	"github.com/xmhrnx/giode"
-	giodeinput "github.com/xmhrnx/giode/ui/components/input"
+	"github.com/xmhrnx/giode/v2"
+	giodeinput "github.com/xmhrnx/giode/v2/ui/components/input"
 )
 
 // inputPage holds the text field, created once so its content

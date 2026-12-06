@@ -1,10 +1,10 @@
 package app
 
 import (
-	"github.com/xmhrnx/giode/internal/platform/giopatch"
-	"github.com/xmhrnx/giode/internal/platform/power"
-	"github.com/xmhrnx/giode/internal/platform/window"
-	"github.com/xmhrnx/giode/ui"
+	"github.com/xmhrnx/giode/v2/internal/platform/giopatch"
+	"github.com/xmhrnx/giode/v2/internal/platform/power"
+	"github.com/xmhrnx/giode/v2/internal/platform/window"
+	"github.com/xmhrnx/giode/v2/ui"
 
 	"context"
 	"fmt"
@@ -17,9 +17,9 @@ import (
 	"gioui.org/layout"
 	"gioui.org/op"
 
-	"github.com/xmhrnx/giode/ui/components/menu"
-	"github.com/xmhrnx/giode/ui/elements"
-	"github.com/xmhrnx/giode/ui/styles/properties"
+	"github.com/xmhrnx/giode/v2/ui/components/menu"
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
 // SetContextMenu registers a menu to open with a right-click anywhere

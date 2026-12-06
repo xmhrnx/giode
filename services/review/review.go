@@ -12,7 +12,7 @@ package review
 import (
 	"context"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 // Request asks the store to show its rating prompt. It returns once

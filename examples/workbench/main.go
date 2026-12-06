@@ -13,7 +13,7 @@ import (
 	"sort"
 	"time"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 // folder is a TreeView node whose children load on first expansion.

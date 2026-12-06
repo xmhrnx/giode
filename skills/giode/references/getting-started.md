@@ -111,7 +111,7 @@ import (
 	"fmt"
 	"image"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 func main() {
@@ -167,9 +167,19 @@ publishes them for every tag.
 The CLI is optional on the desktop. In any Go module:
 
 ```sh
-go get github.com/xmhrnx/giode@latest
+go get github.com/xmhrnx/giode/v2@latest
 go run .
 ```
+
+## Moving an app to v2
+
+From v2 on, Go puts the major version in the module path: Giode's is
+`github.com/xmhrnx/giode/v2`, and every import names it
+(`github.com/xmhrnx/giode/v2/ui/elements`, ...). An app importing
+`github.com/xmhrnx/giode` stays on v1 whatever version it asks for.
+`giode upgrade` moves it: it rewrites the imports and go.mod, then
+fetches the latest release. Without the CLI, change the imports by hand
+and run `go get github.com/xmhrnx/giode/v2@latest` and `go mod tidy`.
 
 ## Where next
 

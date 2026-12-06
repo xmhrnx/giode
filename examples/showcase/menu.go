@@ -3,8 +3,8 @@ package main
 import (
 	"log"
 
-	"github.com/xmhrnx/giode"
-	giodemenu "github.com/xmhrnx/giode/ui/components/menu"
+	"github.com/xmhrnx/giode/v2"
+	giodemenu "github.com/xmhrnx/giode/v2/ui/components/menu"
 )
 
 // NewShowcaseMenu builds the global right-click context menu. Unlike

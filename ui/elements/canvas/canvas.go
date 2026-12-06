@@ -4,10 +4,10 @@ import (
 	"gioui.org/layout"
 	"gioui.org/op/clip"
 
-	"github.com/xmhrnx/giode/ui/elements/box"
-	"github.com/xmhrnx/giode/ui/elements/internal/base"
-	"github.com/xmhrnx/giode/ui/elements/raw"
-	"github.com/xmhrnx/giode/ui/styles"
+	"github.com/xmhrnx/giode/v2/ui/elements/box"
+	"github.com/xmhrnx/giode/v2/ui/elements/internal/base"
+	"github.com/xmhrnx/giode/v2/ui/elements/raw"
+	"github.com/xmhrnx/giode/v2/ui/styles"
 )
 
 // Canvas is an element drawn by draw, for charts, gauges, progress

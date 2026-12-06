@@ -7,7 +7,7 @@ import (
 
 	"gioui.org/app"
 
-	"github.com/xmhrnx/giode/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/elements"
 )
 
 // TalkBack on Android: giode's patched GioView fills its virtual

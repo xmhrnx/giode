@@ -1,6 +1,6 @@
 package main
 
-import "github.com/xmhrnx/giode"
+import "github.com/xmhrnx/giode/v2"
 
 // progressPage is stateless: it just reads another page's live value
 // every frame, so it needs no state of its own beyond that reference.

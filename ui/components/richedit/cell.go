@@ -8,9 +8,9 @@ import (
 	"gioui.org/io/key"
 	"gioui.org/layout"
 
-	"github.com/xmhrnx/giode/internal/textrender"
-	"github.com/xmhrnx/giode/ui/components/kit"
-	"github.com/xmhrnx/giode/ui/richdoc"
+	"github.com/xmhrnx/giode/v2/internal/textrender"
+	"github.com/xmhrnx/giode/v2/ui/components/kit"
+	"github.com/xmhrnx/giode/v2/ui/richdoc"
 )
 
 // cellCaret is the caret inside a table cell.

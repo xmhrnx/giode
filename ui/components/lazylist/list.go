@@ -8,9 +8,9 @@ import (
 	"gioui.org/gesture"
 	"gioui.org/layout"
 	"gioui.org/unit"
-	"github.com/xmhrnx/giode/ui/components/kit"
-	"github.com/xmhrnx/giode/ui/elements"
-	"github.com/xmhrnx/giode/ui/styles"
+	"github.com/xmhrnx/giode/v2/ui/components/kit"
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/styles"
 )
 
 // List is a vertical list of rows of any height:

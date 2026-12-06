@@ -19,7 +19,7 @@ import (
 	"gioui.org/app"
 	"github.com/godbus/dbus/v5"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 // Linux push goes through UnifiedPush: a distributor on the session bus

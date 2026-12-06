@@ -9,8 +9,8 @@ import (
 
 	"gioui.org/f32"
 
-	"github.com/xmhrnx/giode/ui/elements"
-	"github.com/xmhrnx/giode/ui/state"
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/state"
 )
 
 // OpenAt opens the menu anchored at p, in window pixel coordinates.

@@ -4,7 +4,7 @@ package signin
 
 import (
 	"gioui.org/app"
-	"github.com/xmhrnx/giode/internal/platform"
+	"github.com/xmhrnx/giode/v2/internal/platform"
 )
 
 // anchorView is the NSView a sign-in sheet shows over.

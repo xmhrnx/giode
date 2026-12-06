@@ -1,6 +1,6 @@
 package notification
 
-import "github.com/xmhrnx/giode/ui/i18n"
+import "github.com/xmhrnx/giode/v2/ui/i18n"
 
 // The reply field's send button, in the languages of giode's other
 // built-in strings.

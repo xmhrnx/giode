@@ -7,9 +7,9 @@ import (
 	"sync/atomic"
 
 	"gioui.org/app"
-	"github.com/xmhrnx/giode/internal/platform/a11y"
-	"github.com/xmhrnx/giode/internal/platform/systray"
-	"github.com/xmhrnx/giode/internal/platform/window"
+	"github.com/xmhrnx/giode/v2/internal/platform/a11y"
+	"github.com/xmhrnx/giode/v2/internal/platform/systray"
+	"github.com/xmhrnx/giode/v2/internal/platform/window"
 )
 
 // Tray is the app's icon in the system tray: the notification area on

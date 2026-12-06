@@ -1,6 +1,6 @@
 # Giode
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/xmhrnx/giode.svg)](https://pkg.go.dev/github.com/xmhrnx/giode)
+[![Go Reference](https://pkg.go.dev/badge/github.com/xmhrnx/giode/v2.svg)](https://pkg.go.dev/github.com/xmhrnx/giode/v2)
 [![CI](https://github.com/xmhrnx/giode/actions/workflows/ci.yml/badge.svg)](https://github.com/xmhrnx/giode/actions/workflows/ci.yml)
 
 <p align="center">
@@ -21,7 +21,7 @@ package main
 import (
 	"fmt"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 func main() {
@@ -68,7 +68,7 @@ layout function in a Giode tree, so existing Gio code keeps working.
 ## Install
 
 ```sh
-go get github.com/xmhrnx/giode
+go get github.com/xmhrnx/giode/v2
 ```
 
 Requires Go 1.26 or later. On Linux, Gio needs the usual development packages (Wayland,

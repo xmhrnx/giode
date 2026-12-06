@@ -9,8 +9,8 @@ import (
 	"gioui.org/op/paint"
 	"gioui.org/text"
 
-	"github.com/xmhrnx/giode/internal/textrender"
-	"github.com/xmhrnx/giode/ui/styles/properties"
+	"github.com/xmhrnx/giode/v2/internal/textrender"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
 // decorated reports whether deco draws a line.

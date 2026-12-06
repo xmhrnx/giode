@@ -1,8 +1,8 @@
 package main
 
 import (
-	"github.com/xmhrnx/giode"
-	giorouter "github.com/xmhrnx/giode/ui/router"
+	"github.com/xmhrnx/giode/v2"
+	giorouter "github.com/xmhrnx/giode/v2/ui/router"
 )
 
 // routerPage holds the router, created once so the current path

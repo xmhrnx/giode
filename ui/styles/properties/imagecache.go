@@ -6,7 +6,7 @@ import (
 
 	"gioui.org/op/paint"
 
-	"github.com/xmhrnx/giode/internal/linear"
+	"github.com/xmhrnx/giode/v2/internal/linear"
 )
 
 // imageOps caches the paint.ImageOp of each image. A fresh ImageOp per

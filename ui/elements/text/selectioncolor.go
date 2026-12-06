@@ -1,8 +1,8 @@
 package text
 
 import (
-	"github.com/xmhrnx/giode/ui/elements/internal/base"
-	"github.com/xmhrnx/giode/ui/styles/properties"
+	"github.com/xmhrnx/giode/v2/ui/elements/internal/base"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
 // selectionColor is the highlight behind selected text of color c.

@@ -11,8 +11,8 @@ import (
 
 	"gioui.org/gesture"
 
-	"github.com/xmhrnx/giode/ui/elements"
-	"github.com/xmhrnx/giode/ui/styles"
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/styles"
 )
 
 // Kind is a chart's or a series' type.

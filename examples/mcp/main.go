@@ -13,8 +13,8 @@ import (
 	"log"
 	"strings"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/services/mcp"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/services/mcp"
 )
 
 // todos is named so the MCP state tools can read and set it.

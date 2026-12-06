@@ -3,8 +3,8 @@ package main
 import (
 	"fmt"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/ui/components/scroll"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/scroll"
 )
 
 // scrollObserverPage demonstrates Scroll's intersection-observer-like

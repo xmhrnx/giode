@@ -13,8 +13,8 @@ import (
 
 	"gioui.org/app"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/internal/winrt"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/internal/winrt"
 )
 
 // Windows push goes through WNS: the app asks for a push channel, whose

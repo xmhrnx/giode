@@ -9,8 +9,8 @@ import (
 
 	"gioui.org/f32"
 
-	"github.com/xmhrnx/giode/internal/raster"
-	"github.com/xmhrnx/giode/ui/styles"
+	"github.com/xmhrnx/giode/v2/internal/raster"
+	"github.com/xmhrnx/giode/v2/ui/styles"
 )
 
 // A Painter records what it's asked to draw, and draws it when the

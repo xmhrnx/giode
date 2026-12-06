@@ -3,7 +3,7 @@
 // them with Link.
 package router
 
-import "github.com/xmhrnx/giode/ui/elements"
+import "github.com/xmhrnx/giode/v2/ui/elements"
 
 // View builds the element of a route on every frame it is shown.
 type View func() elements.Element

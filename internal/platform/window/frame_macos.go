@@ -10,7 +10,7 @@ void giodeApplyFrame(uintptr_t view, int dark, int hasBar, double r, double g, d
 */
 import "C"
 
-import "github.com/xmhrnx/giode/internal/platform"
+import "github.com/xmhrnx/giode/v2/internal/platform"
 
 // ApplyFrame styles the window's frame through AppKit: its appearance,
 // a title bar in a color of its own (the window's background, under a

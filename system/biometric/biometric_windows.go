@@ -6,8 +6,8 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/internal/winrt"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/internal/winrt"
 )
 
 // Windows Hello: UserConsentVerifier, over the app's window on Windows 11

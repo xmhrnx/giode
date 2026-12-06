@@ -1,8 +1,8 @@
 package main
 
 import (
-	"github.com/xmhrnx/giode"
-	giodeslider "github.com/xmhrnx/giode/ui/components/slider"
+	"github.com/xmhrnx/giode/v2"
+	giodeslider "github.com/xmhrnx/giode/v2/ui/components/slider"
 )
 
 // sliderPage holds the slider, created once so its dragged value

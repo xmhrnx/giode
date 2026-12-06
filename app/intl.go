@@ -3,7 +3,7 @@ package app
 import (
 	"io/fs"
 
-	"github.com/xmhrnx/giode/ui/i18n"
+	"github.com/xmhrnx/giode/v2/ui/i18n"
 )
 
 // IntlOptions turns on translations (Config.Intl): message files named

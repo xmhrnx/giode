@@ -2,7 +2,7 @@
 
 package window
 
-import "github.com/xmhrnx/giode/internal/platform"
+import "github.com/xmhrnx/giode/v2/internal/platform"
 
 const CloseNeedsPatch = true
 

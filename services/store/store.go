@@ -22,7 +22,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 // ErrCanceled is returned by Buy when the user cancels it.

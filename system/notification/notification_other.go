@@ -2,7 +2,7 @@
 
 package notification
 
-import "github.com/xmhrnx/giode"
+import "github.com/xmhrnx/giode/v2"
 
 func listen(*giode.App) error               { return nil }
 func show(n Notification, ch Channel) error { return giode.ErrNotSupported }

@@ -9,7 +9,7 @@ It doesn't do signaling. Your app carries the offer, the answer and the ICE cand
 the peers, over whatever it already has: a WebSocket, push messages, a chat backend.
 
 ```go
-import "github.com/xmhrnx/giode/services/rtc"
+import "github.com/xmhrnx/giode/v2/services/rtc"
 
 c, err := rtc.New(ctx, app, rtc.Config{
 	ICEServers: []rtc.ICEServer{

@@ -13,7 +13,7 @@ import (
 	"strings"
 
 	"github.com/godbus/dbus/v5"
-	"github.com/xmhrnx/giode/internal/platform"
+	"github.com/xmhrnx/giode/v2/internal/platform"
 )
 
 // OpenWith asks the XDG desktop portal's OpenURI to open the file, as

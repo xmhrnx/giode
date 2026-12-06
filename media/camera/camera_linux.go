@@ -17,7 +17,7 @@ import (
 	"gioui.org/f32"
 	"golang.org/x/sys/unix"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 // Video4Linux, through its ioctls.

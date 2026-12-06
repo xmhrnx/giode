@@ -1,6 +1,6 @@
 package main
 
-import "github.com/xmhrnx/giode"
+import "github.com/xmhrnx/giode/v2"
 
 // themePage demonstrates "theme.*" color tokens: everything below
 // follows giode.SetMode without its own styles changing.

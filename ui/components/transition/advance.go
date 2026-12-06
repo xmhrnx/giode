@@ -6,7 +6,7 @@ package transition
 
 import (
 	"gioui.org/layout"
-	"github.com/xmhrnx/giode/ui/components/kit"
+	"github.com/xmhrnx/giode/v2/ui/components/kit"
 )
 
 // advance moves the animation to gtx.Now.

@@ -11,8 +11,8 @@ import (
 	"gioui.org/io/key"
 	"gioui.org/unit"
 	"gioui.org/widget"
-	"github.com/xmhrnx/giode/ui/elements"
-	"github.com/xmhrnx/giode/ui/styles"
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/styles"
 )
 
 // TitleBar is a stateful custom title bar. Create it once with New and

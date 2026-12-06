@@ -8,7 +8,7 @@ import (
 
 	"gioui.org/io/pointer"
 	"gioui.org/layout"
-	"github.com/xmhrnx/giode/ui/components/kit"
+	"github.com/xmhrnx/giode/v2/ui/components/kit"
 )
 
 // update processes the pointer events queued on the trigger's area.

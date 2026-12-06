@@ -2,7 +2,7 @@
 
 package elevate
 
-import "github.com/xmhrnx/giode/internal/platform"
+import "github.com/xmhrnx/giode/v2/internal/platform"
 
 // IsElevated reports whether the process has administrator rights.
 func IsElevated() bool { return false }

@@ -9,7 +9,7 @@ package window
 void giodeWindowButtons(uintptr_t view, int noMin, int noMax, int noClose);
 */
 import "C"
-import "github.com/xmhrnx/giode/internal/platform"
+import "github.com/xmhrnx/giode/v2/internal/platform"
 
 // Buttons removes the title bar buttons asked for.
 func Buttons(h platform.Host, noMin, noMax, noClose bool) {

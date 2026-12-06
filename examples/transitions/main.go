@@ -7,7 +7,7 @@ import (
 	"log"
 	"time"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 type demo struct {

@@ -16,7 +16,7 @@ import (
 	"context"
 	"image"
 
-	"github.com/xmhrnx/giode/internal/platform"
+	"github.com/xmhrnx/giode/v2/internal/platform"
 )
 
 // Read reads the general pasteboard's image as PNG. iOS

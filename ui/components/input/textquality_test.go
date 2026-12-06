@@ -9,8 +9,8 @@ import (
 
 	"gioui.org/io/key"
 
-	"github.com/xmhrnx/giode/system/spellcheck"
-	"github.com/xmhrnx/giode/ui/fonts"
+	"github.com/xmhrnx/giode/v2/system/spellcheck"
+	"github.com/xmhrnx/giode/v2/ui/fonts"
 )
 
 func newFocused(t *testing.T) (*Input, *harness) {

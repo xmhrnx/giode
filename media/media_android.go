@@ -22,9 +22,9 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/xmhrnx/giode/internal/bridge"
-	"github.com/xmhrnx/giode/media/video"
-	"github.com/xmhrnx/giode/system/android"
+	"github.com/xmhrnx/giode/v2/internal/bridge"
+	"github.com/xmhrnx/giode/v2/media/video"
+	"github.com/xmhrnx/giode/v2/system/android"
 )
 
 //go:generate javac --release 8 -classpath $ANDROID_HOME/platforms/android-34/android.jar -d $TEMP/giode_media/classes media_android.java

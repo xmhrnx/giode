@@ -17,10 +17,10 @@ import (
 	"gioui.org/text"
 	"gioui.org/unit"
 
-	"github.com/xmhrnx/giode/internal/textrender"
-	"github.com/xmhrnx/giode/ui/fonts"
-	"github.com/xmhrnx/giode/ui/richdoc"
-	"github.com/xmhrnx/giode/ui/styles/properties"
+	"github.com/xmhrnx/giode/v2/internal/textrender"
+	"github.com/xmhrnx/giode/v2/ui/fonts"
+	"github.com/xmhrnx/giode/v2/ui/richdoc"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
 // palette is the editor's colors, resolved once per frame.

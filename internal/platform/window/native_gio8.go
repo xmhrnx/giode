@@ -7,7 +7,7 @@ import (
 
 	"gioui.org/app"
 
-	"github.com/xmhrnx/giode/internal/platform"
+	"github.com/xmhrnx/giode/v2/internal/platform"
 )
 
 // Built against giode's Gio patches (giode build): the window manager's

@@ -9,7 +9,7 @@ import (
 
 	"gioui.org/layout"
 	"gioui.org/op"
-	"github.com/xmhrnx/giode/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/elements"
 )
 
 // row is what the list remembers of a row.

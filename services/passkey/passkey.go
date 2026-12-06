@@ -8,10 +8,10 @@ package passkey
 import (
 	"context"
 
-	"github.com/xmhrnx/giode/app"
-	"github.com/xmhrnx/giode/internal/apphost"
-	"github.com/xmhrnx/giode/internal/platform/signin"
-	"github.com/xmhrnx/giode/internal/webauthn"
+	"github.com/xmhrnx/giode/v2/app"
+	"github.com/xmhrnx/giode/v2/internal/apphost"
+	"github.com/xmhrnx/giode/v2/internal/platform/signin"
+	"github.com/xmhrnx/giode/v2/internal/webauthn"
 )
 
 // Create registers a passkey for the signed-in user with the

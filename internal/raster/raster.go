@@ -16,7 +16,7 @@ import (
 	"github.com/srwiley/rasterx"
 	"golang.org/x/image/math/fixed"
 
-	"github.com/xmhrnx/giode/internal/linear"
+	"github.com/xmhrnx/giode/v2/internal/linear"
 )
 
 // Segment is a path command: 'M', 'L', 'Q', 'C' or 'Z', with its points.

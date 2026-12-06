@@ -9,7 +9,7 @@ package window
 void giodeMakeTransparent(uintptr_t view);
 */
 import "C"
-import "github.com/xmhrnx/giode/internal/platform"
+import "github.com/xmhrnx/giode/v2/internal/platform"
 
 // MakeTransparent lets the window show through where the UI is
 // transparent.

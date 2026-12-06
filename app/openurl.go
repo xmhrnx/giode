@@ -3,7 +3,7 @@ package app
 import (
 	"context"
 
-	"github.com/xmhrnx/giode/internal/platform/shell"
+	"github.com/xmhrnx/giode/v2/internal/platform/shell"
 )
 
 // openURL opens an http, https, mailto, tel or sms link in the app that

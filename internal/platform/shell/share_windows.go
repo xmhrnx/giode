@@ -6,8 +6,8 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/xmhrnx/giode/internal/platform"
-	"github.com/xmhrnx/giode/internal/winrt"
+	"github.com/xmhrnx/giode/v2/internal/platform"
+	"github.com/xmhrnx/giode/v2/internal/winrt"
 	"golang.org/x/sys/windows"
 )
 

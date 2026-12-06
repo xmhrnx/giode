@@ -5,7 +5,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/xmhrnx/giode/ui/i18n"
+	"github.com/xmhrnx/giode/v2/ui/i18n"
 )
 
 // Locale is the date and time conventions of a language and region,

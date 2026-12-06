@@ -10,7 +10,7 @@ import (
 	"gioui.org/gesture"
 	"gioui.org/layout"
 	"gioui.org/widget"
-	"github.com/xmhrnx/giode/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/elements"
 )
 
 // Swipeable is a row that slides sideways to reveal actions: leading

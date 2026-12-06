@@ -1,6 +1,6 @@
 package window
 
-import "github.com/xmhrnx/giode/internal/platform"
+import "github.com/xmhrnx/giode/v2/internal/platform"
 
 var (
 	procShowWindowAsync     = user32.NewProc("ShowWindowAsync")

@@ -14,8 +14,8 @@ import (
 	"gioui.org/op/paint"
 	"gioui.org/widget"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/ui/styles"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/styles"
 )
 
 // R1

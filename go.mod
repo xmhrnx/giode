@@ -1,4 +1,4 @@
-module github.com/xmhrnx/giode
+module github.com/xmhrnx/giode/v2
 
 go 1.26.6
 

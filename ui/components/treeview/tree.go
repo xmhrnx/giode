@@ -7,9 +7,9 @@ package treeview
 import (
 	"gioui.org/io/key"
 	"gioui.org/unit"
-	"github.com/xmhrnx/giode/ui/components/virtuallist"
-	"github.com/xmhrnx/giode/ui/elements"
-	"github.com/xmhrnx/giode/ui/styles"
+	"github.com/xmhrnx/giode/v2/ui/components/virtuallist"
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/styles"
 )
 
 // Tree is a tree of expandable rows. Create it once and lay it out

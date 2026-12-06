@@ -11,9 +11,9 @@ import (
 	"gioui.org/layout"
 	"gioui.org/op/clip"
 
-	"github.com/xmhrnx/giode/ui/components/kit"
-	"github.com/xmhrnx/giode/ui/elements"
-	"github.com/xmhrnx/giode/ui/state"
+	"github.com/xmhrnx/giode/v2/ui/components/kit"
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/state"
 )
 
 // KeyboardInput takes the keyboard for content drawn by the app itself

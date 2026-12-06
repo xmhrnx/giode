@@ -7,7 +7,7 @@ import (
 
 	gionotify "gioui.org/x/notify"
 
-	"github.com/xmhrnx/giode/internal/bridge"
+	"github.com/xmhrnx/giode/v2/internal/bridge"
 )
 
 var (

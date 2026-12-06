@@ -13,10 +13,10 @@ import (
 	"gioui.org/io/key"
 	"gioui.org/op/paint"
 
-	"github.com/xmhrnx/giode/ui/components/menu"
-	"github.com/xmhrnx/giode/ui/elements"
-	"github.com/xmhrnx/giode/ui/richdoc"
-	"github.com/xmhrnx/giode/ui/styles"
+	"github.com/xmhrnx/giode/v2/ui/components/menu"
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/richdoc"
+	"github.com/xmhrnx/giode/v2/ui/styles"
 )
 
 // SubmitMode is what Enter does.

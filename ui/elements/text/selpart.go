@@ -3,7 +3,7 @@ package text
 import (
 	"image"
 
-	"github.com/xmhrnx/giode/internal/textrender"
+	"github.com/xmhrnx/giode/v2/internal/textrender"
 )
 
 // selPart is a text element inside a selection area, as laid out in

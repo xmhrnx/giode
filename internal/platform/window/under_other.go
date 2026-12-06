@@ -5,7 +5,7 @@ package window
 import (
 	"image"
 
-	"github.com/xmhrnx/giode/internal/platform"
+	"github.com/xmhrnx/giode/v2/internal/platform"
 )
 
 // UnderTitleBarSupported is Windows'; macOS has its own way (an

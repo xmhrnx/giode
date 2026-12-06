@@ -1,6 +1,6 @@
 package main
 
-import "github.com/xmhrnx/giode"
+import "github.com/xmhrnx/giode/v2"
 
 // appShellPage holds the shell, created once so its Navbar's Section
 // (a Scroll under the hood) keeps its offset across frames instead of

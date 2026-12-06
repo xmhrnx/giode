@@ -3,8 +3,8 @@
 package giode
 
 import (
-	"github.com/xmhrnx/giode/app"
-	"github.com/xmhrnx/giode/ui"
+	"github.com/xmhrnx/giode/v2/app"
+	"github.com/xmhrnx/giode/v2/ui"
 )
 
 // Frame lays out one frame of view into gtx the way App does, for a

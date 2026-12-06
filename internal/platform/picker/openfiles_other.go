@@ -5,7 +5,7 @@ package picker
 import (
 	"io"
 
-	"github.com/xmhrnx/giode/internal/platform"
+	"github.com/xmhrnx/giode/v2/internal/platform"
 )
 
 // OpenFiles: Linux and the web use Gio's explorer.

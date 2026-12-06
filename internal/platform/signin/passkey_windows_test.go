@@ -4,7 +4,7 @@ import (
 	"testing"
 	"unsafe"
 
-	"github.com/xmhrnx/giode/services/auth"
+	"github.com/xmhrnx/giode/v2/services/auth"
 )
 
 // TestWebAuthnLayout checks the structs against webauthn.h's sizes and

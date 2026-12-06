@@ -10,7 +10,7 @@ package platform
 import (
 	"gioui.org/layout"
 
-	"github.com/xmhrnx/giode/ui/elements/internal/base"
+	"github.com/xmhrnx/giode/v2/ui/elements/internal/base"
 )
 
 // Platform is a set of platforms. Combine them with |:

@@ -6,7 +6,7 @@ import (
 
 	"gioui.org/app"
 
-	"github.com/xmhrnx/giode/ui/styles/properties"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
 // Orientation restricts how a mobile app may be rotated.

@@ -6,8 +6,8 @@ package menu
 
 import (
 	"gioui.org/f32"
-	"github.com/xmhrnx/giode/ui/styles"
-	"github.com/xmhrnx/giode/ui/styles/properties"
+	"github.com/xmhrnx/giode/v2/ui/styles"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
 // Menu is a stateful context menu. Register it with App.SetContextMenu

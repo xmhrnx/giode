@@ -25,10 +25,10 @@ package dictate
 import (
 	"context"
 
-	"github.com/xmhrnx/giode/app"
-	"github.com/xmhrnx/giode/internal/apphost"
-	"github.com/xmhrnx/giode/internal/optin"
-	"github.com/xmhrnx/giode/internal/platform/speech"
+	"github.com/xmhrnx/giode/v2/app"
+	"github.com/xmhrnx/giode/v2/internal/apphost"
+	"github.com/xmhrnx/giode/v2/internal/optin"
+	"github.com/xmhrnx/giode/v2/internal/platform/speech"
 )
 
 // Transcript is one result: the text recognized so far, replaced by

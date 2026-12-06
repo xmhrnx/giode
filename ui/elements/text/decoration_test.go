@@ -8,9 +8,9 @@ import (
 	gtext "gioui.org/text"
 	"golang.org/x/image/math/fixed"
 
-	"github.com/xmhrnx/giode/internal/textrender"
-	"github.com/xmhrnx/giode/ui/fonts"
-	"github.com/xmhrnx/giode/ui/styles/properties"
+	"github.com/xmhrnx/giode/v2/internal/textrender"
+	"github.com/xmhrnx/giode/v2/ui/fonts"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
 func laidOut(t *testing.T, s string, width int, align gtext.Alignment) *textrender.Laid {

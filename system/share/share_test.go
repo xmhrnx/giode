@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/xmhrnx/giode/app"
+	"github.com/xmhrnx/giode/v2/app"
 )
 
 func TestShareFilesMIME(t *testing.T) {

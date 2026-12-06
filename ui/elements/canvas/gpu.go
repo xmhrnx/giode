@@ -11,7 +11,7 @@ import (
 	"github.com/srwiley/rasterx"
 	"golang.org/x/image/math/fixed"
 
-	"github.com/xmhrnx/giode/internal/raster"
+	"github.com/xmhrnx/giode/v2/internal/raster"
 )
 
 // drawGPU draws cmds as Gio paths.

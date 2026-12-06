@@ -11,7 +11,7 @@
 package elements
 
 import (
-	base "github.com/xmhrnx/giode/ui/elements/internal/base"
+	base "github.com/xmhrnx/giode/v2/ui/elements/internal/base"
 )
 
 // Element, semantics and the shared runtime, re-exported from

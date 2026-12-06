@@ -4,7 +4,7 @@ A table for large data sets: pipelines, contact lists, reports, issue lists. Onl
 and columns on screen are laid out, so 100 000 rows cost what a screenful does.
 
 ```go
-import "github.com/xmhrnx/giode/ui/components/datagrid"
+import "github.com/xmhrnx/giode/v2/ui/components/datagrid"
 
 src := datagrid.NewSliceSource(deals, func(d Deal, col string) any {
 	switch col {

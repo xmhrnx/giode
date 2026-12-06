@@ -3,7 +3,7 @@ package main
 import (
 	"fmt"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 // paginationPage holds the control, created once so its current page

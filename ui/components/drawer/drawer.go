@@ -5,13 +5,13 @@ import (
 	"time"
 
 	"gioui.org/layout"
-	"github.com/xmhrnx/giode/ui/components/kit"
+	"github.com/xmhrnx/giode/v2/ui/components/kit"
 
 	"gioui.org/gesture"
 	"gioui.org/widget"
 
-	"github.com/xmhrnx/giode/ui/elements"
-	"github.com/xmhrnx/giode/ui/styles"
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/styles"
 )
 
 // Side selects which edge the drawer slides from.

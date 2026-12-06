@@ -5,7 +5,7 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/xmhrnx/giode/internal/platform/sharetarget"
+	"github.com/xmhrnx/giode/v2/internal/platform/sharetarget"
 )
 
 // openedURL hands a link that opened the app to OnOpenURL, on the UI

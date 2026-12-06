@@ -3,8 +3,8 @@ package app
 import (
 	"gioui.org/app"
 
-	"github.com/xmhrnx/giode/internal/platform/lifecycle"
-	"github.com/xmhrnx/giode/ui/elements"
+	"github.com/xmhrnx/giode/v2/internal/platform/lifecycle"
+	"github.com/xmhrnx/giode/v2/ui/elements"
 )
 
 // WindowState is the current state of the window, as reported by the

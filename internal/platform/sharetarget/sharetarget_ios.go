@@ -19,7 +19,7 @@ import (
 	"sync"
 	"unsafe"
 
-	"github.com/xmhrnx/giode/internal/mobile"
+	"github.com/xmhrnx/giode/v2/internal/mobile"
 )
 
 var listener struct {

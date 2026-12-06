@@ -3,8 +3,8 @@ package base
 import (
 	"gioui.org/layout"
 
-	"github.com/xmhrnx/giode/ui/styles"
-	"github.com/xmhrnx/giode/ui/styles/properties"
+	"github.com/xmhrnx/giode/v2/ui/styles"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
 // FlexHints marks elements that carry layout hints: how much they grow

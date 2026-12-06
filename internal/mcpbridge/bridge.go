@@ -18,10 +18,10 @@ import (
 	"gioui.org/gpu/headless"
 	"gioui.org/io/event"
 	"gioui.org/op"
-	"github.com/xmhrnx/giode/internal/platform"
-	"github.com/xmhrnx/giode/internal/platform/filedrag"
-	"github.com/xmhrnx/giode/services/mcp"
-	"github.com/xmhrnx/giode/ui/elements"
+	"github.com/xmhrnx/giode/v2/internal/platform"
+	"github.com/xmhrnx/giode/v2/internal/platform/filedrag"
+	"github.com/xmhrnx/giode/v2/services/mcp"
+	"github.com/xmhrnx/giode/v2/ui/elements"
 )
 
 // Options configures the bridge, as giode.MCPOptions: The zero value serves Streamable HTTP on

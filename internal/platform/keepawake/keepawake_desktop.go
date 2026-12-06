@@ -5,8 +5,8 @@ package keepawake
 import (
 	"context"
 
-	"github.com/xmhrnx/giode/app/host"
-	"github.com/xmhrnx/giode/internal/platform"
+	"github.com/xmhrnx/giode/v2/app/host"
+	"github.com/xmhrnx/giode/v2/internal/platform"
 )
 
 // Desktops have no haptics.

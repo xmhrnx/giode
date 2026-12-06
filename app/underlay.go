@@ -5,8 +5,8 @@ import (
 	"image"
 	"unsafe"
 
-	"github.com/xmhrnx/giode/internal/platform/giopatch"
-	"github.com/xmhrnx/giode/internal/platform/gl"
+	"github.com/xmhrnx/giode/v2/internal/platform/giopatch"
+	"github.com/xmhrnx/giode/v2/internal/platform/gl"
 )
 
 // GPUAPI is the graphics API of a window's GPU context.

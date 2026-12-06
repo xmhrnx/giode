@@ -25,7 +25,7 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 // Call describes a call to the system.

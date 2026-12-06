@@ -15,7 +15,7 @@ import (
 
 	xdraw "golang.org/x/image/draw"
 
-	"github.com/xmhrnx/giode/internal/winrt"
+	"github.com/xmhrnx/giode/v2/internal/winrt"
 )
 
 // Windows 10 and later read text with Windows.Media.Ocr, offline, in the

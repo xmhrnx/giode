@@ -5,7 +5,7 @@ engines, calls and generated sound. Voice streams turn on the platform's echo ca
 noise suppression and gain control.
 
 ```go
-import "github.com/xmhrnx/giode/media/audio"
+import "github.com/xmhrnx/giode/v2/media/audio"
 
 in, err := audio.OpenInput(ctx, app, audio.Options{Voice: true}, func(samples []int16) {
 	encoder.Write(samples) // 20 ms of 48 kHz mono, on the stream's goroutine

@@ -5,7 +5,7 @@ import (
 
 	"gioui.org/f32"
 
-	"github.com/xmhrnx/giode/internal/raster"
+	"github.com/xmhrnx/giode/v2/internal/raster"
 )
 
 // Affine is a 2D affine transform: moves, turns, scales, flips and

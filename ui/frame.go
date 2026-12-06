@@ -6,12 +6,12 @@ import (
 	"gioui.org/io/system"
 	"gioui.org/layout"
 	"gioui.org/op/clip"
-	"github.com/xmhrnx/giode/ui/components/kit"
+	"github.com/xmhrnx/giode/v2/ui/components/kit"
 
-	"github.com/xmhrnx/giode/ui/elements"
-	"github.com/xmhrnx/giode/ui/elements/dnd"
-	"github.com/xmhrnx/giode/ui/i18n"
-	"github.com/xmhrnx/giode/ui/state"
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/elements/dnd"
+	"github.com/xmhrnx/giode/v2/ui/i18n"
+	"github.com/xmhrnx/giode/v2/ui/state"
 )
 
 // Frame lays out one frame of view into gtx the way App does, for a

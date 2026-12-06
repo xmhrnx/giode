@@ -7,7 +7,7 @@ package transition
 import (
 	"time"
 
-	"github.com/xmhrnx/giode/ui/styles/properties"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
 // Kind is a transition effect. Kinds combine with |:

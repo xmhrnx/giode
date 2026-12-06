@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/xmhrnx/giode/internal/platform/sandbox"
+	"github.com/xmhrnx/giode/v2/internal/platform/sandbox"
 )
 
 func launchAgentFile(name string) (string, error) {

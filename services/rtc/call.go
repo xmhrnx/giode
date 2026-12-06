@@ -21,9 +21,9 @@ import (
 	pmedia "github.com/pion/webrtc/v4/pkg/media"
 	"github.com/pion/webrtc/v4/pkg/media/samplebuilder"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/media/audio"
-	"github.com/xmhrnx/giode/media/video"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/media/audio"
+	"github.com/xmhrnx/giode/v2/media/video"
 )
 
 const frameDur = 20 * time.Millisecond

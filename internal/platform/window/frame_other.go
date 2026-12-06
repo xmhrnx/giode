@@ -2,7 +2,7 @@
 
 package window
 
-import "github.com/xmhrnx/giode/internal/platform"
+import "github.com/xmhrnx/giode/v2/internal/platform"
 
 // ApplyFrame does nothing here: the platform has no native frame to
 // style, or no API for it.

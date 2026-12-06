@@ -1,6 +1,6 @@
 package styles
 
-import "github.com/xmhrnx/giode/ui/styles/properties"
+import "github.com/xmhrnx/giode/v2/ui/styles/properties"
 
 // Styles is the set of CSS-like properties applied to an element.
 // Zero values mean "unset"; elements fall back to their defaults.

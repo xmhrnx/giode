@@ -7,8 +7,8 @@ import (
 	"errors"
 	"image"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/media/video"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/media/video"
 )
 
 // ErrUnsupported is returned in the browser, where pion's WebRTC is a

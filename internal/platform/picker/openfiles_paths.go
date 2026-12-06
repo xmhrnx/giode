@@ -6,7 +6,7 @@ import (
 	"io"
 	"os"
 
-	"github.com/xmhrnx/giode/internal/platform"
+	"github.com/xmhrnx/giode/v2/internal/platform"
 )
 
 // chooseFiles shows the system's open dialog (openFileDialog: the

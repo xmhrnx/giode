@@ -31,7 +31,7 @@ import (
 	"image"
 	"image/jpeg"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 // Options configure recognition.

@@ -6,8 +6,8 @@ import (
 
 	"gioui.org/layout"
 
-	"github.com/xmhrnx/giode/ui/components/kit"
-	"github.com/xmhrnx/giode/ui/elements/internal/base"
+	"github.com/xmhrnx/giode/v2/ui/components/kit"
+	"github.com/xmhrnx/giode/v2/ui/elements/internal/base"
 )
 
 // DropState is a DropTarget's state during a drag, for its content to

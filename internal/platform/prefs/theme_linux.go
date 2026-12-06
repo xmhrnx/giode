@@ -6,7 +6,7 @@ import (
 	"errors"
 
 	"github.com/godbus/dbus/v5"
-	"github.com/xmhrnx/giode/internal/platform"
+	"github.com/xmhrnx/giode/v2/internal/platform"
 )
 
 // Dark reads the XDG desktop portal's appearance setting:

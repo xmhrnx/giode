@@ -6,7 +6,7 @@ package menu
 
 import (
 	"gioui.org/widget"
-	"github.com/xmhrnx/giode/ui/components/icon"
+	"github.com/xmhrnx/giode/v2/ui/components/icon"
 )
 
 // Item is a single row of a menu.

@@ -7,7 +7,7 @@ import (
 
 	"gioui.org/f32"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 const supported = false

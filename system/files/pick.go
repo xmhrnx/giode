@@ -17,11 +17,11 @@ import (
 
 	_ "golang.org/x/image/webp"
 
-	"github.com/xmhrnx/giode/app"
-	"github.com/xmhrnx/giode/internal/apphost"
-	"github.com/xmhrnx/giode/internal/optin"
-	"github.com/xmhrnx/giode/internal/platform"
-	"github.com/xmhrnx/giode/internal/platform/picker"
+	"github.com/xmhrnx/giode/v2/app"
+	"github.com/xmhrnx/giode/v2/internal/apphost"
+	"github.com/xmhrnx/giode/v2/internal/optin"
+	"github.com/xmhrnx/giode/v2/internal/platform"
+	"github.com/xmhrnx/giode/v2/internal/platform/picker"
 )
 
 // PickOptions configures Pick.
@@ -146,7 +146,7 @@ const (
 	PhotoLibrary PhotoSource = iota
 	// Camera takes a new photo with the camera: Android, and iOS when
 	// the app's Info.plist has NSCameraUsageDescription. It needs the
-	// github.com/xmhrnx/giode/media/takephoto package imported, so that
+	// github.com/xmhrnx/giode/v2/media/takephoto package imported, so that
 	// only apps that take photos carry the camera code.
 	Camera
 )

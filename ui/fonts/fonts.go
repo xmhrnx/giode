@@ -16,7 +16,7 @@ import (
 	"gioui.org/font/opentype"
 	"gioui.org/text"
 
-	"github.com/xmhrnx/giode/ui/styles/properties"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
 var (

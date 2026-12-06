@@ -7,7 +7,7 @@ import (
 
 	"golang.org/x/image/vp8"
 
-	"github.com/xmhrnx/giode/media/video"
+	"github.com/xmhrnx/giode/v2/media/video"
 )
 
 // VP8 is a built-in video codec in pure Go: every frame is a key frame,

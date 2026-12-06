@@ -5,7 +5,7 @@ import (
 
 	"gioui.org/layout"
 
-	"github.com/xmhrnx/giode/ui/elements/internal/base"
+	"github.com/xmhrnx/giode/v2/ui/elements/internal/base"
 )
 
 func (t *TextElement) FlexWeight(axis layout.Axis) int {

@@ -6,7 +6,7 @@ package segmented
 
 import (
 	"gioui.org/layout"
-	"github.com/xmhrnx/giode/ui/components/kit"
+	"github.com/xmhrnx/giode/v2/ui/components/kit"
 )
 
 // update handles clicks, reporting whether one chose an option.

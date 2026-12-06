@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/xmhrnx/giode/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/elements"
 )
 
 // Post queues fn to run on the UI goroutine before the next frame and

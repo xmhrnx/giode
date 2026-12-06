@@ -4,7 +4,7 @@ import (
 	"image"
 	"image/color"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 // demoImage generates a small gradient so the example is

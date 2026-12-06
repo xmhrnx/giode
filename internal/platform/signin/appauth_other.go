@@ -6,8 +6,8 @@ import (
 	"context"
 	"net/url"
 
-	"github.com/xmhrnx/giode/internal/platform"
-	"github.com/xmhrnx/giode/services/auth"
+	"github.com/xmhrnx/giode/v2/internal/platform"
+	"github.com/xmhrnx/giode/v2/services/auth"
 )
 
 // OpenPage: the browser, which the caller opens.

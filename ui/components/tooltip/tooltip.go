@@ -7,8 +7,8 @@ import (
 	"time"
 
 	"gioui.org/layout"
-	"github.com/xmhrnx/giode/ui/elements"
-	"github.com/xmhrnx/giode/ui/styles"
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/styles"
 )
 
 // Tooltip is a stateful tooltip wrapping trigger: hovering trigger

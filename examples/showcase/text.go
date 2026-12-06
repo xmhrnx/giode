@@ -1,6 +1,6 @@
 package main
 
-import "github.com/xmhrnx/giode"
+import "github.com/xmhrnx/giode/v2"
 
 // textPage holds the hoverable label, created once so its hover state
 // persists across frames (Text.OnHover makes it stateful, like any

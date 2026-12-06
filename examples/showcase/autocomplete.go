@@ -1,6 +1,6 @@
 package main
 
-import "github.com/xmhrnx/giode"
+import "github.com/xmhrnx/giode/v2"
 
 var fruitOptions = []string{
 	"Apple", "Apricot", "Banana", "Blueberry", "Cherry", "Cranberry", "Date", "Grape",

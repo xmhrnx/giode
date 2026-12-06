@@ -5,8 +5,8 @@ package device
 import (
 	"runtime"
 
-	"github.com/xmhrnx/giode/internal/platform/device"
-	"github.com/xmhrnx/giode/ui/elements"
+	"github.com/xmhrnx/giode/v2/internal/platform/device"
+	"github.com/xmhrnx/giode/v2/ui/elements"
 )
 
 // Class is a device's form factor.

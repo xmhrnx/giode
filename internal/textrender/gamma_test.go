@@ -7,7 +7,7 @@ import (
 
 	"golang.org/x/image/math/fixed"
 
-	"github.com/xmhrnx/giode/ui/fonts"
+	"github.com/xmhrnx/giode/v2/ui/fonts"
 )
 
 func TestCoverageLUT(t *testing.T) {

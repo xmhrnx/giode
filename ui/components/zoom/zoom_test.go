@@ -13,7 +13,7 @@ import (
 	"gioui.org/op"
 	"gioui.org/widget"
 
-	"github.com/xmhrnx/giode/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/elements"
 )
 
 type harness struct {

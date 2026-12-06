@@ -2,7 +2,7 @@
 
 package window
 
-import "github.com/xmhrnx/giode/internal/platform"
+import "github.com/xmhrnx/giode/v2/internal/platform"
 
 // Phones and the web have one window, which apps don't hide.
 

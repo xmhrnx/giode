@@ -12,10 +12,10 @@ import (
 	"gioui.org/layout"
 	"gioui.org/op"
 	"gioui.org/op/clip"
-	"github.com/xmhrnx/giode/ui/components/titlebar"
+	"github.com/xmhrnx/giode/v2/ui/components/titlebar"
 
-	"github.com/xmhrnx/giode/ui"
-	"github.com/xmhrnx/giode/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui"
+	"github.com/xmhrnx/giode/v2/ui/elements"
 )
 
 // Where an app has one window, a portal covers the main window: it

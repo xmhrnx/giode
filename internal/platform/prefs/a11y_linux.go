@@ -5,8 +5,8 @@ package prefs
 import (
 	"gioui.org/app"
 
-	"github.com/xmhrnx/giode/internal/platform"
-	"github.com/xmhrnx/giode/ui/styles/properties"
+	"github.com/xmhrnx/giode/v2/internal/platform"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
 // HighContrast reads the desktop portal's contrast setting

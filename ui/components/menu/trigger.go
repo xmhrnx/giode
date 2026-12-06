@@ -9,8 +9,8 @@ import (
 	"gioui.org/op/clip"
 	"gioui.org/widget"
 
-	"github.com/xmhrnx/giode/ui/components/kit"
-	"github.com/xmhrnx/giode/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/components/kit"
+	"github.com/xmhrnx/giode/v2/ui/elements"
 )
 
 // Trigger wraps el so clicking it toggles the menu, anchored just

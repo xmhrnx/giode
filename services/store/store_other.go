@@ -5,7 +5,7 @@ package store
 import (
 	"context"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 func products(ctx context.Context, ids []string) ([]Product, error) {

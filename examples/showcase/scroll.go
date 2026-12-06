@@ -3,7 +3,7 @@ package main
 import (
 	"fmt"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 // scrollPage holds the scroll container, created once so its offset

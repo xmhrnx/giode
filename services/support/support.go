@@ -28,14 +28,14 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/xmhrnx/giode/system/device"
+	"github.com/xmhrnx/giode/v2/system/device"
 	"io"
 	"net/http"
 	"runtime"
 	"strings"
 	"time"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 // Options configures the report form and Donate.

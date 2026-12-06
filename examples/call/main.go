@@ -13,11 +13,11 @@ import (
 	"log"
 	"time"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/media/camera"
-	"github.com/xmhrnx/giode/media/video"
-	"github.com/xmhrnx/giode/services/rtc"
-	"github.com/xmhrnx/giode/system/telecom"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/media/camera"
+	"github.com/xmhrnx/giode/v2/media/video"
+	"github.com/xmhrnx/giode/v2/services/rtc"
+	"github.com/xmhrnx/giode/v2/system/telecom"
 )
 
 func main() {

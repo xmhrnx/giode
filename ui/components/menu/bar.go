@@ -7,8 +7,8 @@ import (
 	"gioui.org/gesture"
 	"gioui.org/layout"
 
-	"github.com/xmhrnx/giode/ui/components/kit"
-	"github.com/xmhrnx/giode/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/components/kit"
+	"github.com/xmhrnx/giode/v2/ui/elements"
 )
 
 // Bar is a menu bar: a row of menus (File, Edit, View) that behaves as

@@ -5,7 +5,7 @@ so, a cleanup at night while charging. The system decides when, within the const
 app gives, and starts the app's process for it when it isn't running.
 
 ```go
-import "github.com/xmhrnx/giode/system/background"
+import "github.com/xmhrnx/giode/v2/system/background"
 
 func main() {
 	// The system may start the process just to run a task: register

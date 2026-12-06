@@ -5,7 +5,7 @@ package biometric
 import (
 	"context"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 const supported = false

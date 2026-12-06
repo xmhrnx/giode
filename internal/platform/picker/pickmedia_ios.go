@@ -17,7 +17,7 @@ import (
 	"os"
 	"unsafe"
 
-	"github.com/xmhrnx/giode/internal/platform"
+	"github.com/xmhrnx/giode/v2/internal/platform"
 )
 
 type mediaResult struct {

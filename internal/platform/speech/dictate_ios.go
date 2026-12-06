@@ -3,8 +3,8 @@ package speech
 import (
 	"context"
 
-	"github.com/xmhrnx/giode/internal/optin"
-	"github.com/xmhrnx/giode/internal/platform"
+	"github.com/xmhrnx/giode/v2/internal/optin"
+	"github.com/xmhrnx/giode/v2/internal/platform"
 )
 
 // Listen runs package dictate's speech recognizer (SFSpeechRecognizer).

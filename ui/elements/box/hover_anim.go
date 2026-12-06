@@ -6,7 +6,7 @@ import (
 	"gioui.org/gesture"
 	"gioui.org/layout"
 
-	"github.com/xmhrnx/giode/ui/styles"
+	"github.com/xmhrnx/giode/v2/ui/styles"
 )
 
 // boxHover is a hoverable Box's hover state: its hover styles, the

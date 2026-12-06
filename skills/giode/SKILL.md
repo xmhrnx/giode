@@ -1,6 +1,6 @@
 ---
 name: giode
-description: Build, debug and ship cross-platform Go apps with the Giode UI library (github.com/xmhrnx/giode, on Gio) and the Giode CLI (`giode new/build/run/ci/release`, giode.toml). Use when code imports Giode or a project has a giode.toml, when the user asks for a Giode app, component, screen, layout, style, theme, platform feature (file pickers, notifications, tray, Android/iOS, Java bridge, elevation, i18n, RTL), MCP automation of a Giode app, or for building, signing and packaging one for Windows, macOS, Linux, Android, iOS or the web.
+description: Build, debug and ship cross-platform Go apps with the Giode UI library (github.com/xmhrnx/giode/v2, on Gio) and the Giode CLI (`giode new/build/run/ci/release`, giode.toml). Use when code imports Giode or a project has a giode.toml, when the user asks for a Giode app, component, screen, layout, style, theme, platform feature (file pickers, notifications, tray, Android/iOS, Java bridge, elevation, i18n, RTL), MCP automation of a Giode app, or for building, signing and packaging one for Windows, macOS, Linux, Android, iOS or the web.
 ---
 
 # Giode
@@ -71,7 +71,7 @@ in this conversation; the API is alpha and changes. Map:
   `system/share`, `system/open` (`open.URL`), `system/notification`, `system/haptic`,
   `system/power`, `system/securestore`, `system/device`, `system/elevate`, `media/sound`,
   `services/passkey`, and the rest under `system/`, `media/` and `services/`. Deeper UI
-  packages live under `ui/` (`github.com/xmhrnx/giode/ui/components/titlebar`).
+  packages live under `ui/` (`github.com/xmhrnx/giode/v2/ui/components/titlebar`).
 - **Raw Gio is always reachable**: `giode.Raw(func(gtx giode.Context) giode.Dimensions)` (`giode.Context`/`Dimensions` are Gio's layout types, so custom components need no Gio import),
   `app.RunRaw`, `app.Window()`.
 
@@ -84,7 +84,7 @@ import (
 	"fmt"
 	"image"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 func main() {
@@ -155,7 +155,7 @@ actions in file managers; secure storage; push, in-app purchases and review prom
 sub-packages; a live camera viewfinder with analysis frames, capture, torch and focus in
 `camera`; on-device text recognition in `ocr`; fingerprint/Face ID in `biometric`; the print
 dialog in `printing`; Android's Wi-Fi multicast lock in `multicast` (all in `references/platform.md`);
-pinch-to-zoom and pan with `giode.Zoomable` (`references/components/zoom.md`); Android Java calls through `github.com/xmhrnx/giode/system/android`
+pinch-to-zoom and pan with `giode.Zoomable` (`references/components/zoom.md`); Android Java calls through `github.com/xmhrnx/giode/v2/system/android`
 (`android.CallBool(class, method, sig, args...)`).
 
 ## Translations and right-to-left

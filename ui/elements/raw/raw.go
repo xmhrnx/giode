@@ -3,7 +3,7 @@ package raw
 import (
 	"gioui.org/layout"
 
-	"github.com/xmhrnx/giode/ui/elements/internal/base"
+	"github.com/xmhrnx/giode/v2/ui/elements/internal/base"
 )
 
 // RawFunc adapts a function to the Element interface.

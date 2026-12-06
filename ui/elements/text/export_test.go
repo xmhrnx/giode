@@ -1,6 +1,6 @@
 package text
 
-import "github.com/xmhrnx/giode/ui/elements/internal/base"
+import "github.com/xmhrnx/giode/v2/ui/elements/internal/base"
 
 // SelectedText is the selection of the area under key, for tests in
 // text_test.

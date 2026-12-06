@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/xmhrnx/giode/app"
+	"github.com/xmhrnx/giode/v2/app"
 )
 
 func TestSaveToDownloads(t *testing.T) {

@@ -2,7 +2,7 @@
 
 package securestore
 
-import "github.com/xmhrnx/giode/internal/platform"
+import "github.com/xmhrnx/giode/v2/internal/platform"
 
 func Set(service, name string, value []byte) error { return platform.ErrNotSupported }
 

@@ -3,7 +3,7 @@ package box
 import (
 	"gioui.org/layout"
 
-	"github.com/xmhrnx/giode/ui/styles/properties"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
 // insetConstraints shrinks c by the inset on each side. Min shrinks by

@@ -11,7 +11,7 @@ import (
 	"gioui.org/op/clip"
 	"gioui.org/op/paint"
 
-	"github.com/xmhrnx/giode/internal/linear"
+	"github.com/xmhrnx/giode/v2/internal/linear"
 )
 
 // BoxShadow is a drop shadow painted behind an element (CSS

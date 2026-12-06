@@ -17,7 +17,7 @@ import (
 	"strings"
 	"unsafe"
 
-	"github.com/xmhrnx/giode/internal/bridge"
+	"github.com/xmhrnx/giode/v2/internal/bridge"
 )
 
 const supported = true

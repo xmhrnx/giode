@@ -5,7 +5,7 @@ package main
 
 import (
 	"context"
-	"github.com/xmhrnx/giode/system/files"
+	"github.com/xmhrnx/giode/v2/system/files"
 	"image"
 	"io"
 	"log"
@@ -13,8 +13,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/media"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/media"
 )
 
 func main() {

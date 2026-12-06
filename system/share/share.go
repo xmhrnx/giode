@@ -21,9 +21,9 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/xmhrnx/giode/app"
-	"github.com/xmhrnx/giode/internal/apphost"
-	"github.com/xmhrnx/giode/internal/platform/shell"
+	"github.com/xmhrnx/giode/v2/app"
+	"github.com/xmhrnx/giode/v2/internal/apphost"
+	"github.com/xmhrnx/giode/v2/internal/platform/shell"
 )
 
 // Item is something Share can hand to the system: Text, File or Files.

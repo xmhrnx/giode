@@ -2,7 +2,7 @@
 
 package sharetarget
 
-import "github.com/xmhrnx/giode/internal/mobile"
+import "github.com/xmhrnx/giode/v2/internal/mobile"
 
 // Desktops and the web aren't share targets.
 func Listen(deliver func(mobile.Shared)) error { return nil }

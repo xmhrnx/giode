@@ -16,8 +16,8 @@ import (
 	"gioui.org/io/transfer"
 	"gioui.org/layout"
 
-	"github.com/xmhrnx/giode/ui/components/kit"
-	"github.com/xmhrnx/giode/ui/richdoc"
+	"github.com/xmhrnx/giode/v2/ui/components/kit"
+	"github.com/xmhrnx/giode/v2/ui/richdoc"
 )
 
 // pointerState is a press being tracked.

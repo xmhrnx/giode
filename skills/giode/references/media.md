@@ -4,7 +4,7 @@ The `media` package plays video and audio files and streams on each platform's o
 with a ready-made view: the picture, captions over it and a control bar.
 
 ```go
-import "github.com/xmhrnx/giode/media"
+import "github.com/xmhrnx/giode/v2/media"
 
 p, err := media.Open(ctx, app, "talk.mp4", media.Options{Autoplay: true})
 defer p.Close()

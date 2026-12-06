@@ -12,10 +12,10 @@ import (
 	"io"
 	"log"
 
-	"github.com/xmhrnx/giode/system/files"
+	"github.com/xmhrnx/giode/v2/system/files"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/media/takephoto"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/media/takephoto"
 )
 
 func main() {

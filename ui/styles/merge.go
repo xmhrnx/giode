@@ -1,6 +1,6 @@
 package styles
 
-import "github.com/xmhrnx/giode/ui/styles/properties"
+import "github.com/xmhrnx/giode/v2/ui/styles/properties"
 
 // Merge overlays the non-zero values of each of overs on top of base,
 // in order, and returns the result. It is used by components to apply

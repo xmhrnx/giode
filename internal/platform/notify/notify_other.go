@@ -5,7 +5,7 @@ package notify
 import (
 	"context"
 
-	"github.com/xmhrnx/giode/internal/platform"
+	"github.com/xmhrnx/giode/v2/internal/platform"
 )
 
 func Show(h platform.Host, title, body string) error {

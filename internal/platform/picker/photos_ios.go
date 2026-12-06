@@ -18,8 +18,8 @@ import (
 	"sync"
 	"unsafe"
 
-	"github.com/xmhrnx/giode/internal/optin"
-	"github.com/xmhrnx/giode/internal/platform"
+	"github.com/xmhrnx/giode/v2/internal/optin"
+	"github.com/xmhrnx/giode/v2/internal/platform"
 )
 
 // photoSets collects multiple picks.

@@ -1,6 +1,6 @@
 package main
 
-import "github.com/xmhrnx/giode"
+import "github.com/xmhrnx/giode/v2"
 
 // dialogShowcase holds the dialog and its own open state (owned by
 // the caller, per the dialog's external-state contract), created once

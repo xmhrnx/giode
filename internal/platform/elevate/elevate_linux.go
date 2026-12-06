@@ -11,7 +11,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/xmhrnx/giode/internal/platform"
+	"github.com/xmhrnx/giode/v2/internal/platform"
 )
 
 // IsElevated reports whether the process has administrator rights.

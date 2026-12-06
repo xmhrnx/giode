@@ -2,7 +2,7 @@
 
 package sandbox
 
-import "github.com/xmhrnx/giode/internal/platform"
+import "github.com/xmhrnx/giode/v2/internal/platform"
 
 // Only macOS has the App Sandbox.
 

@@ -3,7 +3,7 @@ package styles
 import (
 	"gioui.org/unit"
 
-	"github.com/xmhrnx/giode/ui/styles/properties"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
 // Px returns s with every length resolved from dp to physical pixels

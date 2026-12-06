@@ -9,7 +9,7 @@ import (
 	"strings"
 
 	"gioui.org/app"
-	"github.com/xmhrnx/giode/internal/platform/ctxmenu"
+	"github.com/xmhrnx/giode/v2/internal/platform/ctxmenu"
 )
 
 // ContextAction is an entry the app adds to the file manager's

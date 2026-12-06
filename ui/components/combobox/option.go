@@ -8,7 +8,7 @@ package combobox
 import (
 	"context"
 
-	"github.com/xmhrnx/giode/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/elements"
 )
 
 // Option is a choice.

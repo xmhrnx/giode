@@ -7,7 +7,7 @@ import (
 
 	"gioui.org/app"
 
-	"github.com/xmhrnx/giode/internal/platform"
+	"github.com/xmhrnx/giode/v2/internal/platform"
 )
 
 // On Android, iOS and the web the window is the screen; other systems

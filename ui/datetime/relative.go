@@ -3,7 +3,7 @@ package datetime
 import (
 	"time"
 
-	"github.com/xmhrnx/giode/ui/i18n"
+	"github.com/xmhrnx/giode/v2/ui/i18n"
 )
 
 // Relative describes t from now: "now", "5 minutes ago", "in 3 hours",
