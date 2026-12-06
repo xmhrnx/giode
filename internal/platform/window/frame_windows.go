@@ -10,7 +10,12 @@ import (
 var (
 	procDwmSetWindowAttribute        = dwmapi.NewProc("DwmSetWindowAttribute")
 	procDwmExtendFrameIntoClientArea = dwmapi.NewProc("DwmExtendFrameIntoClientArea")
+	procSendMessageW                 = user32.NewProc("SendMessageW")
+	procGetForegroundWindow          = user32.NewProc("GetForegroundWindow")
+	procIsWindowVisible              = user32.NewProc("IsWindowVisible")
 )
+
+const wmNCActivate = 0x0086
 
 // DWM window attributes (dwmapi.h). Each needs a Windows version:
 // dark mode Windows 10 20H1 (19 on earlier 10 builds), corners and
@@ -65,6 +70,30 @@ func ApplyFrame(h platform.Host, f FrameStyle, systemDark bool) {
 	}
 	// DWM_SYSTEMBACKDROP_TYPE: auto, none, Mica, Acrylic, tabbed.
 	set(dwmwaSystemBackdropType, [...]uint32{0, 2, 3, 4}[f.Backdrop&3])
+	// Gio shows the window before giode gets its handle, so the frame is
+	// already on screen in its default, light look. On its own goroutine:
+	// the messages are sent to the window's thread, which may be waiting
+	// for the caller.
+	go refreshFrame(hwnd)
+}
+
+// refreshFrame has a shown window's frame drawn again with its current
+// attributes. DWM applies dark mode and the caption colors to a visible
+// window only when it next redraws the caption - on activation, or a
+// resize - so until then the title bar stays as it was (white, at
+// launch). The frame is recomputed, then the caption repainted by
+// switching it to the other activation state and back.
+func refreshFrame(hwnd uintptr) {
+	if visible, _, _ := procIsWindowVisible.Call(hwnd); visible == 0 {
+		return // drawn with the attributes when it's shown
+	}
+	procSetWindowPos.Call(hwnd, 0, 0, 0, 0, 0, swpFrameFlags)
+	active := uintptr(0)
+	if fg, _, _ := procGetForegroundWindow.Call(); fg == hwnd {
+		active = 1
+	}
+	procSendMessageW.Call(hwnd, wmNCActivate, active^1, 0)
+	procSendMessageW.Call(hwnd, wmNCActivate, active, 0)
 }
 
 // FrameNeedsRefresh is macOS's: DWM keeps what was set.

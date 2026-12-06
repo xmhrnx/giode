@@ -391,6 +391,8 @@ func (w *PortalWindow) loop() {
 				if w.under {
 					window.SetUnderTitleBar(portalHost{w})
 				}
+				// Already shown in the default frame: style it now.
+				w.updateNativeFrame()
 			}
 		case app.ConfigEvent:
 			w.focused.Store(e.Config.Focused)

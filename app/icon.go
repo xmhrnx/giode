@@ -49,6 +49,11 @@ func (a *App) platformView(ev app.ViewEvent) {
 		// Content under the native title bar (NativeFrame).
 		window.SetUnderTitleBar(a.host())
 	}
+	if runtime.GOOS == "windows" {
+		// The window is already shown, in the default frame: style it
+		// now rather than after the first frame.
+		a.updateNativeFrame()
+	}
 	if a.fileDragWanted() {
 		if why := filedrag.ViewReady(ev); why != "" {
 			a.warnNoFileDrop(why)
