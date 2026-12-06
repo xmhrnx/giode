@@ -91,9 +91,14 @@ func (s *Surface) Push(img image.Image) {
 
 // PushBGRA shows w×h BGRA pixels, rows stride bytes apart: what Apple
 // and Windows frameworks produce.
+//
+// Pixels shorter than w, h and stride say are ignored.
 func (s *Surface) PushBGRA(pix []byte, w, h, stride int) {
+	if w <= 0 || h <= 0 || stride < w*4 || len(pix) < (h-1)*stride+w*4 {
+		return
+	}
 	dst := s.buffer(w, h)
-	for y := 0; y < h; y++ {
+	for y := range h {
 		src := pix[y*stride : y*stride+w*4]
 		out := dst.Pix[y*dst.Stride:]
 		for x := 0; x < len(src); x += 4 {

@@ -97,7 +97,7 @@ func TestState_ConcurrentAccess(t *testing.T) {
 	defer unsubscribe()
 
 	var wg sync.WaitGroup
-	for i := 0; i < 50; i++ {
+	for i := range 50 {
 		wg.Add(3)
 		go func() {
 			defer wg.Done()
@@ -118,8 +118,8 @@ func TestState_ConcurrentAccess(t *testing.T) {
 func TestState_WatchersRunInRegistrationOrder(t *testing.T) {
 	s := New(0)
 	var order []int
-	for i := 0; i < 20; i++ {
-		i := i
+	for i := range 20 {
+
 		s.Watch(func(int) { order = append(order, i) })
 	}
 	s.Set(1)

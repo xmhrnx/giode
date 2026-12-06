@@ -26,7 +26,7 @@ var dialogMu sync.Mutex
 // path can't hold, leaving out empty ones.
 func splitPaths(b []byte) []string {
 	var out []string
-	for _, p := range strings.Split(string(b), "\x00") {
+	for p := range strings.SplitSeq(string(b), "\x00") {
 		if p != "" {
 			out = append(out, p)
 		}

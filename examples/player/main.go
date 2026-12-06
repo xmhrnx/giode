@@ -46,7 +46,7 @@ func main() {
 		if f.Path != "" {
 			return f.Path, nil
 		}
-		out, err := os.Create(filepath.Join(os.TempDir(), filepath.Base(f.Name)))
+		out, err := os.CreateTemp("", "player-*-"+filepath.Base(f.Name))
 		if err != nil {
 			return "", err
 		}

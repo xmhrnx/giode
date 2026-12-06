@@ -139,12 +139,10 @@ func TestActionAndDismiss(t *testing.T) {
 func TestShowFromGoroutines(t *testing.T) {
 	h := &harness{t: New().Max(100), now: time.Unix(0, 0)}
 	var wg sync.WaitGroup
-	for i := 0; i < 20; i++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+	for range 20 {
+		wg.Go(func() {
 			h.t.Show(Info, "x")
-		}()
+		})
 	}
 	wg.Wait()
 	h.frame(0)

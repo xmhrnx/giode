@@ -2,6 +2,7 @@ package bridge
 
 import (
 	"context"
+	"errors"
 	"testing"
 	"time"
 )
@@ -18,7 +19,7 @@ func TestRequests(t *testing.T) {
 	id, ch = r.New()
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Millisecond)
 	defer cancel()
-	if _, err := r.Wait(ctx, id, ch); err != context.DeadlineExceeded {
+	if _, err := r.Wait(ctx, id, ch); !errors.Is(err, context.DeadlineExceeded) {
 		t.Fatalf("timeout: %v", err)
 	}
 	r.Done(id, "late") // canceled: ignored

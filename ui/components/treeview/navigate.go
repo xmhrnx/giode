@@ -5,6 +5,8 @@
 package treeview
 
 import (
+	"slices"
+
 	"gioui.org/io/key"
 	"github.com/xmhrnx/giode/ui/elements"
 )
@@ -25,7 +27,7 @@ func (t *Tree) path(k any) []Node {
 	var walk func(nodes []Node, prefix []Node) []Node
 	walk = func(nodes []Node, prefix []Node) []Node {
 		for _, n := range nodes {
-			p := append(prefix[:len(prefix):len(prefix)], n)
+			p := append(slices.Clip(prefix), n)
 			if n.Key() == k {
 				return p
 			}

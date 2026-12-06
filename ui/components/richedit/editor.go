@@ -7,7 +7,6 @@ package richedit
 
 import (
 	"image"
-	"strings"
 	"time"
 
 	"gioui.org/gesture"
@@ -425,14 +424,6 @@ func (e *RichEditor) do(cmd func() *richdoc.Tx) {
 	}
 	e.run(cmd())
 	e.wantFocus = true
-}
-
-// selectedText returns the selection as plain text.
-func (e *RichEditor) selectedText() string {
-	if e.st.Sel.Empty() {
-		return ""
-	}
-	return strings.TrimSuffix(e.st.Fragment().Text(), "\n")
 }
 
 // imeState is what the input method was last told.

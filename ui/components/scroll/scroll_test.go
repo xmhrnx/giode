@@ -245,7 +245,7 @@ func TestScroll_FingerScrollsUpWhileContentGrows(t *testing.T) {
 	touch(pointer.Move, 85)
 	touch(pointer.Move, 150)
 	off := s.Offset()
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		frame()
 		if s.Offset() != off {
 			t.Fatalf("frame %d: offset %v while the finger rests, want %v", i, s.Offset(), off)

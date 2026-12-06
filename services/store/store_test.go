@@ -1,6 +1,7 @@
 package store
 
 import (
+	"errors"
 	"testing"
 	"time"
 )
@@ -20,7 +21,7 @@ func TestParse(t *testing.T) {
 	if err != nil || p.ProductID != "pro" || p.Token != "tok" || !p.Pending || p.Signature != "sig" || !p.Time.Equal(time.UnixMilli(1700000000000)) {
 		t.Errorf("%+v %v", p, err)
 	}
-	if nativeError("canceled") != ErrCanceled || nativeError("owned") != ErrOwned || nativeError("") != nil || nativeError("x").Error() != "store: x" {
+	if !errors.Is(nativeError("canceled"), ErrCanceled) || !errors.Is(nativeError("owned"), ErrOwned) || nativeError("") != nil || nativeError("x").Error() != "store: x" {
 		t.Error("native errors")
 	}
 }
@@ -32,7 +33,7 @@ func TestUpdatesQueueUntilOnUpdate(t *testing.T) {
 	OnUpdate(func(p Purchase) { got <- p })
 	update(Purchase{ID: "late"})
 	seen := map[string]bool{}
-	for i := 0; i < 2; i++ {
+	for range 2 {
 		select {
 		case p := <-got:
 			seen[p.ID] = true

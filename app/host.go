@@ -44,12 +44,6 @@ func (h appHost) Logf(level platform.Level, format string, args ...any) {
 	h.a.logf(LogLevel(level), format, args...)
 }
 
-// onAndroidMain runs fn with the GioView on the Android main thread
-// and waits for it.
-func (a *App) onAndroidMain(ctx context.Context, fn func(view uintptr) error) error {
-	return platform.OnAndroidMain(ctx, a.host(), fn)
-}
-
 // a11yHost gives the accessibility bridges what they need of the App.
 type a11yHost struct{ appHost }
 

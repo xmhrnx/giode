@@ -71,11 +71,6 @@ func sampleTasks() []task {
 	return []task{{"Write spec", 3, false, "High"}, {"Review", 2, true, "Low"}, {"Ship", 5, false, "High"}, {"Celebrate", 1, false, "Low"}}
 }
 
-func typeText(h *harness, s string) {
-	h.r.Queue(key.EditEvent{Text: s, Range: key.Range{Start: 0, End: 1 << 20}})
-	h.frame()
-}
-
 func TestEditing(t *testing.T) {
 	tasks := sampleTasks()
 	g, src, log := taskGrid(tasks)

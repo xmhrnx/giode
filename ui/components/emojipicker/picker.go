@@ -279,7 +279,6 @@ func (p *Picker) Layout(gtx layout.Context) layout.Dimensions {
 
 	tabs := make([]elements.Element, 0, len(groupNames))
 	for g := range groupNames {
-		g := g
 		click := &p.tabs[g]
 		first := emojis[p.firstOf(g)].e
 		tabs = append(tabs, elements.Raw(func(gtx layout.Context) layout.Dimensions {
@@ -302,7 +301,7 @@ func (p *Picker) Layout(gtx layout.Context) layout.Dimensions {
 
 	tones := make([]elements.Element, 6)
 	toneNames := []string{"Default skin tone", "Light", "Medium-light", "Medium", "Medium-dark", "Dark"}
-	for t := 0; t < 6; t++ {
+	for t := range 6 {
 		t := t
 		click := &p.toneBtns[t]
 		hand := emojiData{e: "✋", tones: "✋🏻|✋🏼|✋🏽|✋🏾|✋🏿"}.withTone(t)

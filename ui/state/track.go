@@ -1,6 +1,7 @@
 package state
 
 import (
+	"slices"
 	"sync"
 	"sync/atomic"
 )
@@ -49,8 +50,8 @@ func Track() *Tracker {
 // creation.
 func (t *Tracker) Stop() {
 	trackMu.Lock()
-	for i := len(trackers) - 1; i >= 0; i-- {
-		if trackers[i] == t {
+	for i, tracker := range slices.Backward(trackers) {
+		if tracker == t {
 			trackers = append(trackers[:i], trackers[i+1:]...)
 			break
 		}

@@ -122,7 +122,7 @@ func cubicBezier(x1, y1, x2, y2, t float32) float32 {
 		return 3*u*u*a + 6*u*s*(b-a) + 3*s*s*(1-b)
 	}
 	s := t
-	for i := 0; i < 8; i++ {
+	for range 8 {
 		x := bez(x1, x2, s) - t
 		if x > -1e-5 && x < 1e-5 {
 			return bez(y1, y2, s)
@@ -135,7 +135,7 @@ func cubicBezier(x1, y1, x2, y2, t float32) float32 {
 	}
 	lo, hi := float32(0), float32(1)
 	s = t
-	for i := 0; i < 32; i++ {
+	for range 32 {
 		x := bez(x1, x2, s)
 		if x > -1e-5+t && x < 1e-5+t {
 			break

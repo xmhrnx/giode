@@ -18,7 +18,7 @@ func readFramebuffer(t GPUTarget) *image.RGBA {
 		return nil
 	}
 	img := image.NewRGBA(image.Rect(0, 0, w, h))
-	for y := 0; y < h; y++ {
+	for y := range h {
 		copy(img.Pix[y*img.Stride:y*img.Stride+w*4], buf[(h-1-y)*w*4:(h-y)*w*4])
 	}
 	// The window is opaque; GL may leave alpha as the underlay wrote it.

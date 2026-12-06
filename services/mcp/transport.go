@@ -173,9 +173,7 @@ func (s *Server) ServeStdio(ctx context.Context, r io.Reader, w io.Writer) error
 			continue
 		}
 		msg := append([]byte(nil), line...)
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			resp := s.Handle(ctx, msg)
 			if resp == nil {
 				return
@@ -183,7 +181,7 @@ func (s *Server) ServeStdio(ctx context.Context, r io.Reader, w io.Writer) error
 			wmu.Lock()
 			defer wmu.Unlock()
 			_, _ = w.Write(append(resp, '\n'))
-		}()
+		})
 	}
 	return sc.Err()
 }

@@ -12,7 +12,6 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
-	"sync"
 	"unsafe"
 
 	"gioui.org/f32"
@@ -161,16 +160,13 @@ type platformCamera struct {
 }
 
 type v4lCam struct {
-	fd      int
-	bufs    [][]byte
-	w, h    int
-	stride  int
-	format  uint32
-	stop    chan struct{}
-	done    chan struct{}
-	mu      sync.Mutex
-	last    *image.RGBA // the newest frame, for Capture
-	lastErr error
+	fd     int
+	bufs   [][]byte
+	w, h   int
+	stride int
+	format uint32
+	stop   chan struct{}
+	done   chan struct{}
 }
 
 func (c *Camera) open(ctx context.Context) error {
@@ -202,7 +198,7 @@ func (c *Camera) open(ctx context.Context) error {
 // pickFormat chooses YUYV, which converts quickly, or MJPEG.
 func (v *v4lCam) pickFormat() (uint32, error) {
 	have := map[uint32]bool{}
-	for i := uint32(0); i < 64; i++ {
+	for i := range uint32(64) {
 		d := v4lFmtDesc{index: i, typ: bufTypeCapture}
 		if ioctl(v.fd, vidiocEnumFmt, unsafe.Pointer(&d)) != nil {
 			break
@@ -280,7 +276,7 @@ func (v *v4lCam) run(c *Camera) {
 		}
 		b := v4lBuffer{typ: bufTypeCapture, memory: memoryMmap}
 		if err := ioctl(v.fd, vidiocDQBuf, unsafe.Pointer(&b)); err != nil {
-			if err == unix.EAGAIN {
+			if errors.Is(err, unix.EAGAIN) {
 				continue
 			}
 			c.reportError(fmt.Errorf("camera: %w", err))
@@ -304,7 +300,7 @@ func (v *v4lCam) run(c *Camera) {
 
 // yuyvToBGRA converts packed 4:2:2 YUV (BT.601, limited range).
 func yuyvToBGRA(dst, src []byte, w, h, stride int) {
-	for y := 0; y < h; y++ {
+	for y := range h {
 		row := src[y*stride:]
 		out := dst[y*w*4:]
 		for x := 0; x+1 < w; x += 2 {
@@ -335,8 +331,8 @@ func mjpegToBGRA(dst, src []byte, w, h int) bool {
 		return false
 	}
 	if yc, ok := img.(*image.YCbCr); ok {
-		for y := 0; y < h; y++ {
-			for x := 0; x < w; x++ {
+		for y := range h {
+			for x := range w {
 				yy := int(yc.Y[yc.YOffset(x+b.Min.X, y+b.Min.Y)])
 				ci := yc.COffset(x+b.Min.X, y+b.Min.Y)
 				u, v := int(yc.Cb[ci])-128, int(yc.Cr[ci])-128
@@ -350,8 +346,8 @@ func mjpegToBGRA(dst, src []byte, w, h int) bool {
 		}
 		return true
 	}
-	for y := 0; y < h; y++ {
-		for x := 0; x < w; x++ {
+	for y := range h {
+		for x := range w {
 			r, g, bb, _ := img.At(x+b.Min.X, y+b.Min.Y).RGBA()
 			o := (y*w + x) * 4
 			dst[o], dst[o+1], dst[o+2], dst[o+3] = uint8(bb>>8), uint8(g>>8), uint8(r>>8), 255

@@ -5,6 +5,7 @@ package push
 import (
 	"bufio"
 	"context"
+	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -96,7 +97,7 @@ func TestUnifiedPush(t *testing.T) {
 		started, queued, handlers = false, nil, Handlers{}
 	})
 
-	if _, err := Token(context.Background()); err != ErrNoDistributor {
+	if _, err := Token(context.Background()); !errors.Is(err, ErrNoDistributor) {
 		t.Fatalf("without a distributor: %v", err)
 	}
 	conn, err := dbus.ConnectSessionBus()

@@ -27,7 +27,7 @@ const selectDoc = "First paragraph here.\n\nSecond paragraph.\n\n" +
 func TestMarkdownSelectable(t *testing.T) {
 	fonts.UseGofont()
 	h := &listHarness{root: markdown.New(selectDoc, markdown.Options{Selectable: "msg", Styles: styles.Styles{FontSize: 20}})}
-	for i := 0; i < 2; i++ {
+	for range 2 {
 		h.frame()
 	}
 	h.mouse(pointer.Press, 2, 10)

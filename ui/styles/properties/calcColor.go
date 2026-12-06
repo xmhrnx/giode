@@ -77,9 +77,9 @@ func CalcColor(c string) color.NRGBA {
 // resolveThemeColor resolves "theme.<field>[/alpha]".
 func resolveThemeColor(c string) color.NRGBA {
 	token, alpha := c, float32(1)
-	if i := strings.IndexByte(c, '/'); i >= 0 {
-		token = c[:i]
-		a, ok := parseAlpha(strings.TrimSpace(c[i+1:]))
+	if before, after, ok0 := strings.Cut(c, "/"); ok0 {
+		token = before
+		a, ok := parseAlpha(strings.TrimSpace(after))
 		if !ok {
 			return fallbackColor
 		}

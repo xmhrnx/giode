@@ -1,6 +1,9 @@
 package base
 
-import "image"
+import (
+	"image"
+	"slices"
+)
 
 // captionArea is an area registered with CaptionArea this frame.
 type captionArea struct {
@@ -35,9 +38,9 @@ func CaptionArea(size image.Point, caption bool) {
 // CaptionHit reports whether p, in window pixels, is on a title bar
 // marked with CaptionArea in areas, the frame's from CaptionAreas.
 func CaptionHit(areas []CaptionRect, p image.Point) bool {
-	for i := len(areas) - 1; i >= 0; i-- {
-		if p.In(areas[i].Rect) {
-			return areas[i].Caption
+	for _, area := range slices.Backward(areas) {
+		if p.In(area.Rect) {
+			return area.Caption
 		}
 	}
 	return false

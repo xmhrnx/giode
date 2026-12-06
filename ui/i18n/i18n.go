@@ -25,6 +25,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io/fs"
+	"maps"
 	"path"
 	"strings"
 	"sync"
@@ -101,9 +102,7 @@ func add(loc string, msgs map[string]message) {
 		c = map[string]message{}
 		catalogs[loc] = c
 	}
-	for k, v := range msgs {
-		c[k] = v
-	}
+	maps.Copy(c, msgs)
 	mu.Unlock()
 	changed()
 }
@@ -310,8 +309,8 @@ func normalize(l string) string {
 
 // language is a locale's language: "pt" for "pt-br".
 func language(l string) string {
-	if i := strings.IndexByte(l, '-'); i >= 0 {
-		return l[:i]
+	if before, _, ok := strings.Cut(l, "-"); ok {
+		return before
 	}
 	return l
 }

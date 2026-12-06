@@ -1,6 +1,8 @@
 package base
 
 import (
+	"slices"
+
 	"gioui.org/io/event"
 	"gioui.org/io/key"
 	"gioui.org/layout"
@@ -140,8 +142,8 @@ func DispatchKeys(gtx layout.Context) {
 		watch(e)
 	}
 	dispatch := func(e key.Event) {
-		for i := len(handlers) - 1; i >= 0; i-- {
-			if handlers[i](e) {
+		for _, handler := range slices.Backward(handlers) {
+			if handler(e) {
 				// The frame is laid out already: what the handler
 				// changed shows in the next one, which nothing else
 				// would ask for until the next input.

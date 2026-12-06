@@ -94,7 +94,7 @@ func TestSelectTextInLazyListRows(t *testing.T) {
 			if c.wrap {
 				h.root = elements.SelectionArea("sel", l)
 			}
-			for i := 0; i < 3; i++ {
+			for range 3 {
 				h.frame()
 			}
 			clicks = 0
@@ -133,7 +133,7 @@ func TestSelectAcrossBottomAnchoredRows(t *testing.T) {
 				l.Version(func(i int) any { return i })
 			}
 			h := &listHarness{root: elements.SelectionArea("sel", l)}
-			for i := 0; i < 3; i++ {
+			for range 3 {
 				h.frame()
 			}
 			// Shorter than the viewport, the rows start at the top;

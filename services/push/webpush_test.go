@@ -3,6 +3,7 @@ package push
 import (
 	"bytes"
 	"encoding/base64"
+	"errors"
 	"testing"
 )
 
@@ -25,7 +26,7 @@ func TestWebPushRoundTrip(t *testing.T) {
 	if _, err := other.decrypt(enc); err == nil {
 		t.Error("decrypted with the wrong key")
 	}
-	if _, err := k.decrypt([]byte("plain text")); err != errNotWebPush {
+	if _, err := k.decrypt([]byte("plain text")); !errors.Is(err, errNotWebPush) {
 		t.Errorf("plain text: %v", err)
 	}
 }

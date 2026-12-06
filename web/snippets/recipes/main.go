@@ -157,7 +157,7 @@ type Model struct {
 	Loading bool
 }
 
-type Msg interface{}
+type Msg any
 type SearchStarted struct{ Query string }
 type ResultsArrived struct{ Results []string }
 

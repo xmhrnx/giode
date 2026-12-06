@@ -90,7 +90,7 @@ func parseDIB(b []byte) (image.Image, error) {
 			src = h - 1 - y
 		}
 		row := b[off+src*stride:]
-		for x := 0; x < w; x++ {
+		for x := range w {
 			var c color.NRGBA
 			if bpp == 24 {
 				p := row[x*3:]

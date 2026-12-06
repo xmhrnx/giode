@@ -1,6 +1,10 @@
 package raster
 
-import "gioui.org/f32"
+import (
+	"slices"
+
+	"gioui.org/f32"
+)
 
 // The scanner fills with the nonzero rule only. evenOdd rewrites a path
 // so nonzero filling gives evenodd's result: each subpath runs one way
@@ -121,8 +125,8 @@ func reverse(sub []Segment) []Segment {
 		}
 	}
 	out := []Segment{{Op: 'M', Pts: [3]f32.Point{cur}}}
-	for i := len(sub) - 1; i >= 0; i-- {
-		s, from := sub[i], starts[i]
+	for i, s := range slices.Backward(sub) {
+		from := starts[i]
 		switch s.Op {
 		case 'L':
 			out = append(out, Segment{Op: 'L', Pts: [3]f32.Point{from}})

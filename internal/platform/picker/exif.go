@@ -57,7 +57,7 @@ func tiffOrientation(t []byte) int {
 		return 1
 	}
 	count := int(bo.Uint16(t[off:]))
-	for e := 0; e < count; e++ {
+	for e := range count {
 		p := off + 2 + e*12
 		if p+12 > len(t) {
 			return 1
@@ -87,8 +87,8 @@ func applyOrientation(img image.Image, o int) image.Image {
 	src := image.NewRGBA(image.Rect(0, 0, w, h))
 	draw.Draw(src, src.Bounds(), img, b.Min, draw.Src)
 	dst := image.NewRGBA(image.Rect(0, 0, dw, dh))
-	for y := 0; y < h; y++ {
-		for x := 0; x < w; x++ {
+	for y := range h {
+		for x := range w {
 			var dx, dy int
 			switch o {
 			case 2: // mirrored

@@ -74,7 +74,7 @@ func (e *boolEncoder) flush() []byte {
 	for c >>= 3; c > 0; c-- {
 		v <<= 8
 	}
-	for i := 0; i < 4; i++ {
+	for range 4 {
 		e.out = append(e.out, byte(v>>24))
 		v <<= 8
 	}
@@ -134,10 +134,10 @@ func (e *vp8Encoder) load(img *image.RGBA) {
 	for y := 0; y < e.mbh*8; y++ {
 		for x := 0; x < e.mbw*8; x++ {
 			var su, sv int
-			for dy := 0; dy < 2; dy++ {
+			for dy := range 2 {
 				sy := min(2*y+dy, e.h-1)
 				row := img.Pix[sy*img.Stride:]
-				for dx := 0; dx < 2; dx++ {
+				for dx := range 2 {
 					o := min(2*x+dx, e.w-1) * 4
 					r, g, bl := int(row[o]), int(row[o+1]), int(row[o+2])
 					su += (-38*r - 74*g + 112*bl + 128) >> 8
@@ -167,7 +167,7 @@ func (e *vp8Encoder) Encode(img *image.RGBA) []byte {
 	hdr.putBit(uniformProb, 0) // no filter deltas
 	hdr.putUint(0, 2)          // one token partition
 	hdr.putUint(uint32(e.qi), 7)
-	for i := 0; i < 5; i++ {
+	for range 5 {
 		hdr.putBit(uniformProb, 0) // no quantizer deltas
 	}
 	hdr.putBit(uniformProb, 1) // refresh entropy probabilities
@@ -224,19 +224,19 @@ func dcPred(p []byte, stride, x, y, n int, top, left bool) byte {
 		return 128
 	case !top:
 		s := 1 << (shift - 1)
-		for j := 0; j < n; j++ {
+		for j := range n {
 			s += int(p[(y+j)*stride+x-1])
 		}
 		return byte(s >> shift)
 	case !left:
 		s := 1 << (shift - 1)
-		for i := 0; i < n; i++ {
+		for i := range n {
 			s += int(p[(y-1)*stride+x+i])
 		}
 		return byte(s >> shift)
 	}
 	s := n
-	for i := 0; i < n; i++ {
+	for i := range n {
 		s += int(p[(y-1)*stride+x+i]) + int(p[(y+i)*stride+x-1])
 	}
 	return byte(s >> (shift + 1))
@@ -250,11 +250,11 @@ func (e *vp8Encoder) macroblock(tok *boolEncoder, mbx, mby int, upY, leftY, upC,
 	// Luma: DCT each 4×4 block of the residual; the DCs go to the WHT.
 	var coef [16][16]int32
 	var dcs [16]int32
-	for b := 0; b < 16; b++ {
+	for b := range 16 {
 		bx, by := x0+b%4*4, y0+b/4*4
 		var res [16]int32
-		for j := 0; j < 4; j++ {
-			for i := 0; i < 4; i++ {
+		for j := range 4 {
+			for i := range 4 {
 				res[j*4+i] = int32(e.sy[(by+j)*e.ys+bx+i]) - int32(predY)
 			}
 		}
@@ -276,8 +276,8 @@ func (e *vp8Encoder) macroblock(tok *boolEncoder, mbx, mby int, upY, leftY, upC,
 	// Tokens.
 	nz := writeBlock(tok, planeY2, *leftY2+*upY2, &qy2, 0)
 	*leftY2, *upY2 = nz, nz
-	for by := 0; by < 4; by++ {
-		for bx := 0; bx < 4; bx++ {
+	for by := range 4 {
+		for bx := range 4 {
 			nz := writeBlock(tok, planeY1WithY2, leftY[by]+upY[bx], &qy[by*4+bx], 1)
 			leftY[by], upY[bx] = nz, nz
 		}
@@ -289,7 +289,7 @@ func (e *vp8Encoder) macroblock(tok *boolEncoder, mbx, mby int, upY, leftY, upC,
 		deq[i] = qy2[i] * e.y2[btoi(i > 0)]
 	}
 	dcOut := iwht(deq)
-	for b := 0; b < 16; b++ {
+	for b := range 16 {
 		bx, by := x0+b%4*4, y0+b/4*4
 		var c [16]int32
 		c[0] = dcOut[b]
@@ -307,7 +307,7 @@ func (e *vp8Encoder) macroblock(tok *boolEncoder, mbx, mby int, upY, leftY, upC,
 		} else if c[0] != 0 {
 			idctDC(&blk, c[0])
 		}
-		for j := 0; j < 4; j++ {
+		for j := range 4 {
 			copy(e.ry[(by+j)*e.ys+bx:], blk[j*4:j*4+4])
 		}
 	}
@@ -319,11 +319,11 @@ func (e *vp8Encoder) macroblock(tok *boolEncoder, mbx, mby int, upY, leftY, upC,
 		pred := dcPred(rec, e.cs, cx, cy, 8, top, left)
 		var qc [4][16]int32
 		any := false
-		for b := 0; b < 4; b++ {
+		for b := range 4 {
 			bx, by := cx+b%2*4, cy+b/2*4
 			var res [16]int32
-			for j := 0; j < 4; j++ {
-				for i := 0; i < 4; i++ {
+			for j := range 4 {
+				for i := range 4 {
 					res[j*4+i] = int32(src[(by+j)*e.cs+bx+i]) - int32(pred)
 				}
 			}
@@ -333,13 +333,13 @@ func (e *vp8Encoder) macroblock(tok *boolEncoder, mbx, mby int, upY, leftY, upC,
 				any = any || qc[b][i] != 0
 			}
 		}
-		for by := 0; by < 2; by++ {
-			for bx := 0; bx < 2; bx++ {
+		for by := range 2 {
+			for bx := range 2 {
 				nz := writeBlock(tok, planeUV, leftC[ch*2+by]+upC[ch*2+bx], &qc[by*2+bx], 0)
 				leftC[ch*2+by], upC[ch*2+bx] = nz, nz
 			}
 		}
-		for b := 0; b < 4; b++ {
+		for b := range 4 {
 			bx, by := cx+b%2*4, cy+b/2*4
 			var blk [16]byte
 			for i := range blk {
@@ -352,7 +352,7 @@ func (e *vp8Encoder) macroblock(tok *boolEncoder, mbx, mby int, upY, leftY, upC,
 				}
 				idct(&blk, c)
 			}
-			for j := 0; j < 4; j++ {
+			for j := range 4 {
 				copy(rec[(by+j)*e.cs+bx:], blk[j*4:j*4+4])
 			}
 		}
@@ -486,7 +486,7 @@ func writeBlock(e *boolEncoder, plane int, ctx uint8, q *[16]int32, start int) u
 // reconstruction uses the decoder's inverse.
 func fdct(in [16]int32) [16]int32 {
 	var t, out [16]int32
-	for i := 0; i < 4; i++ {
+	for i := range 4 {
 		ip := in[i*4:]
 		a1 := (ip[0] + ip[3]) * 8
 		b1 := (ip[1] + ip[2]) * 8
@@ -497,7 +497,7 @@ func fdct(in [16]int32) [16]int32 {
 		t[i*4+1] = (c1*2217 + d1*5352 + 14500) >> 12
 		t[i*4+3] = (d1*2217 - c1*5352 + 7500) >> 12
 	}
-	for i := 0; i < 4; i++ {
+	for i := range 4 {
 		a1 := t[i] + t[12+i]
 		b1 := t[4+i] + t[8+i]
 		c1 := t[4+i] - t[8+i]
@@ -514,7 +514,7 @@ func fdct(in [16]int32) [16]int32 {
 // DCs.
 func fwht(in [16]int32) [16]int32 {
 	var t, out [16]int32
-	for i := 0; i < 4; i++ {
+	for i := range 4 {
 		ip := in[i*4:]
 		a1 := (ip[0] + ip[2]) * 4
 		d1 := (ip[1] + ip[3]) * 4
@@ -525,7 +525,7 @@ func fwht(in [16]int32) [16]int32 {
 		t[i*4+2] = b1 - c1
 		t[i*4+3] = a1 - d1
 	}
-	for i := 0; i < 4; i++ {
+	for i := range 4 {
 		a1 := t[i] + t[8+i]
 		d1 := t[4+i] + t[12+i]
 		c1 := t[4+i] - t[12+i]
@@ -546,7 +546,7 @@ func fwht(in [16]int32) [16]int32 {
 // iwht is the decoder's inverse WHT: the DC of each luma block.
 func iwht(c [16]int32) [16]int32 {
 	var m, out [16]int32
-	for i := 0; i < 4; i++ {
+	for i := range 4 {
 		a0 := c[i] + c[12+i]
 		a1 := c[4+i] + c[8+i]
 		a2 := c[4+i] - c[8+i]
@@ -556,7 +556,7 @@ func iwht(c [16]int32) [16]int32 {
 		m[4+i] = a3 + a2
 		m[12+i] = a3 - a2
 	}
-	for i := 0; i < 4; i++ {
+	for i := range 4 {
 		dc := m[i*4] + 3
 		a0 := dc + m[3+i*4]
 		a1 := m[1+i*4] + m[2+i*4]
@@ -581,7 +581,7 @@ func idct(blk *[16]byte, c [16]int32) {
 		c[i] = int32(int16(c[i])) // as the decoder stores them
 	}
 	var m [4][4]int32
-	for i := 0; i < 4; i++ {
+	for i := range 4 {
 		a := c[i] + c[8+i]
 		b := c[i] - c[8+i]
 		cc := (c[4+i]*c2)>>16 - (c[12+i]*c1)>>16
@@ -591,7 +591,7 @@ func idct(blk *[16]byte, c [16]int32) {
 		m[i][2] = b - cc
 		m[i][3] = a - d
 	}
-	for j := 0; j < 4; j++ {
+	for j := range 4 {
 		dc := m[0][j] + 4
 		a := dc + m[2][j]
 		b := dc - m[2][j]

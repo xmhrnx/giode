@@ -50,7 +50,7 @@ func (h *host) frame() {
 }
 
 func (h *host) run(b *testing.B, between func(i int)) {
-	for i := 0; i < 5; i++ {
+	for range 5 {
 		h.frame()
 	}
 	b.ReportAllocs()
@@ -245,12 +245,12 @@ func TestRetainedMemory(t *testing.T) {
 		runtime.ReadMemStats(&m)
 		return m.HeapAlloc
 	}
-	for i := 0; i < 50; i++ {
+	for range 50 {
 		h.frame()
 	}
 	start := heap()
-	for round := 0; round < 4; round++ {
-		for i := 0; i < 500; i++ {
+	for round := range 4 {
+		for range 500 {
 			// A new message with new text every frame; the oldest goes.
 			*msgs = append((*msgs)[1:], msg{id: next, text: fmt.Sprintf("Message %d: %s", next, reply)})
 			next++
@@ -283,7 +283,7 @@ func TestRetainedMemoryDistinctText(t *testing.T) {
 		return float64(m.HeapAlloc) / 1e6
 	}
 	start := heap()
-	for i := 0; i < 1500; i++ {
+	for range 1500 {
 		msgs = append(msgs[1:], msg{id: next, text: fmt.Sprintf("Message %d. %s", next, strings.Repeat(lorem+" ", 8))})
 		next++
 		h.frame()
@@ -312,7 +312,7 @@ func TestRetainedMemoryAfterIdle(t *testing.T) {
 		runtime.ReadMemStats(&m)
 		return float64(m.HeapAlloc) / 1e6
 	}
-	for i := 0; i < 1500; i++ {
+	for range 1500 {
 		msgs = append(msgs[1:], msg{id: next, text: fmt.Sprintf("Message %d. %s", next, strings.Repeat(lorem+" ", 8))})
 		next++
 		h.frame()

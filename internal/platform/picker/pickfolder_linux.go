@@ -44,7 +44,7 @@ func PickFolder(h platform.Host, title, dir string) (string, error) {
 		}
 		return strings.TrimRight(string(out), "\n"), nil
 	}
-	return "", fmt.Errorf("giode: no folder picker (%v), and none of zenity, qarma or kdialog is installed: %w", err, platform.ErrNotSupported)
+	return "", fmt.Errorf("giode: no folder picker (%w), and none of zenity, qarma or kdialog is installed: %w", err, platform.ErrNotSupported)
 }
 
 // dirArg makes zenity open inside dir rather than select it.

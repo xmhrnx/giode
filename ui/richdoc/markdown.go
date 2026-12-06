@@ -3,6 +3,7 @@ package richdoc
 import (
 	"fmt"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -233,12 +234,7 @@ func inlineMarkdown(spans []Span, paragraph bool) string {
 }
 
 func containsInt(s []int, v int) bool {
-	for _, x := range s {
-		if x == v {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(s, v)
 }
 
 func splitSpace(s string) (lead, core, trail string) {
@@ -548,11 +544,11 @@ func (r *mdReader) inlines(n gast.Node, m Marks, out *[]Span) {
 // cssColor returns a style attribute's color ("color") or background
 // ("background" or "background-color") in an HTML tag.
 func cssColor(tag, prop string) string {
-	i := strings.Index(tag, "style=")
-	if i < 0 {
+	_, after, ok := strings.Cut(tag, "style=")
+	if !ok {
 		return ""
 	}
-	style := tag[i+6:]
+	style := after
 	style = strings.Trim(style, `"'>/ `)
 	for _, m := range styleColor.FindAllStringSubmatch(style, -1) {
 		name := strings.ToLower(m[1])
@@ -590,10 +586,5 @@ func SafeURL(u string) string {
 }
 
 func containsStr(list []string, s string) bool {
-	for _, x := range list {
-		if x == s {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(list, s)
 }

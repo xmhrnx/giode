@@ -122,7 +122,7 @@ func TestContextLongPress(t *testing.T) {
 	if m.Opened() {
 		t.Fatal("the menu opened before the long-press")
 	}
-	for i := 0; i < 40; i++ {
+	for range 40 {
 		h.frame()
 	}
 	if !m.Opened() || m.pos != p {
@@ -153,7 +153,7 @@ func TestContextInCache(t *testing.T) {
 		return elements.Stack(styles.Styles{Padding: properties.UniformInset(40)},
 			elements.Memo("rows", func() elements.Element { return row }))
 	}}
-	for i := 0; i < 4; i++ {
+	for range 4 {
 		h.frame()
 	}
 	h.rightClick(100, 50)

@@ -139,7 +139,7 @@ func equal(a, b [][]int) bool {
 func TestScaleRGBA(t *testing.T) {
 	src := image.NewRGBA(image.Rect(0, 0, 40, 20))
 	for x := 20; x < 40; x++ {
-		for y := 0; y < 20; y++ {
+		for y := range 20 {
 			src.Pix[y*src.Stride+x*4] = 200
 		}
 	}

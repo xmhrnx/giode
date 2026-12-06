@@ -1,6 +1,7 @@
 package media
 
 import (
+	"errors"
 	"image"
 	"strings"
 	"sync"
@@ -75,7 +76,7 @@ func TestPlayerStates(t *testing.T) {
 		t.Error("muted volume")
 	}
 	p.failed(errTest)
-	if p.State() != Failed || p.Err() != errTest {
+	if p.State() != Failed || !errors.Is(p.Err(), errTest) {
 		t.Error("failed")
 	}
 	p.Play() // ignored once failed

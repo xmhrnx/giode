@@ -3,6 +3,7 @@ package lazylist
 import (
 	"fmt"
 	"image"
+	"slices"
 	"testing"
 
 	"gioui.org/layout"
@@ -62,10 +63,5 @@ func TestStickyHeaders(t *testing.T) {
 }
 
 func has(ys []int, y int) bool {
-	for _, v := range ys {
-		if v == y {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(ys, y)
 }

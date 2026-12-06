@@ -88,7 +88,7 @@ func (w wavInfo) pcm16() []byte {
 	size := w.bits / 8
 	n := len(w.data) / size
 	out := make([]byte, n*2)
-	for i := 0; i < n; i++ {
+	for i := range n {
 		s := w.data[i*size : (i+1)*size]
 		var v int16
 		switch {

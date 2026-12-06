@@ -3,6 +3,7 @@ package app
 import (
 	"image"
 	"reflect"
+	"slices"
 
 	"gioui.org/app"
 	"github.com/xmhrnx/giode/internal/platform/a11y"
@@ -94,12 +95,7 @@ func (a *App) takesFirstClick(view uintptr, p image.Point) bool {
 		if areas == nil {
 			return false
 		}
-		for _, r := range *areas {
-			if p.In(r) {
-				return true
-			}
-		}
-		return false
+		return slices.ContainsFunc(*areas, p.In)
 	}
 	if view == a.NativeHandle() {
 		return in(a.firstClick.Load())

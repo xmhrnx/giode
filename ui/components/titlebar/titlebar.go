@@ -37,7 +37,6 @@ type TitleBar struct {
 	icon    elements.Element
 	st      styles.Styles
 	variant Variant
-	height  unit.Dp
 
 	placement TitlePlacement
 	titleMax  unit.Dp

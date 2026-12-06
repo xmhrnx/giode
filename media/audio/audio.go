@@ -275,7 +275,7 @@ func (q *ring) write(s []int16) int {
 	q.mu.Lock()
 	defer q.mu.Unlock()
 	k := min(len(s), len(q.buf)-q.n)
-	for i := 0; i < k; i++ {
+	for i := range k {
 		q.buf[(q.r+q.n+i)%len(q.buf)] = s[i]
 	}
 	q.n += k
@@ -285,7 +285,7 @@ func (q *ring) write(s []int16) int {
 func (q *ring) read(dst []int16) int {
 	q.mu.Lock()
 	k := min(len(dst), q.n)
-	for i := 0; i < k; i++ {
+	for i := range k {
 		dst[i] = q.buf[(q.r+i)%len(q.buf)]
 	}
 	q.r = (q.r + k) % len(q.buf)

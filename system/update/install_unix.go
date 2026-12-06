@@ -70,7 +70,7 @@ func unzipApp(zipPath, dir string) (string, error) {
 			return "", fmt.Errorf("update: bad path %q in the archive", f.Name)
 		}
 		p := filepath.Join(dir, name)
-		if top := strings.SplitN(filepath.ToSlash(name), "/", 2)[0]; strings.HasSuffix(top, ".app") {
+		if top, _, _ := strings.Cut(filepath.ToSlash(name), "/"); strings.HasSuffix(top, ".app") {
 			app = filepath.Join(dir, top)
 		}
 		mode := f.Mode()
@@ -85,15 +85,27 @@ func unzipApp(zipPath, dir string) (string, error) {
 			if err != nil {
 				return "", err
 			}
-			link, _ := io.ReadAll(rc)
+			link, err := io.ReadAll(io.LimitReader(rc, 4096))
 			rc.Close()
-			os.MkdirAll(filepath.Dir(p), 0o755)
+			if err != nil {
+				return "", err
+			}
+			// A link may only point inside the bundle: one leading out
+			// would let a later entry write anywhere through it.
+			if !linkInside(dir, p, string(link)) {
+				return "", fmt.Errorf("update: link %q in the archive points outside it", f.Name)
+			}
+			if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+				return "", err
+			}
 			if err := os.Symlink(string(link), p); err != nil {
 				return "", err
 			}
 			continue
 		}
-		os.MkdirAll(filepath.Dir(p), 0o755)
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			return "", err
+		}
 		rc, err := f.Open()
 		if err != nil {
 			return "", err
@@ -105,7 +117,9 @@ func unzipApp(zipPath, dir string) (string, error) {
 		}
 		_, err = io.Copy(out, rc)
 		rc.Close()
-		out.Close()
+		if cerr := out.Close(); err == nil {
+			err = cerr
+		}
 		if err != nil {
 			return "", err
 		}
@@ -114,4 +128,14 @@ func unzipApp(zipPath, dir string) (string, error) {
 		return "", fmt.Errorf("update: the archive has no .app")
 	}
 	return app, nil
+}
+
+// linkInside reports whether a symlink at p with target link stays
+// within dir.
+func linkInside(dir, p, link string) bool {
+	if link == "" || filepath.IsAbs(link) {
+		return false
+	}
+	rel, err := filepath.Rel(dir, filepath.Join(filepath.Dir(p), link))
+	return err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator))
 }

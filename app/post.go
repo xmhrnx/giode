@@ -49,7 +49,7 @@ func (a *App) runUICalls() bool {
 	ran := false
 	// Calls posted by these calls run too: their Invalidate can fall
 	// within the wakeup being handled and be lost.
-	for round := 0; round < 16; round++ {
+	for range 16 {
 		a.uiMu.Lock()
 		calls := a.uiCalls
 		a.uiCalls = nil

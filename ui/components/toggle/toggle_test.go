@@ -36,7 +36,7 @@ func TestSwitch(t *testing.T) {
 	p := f32.Pt(10, 10)
 	r.Queue(pointer.Event{Kind: pointer.Press, Source: pointer.Mouse, Position: p, Buttons: pointer.ButtonPrimary},
 		pointer.Event{Kind: pointer.Release, Source: pointer.Mouse, Position: p})
-	for i := 0; i < 6; i++ {
+	for range 6 {
 		frame()
 	}
 	if !s.Checked() || len(changes) != 1 || !changes[0] {

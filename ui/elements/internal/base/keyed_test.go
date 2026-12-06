@@ -17,7 +17,7 @@ func TestKeyed_PersistsAndExpires(t *testing.T) {
 	*a = 7
 	get("b")
 	EndFrame()
-	for i := 0; i < 5; i++ {
+	for range 5 {
 		BeginFrame()
 		if got := get("a"); got != a || *got != 7 {
 			t.Fatal("state for a not persisted")
@@ -55,7 +55,7 @@ func TestKeyedCache(t *testing.T) {
 	c.Get("keep", func() int { return 1 })
 	c.Get("drop", func() int { return 2 })
 	EndFrame()
-	for i := 0; i < 3; i++ {
+	for range 3 {
 		BeginFrame()
 		c.Get("keep", func() int { return 99 })
 		EndFrame()

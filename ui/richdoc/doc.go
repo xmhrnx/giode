@@ -162,7 +162,7 @@ func New() *Doc { return &Doc{Blocks: []Block{{}}} }
 // FromText returns a document of plain paragraphs, one per line.
 func FromText(s string) *Doc {
 	d := &Doc{}
-	for _, line := range strings.Split(strings.ReplaceAll(s, "\r\n", "\n"), "\n") {
+	for line := range strings.SplitSeq(strings.ReplaceAll(s, "\r\n", "\n"), "\n") {
 		b := Block{}
 		if line != "" {
 			b.Spans = []Span{{Text: line}}

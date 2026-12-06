@@ -17,10 +17,7 @@ func TestFrameWait(t *testing.T) {
 		{30, 40 * time.Millisecond, 0},        // already late
 		{60, 0, 16666666},
 	} {
-		got := frameWait(t0, t0.Add(c.since), c.fps)
-		if got < 0 {
-			got = 0
-		}
+		got := max(frameWait(t0, t0.Add(c.since), c.fps), 0)
 		if got != c.want {
 			t.Errorf("fps %d after %v: wait %v, want %v", c.fps, c.since, got, c.want)
 		}

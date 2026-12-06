@@ -118,7 +118,7 @@ func TestSelectionAndFormatting(t *testing.T) {
 	e.SetText("hello world")
 	h := newHarness(e)
 	h.key(key.NameHome, 0)
-	for i := 0; i < 5; i++ {
+	for range 5 {
 		h.key(key.NameRightArrow, key.ModShift)
 	}
 	if s := e.Selection(); s.Anchor.Offset != 0 || s.Head.Offset != 5 {
@@ -268,7 +268,7 @@ func TestTaskBoxToggles(t *testing.T) {
 // bigDoc is about 50,000 characters.
 func bigDoc() *richdoc.Doc {
 	var md strings.Builder
-	for i := 0; i < 400; i++ {
+	for i := range 400 {
 		switch i % 10 {
 		case 0:
 			md.WriteString("## Section\n\n")

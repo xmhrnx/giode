@@ -87,8 +87,8 @@ func (a *App) ContextActions() []ContextAction {
 // command-line arguments (without the program name).
 func parseContextAction(args []string) (id string, paths []string, ok bool) {
 	for i, arg := range args {
-		if strings.HasPrefix(arg, contextActionFlag) {
-			return strings.TrimPrefix(arg, contextActionFlag), args[i+1:], true
+		if after, ok0 := strings.CutPrefix(arg, contextActionFlag); ok0 {
+			return after, args[i+1:], true
 		}
 	}
 	return "", nil, false

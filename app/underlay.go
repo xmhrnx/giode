@@ -64,10 +64,6 @@ const (
 	RendererOpenGL
 )
 
-// errUnderlayUnpatched is what Run returns for Config.Underlay or
-// Config.Renderer without giode's Gio patches.
-var errUnderlayUnpatched = giopatch.ErrUnderlayUnpatched
-
 // setupRenderer installs the underlay and renderer choice before the
 // window is created.
 func setupRenderer(cfg Config) error {

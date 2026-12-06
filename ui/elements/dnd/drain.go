@@ -3,6 +3,7 @@ package dnd
 import (
 	"image"
 	"image/color"
+	"slices"
 	"time"
 
 	"gioui.org/f32"
@@ -201,8 +202,8 @@ func hitTest(s *session) (*DropTarget, int) {
 // hitTestIn is hitTest among ts.
 func hitTestIn(ts []*DropTarget, s *session) (*DropTarget, int) {
 	p := s.pos.Round()
-	for i := len(ts) - 1; i >= 0; i-- {
-		t := ts[i]
+	for _, t := range slices.Backward(ts) {
+
 		if !t.accepts(s.payload) || !p.In(t.visible()) {
 			continue
 		}
@@ -218,8 +219,8 @@ func hitTestIn(ts []*DropTarget, s *session) (*DropTarget, int) {
 // moves to start from.
 func locateSource(s *session) {
 	c := s.src.origin.Add(s.src.size.Div(2))
-	for i := len(targets) - 1; i >= 0; i-- {
-		t := targets[i]
+	for _, t := range slices.Backward(targets) {
+
 		if !t.list {
 			continue
 		}

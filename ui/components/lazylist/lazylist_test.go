@@ -29,7 +29,7 @@ type model struct {
 
 func newModel(n int) *model {
 	m := &model{heights: map[int]int{}, builds: map[int]int{}, version: map[int]int{}}
-	for i := 0; i < n; i++ {
+	for i := range n {
 		m.keys = append(m.keys, i)
 		m.heights[i] = 20 + (i%5)*10
 	}
@@ -148,7 +148,7 @@ func TestLazyList_KeepsPlaceWhenRowsAboveResize(t *testing.T) {
 	h.frame()
 	h.l.ScrollBy(0, 2005)
 	before, top := visible(h.frame())
-	for k := 0; k < 40; k++ {
+	for k := range 40 {
 		m.heights[k] = 100
 	}
 	after, top2 := visible(h.frame())
@@ -231,7 +231,7 @@ func TestLazyList_VersionedRowsReplay(t *testing.T) {
 	h.frame()
 	h.frame()
 	built := m.builds[0]
-	for i := 0; i < 5; i++ {
+	for range 5 {
 		h.frame()
 	}
 	if m.builds[0] != built {
@@ -283,7 +283,7 @@ func TestLazyList_FingerScrollsUpWhileLastRowGrows(t *testing.T) {
 	h.touch(pointer.Move, 260)
 	before, top := visible(h.frame())
 	// Resting, then moving a little, while the last row grows.
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		grow()
 		keys, top2 := visible(h.frame())
 		if keys[0] != before[0] || top2 != top {
@@ -307,7 +307,7 @@ func TestLazyList_FingerScrollsUpWhileLastRowGrows(t *testing.T) {
 	h.touch(pointer.Move, 90)
 	h.touch(pointer.Move, -5000)
 	h.touch(pointer.Release, -5000)
-	for i := 0; i < 3; i++ {
+	for range 3 {
 		grow()
 		h.frame()
 	}
@@ -323,7 +323,7 @@ func TestLazyList_IdleSweepDropsOffscreenRows(t *testing.T) {
 	h := newHarness(m, AnchorTop, true)
 	h.frame()
 	// Scroll through a few screens: each row laid out gets a drawing.
-	for i := 0; i < 40; i++ {
+	for range 40 {
 		h.l.ScrollBy(0, 100)
 		h.frame()
 	}

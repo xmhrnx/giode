@@ -31,9 +31,6 @@ type frame struct {
 	rtl         bool
 	horizontal  bool
 	hits        []hitRect
-	// xs are the data x values of hoverable positions, sorted, for
-	// numeric charts.
-	xs []float64
 }
 
 // xPx maps an x value (a category index's center on a categorical
@@ -704,7 +701,7 @@ func (c *Chart) drawHorizontal(gtx layout.Context, f *frame, pal palette, vals [
 		tickLabels[i].drawAt(gtx, image.Pt(x, plot.Max.Y+gap/2), 0.5, 0, pal.muted)
 	}
 	bandH := float64(plot.Dy()) / float64(max(n, 1))
-	for j := 0; j < n; j++ {
+	for j := range n {
 		name := ""
 		if j < len(c.categories) {
 			name = c.categories[j]

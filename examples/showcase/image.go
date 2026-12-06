@@ -12,8 +12,8 @@ import (
 func demoImage() image.Image {
 	const size = 64
 	img := image.NewRGBA(image.Rect(0, 0, size, size))
-	for y := 0; y < size; y++ {
-		for x := 0; x < size; x++ {
+	for y := range size {
+		for x := range size {
 			img.Set(x, y, color.RGBA{
 				R: uint8(x * 255 / size),
 				G: uint8(y * 255 / size),

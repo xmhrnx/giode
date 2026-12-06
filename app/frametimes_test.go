@@ -8,7 +8,7 @@ import (
 func TestFrameStats(t *testing.T) {
 	var r frameRecorder
 	t0 := time.Unix(0, 0)
-	for i := 0; i < 300; i++ {
+	for i := range 300 {
 		start := t0.Add(time.Duration(i) * 10 * time.Millisecond)
 		if i >= 150 {
 			start = start.Add(time.Second) // an idle gap at frame 150

@@ -16,10 +16,9 @@ import (
 )
 
 type node struct {
-	name     string
-	kids     []Node
-	lazy     bool // has children that load on expand
-	loadable []Node
+	name string
+	kids []Node
+	lazy bool // has children that load on expand
 }
 
 func (n *node) Key() any               { return n.name }

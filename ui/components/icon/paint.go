@@ -44,7 +44,7 @@ func (p paintAttrs) inherit(attrs map[string]string) paintAttrs {
 			apply(k, v)
 		}
 	}
-	for _, decl := range strings.Split(attrs["style"], ";") {
+	for decl := range strings.SplitSeq(attrs["style"], ";") {
 		if k, v, ok := strings.Cut(decl, ":"); ok {
 			apply(strings.TrimSpace(k), v)
 		}

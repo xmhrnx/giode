@@ -113,7 +113,7 @@ func parseRGBFunc(v, orig string) (color.NRGBA, error) {
 		return color.NRGBA{}, fmt.Errorf("%w %q", ErrInvalidColor, orig)
 	}
 	var ch [3]uint8
-	for i := 0; i < 3; i++ {
+	for i := range 3 {
 		f, ok := parseChannel(args[i])
 		if !ok {
 			return color.NRGBA{}, fmt.Errorf("%w %q", ErrInvalidColor, orig)

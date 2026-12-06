@@ -29,12 +29,12 @@ func badgeImage(n, size int) *image.NRGBA {
 	}
 	img := image.NewNRGBA(image.Rect(0, 0, size, size))
 	c := float64(size) / 2
-	for y := 0; y < size; y++ {
-		for x := 0; x < size; x++ {
+	for y := range size {
+		for x := range size {
 			// Coverage of the disc, from 4×4 samples.
 			cov := 0
-			for sy := 0; sy < 4; sy++ {
-				for sx := 0; sx < 4; sx++ {
+			for sy := range 4 {
+				for sx := range 4 {
 					dx := float64(x) + (float64(sx)+0.5)/4 - c
 					dy := float64(y) + (float64(sy)+0.5)/4 - c
 					if dx*dx+dy*dy <= c*c {
@@ -56,8 +56,8 @@ func badgeImage(n, size int) *image.NRGBA {
 	x0, y0 := (size-w)/2, (size-h)/2
 	for i, r := range text {
 		g := badgeDigits[r]
-		for gy := 0; gy < 5; gy++ {
-			for gx := 0; gx < 3; gx++ {
+		for gy := range 5 {
+			for gx := range 3 {
 				if g[gy][gx] != '#' {
 					continue
 				}

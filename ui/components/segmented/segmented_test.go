@@ -37,7 +37,7 @@ func TestSegmented(t *testing.T) {
 	p := f32.Pt(250, float32(dims.Size.Y/2)) // the third segment
 	r.Queue(pointer.Event{Kind: pointer.Press, Source: pointer.Touch, Position: p, Buttons: pointer.ButtonPrimary},
 		pointer.Event{Kind: pointer.Release, Source: pointer.Touch, Position: p})
-	for i := 0; i < 8; i++ {
+	for range 8 {
 		frame()
 	}
 	if c.Selected() != 2 || len(picked) != 1 || picked[0] != 2 {

@@ -32,7 +32,7 @@ func (h *harness) frame() {
 }
 
 func (h *harness) settle() {
-	for i := 0; i < 10; i++ {
+	for range 10 {
 		h.frame()
 	}
 }

@@ -87,7 +87,7 @@ func TestCrashIsReportedNextRun(t *testing.T) {
 func TestKeepsNewest(t *testing.T) {
 	dir := t.TempDir()
 	t.Cleanup(Stop)
-	for i := 0; i < 3; i++ {
+	for range 3 {
 		crashChild(t, dir)
 		Init(Options{Dir: dir, Keep: 2})
 		time.Sleep(10 * time.Millisecond)

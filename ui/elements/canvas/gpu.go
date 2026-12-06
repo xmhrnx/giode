@@ -123,7 +123,7 @@ func (r *outlineRecorder) Line(b fixed.Point26_6) {
 func (r *outlineRecorder) Draw()                              {}
 func (r *outlineRecorder) GetPathExtent() fixed.Rectangle26_6 { return fixed.Rectangle26_6{} }
 func (r *outlineRecorder) SetBounds(w, h int)                 {}
-func (r *outlineRecorder) SetColor(color interface{})         {}
+func (r *outlineRecorder) SetColor(color any)                 {}
 func (r *outlineRecorder) SetWinding(useNonZeroWinding bool)  {}
 func (r *outlineRecorder) Clear()                             {}
 func (r *outlineRecorder) SetClip(rect image.Rectangle)       {}

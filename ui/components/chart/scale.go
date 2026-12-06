@@ -12,8 +12,6 @@ type scale struct {
 	min, max   float64
 	from, to   float64 // pixels
 	ticks      []float64
-	time       bool
-	timeUnit   timeUnit
 	categories int // > 0 for a band scale of categories
 }
 
@@ -204,7 +202,7 @@ func timeTicks(lo, hi float64, n int, loc *time.Location) ([]float64, timeUnit) 
 		}
 	}
 	var out []float64
-	for i := 0; i < 1000; i++ {
+	for range 1000 {
 		v := float64(t.Unix())
 		if v > hi {
 			break

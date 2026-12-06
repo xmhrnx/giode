@@ -4,7 +4,6 @@ import (
 	"sync"
 
 	"gioui.org/f32"
-	"gioui.org/op/clip"
 	"github.com/xmhrnx/giode/internal/raster"
 )
 
@@ -18,24 +17,6 @@ type segment struct {
 
 // compiled is a parsed, ready-to-replay path.
 type compiled []segment
-
-// add replays the path into p.
-func (c compiled) add(p *clip.Path) {
-	for _, s := range c {
-		switch s.op {
-		case 'M':
-			p.MoveTo(s.pts[0])
-		case 'L':
-			p.LineTo(s.pts[0])
-		case 'Q':
-			p.QuadTo(s.pts[0], s.pts[1])
-		case 'C':
-			p.CubeTo(s.pts[0], s.pts[1], s.pts[2])
-		case 'Z':
-			p.Close()
-		}
-	}
-}
 
 // segments returns c for internal/raster.
 func (c compiled) segments() []raster.Segment {
@@ -57,23 +38,6 @@ func (c compiled) transform(t f32.Affine2D) compiled {
 			s.pts[j] = t.Transform(s.pts[j])
 		}
 		out[i] = s
-	}
-	return out
-}
-
-// vertices returns the end points of every drawing segment, used to
-// paint round stroke caps and joins.
-func (c compiled) vertices() []f32.Point {
-	var out []f32.Point
-	for _, s := range c {
-		switch s.op {
-		case 'M', 'L':
-			out = append(out, s.pts[0])
-		case 'Q':
-			out = append(out, s.pts[1])
-		case 'C':
-			out = append(out, s.pts[2])
-		}
 	}
 	return out
 }

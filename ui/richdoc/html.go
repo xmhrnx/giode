@@ -134,7 +134,7 @@ func styleMarks(n *html.Node, m Marks) Marks {
 	if style == "" {
 		return m
 	}
-	for _, decl := range strings.Split(style, ";") {
+	for decl := range strings.SplitSeq(style, ";") {
 		k, v, ok := strings.Cut(decl, ":")
 		if !ok {
 			continue
@@ -358,7 +358,7 @@ func codeLang(n *html.Node) string {
 		if nn == nil || nn.Type != html.ElementNode {
 			continue
 		}
-		for _, c := range strings.Fields(attr(nn, "class")) {
+		for c := range strings.FieldsSeq(attr(nn, "class")) {
 			if l, ok := strings.CutPrefix(c, "language-"); ok {
 				return l
 			}

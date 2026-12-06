@@ -8,7 +8,7 @@ import (
 
 // The tree a formula parses into.
 type (
-	node interface{}
+	node any
 	// atom is a symbol or a run of them (digits) set in the math font.
 	atom struct {
 		s   string

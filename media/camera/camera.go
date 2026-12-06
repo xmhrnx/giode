@@ -276,6 +276,9 @@ func (c *Camera) convert() {
 		if c.closed.Load() {
 			return
 		}
+		if f.bgra != nil && !bgraFits(len(f.bgra), f.w, f.h, f.stride) {
+			continue // a frame shorter than its size says
+		}
 		now := time.Now()
 		c.mu.Lock()
 		i := c.nextBuffer()

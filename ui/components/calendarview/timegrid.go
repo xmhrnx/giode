@@ -2,6 +2,7 @@ package calendarview
 
 import (
 	"image"
+	"slices"
 	"time"
 
 	"gioui.org/f32"
@@ -235,7 +236,7 @@ func (g *timeGrid) layoutHours(gtx layout.Context) layout.Dimensions {
 
 	// Hour lines and labels.
 	day0 := g.from
-	for h := 0; h < 24; h++ {
+	for h := range 24 {
 		y := h * g.hourH
 		if h > 0 {
 			fill(gtx, image.Rect(g.colX(0)-boolInt(g.rtl)*0, y, g.colX(0)+g.days*g.colW, y+1), border)
@@ -388,8 +389,8 @@ func (g *timeGrid) update(gtx layout.Context) {
 			g.startDay, g.startMin = g.dayAt(e.Position.X), g.minutesAt(e.Position.Y)
 			g.curDay, g.curMin = g.startDay, g.startMin
 			g.kind, g.ev = dragCreate, nil
-			for i := len(g.hits) - 1; i >= 0; i-- {
-				h := g.hits[i]
+			for _, h := range slices.Backward(g.hits) {
+
 				pt := image.Pt(int(e.Position.X), int(e.Position.Y))
 				if !pt.In(h.r) {
 					continue

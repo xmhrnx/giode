@@ -139,7 +139,6 @@ type DataGrid struct {
 	offX, offY       float32
 	scrollY, scrollX gesture.Scroll
 	barY, barX       kit.Scrollbar
-	gest             kit.ScrollGesture
 
 	// The last layout, in px, for hit tests and scrolling into view.
 	lay frameLayout

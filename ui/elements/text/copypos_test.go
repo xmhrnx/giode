@@ -44,7 +44,7 @@ func TestSelectionArea_CopyAboveSelection(t *testing.T) {
 		want := "hello world"
 		if !selectable {
 			// Select "hello" by double-clicking it.
-			for i := 0; i < 2; i++ {
+			for range 2 {
 				h.r.Queue(pointer.Event{Kind: pointer.Press, Source: pointer.Mouse, Position: f32.Pt(10, y), Buttons: pointer.ButtonPrimary})
 				h.r.Queue(pointer.Event{Kind: pointer.Release, Source: pointer.Mouse, Position: f32.Pt(10, y)})
 			}

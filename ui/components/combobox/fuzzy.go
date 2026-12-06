@@ -21,7 +21,7 @@ func Match(query, s string) (score int, positions []int, ok bool) {
 	// Greedy from each start where the first letter matches; keep the
 	// best.
 	best := -1 << 30
-	for start := 0; start < len(rs); start++ {
+	for start := range rs {
 		if unicode.ToLower(rs[start]) != q[0] {
 			continue
 		}

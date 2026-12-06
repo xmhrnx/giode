@@ -95,7 +95,7 @@ func TestNiceTicks(t *testing.T) {
 
 func TestDownsample(t *testing.T) {
 	var pts []Point
-	for i := 0; i < 10000; i++ {
+	for i := range 10000 {
 		y := math.Sin(float64(i) / 300)
 		if i == 4321 {
 			y = 50 // a spike must survive
@@ -163,7 +163,7 @@ func TestBarHoverSelectLegend(t *testing.T) {
 func TestTimeLineBrushAndZoom(t *testing.T) {
 	start := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
 	var pts []Point
-	for i := 0; i < 5000; i++ {
+	for i := range 5000 {
 		pts = append(pts, Point{X: TimeX(start.Add(time.Duration(i) * time.Hour)), Y: float64(i % 100)})
 	}
 	var from, to float64

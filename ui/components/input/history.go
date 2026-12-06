@@ -34,14 +34,6 @@ const (
 	coalesceFor = time.Second
 )
 
-func runeLen(s string) int {
-	n := 0
-	for range s {
-		n++
-	}
-	return n
-}
-
 // note records the field's state after a frame's edits; typing and
 // deleting letter by letter merge into one step per word.
 func (h *history) note(text string, a, b int, now time.Time) {

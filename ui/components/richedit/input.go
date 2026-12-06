@@ -454,7 +454,7 @@ func (e *RichEditor) moveVertical(dir int, extend bool, lines int) {
 			x = r.Min.X + 1
 		}
 	}
-	for i := 0; i < lines; i++ {
+	for range lines {
 		np, ok := e.vertical(p, dir, x)
 		if !ok || np == p {
 			break

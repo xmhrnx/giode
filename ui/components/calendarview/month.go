@@ -2,6 +2,7 @@ package calendarview
 
 import (
 	"image"
+	"slices"
 	"time"
 
 	"gioui.org/io/event"
@@ -244,9 +245,9 @@ func (m *monthGrid) update(gtx layout.Context) {
 			m.pressed = true
 			m.pressDay = m.dayAt(pt)
 			m.pressEv = nil
-			for i := len(m.hits) - 1; i >= 0; i-- {
-				if pt.In(m.hits[i].r) {
-					m.pressEv = m.hits[i].ev
+			for _, v := range slices.Backward(m.hits) {
+				if pt.In(v.r) {
+					m.pressEv = v.ev
 					break
 				}
 			}

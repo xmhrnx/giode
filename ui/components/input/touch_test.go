@@ -261,7 +261,7 @@ func TestEditMenuSurvivesMeasure(t *testing.T) {
 		pointer.Event{Kind: pointer.Press, Source: pointer.Mouse, Buttons: pointer.ButtonSecondary, Position: at},
 		pointer.Event{Kind: pointer.Release, Source: pointer.Mouse, Position: at},
 	)
-	for i := 0; i < 4; i++ {
+	for range 4 {
 		frame()
 	}
 	if !field.menu.open {

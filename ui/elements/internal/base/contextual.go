@@ -2,6 +2,7 @@ package base
 
 import (
 	"image"
+	"slices"
 	"time"
 
 	"gioui.org/f32"
@@ -252,10 +253,8 @@ var openMenus []ContextMenu
 // opened from, as an element's context menu is: a menu opened at a
 // click (Menu.OpenAtClick) needs no place in the view.
 func ShowMenu(m ContextMenu) {
-	for _, o := range openMenus {
-		if o == m {
-			return
-		}
+	if slices.Contains(openMenus, m) {
+		return
 	}
 	openMenus = append(openMenus, m)
 }

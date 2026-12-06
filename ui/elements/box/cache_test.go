@@ -43,7 +43,7 @@ func TestHoverBoxCachesItsOutput(t *testing.T) {
 	n := 0
 	b := Box(styles.Styles{Width: -1, Height: -1}, leaf{&n}).OnHover(styles.Styles{Opacity: 0.5})
 	f := &frames{win: image.Pt(100, 100)}
-	for i := 0; i < 5; i++ {
+	for range 5 {
 		f.frame(b)
 	}
 	if n != 1 {
@@ -75,7 +75,7 @@ func TestBoxWithRawIsNotCached(t *testing.T) {
 		t.Fatal("a box holding a Raw element says it's cache-safe")
 	}
 	f := &frames{win: image.Pt(100, 100)}
-	for i := 0; i < 3; i++ {
+	for range 3 {
 		f.frame(b)
 	}
 	if n != 3 {
@@ -88,7 +88,7 @@ func TestBoxWithRawIsNotCached(t *testing.T) {
 func TestPlainBoxIsNotCached(t *testing.T) {
 	n := 0
 	f := &frames{win: image.Pt(100, 100)}
-	for i := 0; i < 3; i++ {
+	for range 3 {
 		f.frame(Box(styles.Styles{}, leaf{&n}))
 	}
 	if n != 3 {

@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-var rawMessageType = reflect.TypeOf(json.RawMessage(nil))
+var rawMessageType = reflect.TypeFor[json.RawMessage]()
 
 // SchemaFor derives a JSON Schema from a Go type, the way Func does
 // for tool inputs. Structs become objects (see Func for the tags
@@ -48,8 +48,7 @@ func schemaFor(t reflect.Type, depth int) map[string]any {
 	case reflect.Struct:
 		props := map[string]any{}
 		var required []string
-		for i := 0; i < t.NumField(); i++ {
-			f := t.Field(i)
+		for f := range t.Fields() {
 			if !f.IsExported() {
 				continue
 			}

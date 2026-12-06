@@ -151,13 +151,6 @@ func (l *layouter) glyphs(s string, f giofont.Font, px float32) box {
 
 func fix(v fixed.Int26_6) float32 { return float32(v) / 64 }
 
-// rule is a filled rectangle, w by h, its top t above the baseline.
-func rule(w, top, h float32) box {
-	return box{w: w, asc: max(top, 0), desc: max(h-top, 0), draw: func(d *drawer, x, y float32) {
-		fillRect(d, x, y-top, w, h)
-	}}
-}
-
 func fillRect(d *drawer, x, y, w, h float32) {
 	var p clip.Path
 	p.Begin(d.ops)

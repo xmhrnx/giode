@@ -98,7 +98,7 @@ func (k webPushKey) decrypt(body []byte) ([]byte, error) {
 		rec := data[:n]
 		data = data[n:]
 		iv := bytes.Clone(nonce)
-		for i := 0; i < 8; i++ {
+		for i := range 8 {
 			iv[11-i] ^= byte(seq >> (8 * i))
 		}
 		plain, err := gcm.Open(nil, iv, rec, nil)

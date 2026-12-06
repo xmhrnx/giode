@@ -6,11 +6,13 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
-	"github.com/xmhrnx/giode/system/files"
 	"image"
 	"io"
 	"log"
+
+	"github.com/xmhrnx/giode/system/files"
 
 	"github.com/xmhrnx/giode"
 	"github.com/xmhrnx/giode/media/takephoto"
@@ -22,7 +24,7 @@ func main() {
 	show := func(f giode.PickedFile, err error) {
 		app.Post(func() {
 			switch {
-			case err == giode.ErrCanceled:
+			case errors.Is(err, giode.ErrCanceled):
 				status = "Canceled."
 			case err != nil:
 				status = err.Error()

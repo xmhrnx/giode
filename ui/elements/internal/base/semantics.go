@@ -133,7 +133,6 @@ type SemanticContainer struct {
 	node  SemanticNode
 	start int
 	on    bool
-	pop   func()
 }
 
 // BeginSemanticGroup starts a container node - a list, a table, a

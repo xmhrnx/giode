@@ -39,7 +39,7 @@ func drop(paths []string, x, y float32) {
 // of X11 and Wayland drops.
 func ParseURIList(list string) []string {
 	var paths []string
-	for _, line := range strings.Split(list, "\n") {
+	for line := range strings.SplitSeq(list, "\n") {
 		line = strings.TrimSpace(line)
 		if line == "" || strings.HasPrefix(line, "#") {
 			continue

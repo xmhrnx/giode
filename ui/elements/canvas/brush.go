@@ -1,8 +1,6 @@
 package canvas
 
 import (
-	"fmt"
-	"hash"
 	"image"
 	"image/color"
 	"image/draw"
@@ -206,14 +204,6 @@ func bilinear(img *image.RGBA, u, v float32) color.RGBA {
 		out[i] = uint8(top*(1-fy) + bot*fy + 0.5)
 	}
 	return color.RGBA{out[0], out[1], out[2], out[3]}
-}
-
-func (b *brush) hash(h hash.Hash64) {
-	if g := b.grad; g != nil {
-		fmt.Fprint(h, "g", g.kind, g.p1, g.p2, g.r, g.stops, b.xf)
-		return
-	}
-	fmt.Fprintf(h, "i%p%v%v", b.img, b.rect, b.xf)
 }
 
 // FillGradient fills the area the path encloses (nonzero winding) with

@@ -56,7 +56,7 @@ func FixRGBA(img *image.RGBA) {
 			if a == 0 || a == 0xff {
 				continue
 			}
-			for c := 0; c < 3; c++ {
+			for c := range 3 {
 				// Unpremultiply in sRGB, then premultiply in linear.
 				s := min(int(row[i+c])*255/int(a), 255)
 				row[i+c] = Premul(uint8(s), a)

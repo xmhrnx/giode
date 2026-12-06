@@ -128,9 +128,9 @@ func paintBlurred(ops *op.Ops, r image.Rectangle, c Corners, blur int, col color
 	dcols := [3]int{img.cols[0], dst.Dx() - img.cols[0] - img.cols[2], img.cols[2]}
 	drows := [3]int{img.rows[0], dst.Dy() - img.rows[0] - img.rows[2], img.rows[2]}
 	y := dst.Min.Y
-	for row := 0; row < 3; row++ {
+	for row := range 3 {
 		x := dst.Min.X
-		for col := 0; col < 3; col++ {
+		for col := range 3 {
 			w, h := dcols[col], drows[row]
 			if s := img.slices[row*3+col]; s != nil && w > 0 && h > 0 {
 				sw, sh := img.cols[col], img.rows[row]
@@ -185,9 +185,9 @@ func cachedShadow(key shadowKey, w, h, m, rl, rr, rt, rb int) *shadowImage {
 		img.cols = [3]int{2*m + rl, 1, 2*m + rr}
 		img.rows = [3]int{2*m + rt, 1, 2*m + rb}
 		y := 0
-		for row := 0; row < 3; row++ {
+		for row := range 3 {
 			x := 0
-			for col := 0; col < 3; col++ {
+			for col := range 3 {
 				sub := full.SubImage(image.Rect(x, y, x+img.cols[col], y+img.rows[row])).(*image.NRGBA)
 				// A copy, so each slice is its own texture and edges
 				// don't sample their neighbours.
@@ -213,8 +213,8 @@ func cachedShadow(key shadowKey, w, h, m, rl, rr, rt, rb int) *shadowImage {
 func blurredRRect(w, h, m int, c Corners, blur int, col color.NRGBA) *image.NRGBA {
 	W, H := w+2*m, h+2*m
 	mask := make([]float32, W*H)
-	for y := 0; y < H; y++ {
-		for x := 0; x < W; x++ {
+	for y := range H {
+		for x := range W {
 			mask[y*W+x] = rrectCoverage(float32(x-m)+0.5, float32(y-m)+0.5, float32(w), float32(h), c)
 		}
 	}
@@ -272,9 +272,9 @@ func gaussBlur(mask []float32, w, h int, sigma float64) {
 		kernel[i] /= sum
 	}
 	tmp := make([]float32, len(mask))
-	for y := 0; y < h; y++ {
+	for y := range h {
 		row := mask[y*w : y*w+w]
-		for x := 0; x < w; x++ {
+		for x := range w {
 			var acc float32
 			for k, kv := range kernel {
 				if xx := x + k - radius; xx >= 0 && xx < w {
@@ -284,8 +284,8 @@ func gaussBlur(mask []float32, w, h int, sigma float64) {
 			tmp[y*w+x] = acc
 		}
 	}
-	for x := 0; x < w; x++ {
-		for y := 0; y < h; y++ {
+	for x := range w {
+		for y := range h {
 			var acc float32
 			for k, kv := range kernel {
 				if yy := y + k - radius; yy >= 0 && yy < h {

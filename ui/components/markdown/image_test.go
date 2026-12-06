@@ -8,6 +8,7 @@ import (
 	"image/png"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 	"time"
 
@@ -115,10 +116,5 @@ func TestFetchImage(t *testing.T) {
 }
 
 func containsExact(labels []string, s string) bool {
-	for _, l := range labels {
-		if l == s {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(labels, s)
 }

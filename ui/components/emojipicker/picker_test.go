@@ -98,7 +98,7 @@ func TestShot(t *testing.T) {
 	}
 	defer win.Release()
 	var r input.Router
-	for i := 0; i < 3; i++ {
+	for i := range 3 {
 		var ops op.Ops
 		gtx := layout.Context{Ops: &ops, Now: time.Unix(int64(i), 0), Source: r.Source(), Constraints: layout.Constraints{Max: image.Pt(w, h)}, Metric: unit.Metric{PxPerDp: 2, PxPerSp: 2}}
 		paint.Fill(gtx.Ops, properties.CalcColor("theme.background"))

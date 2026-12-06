@@ -46,7 +46,7 @@ func TestMemoCache_ReusesUntilDepsChange(t *testing.T) {
 	builds := 0
 	build := countingBuild(&builds, func() Element { return stubEl{w: 10, h: 10} })
 
-	for i := 0; i < 3; i++ {
+	for i := range 3 {
 		BeginFrame()
 		dims := c.Layout(memoGtx(), build, "a", 1)
 		if dims.Size != image.Pt(10, 10) {
@@ -118,7 +118,7 @@ func TestMemoCache_LiveWidgetForcesRebuild(t *testing.T) {
 			}
 		}}
 	})
-	for i := 0; i < 3; i++ {
+	for range 3 {
 		BeginFrame()
 		c.Layout(memoGtx(), build)
 	}

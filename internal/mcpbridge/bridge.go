@@ -108,7 +108,6 @@ type Bridge struct {
 	opts Options
 
 	mu         sync.Mutex
-	before     []func()                              // run before the next layout
 	after      []func(ops *op.Ops, size image.Point) // run after the next frame
 	nodes      []elements.SemanticNode               // last frame's semantic tree
 	winSize    image.Point

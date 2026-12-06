@@ -118,7 +118,7 @@ func (e *RichEditor) layoutSelf(gtx layout.Context) layout.Dimensions {
 
 	// Lay out what's in view and the caret's block, measuring them.
 	e.laid = resizeViews(e.laid, n)
-	for pass := 0; pass < 2; pass++ {
+	for range 2 {
 		if e.reveal {
 			e.revealCaret(gtx, h)
 		}

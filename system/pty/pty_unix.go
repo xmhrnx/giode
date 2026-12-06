@@ -103,8 +103,7 @@ func (p *sys) Wait() (int, error) {
 	p.waitOnce.Do(func() {
 		err := p.cmd.Wait()
 		p.code = p.cmd.ProcessState.ExitCode()
-		var ee *exec.ExitError
-		if errors.As(err, &ee) {
+		if _, ok := errors.AsType[*exec.ExitError](err); ok {
 			err = nil
 		}
 		p.waitErr = err

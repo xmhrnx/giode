@@ -43,7 +43,7 @@ func TestShot(t *testing.T) {
 		defer win.Release()
 		var r input.Router
 		var img *image.RGBA
-		for i := 0; i < 4; i++ {
+		for i := range 4 {
 			if i == 2 && hover != nil {
 				r.Queue(pointer.Event{Kind: pointer.Move, Source: pointer.Mouse, Position: *hover})
 			}
@@ -83,7 +83,7 @@ func TestShot(t *testing.T) {
 	shot("stacked", 900, 520, false, nil, stacked)
 	start := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
 	var a, b []Point
-	for i := 0; i < 2000; i++ {
+	for i := range 2000 {
 		x := TimeX(start.Add(time.Duration(i) * 2 * time.Hour))
 		a = append(a, Point{X: x, Y: 50 + 30*math.Sin(float64(i)/80) + float64(i%17)})
 		b = append(b, Point{X: x, Y: 30 + 20*math.Cos(float64(i)/120)})
@@ -102,9 +102,9 @@ func TestShot(t *testing.T) {
 	g := New(Gauge).Title("CPU").SetGauge(72, 0, 100, Band{60, "theme.success"}, Band{85, "theme.warning"}, Band{100, "theme.danger"}).Animate(false)
 	shot("gauge", 500, 400, false, nil, g)
 	var heat [][]float64
-	for r := 0; r < 7; r++ {
+	for r := range 7 {
 		var row []float64
-		for c := 0; c < 24; c++ {
+		for c := range 24 {
 			row = append(row, math.Max(0, 10*math.Sin(float64(c)/4)+float64(r*3)))
 		}
 		heat = append(heat, row)
@@ -116,7 +116,7 @@ func TestShot(t *testing.T) {
 	hm := New(Heatmap).Title("Activity").SetHeatmap([]string{"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"}, cols, heat)
 	shot("heatmap", 1000, 420, false, nil, hm)
 	var sc []Point
-	for i := 0; i < 60; i++ {
+	for i := range 60 {
 		x := float64(i)
 		sc = append(sc, Point{X: x, Y: x*1.5 + 20*math.Sin(x), Size: float64(i%7 + 1)})
 	}

@@ -363,7 +363,7 @@ func (g *DataGrid) paintHeader(gtx layout.Context, pal palette) {
 	hr := image.Rect(0, 0, l.size.X, l.headerH)
 	paint.FillShape(gtx.Ops, pal.header, clip.Rect(hr).Op())
 	line := max(gtx.Dp(1), 1)
-	for pass := 0; pass < 2; pass++ {
+	for pass := range 2 {
 		frozen := pass == 1
 		region := image.Rect(l.frozenW, 0, l.size.X, l.headerH)
 		c0, c1 := l.frozenCols, len(g.order)
@@ -633,7 +633,7 @@ func (g *DataGrid) paintFooter(gtx layout.Context, pal palette) {
 	paint.FillShape(gtx.Ops, pal.header, clip.Rect(fr).Op())
 	line := max(gtx.Dp(1), 1)
 	paint.FillShape(gtx.Ops, pal.border, clip.Rect(image.Rect(0, top, l.size.X, top+line)).Op())
-	for pass := 0; pass < 2; pass++ {
+	for pass := range 2 {
 		frozen := pass == 1
 		region := image.Rect(l.frozenW, top, l.size.X, l.size.Y)
 		c0, c1 := l.frozenCols, len(g.order)

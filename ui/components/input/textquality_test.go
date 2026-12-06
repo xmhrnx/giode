@@ -132,7 +132,7 @@ func TestInput_BidiCaret(t *testing.T) {
 	in.SetCaret(0)
 	h.frame()
 	var stops []int
-	for i := 0; i < 6; i++ {
+	for range 6 {
 		h.press(key.NameRightArrow, key.ModShortcutAlt)
 		stops = append(stops, in.Caret())
 	}

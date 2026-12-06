@@ -39,7 +39,7 @@ func render(t *testing.T, v float32, rtl bool) (first, last int) {
 		t.Fatal(err)
 	}
 	first, last = -1, -1
-	for x := 0; x < 200; x++ {
+	for x := range 200 {
 		c := img.RGBAAt(x, 4)
 		if c.R > 200 && c.B < 50 {
 			if first < 0 {

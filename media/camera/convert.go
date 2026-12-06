@@ -70,11 +70,11 @@ func yuvToRGBA(dst *image.RGBA, f rawFrame) *image.RGBA {
 	if ps <= 0 {
 		ps = 1
 	}
-	for v := 0; v < uh; v++ {
+	for v := range uh {
 		sx := m.x0 + v*m.dxv
 		sy := m.y0 + v*m.dyv
 		row := img.Pix[v*img.Stride : v*img.Stride+uw*4]
-		for u := 0; u < uw; u++ {
+		for u := range uw {
 			yy := int(f.y[sy*f.yStride+sx])
 			ci := (sy>>1)*f.uvStride + (sx>>1)*ps
 			cb := int(f.u[ci]) - 128
@@ -95,11 +95,17 @@ func yuvToRGBA(dst *image.RGBA, f rawFrame) *image.RGBA {
 	return img
 }
 
+// bgraFits reports whether n bytes hold h rows of w BGRA pixels,
+// stride bytes apart.
+func bgraFits(n, w, h, stride int) bool {
+	return w > 0 && h > 0 && stride >= w*4 && n >= (h-1)*stride+w*4
+}
+
 // bgraToRGBA copies an upright BGRA frame (as Apple cameras give) into
 // an RGBA image.
 func bgraToRGBA(dst *image.RGBA, bgra []byte, w, h, stride int) *image.RGBA {
 	img := reuse(dst, w, h)
-	for y := 0; y < h; y++ {
+	for y := range h {
 		src := bgra[y*stride : y*stride+w*4]
 		row := img.Pix[y*img.Stride : y*img.Stride+w*4]
 		for x := 0; x < w*4; x += 4 {
@@ -130,9 +136,9 @@ func grayFromY(f rawFrame, long int) *image.Gray {
 	gw, gh := analysisSize(uw, uh, long)
 	g := image.NewGray(image.Rect(0, 0, gw, gh))
 	m := newSourceMap(f.w, f.h, f.rotation, f.mirror)
-	for y := 0; y < gh; y++ {
+	for y := range gh {
 		v := y * uh / gh
-		for x := 0; x < gw; x++ {
+		for x := range gw {
 			u := x * uw / gw
 			sx := m.x0 + u*m.dxu + v*m.dxv
 			sy := m.y0 + u*m.dyu + v*m.dyv
@@ -147,9 +153,9 @@ func grayFromRGBA(img *image.RGBA, long int) *image.Gray {
 	w, h := img.Rect.Dx(), img.Rect.Dy()
 	gw, gh := analysisSize(w, h, long)
 	g := image.NewGray(image.Rect(0, 0, gw, gh))
-	for y := 0; y < gh; y++ {
+	for y := range gh {
 		sy := y * h / gh
-		for x := 0; x < gw; x++ {
+		for x := range gw {
 			sx := x * w / gw
 			p := img.Pix[sy*img.Stride+sx*4:]
 			// BT.601 luma.
@@ -164,9 +170,9 @@ func scaleRGBA(img *image.RGBA, long int) *image.RGBA {
 	w, h := img.Rect.Dx(), img.Rect.Dy()
 	gw, gh := analysisSize(w, h, long)
 	out := image.NewRGBA(image.Rect(0, 0, gw, gh))
-	for y := 0; y < gh; y++ {
+	for y := range gh {
 		sy := y * h / gh
-		for x := 0; x < gw; x++ {
+		for x := range gw {
 			sx := x * w / gw
 			copy(out.Pix[y*out.Stride+x*4:y*out.Stride+x*4+4], img.Pix[sy*img.Stride+sx*4:])
 		}

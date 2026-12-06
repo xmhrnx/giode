@@ -299,10 +299,7 @@ func (pc *pathCompiler) arc(rx, ry, rotDeg float32, large, sweep bool, to f32.Po
 		delta += 2 * math.Pi
 	}
 
-	n := int(math.Ceil(math.Abs(delta) / (math.Pi / 2)))
-	if n < 1 {
-		n = 1
-	}
+	n := max(int(math.Ceil(math.Abs(delta)/(math.Pi/2))), 1)
 	step := delta / float64(n)
 	k := 4.0 / 3 * math.Tan(step/4)
 	point := func(t float64) (x, y, dxdt, dydt float64) {

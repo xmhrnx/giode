@@ -4,6 +4,7 @@ import (
 	"image"
 	"image/color"
 	"math"
+	"slices"
 	"strings"
 	"time"
 
@@ -460,8 +461,8 @@ func (c *Chart) setHover(p image.Point) {
 		return
 	}
 	// A mark under the pointer.
-	for k := len(f.hits) - 1; k >= 0; k-- {
-		h := f.hits[k]
+	for _, h := range slices.Backward(f.hits) {
+
 		if p.In(h.r) && (c.kindOf(&c.series[h.series]) == Scatter || c.kindOf(&c.series[h.series]) == Bar || c.kind == HorizontalBar) {
 			c.hover = hoverState{active: true, pos: p, series: h.series, index: h.index}
 			return

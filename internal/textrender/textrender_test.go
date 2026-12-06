@@ -108,7 +108,7 @@ func TestLayoutParagraphs_MatchesWhole(t *testing.T) {
 	sh := fonts.Shaper()
 	r := rand.New(rand.NewSource(1))
 	words := []string{"alpha", "beta", "gamma", "delta", "epsilon", "**bold**", "x", "longerwordhere", "1234567890"}
-	for n := 0; n < 30; n++ {
+	for n := range 30 {
 		var b strings.Builder
 		for b.Len() < 300+r.Intn(900) {
 			b.WriteString(words[r.Intn(len(words))])
@@ -388,7 +388,7 @@ func TestLayoutRich_StreamingReuse(t *testing.T) {
 	gtx := layout.Context{Ops: &ops, Constraints: layout.Constraints{Max: image.Pt(420, 1<<20)}, Metric: unit.Metric{PxPerDp: 1.5, PxPerSp: 1.5}}
 	content := "Intro: "
 	reused := false
-	for i := 0; i < 400; i++ {
+	for i := range 400 {
 		content += words[i%len(words)] + " "
 		if i%37 == 0 {
 			content += "\n"

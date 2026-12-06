@@ -46,7 +46,7 @@ func lpPrint(ctx context.Context, path string, opts Options) error {
 	}
 	out, err := exec.CommandContext(ctx, lp, "-t", opts.JobName, "--", path).CombinedOutput()
 	if err != nil {
-		return fmt.Errorf("printing: lp: %v: %s", err, strings.TrimSpace(string(out)))
+		return fmt.Errorf("printing: lp: %w: %s", err, strings.TrimSpace(string(out)))
 	}
 	return nil
 }

@@ -4,6 +4,7 @@ package background
 
 import (
 	"context"
+	"errors"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -12,7 +13,7 @@ import (
 func TestScheduleRuns(t *testing.T) {
 	var n atomic.Int32
 	Register("tick", func(ctx context.Context) error { n.Add(1); return nil })
-	if err := Schedule("nope", Options{}); err != ErrUnknown {
+	if err := Schedule("nope", Options{}); !errors.Is(err, ErrUnknown) {
 		t.Error(err)
 	}
 	if err := Schedule("tick", Options{Delay: 10 * time.Millisecond, Interval: 20 * time.Millisecond}); err != nil {
@@ -39,7 +40,7 @@ func TestRunWaitsForRegister(t *testing.T) {
 	Register("late", func(ctx context.Context) error { return context.Canceled })
 	select {
 	case err := <-done:
-		if err != context.Canceled {
+		if !errors.Is(err, context.Canceled) {
 			t.Error(err)
 		}
 	case <-time.After(2 * time.Second):
@@ -48,7 +49,7 @@ func TestRunWaitsForRegister(t *testing.T) {
 	old := timeout
 	timeout = 50 * time.Millisecond
 	defer func() { timeout = old }()
-	if err := run(context.Background(), "never"); err != ErrUnknown {
+	if err := run(context.Background(), "never"); !errors.Is(err, ErrUnknown) {
 		t.Error(err)
 	}
 }

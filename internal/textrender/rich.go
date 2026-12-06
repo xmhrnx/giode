@@ -9,6 +9,7 @@ import (
 	"image"
 	"image/color"
 	"math"
+	"slices"
 	"strings"
 	"sync"
 	"unicode/utf8"
@@ -429,8 +430,8 @@ func layoutRich(sh *text.Shaper, gtx layout.Context, p RichParams, in []Span) *R
 func ellipsize(sh *text.Shaper, gtx layout.Context, p RichParams, in []Span, out *RichLaid, from int) {
 	segs := out.Segments[from:]
 	last := -1
-	for i := len(segs) - 1; i >= 0; i-- {
-		if !segs[i].Box {
+	for i, seg := range slices.Backward(segs) {
+		if !seg.Box {
 			last = i
 			break
 		}

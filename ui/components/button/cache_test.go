@@ -38,7 +38,7 @@ func TestLabelSetterReachesThroughMemo(t *testing.T) {
 		t.Fatalf("width %d after the label grew, was %d: the change didn't show", long, short)
 	}
 	_, misses := b.cache.Stats()
-	for i := 0; i < 3; i++ {
+	for range 3 {
 		cacheFrame(&r, memo)
 	}
 	if _, m := b.cache.Stats(); m != misses {

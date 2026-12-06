@@ -1,6 +1,7 @@
 package properties
 
 import (
+	"maps"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -254,9 +255,7 @@ func SetThemeColor(m Mode, name string, color Color) {
 		p = &darkPalette
 	}
 	custom := make(map[string]Color, len(p.Custom)+1)
-	for k, v := range p.Custom {
-		custom[k] = v
-	}
+	maps.Copy(custom, p.Custom)
 	custom[strings.ToLower(name)] = color
 	p.Custom = custom
 	themeMu.Unlock()

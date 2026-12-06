@@ -53,7 +53,6 @@ type NumberInput struct {
 	dec, inc  widget.Clickable
 	held      int // -1 or +1 while a stepper is held, else 0
 	nextStep  time.Time
-	wasFocus  bool
 	lastValid string
 }
 

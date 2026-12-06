@@ -5,6 +5,7 @@ package biometric
 import (
 	"bufio"
 	"context"
+	"errors"
 	"os/exec"
 	"strings"
 	"sync"
@@ -81,7 +82,7 @@ func TestFprintd(t *testing.T) {
 	if k := available(); k != None {
 		t.Errorf("no fingers enrolled: %v", k)
 	}
-	if err := authenticate(context.Background(), nil, Options{}); err != ErrNotEnrolled {
+	if err := authenticate(context.Background(), nil, Options{}); !errors.Is(err, ErrNotEnrolled) {
 		t.Errorf("not enrolled: %v", err)
 	}
 	r.set([]string{"right-index-finger"}, "")
@@ -93,14 +94,14 @@ func TestFprintd(t *testing.T) {
 		t.Errorf("match: %v", err)
 	}
 	r.set([]string{"right-index-finger"}, "verify-no-match")
-	if err := authenticate(context.Background(), nil, Options{}); err != ErrFailed {
+	if err := authenticate(context.Background(), nil, Options{}); !errors.Is(err, ErrFailed) {
 		t.Errorf("no match: %v", err)
 	}
 	// Canceled while waiting for a finger.
 	r.set([]string{"right-index-finger"}, "")
 	ctx, cancel := context.WithTimeout(context.Background(), 200*time.Millisecond)
 	defer cancel()
-	if err := authenticate(ctx, nil, Options{}); err != ErrCanceled {
+	if err := authenticate(ctx, nil, Options{}); !errors.Is(err, ErrCanceled) {
 		t.Errorf("canceled: %v", err)
 	}
 	// Every session released the reader.

@@ -8,6 +8,7 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -153,7 +154,7 @@ func TestManaged(t *testing.T) {
 		t.Error("a user's own directory isn't managed")
 	}
 	u := &Updater{FeedURL: "http://x/feed.json", PublicKey: "k", Executable: "/usr/bin/app"}
-	if _, err := u.Check(context.Background()); err != ErrManaged {
+	if _, err := u.Check(context.Background()); !errors.Is(err, ErrManaged) {
 		t.Errorf("Check on /usr/bin: %v, want ErrManaged", err)
 	}
 }

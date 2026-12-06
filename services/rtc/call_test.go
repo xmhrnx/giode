@@ -119,7 +119,7 @@ func TestAudioAndData(t *testing.T) {
 	}
 	// One second of 440 Hz, in 20 ms frames, in real time.
 	sr := a.AudioSampleRate()
-	for f := 0; f < 50; f++ {
+	for f := range 50 {
 		frame := make([]int16, sr/50)
 		for i := range frame {
 			n := f*len(frame) + i
@@ -157,7 +157,7 @@ func TestAudioAndData(t *testing.T) {
 	mu.Lock()
 	received = nil
 	mu.Unlock()
-	for f := 0; f < 10; f++ {
+	for range 10 {
 		frame := make([]int16, sr/50)
 		for i := range frame {
 			frame[i] = 8000

@@ -13,10 +13,7 @@ import "github.com/xmhrnx/giode/ui/styles/properties"
 func Scale(c properties.Color, f float32) properties.Color {
 	nc := properties.CalcColor(c)
 	sc := func(v uint8) uint8 {
-		n := int(float32(v) * f)
-		if n > 0xff {
-			n = 0xff
-		}
+		n := min(int(float32(v)*f), 0xff)
 		return uint8(n)
 	}
 	nc.R, nc.G, nc.B = sc(nc.R), sc(nc.G), sc(nc.B)

@@ -19,6 +19,7 @@ import (
 	"os"
 	"os/exec"
 	"runtime"
+	"slices"
 	"strings"
 )
 
@@ -71,12 +72,12 @@ func Start(cmd *exec.Cmd, size Size) (*PTY, error) {
 		}
 	}
 	if !hasTerm {
-		env = append(env[:len(env):len(env)], "TERM=xterm-256color", "COLORTERM=truecolor")
+		env = append(slices.Clip(env), "TERM=xterm-256color", "COLORTERM=truecolor")
 	}
 	// An app opened from the desktop often has no locale, which leaves
 	// the shell in the C locale: no UTF-8, so non-ASCII text breaks.
 	if l := utf8Locale(env); l != "" {
-		env = append(env[:len(env):len(env)], l)
+		env = append(slices.Clip(env), l)
 	}
 	cmd.Env = env
 	p := &PTY{}

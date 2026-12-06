@@ -109,7 +109,7 @@ func scrollbarHidden(gtx layout.Context, sb properties.ScrollBar) bool {
 		return true
 	}
 	if sb.HiddenOn != "" && bp != "" {
-		for _, name := range strings.Split(sb.HiddenOn, ",") {
+		for name := range strings.SplitSeq(sb.HiddenOn, ",") {
 			if strings.TrimSpace(name) == bp {
 				return true
 			}

@@ -71,7 +71,7 @@ func TestSelectionArea_DragAcrossElements(t *testing.T) {
 			}),
 		))
 	}
-	for i := 0; i < 3; i++ {
+	for range 3 {
 		h.frame()
 	}
 	a := area("sel")
@@ -116,7 +116,7 @@ func TestSelectionArea_DragAcrossElements(t *testing.T) {
 	// Double-click selects a word; in rich text too.
 	p2 := a.prev[2]
 	y := float32(p2.origin.Y + p2.size.Y/2)
-	for i := 0; i < 2; i++ {
+	for range 2 {
 		h.mouse(pointer.Press, float32(p2.origin.X+p2.size.X-3), y)
 		h.mouse(pointer.Release, float32(p2.origin.X+p2.size.X-3), y)
 	}
@@ -222,7 +222,7 @@ func TestSelectionArea_ScrollIsNotALongPress(t *testing.T) {
 	if list.off == 0 {
 		t.Fatal("the list didn't scroll")
 	}
-	for i := 0; i < 4; i++ {
+	for range 4 {
 		now = now.Add(300 * time.Millisecond)
 		frame()
 	}

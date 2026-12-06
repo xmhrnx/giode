@@ -361,14 +361,14 @@ func alpha(n int) string {
 func roman(n int) string {
 	vals := []int{1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1}
 	syms := []string{"m", "cm", "d", "cd", "c", "xc", "l", "xl", "x", "ix", "v", "iv", "i"}
-	s := ""
+	var s strings.Builder
 	for i, v := range vals {
 		for n >= v {
-			s += syms[i]
+			s.WriteString(syms[i])
 			n -= v
 		}
 	}
-	return s
+	return s.String()
 }
 
 func (v *blockView) layoutTable(gtx layout.Context, e *RichEditor, b *richdoc.Block, width int) {

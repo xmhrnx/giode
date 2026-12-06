@@ -175,7 +175,6 @@ func (e *RichEditor) suggestPanel(gtx layout.Context, items []Suggestion) layout
 	s := &e.sugg
 	rows := make([]elements.Element, 0, len(items))
 	for i, it := range items {
-		i, it := i, it
 		click := &s.clicks[i]
 		rows = append(rows, elements.Raw(func(gtx layout.Context) layout.Dimensions {
 			if click.Clicked(gtx) {

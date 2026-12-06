@@ -13,8 +13,8 @@ import (
 // testPicture has gradients, hard edges and a circle, at an odd size.
 func testPicture(w, h int) *image.RGBA {
 	img := image.NewRGBA(image.Rect(0, 0, w, h))
-	for y := 0; y < h; y++ {
-		for x := 0; x < w; x++ {
+	for y := range h {
+		for x := range w {
 			c := color.RGBA{uint8(x * 255 / w), uint8(y * 255 / h), 128, 255}
 			if x > w/2 && y < h/3 {
 				c = color.RGBA{220, 30, 40, 255}
@@ -50,8 +50,8 @@ func decodeVP8(t *testing.T, b []byte) *image.YCbCr {
 // psnr compares the luma the encoder fed in with the decoded luma.
 func psnr(a []byte, as int, b *image.YCbCr, w, h int) float64 {
 	var se float64
-	for y := 0; y < h; y++ {
-		for x := 0; x < w; x++ {
+	for y := range h {
+		for x := range w {
 			d := float64(a[y*as+x]) - float64(b.Y[y*b.YStride+x])
 			se += d * d
 		}

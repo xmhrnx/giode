@@ -37,7 +37,7 @@ func (h *harness) frame() {
 
 // settle runs frames until animations finish.
 func (h *harness) settle() {
-	for i := 0; i < 30; i++ {
+	for range 30 {
 		h.frame()
 	}
 }

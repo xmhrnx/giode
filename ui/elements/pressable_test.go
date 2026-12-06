@@ -206,7 +206,7 @@ func TestPressable_LongPress(t *testing.T) {
 	pos := f32.Pt(10, 10)
 	h.r.Queue(pointer.Event{Kind: pointer.Press, Source: pointer.Touch, Position: pos, Buttons: pointer.ButtonPrimary})
 	h.frame()
-	for i := 0; i < 40; i++ { // 640ms
+	for range 40 { // 640ms
 		h.frame()
 	}
 	h.r.Queue(pointer.Event{Kind: pointer.Release, Source: pointer.Touch, Position: pos})

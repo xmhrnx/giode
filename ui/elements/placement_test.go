@@ -93,7 +93,7 @@ func TestPlacement_MemoReplayRestoresProbes(t *testing.T) {
 		return cache.Layout(gtx, func() Element { return inner })
 	})
 	row := Row(styles.Styles{}, &portalProbe{w: 70, h: 10}, cached)
-	for i := 0; i < 2; i++ {
+	for i := range 2 {
 		p.pos = image.Point{}
 		layoutFrame(row, image.Pt(800, 600))
 		takePortals()

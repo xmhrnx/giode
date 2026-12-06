@@ -9,8 +9,8 @@ func TestFromBGRAScales(t *testing.T) {
 	c := &Capture{opts: Options{MaxSize: 2}}
 	// 4×2 BGRA, stride 20: left half blue, right half red.
 	src := make([]byte, 20*2)
-	for y := 0; y < 2; y++ {
-		for x := 0; x < 4; x++ {
+	for y := range 2 {
+		for x := range 4 {
 			o := y*20 + x*4
 			if x < 2 {
 				src[o] = 255 // B

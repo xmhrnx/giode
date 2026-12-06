@@ -4,11 +4,13 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"github.com/xmhrnx/giode/system/open"
 	"net/url"
+	"slices"
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/xmhrnx/giode/system/open"
 
 	"gioui.org/layout"
 
@@ -149,12 +151,7 @@ func (s *Support) FinishTip(p store.Purchase) bool {
 }
 
 func (s *Support) isTip(id string) bool {
-	for _, t := range s.o.Tips {
-		if t == id {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(s.o.Tips, id)
 }
 
 // Layout lays out the open sheets and, unless Options.Toasts was given,
@@ -270,12 +267,10 @@ func (s *Support) submit() {
 // failure says why a report wasn't sent: the relay's reason, a reason
 // code, or that it couldn't be reached.
 func failure(err error) string {
-	var netErr *url.Error
-	if errors.As(err, &netErr) {
+	if _, ok := errors.AsType[*url.Error](err); ok {
 		return "Couldn't reach the report server. Check your connection and try again."
 	}
-	var reason *reasonError
-	if errors.As(err, &reason) {
+	if reason, ok := errors.AsType[*reasonError](err); ok {
 		return "Couldn't send the report: reason - " + reason.reason
 	}
 	return "Couldn't send the report: " + strings.TrimPrefix(err.Error(), "support: ") + "."

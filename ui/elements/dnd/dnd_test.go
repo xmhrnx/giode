@@ -40,17 +40,6 @@ func (h *harness) frame() {
 	h.r.Frame(&ops)
 }
 
-func (h *harness) mouse(kind pointer.Kind, x, y float32) {
-	e := pointer.Event{Kind: kind, Source: pointer.Mouse, Position: f32.Pt(x, y)}
-	if kind == pointer.Press || kind == pointer.Move {
-		e.Buttons = pointer.ButtonPrimary
-	}
-	if kind == pointer.Move {
-		e.Buttons = 0
-	}
-	h.r.Queue(e)
-}
-
 // drag presses at from, moves to each point (a frame each) and
 // releases at the last.
 func (h *harness) drag(from f32.Point, to ...f32.Point) {

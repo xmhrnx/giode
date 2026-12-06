@@ -115,8 +115,8 @@ func TestSoftwareText(t *testing.T) {
 	img := image.NewRGBA(image.Rect(0, 0, 120, 40))
 	p.renderSoft(img, p.root[:1])
 	dark := 0
-	for y := 0; y < 40; y++ {
-		for x := 0; x < 120; x++ {
+	for y := range 40 {
+		for x := range 120 {
 			if at(img, x, y).A > 128 {
 				dark++
 			}

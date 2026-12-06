@@ -27,13 +27,6 @@ func (w *watcher) RegisterStatusNotifierItem(service string, sender dbus.Sender)
 
 func (w *watcher) RegisterStatusNotifierHost(string) *dbus.Error { return nil }
 
-// menuLayout is com.canonical.dbusmenu's layout node.
-type menuLayout struct {
-	ID       int32
-	Props    map[string]dbus.Variant
-	Children []dbus.Variant
-}
-
 // TestTray_StatusNotifier checks the Linux tray end to end over D-Bus:
 // the item registers, shows the title and tooltip, and its menu runs
 // the item's action on the UI goroutine. It needs a session bus (run

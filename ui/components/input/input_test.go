@@ -201,7 +201,7 @@ func TestInput_PlaceholderStaysOneLine(t *testing.T) {
 		t.Fatal(err)
 	}
 	for y := h; y < 300; y++ {
-		for x := 0; x < 200; x++ {
+		for x := range 200 {
 			if c := img.RGBAAt(x, y); c.R < 200 {
 				t.Fatalf("placeholder painted at (%d, %d), below the %d px field", x, y, h)
 			}

@@ -52,7 +52,7 @@ func TestMemoCache_InputWithoutRebuild(t *testing.T) {
 		)
 	}}
 	// The first frames settle (Gio sends new handlers a reset event).
-	for i := 0; i < 3; i++ {
+	for range 3 {
 		h.frame()
 	}
 	base := h.builds
@@ -63,7 +63,7 @@ func TestMemoCache_InputWithoutRebuild(t *testing.T) {
 	}
 
 	// Moving over static content: no rebuild.
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		h.move(200+float32(i), 10)
 	}
 	if h.builds != base {
@@ -82,7 +82,7 @@ func TestMemoCache_InputWithoutRebuild(t *testing.T) {
 		t.Fatal("button didn't see the hover")
 	}
 	// Moving within it: no more rebuilds.
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		h.move(50+float32(i), btnY)
 	}
 	if h.builds != base+1 {
@@ -101,7 +101,7 @@ func TestMemoCache_InputWithoutRebuild(t *testing.T) {
 	}
 	// Idle frames after the click replay.
 	n := h.builds
-	for i := 0; i < 3; i++ {
+	for range 3 {
 		h.frame()
 	}
 	if h.builds != n {
@@ -117,7 +117,7 @@ func TestMemoCache_KeepsKeyedStateAlive(t *testing.T) {
 			return Box(styles.Styles{Width: 10, Height: 10})
 		})
 	}}
-	for i := 0; i < DefaultRetainFrames*3; i++ {
+	for range DefaultRetainFrames * 3 {
 		h.frame()
 	}
 	if h.builds > 2 {

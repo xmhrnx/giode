@@ -105,8 +105,8 @@ func (mathBlockParser) Continue(node gast.Node, reader text.Reader, pc gparser.C
 	}
 	_, close := n.delimiters()
 	trimmed := bytes.TrimRight(line, " \t\r\n")
-	if i := bytes.Index(trimmed, []byte(close)); i >= 0 {
-		n.appendLine(trimmed[:i], true)
+	if before, _, ok := bytes.Cut(trimmed, []byte(close)); ok {
+		n.appendLine(before, true)
 		n.setClosed()
 		advanceToEOL(reader)
 		return gparser.Close

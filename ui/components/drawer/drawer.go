@@ -2,9 +2,10 @@
 package drawer
 
 import (
+	"time"
+
 	"gioui.org/layout"
 	"github.com/xmhrnx/giode/ui/components/kit"
-	"time"
 
 	"gioui.org/gesture"
 	"gioui.org/widget"
@@ -63,7 +64,6 @@ type Drawer struct {
 	focus   kit.FocusScope
 	trapped bool
 	open    *bool
-	wasOpen bool
 	side    Side
 	width   int
 	content func() elements.Element

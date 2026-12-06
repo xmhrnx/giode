@@ -251,10 +251,4 @@ func fillArc(gtx layout.Context, center f32.Point, r0, r1 float32, a0, a1 float6
 	paint.FillShape(gtx.Ops, c, clip.Outline{Path: arcPath(gtx, center, r0, r1, a0, a1)}.Op())
 }
 
-// lerpColor mixes a toward b by t.
-func lerpColor(a, b color.NRGBA, t float64) color.NRGBA {
-	m := func(x, y uint8) uint8 { return uint8(float64(x) + (float64(y)-float64(x))*t) }
-	return color.NRGBA{m(a.R, b.R), m(a.G, b.G), m(a.B, b.B), m(a.A, b.A)}
-}
-
 func pt(x, y float64) f32.Point { return f32.Pt(float32(x), float32(y)) }

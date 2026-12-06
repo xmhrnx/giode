@@ -160,7 +160,7 @@ func (g *DataGrid) layoutFilters(gtx layout.Context, pal palette) {
 	row := image.Rect(0, l.titleH, l.size.X, l.headerH)
 	paint.FillShape(gtx.Ops, pal.header, clip.Rect(row).Op())
 	inset := max(gtx.Dp(3), 1)
-	for pass := 0; pass < 2; pass++ {
+	for pass := range 2 {
 		frozen := pass == 1
 		region := image.Rect(l.frozenW, l.titleH, l.size.X, l.headerH)
 		c0, c1 := l.frozenCols, len(g.order)

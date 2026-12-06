@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"math/rand"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -34,9 +35,9 @@ func check(t *testing.T, s *State, cmd func() *Tx) *Tx {
 	}
 	after := s.Doc.Clone()
 	undo := s.Doc.Clone()
-	for i := len(tx.Ops) - 1; i >= 0; i-- {
-		if err := undo.Apply(tx.Ops[i].Invert()); err != nil {
-			t.Fatalf("invert %d (%v): %v", i, tx.Ops[i].Kind, err)
+	for i, v := range slices.Backward(tx.Ops) {
+		if err := undo.Apply(v.Invert()); err != nil {
+			t.Fatalf("invert %d (%v): %v", i, v.Kind, err)
 		}
 	}
 	if !reflect.DeepEqual(norm(undo), norm(before)) {
@@ -331,7 +332,7 @@ func TestRandomOpsInvert(t *testing.T) {
 	s := NewState(docOf(para(txt("The quick brown fox")), Block{Kind: Bullet, Spans: []Span{bold("jumps")}}))
 	h := &History{}
 	var snapshots []*Doc
-	for i := 0; i < 400; i++ {
+	for range 400 {
 		snapshots = append(snapshots, s.Doc.Clone())
 		a := Pos{rng.Intn(len(s.Doc.Blocks)), 0}
 		a.Offset = rng.Intn(s.Doc.BlockLen(a.Block) + 1)
@@ -492,7 +493,7 @@ b := 2
 
 func BenchmarkTypingInLargeDoc(b *testing.B) {
 	var blocks []Block
-	for i := 0; i < 500; i++ {
+	for range 500 {
 		blocks = append(blocks, para(txt(strings.Repeat("lorem ipsum ", 9))))
 	}
 	s := NewState(docOf(blocks...))

@@ -4,6 +4,7 @@ package sound
 
 import (
 	"bytes"
+	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -59,7 +60,7 @@ func TestPlaySoundUnix(t *testing.T) {
 	// No player at all.
 	t.Setenv("PATH", t.TempDir())
 	playerOnce, player = sync.Once{}, nil
-	if err := Play(wav); err != platform.ErrNotSupported {
+	if err := Play(wav); !errors.Is(err, platform.ErrNotSupported) {
 		t.Errorf("with no player: %v, want platform.ErrNotSupported", err)
 	}
 }

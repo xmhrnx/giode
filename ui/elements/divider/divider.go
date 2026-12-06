@@ -71,10 +71,7 @@ func (d *DividerElement) layoutSelf(gtx layout.Context) layout.Dimensions {
 	if height <= 0 {
 		height = max(1, gtx.Dp(1))
 	}
-	width := gtx.Constraints.Max.X
-	if width < gtx.Constraints.Min.X {
-		width = gtx.Constraints.Min.X
-	}
+	width := max(gtx.Constraints.Max.X, gtx.Constraints.Min.X)
 	size := image.Pt(width, height)
 	c := properties.CalcColor(st.Color)
 	if c.A == 0 {

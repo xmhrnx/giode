@@ -49,7 +49,7 @@ func portalOpenFile(ctx context.Context, h platform.Host, path string) error {
 	defer f.Close()
 	conn, err := dbus.ConnectSessionBus()
 	if err != nil {
-		return fmt.Errorf("%w: %v", errNoPortal, err)
+		return fmt.Errorf("%w: %w", errNoPortal, err)
 	}
 	defer conn.Close()
 	var tok [16]byte
@@ -58,7 +58,7 @@ func portalOpenFile(ctx context.Context, h platform.Host, path string) error {
 	sender := strings.TrimPrefix(strings.ReplaceAll(conn.Names()[0], ".", "_"), ":")
 	expected := dbus.ObjectPath("/org/freedesktop/portal/desktop/request/" + sender + "/" + token)
 	if err := conn.AddMatchSignal(dbus.WithMatchObjectPath(expected), dbus.WithMatchInterface("org.freedesktop.portal.Request")); err != nil {
-		return fmt.Errorf("%w: %v", errNoPortal, err)
+		return fmt.Errorf("%w: %w", errNoPortal, err)
 	}
 	signals := make(chan *dbus.Signal, 4)
 	conn.Signal(signals)
@@ -75,7 +75,7 @@ func portalOpenFile(ctx context.Context, h platform.Host, path string) error {
 		if ctx.Err() != nil {
 			return ctx.Err()
 		}
-		return fmt.Errorf("%w: %v", errNoPortal, err)
+		return fmt.Errorf("%w: %w", errNoPortal, err)
 	}
 	if handle != expected {
 		if err := conn.AddMatchSignal(dbus.WithMatchObjectPath(handle), dbus.WithMatchInterface("org.freedesktop.portal.Request")); err != nil {

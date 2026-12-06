@@ -125,11 +125,11 @@ func (c *Capture) scaledSize(w, h int) (int, int) {
 func (c *Capture) fromBGRA(src []byte, w, h, stride int) *image.RGBA {
 	dw, dh := c.scaledSize(w, h)
 	img := image.NewRGBA(image.Rect(0, 0, dw, dh))
-	for y := 0; y < dh; y++ {
+	for y := range dh {
 		sy := y * h / dh
 		row := src[sy*stride:]
 		out := img.Pix[y*img.Stride:]
-		for x := 0; x < dw; x++ {
+		for x := range dw {
 			sx := (x * w / dw) * 4
 			o := x * 4
 			out[o], out[o+1], out[o+2], out[o+3] = row[sx+2], row[sx+1], row[sx], 255
@@ -159,10 +159,10 @@ func (c *Capture) ticker(stop <-chan struct{}, grab func() error) {
 func (c *Capture) fromNV12(y []byte, ys int, uv []byte, uvs int, w, h int, full bool) *image.RGBA {
 	dw, dh := c.scaledSize(w, h)
 	img := image.NewRGBA(image.Rect(0, 0, dw, dh))
-	for oy := 0; oy < dh; oy++ {
+	for oy := range dh {
 		sy := oy * h / dh
 		out := img.Pix[oy*img.Stride:]
-		for ox := 0; ox < dw; ox++ {
+		for ox := range dw {
 			sx := ox * w / dw
 			yy := int(y[sy*ys+sx])
 			ci := (sy/2)*uvs + (sx/2)*2
@@ -194,7 +194,7 @@ func clamp8(v int) uint8 {
 // fromRGBA copies RGBA pixels into a frame, making them opaque.
 func fromRGBA(src []byte, w, h, stride int) *image.RGBA {
 	img := image.NewRGBA(image.Rect(0, 0, w, h))
-	for y := 0; y < h; y++ {
+	for y := range h {
 		row := img.Pix[y*img.Stride : y*img.Stride+w*4]
 		copy(row, src[y*stride:])
 		for x := 3; x < len(row); x += 4 {

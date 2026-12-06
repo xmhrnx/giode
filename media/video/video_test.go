@@ -22,8 +22,8 @@ var (
 // halves is a w×h frame, red on the left and blue on the right.
 func halves(w, h int) *image.RGBA {
 	img := image.NewRGBA(image.Rect(0, 0, w, h))
-	for y := 0; y < h; y++ {
-		for x := 0; x < w; x++ {
+	for y := range h {
+		for x := range w {
 			if x < w/2 {
 				img.SetRGBA(x, y, red)
 			} else {
@@ -117,7 +117,7 @@ func TestBuffersAndOps(t *testing.T) {
 		t.Error("redraw made a new image op")
 	}
 	// New frames never land in the buffer being shown.
-	for i := 0; i < 5; i++ {
+	for range 5 {
 		s.Push(halves(4, 2))
 		if s.bufs[s.latest] == shown {
 			t.Fatal("a frame was written into the buffer on screen")

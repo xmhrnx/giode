@@ -1,6 +1,7 @@
 package telecom
 
 import (
+	"errors"
 	"regexp"
 	"testing"
 )
@@ -60,7 +61,7 @@ func TestDesktopUnsupported(t *testing.T) {
 	if supported {
 		t.Skip("a phone")
 	}
-	if Supported() || Setup(nil, Handler{}) != ErrNotSupported || ReportIncoming(nil, Call{}) != ErrNotSupported {
+	if Supported() || !errors.Is(Setup(nil, Handler{}), ErrNotSupported) || !errors.Is(ReportIncoming(nil, Call{}), ErrNotSupported) {
 		t.Error("desktop should report no system call screen")
 	}
 }
