@@ -54,7 +54,12 @@ giode doctor
 
 It lists what's installed and, for each platform, what's missing with the command to
 install it. Android needs the Android SDK, NDK and a JDK; iOS and macOS builds need a Mac
-with Xcode.
+with Xcode. `giode doctor install` sets a platform up, asking before each download:
+
+```sh
+giode doctor install android   # a JDK, the Android SDK and NDK - no Android Studio needed
+giode doctor install linux     # Gio's system libraries, with the package manager
+```
 
 ## 3. Create an app
 

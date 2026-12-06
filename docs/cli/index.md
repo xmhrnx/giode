@@ -12,6 +12,7 @@ giode run android          # on a connected phone: build, install, launch, follo
 giode run windows          # build the Windows app and run it (with Wine off Windows)
 giode build android windows-installer web
 giode doctor               # what's installed, and what's missing for each target
+giode doctor install android # set up what a target needs: the Android SDK, NDK and a JDK here
 ```
 
 It builds on [gogio](https://gioui.org/doc/install), Gio's packaging tool, whose code it
@@ -43,13 +44,14 @@ The install scripts download the latest release for your system and put `giode` 
 `GIODE_VERSION=v0.2.0` for a specific release. `go install` puts `giode` in
 `$(go env GOPATH)/bin`. `giode self-update` updates a release
 install. Building apps needs Go 1.26 or later; `giode doctor` lists what else each
-target needs.
+target needs, and `giode doctor install <target>` sets it up.
 
 Check it with:
 
 ```sh
 giode version
 giode doctor     # what this computer has, and what each platform still needs
+giode doctor install android   # install what a platform needs
 ```
 
 ## What builds where
@@ -70,7 +72,8 @@ giode doctor     # what this computer has, and what each platform still needs
 | `flathub` | Linux, macOS | git and Go: a manifest building the app from its git tag, for a Flathub submission |
 | `web` | anywhere | nothing extra |
 
-`giode doctor` checks all of these.
+`giode doctor` checks all of these, and `giode doctor install <target>` installs them, except
+Xcode, which comes from the App Store, and appimagetool, flatpak-builder and snapcraft.
 
 ## Next
 
