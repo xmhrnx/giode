@@ -18,9 +18,10 @@ iOS. The rest of this section uses gogio directly.
 Install the tools once:
 
 - **gogio**: `go install gioui.org/cmd/gogio@latest`
-- **Android SDK** with the build-tools and a platform (Android Studio's SDK manager, or
-  `sdkmanager "platforms;android-35" "build-tools;35.0.0"`). Point `ANDROID_HOME` at it.
-- **Android NDK** (`sdkmanager "ndk;27.2.12479018"`). gogio finds it under
+- **Android SDK** with the build-tools and a platform (`giode doctor install android`,
+  Android Studio's SDK manager, or the Android CLI:
+  `android sdk install platforms/android-35 build-tools/35.0.0`). Point `ANDROID_HOME` at it.
+- **Android NDK** (`android sdk install ndk/27.2.12479018`). gogio finds it under
   `$ANDROID_HOME/ndk`; set `ANDROID_NDK_ROOT` if it lives elsewhere.
 - **A JDK** (17 or later), for `keytool` and the dexer. gogio uses `JAVA_HOME` or the
   `keytool` on your `PATH`.
