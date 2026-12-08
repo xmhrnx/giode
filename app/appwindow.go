@@ -258,6 +258,7 @@ func New(cfg Config) *App {
 		giopatch.SetBackground(properties.CalcColor(cfg.Background), true)
 	}
 	a.window = new(app.Window)
+	clearUnderTitleBar(a.window, a.underTitleBar())
 	a.SetMaxFPS(cfg.MaxFPS)
 	a.window.Option(opts...)
 	a.explorer = explorer.NewExplorer(a.window)

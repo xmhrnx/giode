@@ -224,6 +224,7 @@ func (a *App) OpenPortal(opts PortalOptions, view func() elements.Element) *Port
 		o = append(o, app.TopMost(true))
 	}
 	w.win = new(app.Window)
+	clearUnderTitleBar(w.win, w.under)
 	w.win.Option(o...)
 	if opts.Center {
 		w.win.Perform(system.ActionCenter)

@@ -1,6 +1,8 @@
 package app
 
 import (
+	"image/color"
+
 	"gioui.org/app"
 
 	"github.com/xmhrnx/giode/v2/internal/platform/giopatch"
@@ -13,6 +15,16 @@ import (
 // changed.
 func (a *App) styleFrameEarly() {
 	giopatch.OnWindowCreated(a.windowCreated)
+}
+
+// clearUnderTitleBar has a window whose content runs under its title bar
+// cleared to transparent rather than Gio's white, with giode's Gio
+// patches: the caption buttons' place, which the UI leaves clear, shows
+// the backdrop from the first frame on instead of a white bar.
+func clearUnderTitleBar(w *app.Window, under bool) {
+	if under {
+		giopatch.SetClearColor(w, color.NRGBA{})
+	}
 }
 
 // windowCreated styles the frame of the main window or a portal window
