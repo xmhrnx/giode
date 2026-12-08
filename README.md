@@ -89,7 +89,7 @@ Mobile builds can also use Gio's `gogio` tool directly; see [docs/mobile.md](doc
 Eighteen apps ship on Giode, each with its own website. Their installers and packages are
 collected in the [**Apps release**](https://github.com/xmhrnx/giode/releases/tag/apps) and
 refreshed every week, so you can try one without installing Go. Each app's own releases have
-the full history; [Giode's website](https://xmhrnx.github.io/giode/#/examples) has screenshots.
+the full history; [Giode's website](https://giode.dev/#/examples) has screenshots.
 
 | App | What it does | Platforms | Website |
 | --- | --- | --- | --- |

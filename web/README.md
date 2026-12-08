@@ -38,9 +38,17 @@ the repository's latest release and offers the file for the visitor's system, ma
 file names (`.dmg`, `-setup.exe`, `.msix`, `.AppImage`, `.deb`, `.rpm`, `.apk`, and
 archives named for a system).
 
-## Deploy to GitHub Pages
+## Deploy to giode.dev
 
-`.github/workflows/deploy-pages.yml` builds `web/` and deploys it when a release is
-published (or on a manual run). Enable it once in **Settings → Pages → Source: GitHub
-Actions**; the site appears at `https://<user>.github.io/giode/`. The build uses relative
-URLs, so it works from the repository's subpath.
+`.github/workflows/deploy-site.yml` builds `web/` and deploys it to Cloudflare Pages when a
+release is published (or on a manual run). It needs two repository secrets, under
+**Settings → Secrets and variables → Actions**:
+
+| Secret | Value |
+|---|---|
+| `CLOUDFLARE_ACCOUNT_ID` | The account ID shown on the Cloudflare dashboard's overview. |
+| `CLOUDFLARE_API_TOKEN` | An API token with the **Account → Cloudflare Pages → Edit** permission. |
+
+The first run creates the `giode` Pages project. Then add the domain once, in Cloudflare
+under **Workers & Pages → giode → Custom domains**: `giode.dev`, and `www.giode.dev` if
+wanted. The build uses relative URLs, so a preview at `giode.pages.dev` works too.
