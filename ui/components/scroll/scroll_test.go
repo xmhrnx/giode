@@ -257,3 +257,28 @@ func TestScroll_FingerScrollsUpWhileContentGrows(t *testing.T) {
 		t.Errorf("offset %v after letting go above the bottom, want %v", s.Offset(), off)
 	}
 }
+
+// A parent measuring the scroll with more room than it gets (a
+// stretched row measures its children first) leaves the offset and the
+// sizes the real layout found alone.
+func TestScroll_MeasureKeepsOffset(t *testing.T) {
+	s := New(tallContent(1000))
+	var ops op.Ops
+	gtx := layout.Context{Ops: &ops, Constraints: layout.Exact(image.Pt(200, 200))}
+	s.Layout(gtx)
+	s.ScrollTo(800)
+	s.Layout(gtx)
+	if s.Offset() != 800 {
+		t.Fatalf("Offset() = %v after ScrollTo(800), want 800", s.Offset())
+	}
+	mgtx := gtx
+	mgtx.Constraints = layout.Constraints{Max: image.Pt(200, 1200)}
+	elements.Measure(mgtx, s)
+	if s.Offset() != 800 || s.ViewportHeight() != 200 {
+		t.Errorf("after a measure with room for all the content: offset %v, viewport %d; want 800 and 200", s.Offset(), s.ViewportHeight())
+	}
+	s.Layout(gtx)
+	if s.Offset() != 800 {
+		t.Errorf("Offset() = %v after laying out again, want 800", s.Offset())
+	}
+}

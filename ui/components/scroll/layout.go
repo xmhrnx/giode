@@ -76,6 +76,12 @@ func (s *Scroll) layoutSelf(gtx layout.Context) layout.Dimensions {
 		viewport.Y = dims.Size.Y
 	}
 	viewport = gtx.Constraints.Constrain(viewport)
+	if elements.Measuring() {
+		// A parent measuring its children (a stretched row, say) may
+		// give the content other room than the real layout will: its
+		// height mustn't clamp the offset or move the bar.
+		return layout.Dimensions{Size: viewport}
+	}
 	if !s.measured {
 		s.measured = true
 		s.following = s.anchor == AnchorBottom

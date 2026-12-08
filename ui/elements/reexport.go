@@ -162,6 +162,9 @@ var (
 	// visible area of its content (drop targets use it).
 	PushVisibleClip = base.PushVisibleClip
 	Measure         = base.Measure
+	// Measuring reports a Measure pass: state a layout keeps between
+	// frames (a scroll offset) must not change during one.
+	Measuring = base.Measuring
 )
 
 // Absolute position and tracking.

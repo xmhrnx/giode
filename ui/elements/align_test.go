@@ -41,3 +41,32 @@ func TestAlignStretch(t *testing.T) {
 		t.Errorf("the short card's content may be %d tall, want the stretched 90", inner)
 	}
 }
+
+// A stretched row measures a growing child at the width it will get,
+// not the row's: a grid fits fewer columns there, so it's taller.
+func TestAlignStretchMeasuresAtFlexWidth(t *testing.T) {
+	var ops op.Ops
+	gtx := layout.Context{Ops: &ops, Constraints: layout.Exact(image.Pt(1000, 600))}
+	var widths []int
+	// 20 cards of 100 px in rows of 50 px: 800 wide fits 8 a row (3
+	// rows, 150 px), 1000 wide 10 (2 rows, 100 px).
+	grid := Raw(func(gtx layout.Context) layout.Dimensions {
+		w := gtx.Constraints.Max.X
+		widths = append(widths, w)
+		cols := max(1, w/100)
+		return layout.Dimensions{Size: image.Pt(w, (20+cols-1)/cols*50)}
+	})
+	sidebar := Box(styles.Styles{Width: 200, Background: "#eee"})
+	workspace := Box(styles.Styles{FlexGrow: 1}, grid)
+	row := Row(styles.Styles{Align: properties.AlignStretch, Wrap: properties.WrapNoWrap}, sidebar, workspace)
+	gtx.Constraints.Min.Y = 0
+	d := row.Layout(gtx)
+	for _, w := range widths {
+		if w != 800 {
+			t.Fatalf("the workspace's content was laid out %v wide; want 800 every time", widths)
+		}
+	}
+	if d.Size.Y < 150 {
+		t.Errorf("row %d tall, want at least the grid's 150", d.Size.Y)
+	}
+}

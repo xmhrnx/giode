@@ -1,8 +1,6 @@
 package box
 
 import (
-	"image"
-
 	"gioui.org/layout"
 
 	"github.com/xmhrnx/giode/v2/ui/elements/internal/base"
@@ -16,31 +14,42 @@ type stretchedElement struct {
 }
 
 // stretchCross raises the cross-axis minimum to the largest child's
-// cross size, measured first, for AlignStretch: Gio's flex passes that
-// minimum to every child, so all of them grow to the largest.
-func stretchCross(gtx layout.Context, children []base.Element, axis layout.Axis, mainMax int) layout.Constraints {
+// cross size, for AlignStretch: Gio's flex passes that minimum to every
+// child, so all of them grow to the largest. The children are measured
+// through the same flex, each at the main-axis size it will get - a
+// growing child its share of what's left, not the whole axis: text and
+// grids are taller when narrower, and a child measured wider than it
+// ends up comes out too short for the rest.
+func stretchCross(gtx layout.Context, flex layout.Flex, children []base.Element, mainMax int) layout.Constraints {
 	cs := gtx.Constraints
+	axis := flex.Axis
 	mgtx := gtx
 	if axis == layout.Horizontal {
-		mgtx.Constraints = layout.Constraints{Max: image.Pt(mainMax, cs.Max.Y)}
+		mgtx.Constraints.Min.Y = 0
 	} else {
-		mgtx.Constraints = layout.Constraints{Max: image.Pt(cs.Max.X, mainMax)}
+		mgtx.Constraints.Min.X = 0
 	}
-	cross := 0
-	for _, c := range children {
-		d := base.Measure(mgtx, c)
-		if axis == layout.Horizontal {
-			cross = max(cross, d.Size.Y)
-		} else {
-			cross = max(cross, d.Size.X)
-		}
+	kids := make([]layout.FlexChild, len(children))
+	for i, c := range children {
+		kids[i] = flexChild(c, axis, mainMax, mainWidget(c, axis, mainMax), false)
 	}
+	d := base.Measure(mgtx, flexMeasure{flex: flex, kids: kids})
 	if axis == layout.Horizontal {
-		cs.Min.Y = max(cs.Min.Y, min(cross, cs.Max.Y))
+		cs.Min.Y = max(cs.Min.Y, min(d.Size.Y, cs.Max.Y))
 	} else {
-		cs.Min.X = max(cs.Min.X, min(cross, cs.Max.X))
+		cs.Min.X = max(cs.Min.X, min(d.Size.X, cs.Max.X))
 	}
 	return cs
+}
+
+// flexMeasure lays children out with a Gio flex, for Measure.
+type flexMeasure struct {
+	flex layout.Flex
+	kids []layout.FlexChild
+}
+
+func (m flexMeasure) Layout(gtx layout.Context) layout.Dimensions {
+	return m.flex.Layout(gtx, m.kids...)
 }
 
 // stretchChild lays a child of an AlignStretch container out at exactly
