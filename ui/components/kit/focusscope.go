@@ -20,6 +20,9 @@ type FocusScope struct {
 	// focused before.
 	opened  bool
 	restore any
+	// touch is set when the modal opened from a touch; noAuto when the
+	// app turned moving focus in off (SetAutoFocus).
+	touch, noAuto bool
 	// id identifies the scope among the frame's traps.
 	id uint64
 }
@@ -76,11 +79,21 @@ func PushFocusRecord(dst *[]any) (pop func()) {
 // LastFocused returns the tag last seen with keyboard focus.
 func LastFocused() any { return lastFocused }
 
+// SetAutoFocus sets whether Trap moves focus to the first control when
+// the modal opens (on by default). Off, nothing inside has focus until
+// the user taps a control or reaches one with the keyboard.
+func (s *FocusScope) SetAutoFocus(on bool) { s.noAuto = !on }
+
 // Trap keeps the focus inside s while it's the topmost trap: call it
 // after laying out the scope's content, every frame the modal is open.
-// The first time, it moves focus to the first control inside. When focus
-// leaves - Tab past the last control, Shift+Tab before the first, or a
-// click outside - it goes back to the first or the last.
+// The first time, it moves focus to the first control inside - unless
+// the modal opened from a tap, as on phones, where a bottom sheet
+// doesn't open the keyboard by itself, or SetAutoFocus turned it off;
+// then nothing inside has focus until the user taps a control or uses
+// the keyboard. When focus leaves - Tab past the last control,
+// Shift+Tab before the first, or a click outside - it goes back to the
+// first or the last; not while the user works by touch, where a tap
+// that takes a field's focus closes the keyboard.
 func (s *FocusScope) Trap(gtx layout.Context) {
 	if f := frameCount.Load(); f != trapFrame {
 		trapFrame, trapLast, trapThis = f, trapThis, 0
@@ -96,6 +109,21 @@ func (s *FocusScope) Trap(gtx layout.Context) {
 	if !s.opened {
 		s.opened = true
 		s.restore = lastFocused
+		s.touch = touchInput()
+		s.cur = -1
+		if s.noAuto || s.touch {
+			// Nothing inside takes focus, and the control behind the
+			// modal gives it up: a text field there would keep the
+			// keyboard open over the modal. Closing gives it back,
+			// unless it's a text field opened by touch (Release).
+			if f := lastFocused; f != nil && gtx.Focused(f) {
+				gtx.Execute(key.FocusCmd{})
+				if IsTextField(f) {
+					gtx.Execute(key.SoftKeyboardCmd{Show: false})
+				}
+			}
+			return
+		}
 		s.cur = 0
 		gtx.Execute(key.FocusCmd{Tag: s.tags[0]})
 		return
@@ -105,6 +133,14 @@ func (s *FocusScope) Trap(gtx layout.Context) {
 			s.cur = i
 			return
 		}
+	}
+	if touchInput() || s.cur < 0 && !keyboardNav.Load() {
+		// No focus inside - opened without it, or a tap took it from a
+		// field (closing the keyboard): it stays so until the user taps
+		// a control or moves focus with the keyboard. The scrim keeps
+		// taps from reaching what's behind.
+		s.cur = -1
+		return
 	}
 	// Focus left the scope: wrap around from the end it left by.
 	next := 0
@@ -116,16 +152,32 @@ func (s *FocusScope) Trap(gtx layout.Context) {
 }
 
 // Release gives focus back to what had it before the modal opened: call
-// it when the modal closes.
+// it when the modal closes. After a touch it doesn't give it back to a
+// text field, which would open the keyboard again; focus inside the
+// modal is cleared instead, closing the keyboard a field inside opened.
 func (s *FocusScope) Release(gtx layout.Context) {
 	if !s.opened {
 		return
 	}
 	s.opened = false
-	if s.restore != nil {
-		gtx.Execute(key.FocusCmd{Tag: s.restore})
-	}
+	restore := s.restore
 	s.restore = nil
+	if restore != nil && IsTextField(restore) && (s.touch || touchInput()) {
+		restore = nil
+	}
+	if restore != nil {
+		gtx.Execute(key.FocusCmd{Tag: restore})
+		return
+	}
+	for _, t := range s.tags {
+		if gtx.Focused(t) {
+			gtx.Execute(key.FocusCmd{})
+			if IsTextField(t) {
+				gtx.Execute(key.SoftKeyboardCmd{Show: false})
+			}
+			return
+		}
+	}
 }
 
 // First returns the focus tag of the first control laid out in s, or nil

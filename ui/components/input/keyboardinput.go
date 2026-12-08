@@ -220,7 +220,12 @@ func (k *KeyboardInput) Layout(gtx layout.Context) layout.Dimensions {
 	pass.Pop()
 	key.InputHintOp{Tag: k, Hint: k.hint()}.Add(gtx.Ops)
 	area.Pop()
-	kit.NoteFocusable(k)
+	if k.keyboardSet {
+		// It opens the on-screen keyboard when focused.
+		kit.NoteTextField(gtx, k)
+	} else {
+		kit.NoteFocusable(k)
+	}
 
 	if k.focused {
 		kit.MarkLive()

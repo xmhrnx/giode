@@ -151,6 +151,10 @@ Phone-friendly layout helpers:
   keyboard after the field's `Submit` handler, if any, has run.
 - `Input.Select(...).Sheet(giode.SheetCompact)` opens its options as a bottom sheet on
   narrow screens.
+- A `Sheet`, `Dialog` or `Drawer` opened by a tap doesn't focus its first control, so a
+  field inside doesn't open the keyboard until it's tapped, and closing doesn't refocus a
+  field behind it. A bottom sheet slides with the keyboard as it opens and closes, rather
+  than jumping to the window's new height.
 
 ## Testing phone layouts on a desktop
 

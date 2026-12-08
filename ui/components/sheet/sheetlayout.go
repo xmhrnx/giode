@@ -7,6 +7,8 @@ package sheet
 import (
 	"image"
 	"image/color"
+	"math"
+	"time"
 
 	"gioui.org/gesture"
 	"gioui.org/io/pointer"
@@ -128,6 +130,10 @@ func (s *Sheet) layoutBottom(gtx layout.Context, win image.Point, ease float32) 
 		kit.RequestFrame(gtx)
 	}
 
+	// The window's height changes at once when the on-screen keyboard
+	// opens or closes (or its inset does, on iOS): the sheet follows
+	// it smoothly instead, as the keyboard slides.
+	win.Y = s.follow(gtx, win)
 	width := min(win.X, gtx.Dp(640))
 	maxH := win.Y * 92 / 100
 	fixedH := detentHeight(s.detents[min(s.detent, len(s.detents)-1)], win)
@@ -146,6 +152,37 @@ func (s *Sheet) layoutBottom(gtx layout.Context, win image.Point, ease float32) 
 	track.Place(pos)
 	defer op.Offset(pos).Push(gtx.Ops).Pop()
 	call.Add(gtx.Ops)
+}
+
+// keyboardEase is how fast the bottom sheet follows a change of the
+// window's height: the time constant of an exponential approach, which
+// settles in about the 250ms phone keyboards take to slide.
+const keyboardEase = 60 * time.Millisecond
+
+// follow returns the height the bottom sheet sits on: the window's,
+// reached smoothly when it changes while the sheet is open. Opening,
+// closing, dragging, a new width (a rotation) and reduced motion take
+// the window's height at once.
+func (s *Sheet) follow(gtx layout.Context, win image.Point) int {
+	target := float32(win.Y)
+	if s.progress < 1 || s.dragging || s.area == 0 || s.areaW != win.X || kit.ReducedMotion() {
+		s.area, s.areaW = target, win.X
+		return win.Y
+	}
+	if s.area != target {
+		dt := gtx.Now.Sub(s.followAt)
+		if s.followAt.IsZero() || dt <= 0 || dt > animDuration {
+			dt = time.Second / 60
+		}
+		s.area += (target - s.area) * float32(1-math.Exp(-float64(dt)/float64(keyboardEase)))
+		if abs(target-s.area) < 1 {
+			s.area = target
+		} else {
+			kit.RequestFrame(gtx)
+		}
+	}
+	s.followAt = gtx.Now
+	return int(s.area + 0.5)
 }
 
 // settle picks where a released drag leaves the sheet: the nearest

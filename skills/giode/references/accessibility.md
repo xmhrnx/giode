@@ -49,6 +49,12 @@ as browsers do (`:focus-visible`).
 control, Tab and Shift+Tab wrap around inside, and closing gives it back to what had it
 before. A dialog opened from another dialog traps it in turn.
 
+Opened by a tap, as on phones, they don't move the focus in: nothing inside has it until
+the user taps a control or reaches one with the keyboard, so a text field doesn't open the
+on-screen keyboard by itself. The control behind gives the focus up, and closing doesn't
+give it back to a text field, which would open the keyboard again. `AutoFocus(false)` on
+any of them leaves the focus out after a click or a key too.
+
 ### Skip links and landmarks
 
 A long navigation before the content costs a keyboard user a Tab for every link on every

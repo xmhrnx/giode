@@ -494,7 +494,7 @@ func (e *RichEditor) onPointer(gtx layout.Context, ev pointer.Event) {
 		if ev.Source == pointer.Mouse && !ev.Buttons.Contain(pointer.ButtonPrimary) {
 			return
 		}
-		kit.NotePointerPress()
+		kit.NotePress(ev.Source == pointer.Touch)
 		e.wantFocus = true
 		e.ptr.touch = ev.Source == pointer.Touch
 		e.ptr.id, e.ptr.start, e.ptr.moved = ev.PointerID, ev.Position, false

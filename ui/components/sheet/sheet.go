@@ -52,6 +52,13 @@ type Sheet struct {
 	dragDY   float32
 	dragging bool
 	panelH   int
+
+	// area is the window height the bottom sheet sits on, easing toward
+	// the window's when the on-screen keyboard opens or closes; areaW is
+	// the width it was for.
+	area     float32
+	areaW    int
+	followAt time.Time
 }
 
 // New returns a Sheet bound to open: it shows whenever *open is true.
@@ -104,6 +111,16 @@ func (s *Sheet) Adaptive(on bool) *Sheet {
 // close the sheet (on by default). It returns s for chaining.
 func (s *Sheet) Dismissible(on bool) *Sheet {
 	s.fixed = !on
+	return s
+}
+
+// AutoFocus sets whether opening the sheet moves keyboard focus to its
+// first control (on by default). It never does when the sheet opens from
+// a tap, as on phones, where it would open the on-screen keyboard for
+// a text field. Off, nothing inside has focus until the user taps a
+// control or reaches one with the keyboard. It returns s for chaining.
+func (s *Sheet) AutoFocus(on bool) *Sheet {
+	s.focus.SetAutoFocus(on)
 	return s
 }
 

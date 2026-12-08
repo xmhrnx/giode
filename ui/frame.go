@@ -93,7 +93,7 @@ func drainPresses(gtx layout.Context) {
 		}
 		if e, ok := ev.(pointer.Event); ok && e.Kind == pointer.Press {
 			// Focus that follows comes from the pointer: no focus ring.
-			kit.NotePointerPress()
+			kit.NotePress(e.Source == pointer.Touch)
 		}
 	}
 }

@@ -128,6 +128,16 @@ func (d *Drawer) Animated(on bool) *Drawer {
 	return d
 }
 
+// AutoFocus sets whether opening the drawer moves keyboard focus to its
+// first control (on by default). It never does when the drawer opens from
+// a tap, as on phones, where it would open the on-screen keyboard for
+// a text field. Off, nothing inside has focus until the user taps a
+// control or reaches one with the keyboard. It returns d for chaining.
+func (d *Drawer) AutoFocus(on bool) *Drawer {
+	d.focus.SetAutoFocus(on)
+	return d
+}
+
 // Dismissible controls whether the drawer closes itself when the scrim
 // is clicked or Back (Android) or Escape is pressed. It's on by
 // default; turn it off for a drawer the user must answer through its

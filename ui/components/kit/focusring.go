@@ -2,6 +2,7 @@ package kit
 
 import (
 	"image"
+	"runtime"
 	"sync"
 	"sync/atomic"
 
@@ -27,6 +28,8 @@ var (
 	// counts frames (NextFrame).
 	pressFrame atomic.Int64
 	frameCount atomic.Int64
+	// touchPress is set when the last pointer press was a touch.
+	touchPress atomic.Bool
 
 	ringMu sync.Mutex
 	// ringFocused holds the tags focused last frame, to see focus move.
@@ -34,11 +37,26 @@ var (
 )
 
 // NotePointerPress records a pointer press anywhere in the window: focus
-// that follows it came from the pointer. The app calls it.
+// that follows it came from the pointer. The app calls it; NotePress
+// also says whether it was a touch.
 func NotePointerPress() {
+	NotePress(runtime.GOOS == "android" || runtime.GOOS == "ios")
+}
+
+// NotePress records a pointer press anywhere in the window, a touch or
+// not: focus that follows it came from the pointer, and after a touch
+// modals don't move focus into text fields (see FocusScope.Trap).
+func NotePress(touch bool) {
 	// Frames count from 1 here, so 0 means no press yet.
 	pressFrame.Store(frameCount.Load() + 1)
 	keyboardNav.Store(false)
+	touchPress.Store(touch)
+}
+
+// touchInput reports whether the user is working by touch: the last
+// press was a touch, and focus hasn't moved by keyboard since.
+func touchInput() bool {
+	return touchPress.Load() && !keyboardNav.Load()
 }
 
 // FocusVisible reports whether tag's focus should show: it's focused,

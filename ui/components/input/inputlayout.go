@@ -85,7 +85,11 @@ func (i *Input) layoutSelf(gtx layout.Context) layout.Dimensions {
 	if i.editor.Mask != 0 {
 		value = ""
 	}
-	kit.NoteFocusable(&i.editor)
+	if i.editor.ReadOnly {
+		kit.NoteFocusable(&i.editor)
+	} else {
+		kit.NoteTextField(gtx, &i.editor)
+	}
 	desc := ""
 	if i.label != "" && i.placeholder != "" {
 		desc = i.placeholder

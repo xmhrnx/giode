@@ -11,6 +11,7 @@ import (
 	"gioui.org/layout"
 	"gioui.org/op"
 
+	"github.com/xmhrnx/giode/v2/ui/components/kit"
 	"github.com/xmhrnx/giode/v2/ui/elements"
 	"github.com/xmhrnx/giode/v2/ui/fonts"
 	"github.com/xmhrnx/giode/v2/ui/styles"
@@ -129,4 +130,34 @@ func TestSheet_DetentsAndAdaptive(t *testing.T) {
 		t.Errorf("adaptive dialog body centered at y=%d, want near the middle", cx)
 	}
 	_ = open
+}
+
+// The window shrinks at once when the on-screen keyboard opens: the
+// sheet follows over a few frames instead of jumping.
+func TestSheet_FollowsKeyboard(t *testing.T) {
+	h, open := newHarness(image.Pt(400, 800))
+	h.frame()
+	*open = true
+	h.settle()
+	before, _ := h.node("Body")
+	h.win.Y = 500
+	h.frame()
+	mid, _ := h.node("Body")
+	shift := before.Bounds.Min.Y - mid.Bounds.Min.Y
+	if shift <= 0 || shift >= 300 {
+		t.Errorf("the first frame after the window shrank by 300px moved the sheet by %d, want part of the way", shift)
+	}
+	h.settle()
+	after, _ := h.node("Body")
+	if got := before.Bounds.Min.Y - after.Bounds.Min.Y; got != 300 {
+		t.Errorf("the sheet settled %dpx higher, want 300", got)
+	}
+	// Reduced motion: it moves at once.
+	kit.SetReducedMotion(true)
+	defer kit.SetReducedMotion(false)
+	h.win.Y = 800
+	h.frame()
+	if back, _ := h.node("Body"); back.Bounds.Min.Y != before.Bounds.Min.Y {
+		t.Errorf("with reduced motion the sheet is at y=%d, want %d at once", back.Bounds.Min.Y, before.Bounds.Min.Y)
+	}
 }

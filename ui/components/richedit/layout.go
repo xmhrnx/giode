@@ -234,7 +234,11 @@ func (e *RichEditor) layoutSelf(gtx layout.Context) layout.Dimensions {
 		e.updateIME(gtx)
 	}
 	e.layoutSuggestions(gtx)
-	kit.NoteFocusable(e)
+	if e.readOnly {
+		kit.NoteFocusable(e)
+	} else {
+		kit.NoteTextField(gtx, e)
+	}
 	kit.FocusRing(gtx, e, e.size, gtx.Dp(4))
 	e.recordSemantics(gtx)
 	e.sweep()
