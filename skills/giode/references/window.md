@@ -502,6 +502,11 @@ Windows, where a native frame stays light unless the app asks, Giode watches the
 it. Wayland's frames are drawn by the compositor (or by Gio where it draws none), which takes
 no colors from apps.
 
+On Windows, `giode build` and `giode run` style the frame before the window first appears,
+through the giode CLI's Gio patches, so a dark title bar or a caption color is there from the
+start. A plain `go build` styles it just after Gio shows the window, so the title bar can show
+white for a moment at launch.
+
 **Backdrops** fill the window behind its transparent parts with a system material: Mica
 (tinted by the wallpaper, for main windows), Acrylic (a blur of what's behind the window,
 for transient ones) or Tabbed (Mica Alt, for tabs in the title bar); on macOS the

@@ -214,6 +214,7 @@ func New(cfg Config) *App {
 	// The idle sweep runs on the UI goroutine, before one frame.
 	textrender.SetUIRunner(a.Post)
 	a.platformInit()
+	a.styleFrameEarly()
 	a.watchCapture()
 	if cfg.Locale != "" {
 		i18n.SetLocale(cfg.Locale)

@@ -38,10 +38,44 @@ func ApplyFrame(h platform.Host, f FrameStyle, systemDark bool) {
 	if hwnd == 0 || procDwmSetWindowAttribute.Find() != nil {
 		return
 	}
-	set := func(attr uintptr, v uint32) bool {
-		r, _, _ := procDwmSetWindowAttribute.Call(hwnd, attr, uintptr(unsafe.Pointer(&v)), 4)
-		return r == 0
+	setFrameColors(hwnd, f, systemDark)
+	if f.Backdrop != 0 {
+		// The material shows through the client area where the app
+		// leaves it transparent: the frame extends over all of it.
+		margins := [4]int32{-1, -1, -1, -1}
+		procDwmExtendFrameIntoClientArea.Call(hwnd, uintptr(unsafe.Pointer(&margins)))
+		MakeTransparent(h)
 	}
+	// DWM_SYSTEMBACKDROP_TYPE: auto, none, Mica, Acrylic, tabbed.
+	setAttr(hwnd, dwmwaSystemBackdropType, [...]uint32{0, 2, 3, 4}[f.Backdrop&3])
+	// Without giode's Gio patches, Gio shows the window before giode
+	// gets its handle, so the frame is already on screen in its default,
+	// light look. On its own goroutine: the messages are sent to the
+	// window's thread, which may be waiting for the caller.
+	go refreshFrame(hwnd)
+}
+
+// PreFrame styles a window's frame before it's first shown (with
+// giode's Gio patches): its appearance, colors and corners, so it
+// appears in them rather than first white. The backdrop needs the view,
+// and comes with ApplyFrame; PreFrame reports whether f had nothing
+// more for it.
+func PreFrame(hwnd uintptr, f FrameStyle, systemDark bool) bool {
+	if hwnd == 0 || procDwmSetWindowAttribute.Find() != nil {
+		return false
+	}
+	setFrameColors(hwnd, f, systemDark)
+	return f.Backdrop == 0
+}
+
+func setAttr(hwnd, attr uintptr, v uint32) bool {
+	r, _, _ := procDwmSetWindowAttribute.Call(hwnd, attr, uintptr(unsafe.Pointer(&v)), 4)
+	return r == 0
+}
+
+// setFrameColors sets the frame's appearance, colors and corners.
+func setFrameColors(hwnd uintptr, f FrameStyle, systemDark bool) {
+	set := func(attr uintptr, v uint32) bool { return setAttr(hwnd, attr, v) }
 	dark := f.Dark == 2 || f.Dark == 0 && systemDark
 	b := uint32(0)
 	if dark {
@@ -61,20 +95,6 @@ func ApplyFrame(h platform.Host, f FrameStyle, systemDark bool) {
 	set(dwmwaBorderColor, colorRef(f.Border, f.HasBorder))
 	// DWM_WINDOW_CORNER_PREFERENCE: default, don't round, round, small.
 	set(dwmwaWindowCornerPreference, [...]uint32{0, 2, 3, 1}[f.Corners&3])
-	if f.Backdrop != 0 {
-		// The material shows through the client area where the app
-		// leaves it transparent: the frame extends over all of it.
-		margins := [4]int32{-1, -1, -1, -1}
-		procDwmExtendFrameIntoClientArea.Call(hwnd, uintptr(unsafe.Pointer(&margins)))
-		MakeTransparent(h)
-	}
-	// DWM_SYSTEMBACKDROP_TYPE: auto, none, Mica, Acrylic, tabbed.
-	set(dwmwaSystemBackdropType, [...]uint32{0, 2, 3, 4}[f.Backdrop&3])
-	// Gio shows the window before giode gets its handle, so the frame is
-	// already on screen in its default, light look. On its own goroutine:
-	// the messages are sent to the window's thread, which may be waiting
-	// for the caller.
-	go refreshFrame(hwnd)
 }
 
 // refreshFrame has a shown window's frame drawn again with its current
