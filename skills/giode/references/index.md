@@ -59,6 +59,7 @@ and the [FAQ](faq.md) answers the common questions.
 - [Reports and donations](support.md)
 - [Elements](elements.md)
 - [Style properties](styles.md)
+- [Views in .gox files](gox.md)
 - [Accessibility](accessibility.md)
 - [Components](components/)
 - [Global state](state.md)

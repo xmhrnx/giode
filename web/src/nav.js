@@ -24,6 +24,7 @@ export const NAV = [
 		items: [
 			{ path: "elements", label: "Elements" },
 			{ path: "styles", label: "Style properties" },
+			{ path: "gox", label: "Views in .gox files" },
 			{ path: "state", label: "State" },
 			{ path: "routing", label: "Routing" },
 			{ path: "window", label: "Window" },
