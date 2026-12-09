@@ -25,8 +25,8 @@ module.exports = grammar(go, {
     end_tag: $ => seq('</', field('name', $.tag_name), '>'),
     self_closing_tag: $ => seq('<', field('name', $.tag_name), repeat($.attribute), '/>'),
 
-    // box, Card, ui.Panel.
-    tag_name: $ => seq($.identifier, optional(seq('.', $.identifier))),
+    // Box, ui.Card, giode.Input.Text.
+    tag_name: $ => seq(repeat(seq(field('qualifier', $.identifier), '.')), field('name', $.identifier)),
 
     // style={{...}}, style={st}, props={a, b}, if={cond}.
     attribute: $ => seq(

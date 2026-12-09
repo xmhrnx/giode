@@ -176,3 +176,105 @@ func f() {
                   (identifier))
                 (expression_list
                   (identifier))))))))))
+
+================================================================================
+Buttons, selector chains and elements inside Go calls and attributes
+================================================================================
+
+package p
+
+func controls(save func()) []any {
+	field := <giode.Input.Text props={"Email"}/>
+	return []any{
+		field,
+		wrap(<BuTtOn onClick={func() { save() }}>Save</button>),
+		<v.Pane props={wrap(<giode.Input.Text props={"Name"}/>), field}/>,
+	}
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (package_clause
+    (package_identifier))
+  (function_declaration
+    (identifier)
+    (parameter_list
+      (parameter_declaration
+        (identifier)
+        (function_type
+          (parameter_list))))
+    (slice_type
+      (type_identifier))
+    (block
+      (statement_list
+        (short_var_declaration
+          (expression_list
+            (identifier))
+          (expression_list
+            (element
+              (self_closing_tag
+                (tag_name
+                  (identifier)
+                  (identifier)
+                  (identifier))
+                (attribute
+                  (identifier)
+                  (attribute_value
+                    (interpreted_string_literal
+                      (interpreted_string_literal_content))))))))
+        (return_statement
+          (expression_list
+            (composite_literal
+              (slice_type
+                (type_identifier))
+              (literal_value
+                (literal_element
+                  (identifier))
+                (literal_element
+                  (call_expression
+                    (identifier)
+                    (argument_list
+                      (element
+                        (start_tag
+                          (tag_name
+                            (identifier))
+                          (attribute
+                            (identifier)
+                            (attribute_value
+                              (func_literal
+                                (parameter_list)
+                                (block
+                                  (statement_list
+                                    (expression_statement
+                                      (call_expression
+                                        (identifier)
+                                        (argument_list)))))))))
+                        (text)
+                        (end_tag
+                          (tag_name
+                            (identifier)))))))
+                (literal_element
+                  (element
+                    (self_closing_tag
+                      (tag_name
+                        (identifier)
+                        (identifier))
+                      (attribute
+                        (identifier)
+                        (attribute_value
+                          (call_expression
+                            (identifier)
+                            (argument_list
+                              (element
+                                (self_closing_tag
+                                  (tag_name
+                                    (identifier)
+                                    (identifier)
+                                    (identifier))
+                                  (attribute
+                                    (identifier)
+                                    (attribute_value
+                                      (interpreted_string_literal
+                                        (interpreted_string_literal_content))))))))
+                          (identifier))))))))))))))

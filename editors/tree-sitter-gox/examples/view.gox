@@ -18,6 +18,8 @@ func view(count int, rows []giode.Element, add giode.Element) giode.Element {
 			{/* a comment */}
 		</Card>
 		<ui.Panel>{pick(ok, <text>Yes</text>, <text>No</text>)}</ui.Panel>
+		<BuTtOn onClick={func() { count++ }}>Add</button>
+		<v.Pane props={wrap(<giode.Input.Text props={"Email"}/>)}/>
 		{add}
 	</stack>
 }

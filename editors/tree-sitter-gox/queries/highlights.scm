@@ -1,15 +1,16 @@
 ; Giode's .gox additions. Where patterns overlap, the first one wins, as in
 ; the tree-sitter CLI and Helix, so these come before Go's.
 
-(tag_name
-  . (identifier) @module
-  (identifier))
+(tag_name qualifier: (identifier) @module)
+
+(tag_name qualifier: (identifier) name: (identifier) @type)
 
 (tag_name
-  (identifier) @type
-  (#not-match? @type "(?i)^(box|row|stack|grid|text|icon|divider|image|canvas|visible)$"))
+  !qualifier
+  name: (identifier) @type
+  (#not-match? @type "(?i)^(box|row|stack|grid|text|icon|divider|image|canvas|visible|button)$"))
 
-(tag_name (identifier) @tag)
+(tag_name name: (identifier) @tag)
 
 (start_tag ["<" ">"] @punctuation.bracket)
 (end_tag ["</" ">"] @punctuation.bracket)
