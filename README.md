@@ -15,7 +15,7 @@ and the web, with no webview and no JavaScript. Raw Gio stays one call away.
 The app above is [`examples/tour`](examples/tour/main.go), about 150 lines. The
 [18 apps built with Giode](#apps-built-with-giode) are ready to download.
 
-Save this counter as `main.gox` and run it with `giode run`. The website shows
+Save this counter as `main.gox` and run it with the development CLI (`giode run`). The website shows
 this syntax alongside the equivalent Go for its code samples.
 [Go and GOX examples](https://giode.dev/next/#/docs/getting-started)
 
@@ -76,7 +76,7 @@ The [giode CLI](https://github.com/xmhrnx/giode-cli) creates projects and builds
 runs them on every platform:
 
 ```sh
-go install github.com/xmhrnx/giode-cli/cmd/giode@latest
+go install github.com/xmhrnx/giode-cli/cmd/giode@main
 giode new myapp && cd myapp && giode run
 ```
 
