@@ -1,0 +1,114 @@
+{
+  "name": "giode",
+  "displayName": "Giode",
+  "description": "Giode's .gox view files: highlighting, style completion and checking, and Go features through gopls.",
+  "version": "0.1.0",
+  "publisher": "giode",
+  "license": "Apache-2.0",
+  "icon": "icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/xmhrnx/giode",
+    "directory": "editors/vscode"
+  },
+  "homepage": "https://giode.dev/docs/gox",
+  "bugs": "https://github.com/xmhrnx/giode/issues",
+  "engines": {
+    "vscode": "^1.82.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Linters"
+  ],
+  "keywords": [
+    "giode",
+    "gox",
+    "go",
+    "golang",
+    "jsx",
+    "gio"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "languages": [
+      {
+        "id": "gox",
+        "aliases": [
+          "Gox",
+          "gox"
+        ],
+        "extensions": [
+          ".gox"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "gox",
+        "scopeName": "source.gox",
+        "path": "./syntaxes/gox.tmLanguage.json"
+      },
+      {
+        "scopeName": "gox.injection",
+        "path": "./syntaxes/gox.injection.json",
+        "injectTo": [
+          "source.gox"
+        ]
+      }
+    ],
+    "configuration": {
+      "title": "Giode",
+      "properties": {
+        "giode.path": {
+          "type": "string",
+          "default": "giode",
+          "markdownDescription": "The Giode CLI, which runs the language server (`giode lsp`). A name on `PATH` or a full path."
+        },
+        "giode.gopls": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "The gopls that answers for the Go in `.gox` files. Empty finds it on `PATH` or in `$(go env GOPATH)/bin`; `off` runs none."
+        },
+        "giode.generateOnSave": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Write `view_gox.go` when `view.gox` is saved without mistakes, so the rest of the package sees it."
+        },
+        "giode.trace.server": {
+          "type": "string",
+          "enum": [
+            "off",
+            "messages",
+            "verbose"
+          ],
+          "default": "off",
+          "description": "Logs the messages between VS Code and the language server, in the Giode output."
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "giode.restart",
+        "title": "Restart the language server",
+        "category": "Giode"
+      }
+    ]
+  },
+  "scripts": {
+    "test": "node test/grammar.test.js",
+    "package": "vsce package",
+    "test:e2e": "node test/e2e/run.js"
+  },
+  "dependencies": {
+    "vscode-languageclient": "9.0.1"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "3.6.0",
+    "tm-grammars": "1.32.22",
+    "vscode-oniguruma": "2.0.1",
+    "vscode-textmate": "9.2.0",
+    "@vscode/test-electron": "3.1.0"
+  }
+}

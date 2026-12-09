@@ -1,0 +1,7 @@
+test/**
+node_modules/tm-grammars/**
+node_modules/vscode-textmate/**
+node_modules/vscode-oniguruma/**
+node_modules/@vscode/**
+**/*.map
+.gitignore

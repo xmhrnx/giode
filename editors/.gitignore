@@ -11,3 +11,4 @@ node_modules/
 /tree-sitter-gox/*.wasm
 /tree-sitter-gox/*.so
 /tree-sitter-gox/*.dylib
+/vscode/.vscode-test/

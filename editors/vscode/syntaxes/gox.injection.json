@@ -1,0 +1,10 @@
+{
+  "scopeName": "gox.injection",
+  "comment": "Finds elements inside Go's own constructs in .gox files.",
+  "injectionSelector": "L:source.gox -comment -string",
+  "patterns": [
+    {
+      "include": "source.gox#element"
+    }
+  ]
+}

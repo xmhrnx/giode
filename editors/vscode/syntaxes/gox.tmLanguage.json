@@ -1,0 +1,312 @@
+{
+  "name": "Gox",
+  "scopeName": "source.gox",
+  "comment": "Giode's .gox files: Go whose expressions can also be elements. Elements are found where an expression can start; the injection grammar (gox.injection.json) also finds them inside Go's own constructs.",
+  "patterns": [
+    {
+      "include": "#element"
+    },
+    {
+      "include": "source.go"
+    }
+  ],
+  "repository": {
+    "element": {
+      "name": "meta.tag.gox",
+      "begin": "(?:(?<=[=(,{\\[:;!&|>}])|(?<=\\breturn)|^)\\s*(<)([A-Za-z_][\\w]*(?:\\.[A-Za-z_][\\w]*)?)(?=[\\s/>])",
+      "beginCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.begin.gox"
+        },
+        "2": {
+          "patterns": [
+            {
+              "include": "#tag-name"
+            }
+          ]
+        }
+      },
+      "end": "(/>)|(</)(\\2)\\s*(>)",
+      "endCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.end.gox"
+        },
+        "2": {
+          "name": "punctuation.definition.tag.begin.gox"
+        },
+        "3": {
+          "patterns": [
+            {
+              "include": "#tag-name"
+            }
+          ]
+        },
+        "4": {
+          "name": "punctuation.definition.tag.end.gox"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#attribute"
+        },
+        {
+          "include": "#comment"
+        },
+        {
+          "name": "meta.tag.children.gox",
+          "begin": "(?<!/)(>)",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.tag.end.gox"
+            }
+          },
+          "end": "(?=</)",
+          "patterns": [
+            {
+              "include": "#child-element"
+            },
+            {
+              "include": "#child-expression"
+            }
+          ]
+        }
+      ]
+    },
+    "child-element": {
+      "name": "meta.tag.gox",
+      "begin": "(<)([A-Za-z_][\\w]*(?:\\.[A-Za-z_][\\w]*)?)(?=[\\s/>])",
+      "beginCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.begin.gox"
+        },
+        "2": {
+          "patterns": [
+            {
+              "include": "#tag-name"
+            }
+          ]
+        }
+      },
+      "end": "(/>)|(</)(\\2)\\s*(>)",
+      "endCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.end.gox"
+        },
+        "2": {
+          "name": "punctuation.definition.tag.begin.gox"
+        },
+        "3": {
+          "patterns": [
+            {
+              "include": "#tag-name"
+            }
+          ]
+        },
+        "4": {
+          "name": "punctuation.definition.tag.end.gox"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#attribute"
+        },
+        {
+          "include": "#comment"
+        },
+        {
+          "name": "meta.tag.children.gox",
+          "begin": "(?<!/)(>)",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.tag.end.gox"
+            }
+          },
+          "end": "(?=</)",
+          "patterns": [
+            {
+              "include": "#child-element"
+            },
+            {
+              "include": "#child-expression"
+            }
+          ]
+        }
+      ]
+    },
+    "tag-name": {
+      "patterns": [
+        {
+          "match": "([A-Za-z_]\\w*)(\\.)([A-Za-z_]\\w*)",
+          "captures": {
+            "1": {
+              "name": "entity.name.namespace.gox"
+            },
+            "2": {
+              "name": "punctuation.accessor.gox"
+            },
+            "3": {
+              "name": "support.class.component.gox"
+            }
+          }
+        },
+        {
+          "match": "\\b[A-Z]\\w*\\b",
+          "name": "support.class.component.gox"
+        },
+        {
+          "match": "\\b\\w+\\b",
+          "name": "entity.name.tag.gox"
+        }
+      ]
+    },
+    "attribute": {
+      "patterns": [
+        {
+          "name": "meta.attribute.style.gox",
+          "begin": "\\b(style)\\s*(=)\\s*(\\{)\\s*(\\{)",
+          "beginCaptures": {
+            "1": {
+              "name": "entity.other.attribute-name.gox"
+            },
+            "2": {
+              "name": "keyword.operator.assignment.gox"
+            },
+            "3": {
+              "name": "punctuation.section.embedded.begin.gox"
+            },
+            "4": {
+              "name": "punctuation.definition.block.gox"
+            }
+          },
+          "end": "(\\})\\s*(\\})",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.block.gox"
+            },
+            "2": {
+              "name": "punctuation.section.embedded.end.gox"
+            }
+          },
+          "patterns": [
+            {
+              "match": "\\b([A-Z]\\w*)\\s*(:)",
+              "captures": {
+                "1": {
+                  "name": "support.type.property-name.gox"
+                },
+                "2": {
+                  "name": "punctuation.separator.key-value.gox"
+                }
+              }
+            },
+            {
+              "include": "#braces"
+            },
+            {
+              "include": "#child-element"
+            },
+            {
+              "include": "source.go"
+            }
+          ]
+        },
+        {
+          "name": "meta.attribute.gox",
+          "begin": "\\b([A-Za-z_]\\w*)\\s*(=)\\s*(\\{)",
+          "beginCaptures": {
+            "1": {
+              "name": "entity.other.attribute-name.gox"
+            },
+            "2": {
+              "name": "keyword.operator.assignment.gox"
+            },
+            "3": {
+              "name": "punctuation.section.embedded.begin.gox"
+            }
+          },
+          "end": "\\}",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.section.embedded.end.gox"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#braces"
+            },
+            {
+              "include": "#child-element"
+            },
+            {
+              "include": "source.go"
+            }
+          ]
+        }
+      ]
+    },
+    "child-expression": {
+      "name": "meta.embedded.expression.gox",
+      "begin": "\\{",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.section.embedded.begin.gox"
+        }
+      },
+      "end": "\\}",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.section.embedded.end.gox"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#braces"
+        },
+        {
+          "include": "#child-element"
+        },
+        {
+          "include": "source.go"
+        }
+      ]
+    },
+    "braces": {
+      "begin": "\\{",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.definition.begin.bracket.curly.go"
+        }
+      },
+      "end": "\\}",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.definition.end.bracket.curly.go"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#braces"
+        },
+        {
+          "include": "#child-element"
+        },
+        {
+          "include": "source.go"
+        }
+      ]
+    },
+    "comment": {
+      "patterns": [
+        {
+          "name": "comment.block.go",
+          "begin": "/\\*",
+          "end": "\\*/"
+        },
+        {
+          "name": "comment.line.double-slash.go",
+          "match": "//.*$"
+        }
+      ]
+    }
+  }
+}
