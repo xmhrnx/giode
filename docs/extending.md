@@ -248,7 +248,7 @@ Usage:
 rating := NewRating().OnChange(func(v int) { log.Printf("rated %d", v) })
 
 app.Run(func() giode.Element {
-	return giode.Box(giode.Styles{Justify: giode.JustifyCenter, Width: -1, Height: -1}, rating)
+	return giode.Box(giode.Styles{Justify: "center", Width: -1, Height: -1}, rating)
 })
 ```
 

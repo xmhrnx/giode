@@ -22,7 +22,7 @@ src := datagrid.NewSliceSource(deals, func(d Deal, col string) any {
 grid := giode.DataGrid(src, []giode.DataGridColumn{
 	{Key: "name", Title: "Deal", Width: 240, Sortable: true},
 	{Key: "owner", Title: "Owner", Sortable: true},
-	{Key: "value", Title: "Value", Align: giode.TextAlignEnd, Sortable: true,
+	{Key: "value", Title: "Value", Align: "end", Sortable: true,
 		Format: func(v any) string { return fmt.Sprintf("$%.0f", v) }},
 	{Key: "closes", Title: "Closes", Sortable: true},
 }).Freeze(1).Checkboxes(true).OnActivate(func(row int) { openDeal(src.Row(row)) })

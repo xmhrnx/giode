@@ -119,7 +119,7 @@ The optional styles argument wraps the content in a box: padding, background, `F
 For simple cases, any box can be made clickable:
 
 ```go
-row := giode.Box(giode.Styles{Padding: giode.UniformInset(8), Cursor: giode.CursorPointer}, label).
+row := giode.Box(giode.Styles{Padding: giode.UniformInset(8), Cursor: "pointer"}, label).
 	OnClick(func(giode.ClickEvent) { selectRow(id) })
 ```
 

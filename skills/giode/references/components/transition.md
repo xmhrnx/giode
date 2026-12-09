@@ -4,7 +4,7 @@ Animates a component in and out. It takes the component and three options: the e
 speed and the easing.
 
 ```go
-details := giode.Transition(panel, giode.FadeUp, giode.TransitionNormal, giode.EaseOut)
+details := giode.Transition(panel, giode.FadeUp, giode.TransitionNormal, "ease-out")
 
 giode.Button("Details").OnClick(details.Toggle)
 ```

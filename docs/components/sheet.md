@@ -9,7 +9,7 @@ open := new(bool)
 picker := giode.Sheet(open, func() giode.Element {
 	return giode.Stack(giode.Styles{Gap: 4}, rows...)
 }).Title("Choose a model").
-	Footer(func() giode.Element { return giode.Row(giode.Styles{Justify: giode.JustifyEnd}, done) }).
+	Footer(func() giode.Element { return giode.Row(giode.Styles{Justify: "end"}, done) }).
 	Adaptive(true)
 
 *open = true

@@ -138,8 +138,8 @@ func main() {
 
 	if err := app.Run(func() giode.Element {
 		return giode.Stack(giode.Styles{
-			Align:   giode.AlignCenter,
-			Justify: giode.JustifyCenter,
+			Align:   "center",
+			Justify: "center",
 			Width:   -1,
 			Height:  -1,
 		},

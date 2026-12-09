@@ -10,7 +10,7 @@ character.
 editor := giode.RichEditor("Write a note…").
 	OnChange(func() { saveDraft(editor.Markdown()) })
 
-giode.Box(giode.Styles{FlexDirection: giode.FlexDirectionColumn, Gap: 8},
+giode.Box(giode.Styles{FlexDirection: "column", Gap: 8},
 	editor.Toolbar(),
 	editor,
 )

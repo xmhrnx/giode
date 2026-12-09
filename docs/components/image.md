@@ -5,7 +5,7 @@ Stateless image with fit modes.
 ```go
 giode.Image(img, giode.Styles{
 	Width: 120, Height: 120,
-	Fit: giode.FitCover,
+	Fit: "cover",
 	BorderRadius: 12,
 })
 ```
@@ -32,7 +32,7 @@ image. Since the hover state lives in the element, create it once and reuse it:
 ```go
 thumb := giode.Image(img, giode.Styles{Width: 120, Height: 120}).OnHover(giode.Styles{
 	Opacity: 0.8,
-	Cursor:  giode.CursorPointer,
+	Cursor:  "pointer",
 })
 ```
 

@@ -17,7 +17,7 @@ go func() {
 	}
 }()
 
-giode.Box(giode.Styles{Width: 320, Height: 240, BorderRadius: 12, Overflow: giode.OverflowHidden},
+giode.Box(giode.Styles{Width: 320, Height: 240, BorderRadius: 12, Overflow: "hidden"},
 	s.View(video.ViewOptions{Fit: video.Cover, Mirror: true, Label: "Your camera"}))
 ```
 

@@ -10,8 +10,8 @@ The flex container. Children are laid along `FlexDirection` (row by default) wit
 
 ```go
 giode.Box(giode.Styles{
-	FlexDirection: giode.FlexDirectionColumn,
-	Align:         giode.AlignCenter,
+	FlexDirection: "column",
+	Align:         "center",
 	Gap:           12,
 	Padding:       giode.UniformInset(16),
 }, child1, child2)
@@ -25,7 +25,7 @@ containing block for absolutely positioned children.
 Shorthand containers with the flex direction preset:
 
 ```go
-giode.Row(giode.Styles{Gap: 8, Align: giode.AlignCenter}, a, b, c) // horizontal
+giode.Row(giode.Styles{Gap: 8, Align: "center"}, a, b, c) // horizontal
 giode.Stack(giode.Styles{Gap: 8}, a, b, c)                        // vertical
 ```
 
@@ -34,7 +34,7 @@ giode.Stack(giode.Styles{Gap: 8}, a, b, c)                        // vertical
 ## Grid
 
 Lays children out on columns and rows, after CSS grid. It's a Box with `Display` set to
-`DisplayGrid`, so padding, background, borders and z-index work as on any Box.
+`"grid"`, so padding, background, borders and z-index work as on any Box.
 
 ```go
 // Cards: as many columns of at least 220 dp as fit, the first card two columns wide.
@@ -44,7 +44,7 @@ giode.Grid(giode.Styles{GridColumns: "repeat(auto-fill, minmax(220, 1fr))", Gap:
 )
 
 // A form: labels as wide as the widest, fields filling the rest.
-giode.Grid(giode.Styles{GridColumns: "auto 1fr", Gap: 12, RowGap: 8, Align: giode.AlignCenter},
+giode.Grid(giode.Styles{GridColumns: "auto 1fr", Gap: 12, RowGap: 8, Align: "center"},
 	giode.Text("Name"), nameInput,
 	giode.Text("Email address"), emailInput,
 )
@@ -67,8 +67,8 @@ giode.Grid(giode.Styles{GridColumns: "auto 1fr", Gap: 12, RowGap: 8, Align: giod
   `giode.GridCell(3, 1)` puts it in the third track. Children with both set are placed
   first, and the rest flow around them.
 - **Gaps.** `Gap` spaces the columns; `RowGap` spaces the rows, `Gap` when unset.
-- **Alignment.** Children fill their cells. With `Align` set to `AlignStart`,
-  `AlignCenter` or `AlignEnd` they keep their own height and sit at the top, middle or
+- **Alignment.** Children fill their cells. With `Align` set to `"start"`,
+  `"center"` or `"end"` they keep their own height and sit at the top, middle or
   bottom of their row.
 - **Right to left.** In right-to-left locales the first column is on the right.
 
@@ -84,13 +84,13 @@ card := giode.Box(base, children...).OnHover(giode.Styles{
 	BorderColor:  "#3b82f6",
 	BorderWidth:  1,
 	BoxShadow:    giode.BoxShadow{Y: 4, Blur: 12, Color: "#00000060"},
-	Cursor:       giode.CursorPointer,
+	Cursor:       "pointer",
 })
 
 label := giode.Text("Docs", giode.Styles{Color: "#94a3b8"}).OnHover(giode.Styles{
 	Color:          "#f8fafc",
-	TextDecoration: giode.TextDecorationUnderline,
-	Cursor:         giode.CursorPointer,
+	TextDecoration: "underline",
+	Cursor:         "pointer",
 })
 ```
 
@@ -112,12 +112,12 @@ block for adding the same capability to a custom stateless element - see
 
 ## Wrap
 
-By default a `Row` wraps children onto new lines when they overflow (`WrapWrap`), while
-a `Stack` keeps them on a single line (`WrapNoWrap`). Override with the `Wrap` property:
+By default a `Row` wraps children onto new lines when they overflow (`"wrap"`), while
+a `Stack` keeps them on a single line (`"nowrap"`). Override with the `Wrap` property:
 
 ```go
-giode.Row(giode.Styles{Wrap: giode.WrapNoWrap, Gap: 8}, chips...)
-giode.Stack(giode.Styles{Wrap: giode.WrapWrap, Gap: 8}, chips...)
+giode.Row(giode.Styles{Wrap: "nowrap", Gap: 8}, chips...)
+giode.Stack(giode.Styles{Wrap: "wrap", Gap: 8}, chips...)
 ```
 
 Wrapped lines are stacked on the cross axis and separated by `Gap`.
@@ -146,7 +146,7 @@ message ID), since `Text` is rebuilt every frame and the selection has to live s
 ### SelectionArea
 
 ```go
-giode.SelectionArea("chat", giode.Box(giode.Styles{FlexDirection: giode.FlexDirectionColumn},
+giode.SelectionArea("chat", giode.Box(giode.Styles{FlexDirection: "column"},
 	giode.Text(title, titleStyles),
 	giode.Markdown(reply, opts),
 	giode.Text(footer, footerStyles),
@@ -331,7 +331,7 @@ Labels go on the drawing itself:
 giode.Canvas(giode.Styles{Width: 240, Height: 160}, func(p *giode.Painter) {
 	p.Line(20, 140, 220, 140, 1, "theme.border") // x axis
 	p.Circle(120, 60, 4, "theme.primary")
-	p.Text(128, 60, "M", giode.TextAnchorLeft, giode.Styles{FontWeight: giode.FontWeightBold})
+	p.Text(128, 60, "M", giode.TextAnchorLeft, giode.Styles{FontWeight: "bold"})
 	p.Text(120, 150, "r (km)", giode.TextAnchorTop, giode.Styles{FontSize: 12, Color: "theme.muted"})
 	p.TextRotated(8, 80, "v (km/s)", giode.TextAnchorCenter, -90, giode.Styles{FontSize: 12})
 })
@@ -466,7 +466,7 @@ formula.New(`i\hbar\frac{\partial}{\partial t}\Psi = -\frac{\hbar^2}{2m}\nabla^2
 formula.New(`E &= \tfrac{1}{2}mv^2 \\ &= \frac{p^2}{2m}`)
 
 // Within a line of text: smaller fractions, limits beside the sum.
-giode.Row(giode.Styles{Align: giode.AlignBaseline},
+giode.Row(giode.Styles{Align: "baseline"},
 	giode.Text("The series "),
 	formula.Inline(`\sum_{n=1}^\infty \frac{1}{n^2} = \frac{\pi^2}{6}`),
 	giode.Text(" converges."),

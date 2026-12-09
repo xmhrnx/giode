@@ -6,7 +6,7 @@ falls back to its default. Each property is defined in its own file under
 
 ```go
 card := giode.Styles{
-	FlexDirection: giode.FlexDirectionColumn,
+	FlexDirection: "column",
 	Gap:           12,
 	Padding:       giode.UniformInset(16),
 	Background:    "#1e293b",
@@ -61,13 +61,13 @@ Styles compose with `Merge(base, overrides...)` or the method form
 
 | Property | Type | Values | Notes |
 | --- | --- | --- | --- |
-| `FlexDirection` | string | `FlexDirectionRow` (default), `FlexDirectionColumn` | Main axis (CSS flex-direction). |
-| `Align` | string | `AlignStart`, `AlignCenter`, `AlignEnd`, `AlignStretch`, `AlignBaseline` | Cross-axis alignment (align-items). `AlignStretch` makes every child as tall as the tallest in its row (as wide as the widest in a column), so cards side by side share a bottom edge. `AlignBaseline` lines a row's children up on their baselines: text in different sizes, or a formula beside text. |
-| `Justify` | string | `JustifyStart` (default), `JustifyCenter`, `JustifyEnd`, `JustifySpaceBetween`, `JustifySpaceAround`, `JustifySpaceEvenly` | Main-axis distribution. |
-| `Wrap` | string | `WrapWrap`, `WrapNoWrap` | Whether children continue onto new lines. Unset: Row wraps, Stack does not. |
+| `FlexDirection` | string | `"row"` (default), `"column"` | Main axis (CSS flex-direction). |
+| `Align` | string | `"start"`, `"center"`, `"end"`, `"stretch"`, `"baseline"` | Cross-axis alignment (align-items). `"stretch"` makes every child as tall as the tallest in its row (as wide as the widest in a column), so cards side by side share a bottom edge. `"baseline"` lines a row's children up on their baselines: text in different sizes, or a formula beside text. |
+| `Justify` | string | `"start"` (default), `"center"`, `"end"`, `"space-between"`, `"space-around"`, `"space-evenly"` | Main-axis distribution. |
+| `Wrap` | string | `"wrap"`, `"nowrap"` | Whether children continue onto new lines. Unset: Row wraps, Stack does not. |
 | `Gap` | int | dp | Space between children and between wrapped lines; between a grid's columns. |
 | `RowGap` | int | dp | Space between a grid's rows; `Gap` when 0. |
-| `GridColumns` / `GridRows` | string | `"200 1fr 2fr"`, `"auto 1fr"`, `"repeat(3, 1fr)"`, `"repeat(auto-fill, minmax(220, 1fr))"` | A grid's tracks (`Display: DisplayGrid`, or `giode.Grid`); see [elements.md](elements.md#grid). |
+| `GridColumns` / `GridRows` | string | `"200 1fr 2fr"`, `"auto 1fr"`, `"repeat(3, 1fr)"`, `"repeat(auto-fill, minmax(220, 1fr))"` | A grid's tracks (`Display: "grid"`, or `giode.Grid`); see [elements.md](elements.md#grid). |
 | `GridColumn` / `GridRow` | GridSpan | `GridSpan(n)`, `GridCell(start, span)` | Where a grid's child goes: n tracks wide, or from a 1-based track. Unset: the next free cell. |
 | `FlexGrow` | int | ≥0 | Share of spare main-axis space. |
 | `Width` / `Height` | int | `0` hug, `-1` expand, `>0` fixed dp | |
@@ -75,10 +75,10 @@ Styles compose with `Merge(base, overrides...)` or the method form
 | `MinWidth` / `MaxWidth` / `MinHeight` / `MaxHeight` | int | dp | Clamp the resolved size, including for expanding boxes (`Width: -1`, `FlexGrow`): `Width: -1, MaxWidth: 760` is a column at most 760dp wide, placed by the parent's `Justify`/`Align`. A minimum beats a maximum. `Text` and `RichText` take `MinWidth` and `MaxWidth` too: they wrap, or end in an ellipsis, at `MaxWidth`. |
 | `AspectRatio` | float | w/h | Derives the hugging axis from the resized axis. |
 | `Padding` / `Margin` | Inset | dp per side | `UniformInset(v)`, `SymmetricInset(h, v)` or `giode.Inset{Top, Right, Bottom, Left}`; `Start`/`End` follow the reading direction. An all-zero inset means unset (`Merge` keeps the base's, components use their default); `giode.NoInset` is an explicit zero. |
-| `Position` | string | `PositionStatic` (default), `PositionRelative`, `PositionAbsolute`, `PositionSticky`, `PositionStickyStart`, `PositionStickyTopStart` | Absolute removes the element from the flow; see below. Sticky boxes stay at a `Scroll`'s edge once scrolled past it; see [Sticky positioning](#sticky-positioning). |
+| `Position` | string | `"static"` (default), `"relative"`, `"absolute"`, `"sticky"`, `"sticky-start"`, `"sticky-top-start"` | Absolute removes the element from the flow; see below. Sticky boxes stay at a `Scroll`'s edge once scrolled past it; see [Sticky positioning](#sticky-positioning). |
 | `Top` / `Right` / `Bottom` / `Left` | int | dp | Offsets of absolute children. |
 | `ZIndex` | int | any | Stacking order of siblings, flow and positioned alike. |
-| `Overflow` | string | `OverflowVisible` (default), `OverflowHidden` | Hidden clips content to the padding box, following rounded corners. |
+| `Overflow` | string | `"visible"` (default), `"hidden"` | Hidden clips content to the padding box, following rounded corners. |
 | `ScrollBar` | struct | — | Customizes the scrollbar a `Scroll` draws: `Width`, `TrackColor` (zero alpha: no track), `ThumbColor`, `Radius`, `MinThumbLength`, `Inset`, `AutoHide` (fades out when idle); `Hidden`, `HiddenMaxWidth` (dp, window width) and `HiddenOn` (breakpoint names) hide it, see [scroll.md](components/scroll.md#hiding-the-scrollbar). |
 
 ## Paint
@@ -87,7 +87,7 @@ Styles compose with `Merge(base, overrides...)` or the method form
 | --- | --- | --- | --- |
 | `Background` | string | any color | Fill color. |
 | `BackgroundImage` | `image.Image` | — | Image behind the content. |
-| `BackgroundFit` | string | `FitContain` (default), `FitCover`, `FitStretch`, `FitNone` | Scaling of the background image. |
+| `BackgroundFit` | string | `"contain"` (default), `"cover"`, `"stretch"`, `"none"` | Scaling of the background image. |
 | `BorderWidth` / `BorderColor` | int / string | — | Border around the box. |
 | `BorderRadius` | int | dp | Rounds the box corners. |
 | `BorderRadii` | `Corners` | dp per corner | `UniformCorners(r)`, `TopCorners(r)`, `BottomCorners(r)` or `giode.Corners{TopLeft, …}`; overrides `BorderRadius`. |
@@ -95,9 +95,9 @@ Styles compose with `Merge(base, overrides...)` or the method form
 | `BoxShadow` | struct | `{X, Y, Blur, Spread int; Color string}` | Drop shadow behind the box. |
 | `Opacity` | float | 0–1 | Transparency of the element and its children; 0 means unset. |
 | `Transform` | struct | `{Rotate, Scale, ScaleX, ScaleY float32; TranslateX, TranslateY int; OriginX, OriginY float32}` | Paint-only transform around the center, like CSS: layout is unaffected. |
-| `Display` | string | `DisplayNone`, `DisplayGrid` | `DisplayNone` removes the element: no space, no paint. `DisplayGrid` lays a Box's children out on a grid. |
-| `Visibility` | string | `VisibilityHidden` | Keeps the space, paints nothing, takes no input. |
-| `Transition` | `StyleTransition` | `{Duration time.Duration; Easing}` | Animates a Box between its base and `OnHover` styles, and, with `Animate(key)`, between any styles it's built with from frame to frame (see [Animation](#animation)). `EaseInOut` (default), `EaseLinear`, `EaseIn`, `EaseOut`, the back and bounce easings, or `cubic-bezier(...)`. |
+| `Display` | string | `"none"`, `"grid"` | `"none"` removes the element: no space, no paint. `"grid"` lays a Box's children out on a grid. |
+| `Visibility` | string | `"hidden"` | Keeps the space, paints nothing, takes no input. |
+| `Transition` | `StyleTransition` | `{Duration time.Duration; Easing}` | Animates a Box between its base and `OnHover` styles, and, with `Animate(key)`, between any styles it's built with from frame to frame (see [Animation](#animation)). `"ease-in-out"` (default), `"linear"`, `"ease-in"`, `"ease-out"`, the back and bounce easings, or `cubic-bezier(...)`. |
 
 ## Text
 
@@ -105,17 +105,17 @@ Styles compose with `Merge(base, overrides...)` or the method form
 | --- | --- | --- | --- |
 | `Color` | string | any color | Text color; empty resolves to black. |
 | `FontSize` | sp | — | Default 14sp. |
-| `FontWeight` | string | `FontWeightThin`, `FontWeightExtraLight`, `FontWeightLight`, `FontWeightNormal`, `FontWeightMedium`, `FontWeightSemiBold`, `FontWeightBold`, `FontWeightExtraBold`, `FontWeightBlack`, or the CSS numbers `"100"`…`"900"` | Default normal. Register each weight's file with `RegisterFont` (below). |
-| `FontStyle` | string | `FontStyleNormal`, `FontStyleItalic` | |
+| `FontWeight` | string | `"thin"`, `"extralight"`, `"light"`, `"normal"`, `"medium"`, `"semibold"`, `"bold"`, `"extrabold"`, `"black"`, or the CSS numbers `"100"`…`"900"` | Default normal. Register each weight's file with `RegisterFont` (below). |
+| `FontStyle` | string | `"normal"`, `"italic"` | |
 | `FontFamily` | string | — | Typeface must exist in the registered fonts. Unset: the default font (`Config.Font`, `SetDefaultFont`), else the Go fonts. |
-| `TextAlign` | string | `TextAlignStart` (default), `TextAlignCenter`, `TextAlignEnd` | |
+| `TextAlign` | string | `"start"` (default), `"center"`, `"end"` | |
 | `LineHeight` | sp | — | Distance between baselines. |
 | `MaxLines` | int | — | Limits the number of lines. |
 | `TabWidth` | int | columns | Distance between tab stops (default 4). Tabs are expanded to spaces, since fonts rarely have a tab glyph; in a monospaced font code lines up exactly. |
 | `LetterSpacing` | float | sp | Extra space after each character; negative tightens. `Text` and `Painter.Text` take it. Lines are broken before it's added, so wrapped spaced-out text can run a little past its width; selectable text ignores it. |
-| `TextOverflow` | string | `TextOverflowClip` (default), `TextOverflowEllipsis` | Ends cut-off text with "…"; implies one line without `MaxLines`. |
-| `TextTransform` | string | `TextTransformUppercase`, `TextTransformLowercase`, `TextTransformCapitalize` | |
-| `TextDecoration` | string | `TextDecorationNone` (default), `TextDecorationUnderline`, `TextDecorationLineThrough` | |
+| `TextOverflow` | string | `"clip"` (default), `"ellipsis"` | Ends cut-off text with "…"; implies one line without `MaxLines`. |
+| `TextTransform` | string | `"uppercase"`, `"lowercase"`, `"capitalize"` | |
+| `TextDecoration` | string | `"none"` (default), `"underline"`, `"line-through"` | |
 
 ### Custom fonts
 
@@ -130,7 +130,7 @@ var interSemiBold []byte
 
 err := giode.RegisterFont(
 	giode.FontFile{Family: "Inter", Data: interRegular},
-	giode.FontFile{Family: "Inter", Weight: giode.FontWeightSemiBold, Data: interSemiBold},
+	giode.FontFile{Family: "Inter", Weight: "semibold", Data: interSemiBold},
 	// Italic: true for an italic file
 )
 ```
@@ -158,19 +158,19 @@ Go fonts.
 
 | Property | Type | Values | Notes |
 | --- | --- | --- | --- |
-| `Cursor` | string | `CursorDefault`, `CursorPointer`, `CursorText`, `CursorGrab`, … | Cursor while hovering interactive components. |
-| `Fit` | string | `FitContain`, `FitCover`, `FitStretch`, `FitNone` | Scaling of `Image` elements. |
+| `Cursor` | string | `"default"`, `"pointer"`, `"text"`, `"grab"`, … | Cursor while hovering interactive components. |
+| `Fit` | string | `"contain"`, `"cover"`, `"stretch"`, `"none"` | Scaling of `Image` elements. |
 
 ## Absolute positioning
 
-Children of a `Box` with `Position: PositionAbsolute` are removed from the flow and placed
+Children of a `Box` with `Position: "absolute"` are removed from the flow and placed
 at `Top`/`Left` (or anchored from `Right`/`Bottom`) of the parent's content box, painting
 above the flow content. They do not affect the parent's size.
 
 ```go
 giode.Box(giode.Styles{}, content,
 	giode.Box(giode.Styles{
-		Position: giode.PositionAbsolute,
+		Position: "absolute",
 		Top: 8, Right: 8, ZIndex: 10,
 		Background: "#ef4444", BorderRadius: 99,
 	}, giode.Text("3")),
@@ -183,7 +183,7 @@ Offsets are in dp, and **0 means "not set"**. To pin a box flush to an edge, use
 ```go
 // A composer pinned to the bottom, spanning the full width.
 giode.Box(giode.Styles{
-	Position: giode.PositionAbsolute,
+	Position: "absolute",
 	Left: giode.Flush, Right: giode.Flush, Bottom: giode.Flush,
 }, composer)
 ```
@@ -207,7 +207,7 @@ A Box with a sticky `Position` keeps its place in the flow, but once the enclosi
 scrolls it past an edge, it stays at that edge:
 
 ```go
-giode.Box(giode.Styles{Position: giode.PositionSticky, Background: "theme.surface"}, sectionTitle)
+giode.Box(giode.Styles{Position: "sticky", Background: "theme.surface"}, sectionTitle)
 ```
 
 - `PositionSticky` holds the box at the top, `Top` dp below it. It stays there until the

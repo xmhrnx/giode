@@ -37,7 +37,7 @@ func Card(title, body string) giode.Element {
 		Background:   "theme.surface",
 		BorderRadius: 12,
 	},
-		giode.Text(title, giode.Styles{FontSize: 18, FontWeight: giode.FontWeightSemiBold}),
+		giode.Text(title, giode.Styles{FontSize: 18, FontWeight: "semibold"}),
 		giode.Text(body, giode.Styles{Color: "theme.muted"}),
 	)
 }
@@ -103,7 +103,7 @@ func NewCounter() *Counter {
 }
 
 func (c *Counter) Layout(gtx giode.Context) giode.Dimensions {
-	return giode.Row(giode.Styles{Gap: 12, Align: giode.AlignCenter},
+	return giode.Row(giode.Styles{Gap: 12, Align: "center"},
 		giode.Text(fmt.Sprintf("%d", c.n)),
 		c.inc,
 	).Layout(gtx)
@@ -160,9 +160,9 @@ parameters (or struct fields) for slots like a header's actions:
 
 ```go
 func Panel(title string, actions []giode.Element, body ...giode.Element) giode.Element {
-	header := giode.Row(giode.Styles{Align: giode.AlignCenter, Gap: 8},
+	header := giode.Row(giode.Styles{Align: "center", Gap: 8},
 		append([]giode.Element{
-			giode.Box(giode.Styles{FlexGrow: 1}, giode.Text(title, giode.Styles{FontWeight: giode.FontWeightSemiBold})),
+			giode.Box(giode.Styles{FlexGrow: 1}, giode.Text(title, giode.Styles{FontWeight: "semibold"})),
 		}, actions...)...,
 	)
 	return giode.Stack(giode.Styles{Gap: 12, Padding: giode.UniformInset(16)},
@@ -321,7 +321,7 @@ func Gallery(items []giode.Element) giode.Element {
 			return giode.Stack(giode.Styles{Gap: 8}, items...)
 		}},
 		giode.Breakpoint{View: func() giode.Element {
-			return giode.Row(giode.Styles{Gap: 16, Wrap: giode.WrapWrap}, items...)
+			return giode.Row(giode.Styles{Gap: 16, Wrap: "wrap"}, items...)
 		}},
 	)
 }
@@ -336,7 +336,7 @@ reads and its constraints stay the same. Widgets inside keep working; see
 ```go
 func Sidebar(user string, projects []string) giode.Element {
 	return giode.Memo("sidebar", func() giode.Element {
-		rows := []giode.Element{giode.Text(user, giode.Styles{FontWeight: giode.FontWeightSemiBold})}
+		rows := []giode.Element{giode.Text(user, giode.Styles{FontWeight: "semibold"})}
 		for _, p := range projects {
 			rows = append(rows, giode.Text(p))
 		}
@@ -390,7 +390,7 @@ func (t *Toggle) Layout(gtx giode.Context) giode.Dimensions {
 		if t.on.Value {
 			bg = "theme.primary"
 		}
-		return giode.Row(giode.Styles{Gap: 8, Align: giode.AlignCenter},
+		return giode.Row(giode.Styles{Gap: 8, Align: "center"},
 			giode.Box(giode.Styles{Width: 16, Height: 16, BorderRadius: 4, Background: bg}),
 			giode.Text(t.label),
 		).Layout(gtx)

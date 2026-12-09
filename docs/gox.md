@@ -9,9 +9,12 @@ package main
 import "github.com/xmhrnx/giode/v2"
 
 func view(count int, add giode.Element) giode.Element {
-	return <stack style={{Gap: 16, Align: giode.AlignCenter}}>
+	return <stack style={{Gap: 16, Align: "center", Padding: "8 16"}}>
 		<text style={{FontSize: 48}}>{count}</text>
 		<text style={{Color: "theme.muted"}}>Pressed {count} times</text>
+		<visible if={count >= 10}>
+			<text>That's a lot</text>
+		</visible>
 		{add}
 	</stack>
 }
@@ -29,9 +32,16 @@ elements replaced by calls. The `return` above becomes, in effect (the generated
 each statement on its original lines):
 
 ```go
-return gox_giode.Stack(gox_giode.Styles{Gap: 16, Align: giode.AlignCenter},
+return gox_giode.Stack(gox_giode.Styles{Gap: 16, Align: "center",
+	Padding: gox_props.Inset{Top: 8, Right: 16, Bottom: 8, Left: 16}},
 	gox_giode.Text(gox_fmt.Sprint(count), gox_giode.Styles{FontSize: 48}),
 	gox_giode.Text(gox_fmt.Sprintf("Pressed %v times", count), gox_giode.Styles{Color: "theme.muted"}),
+	func() []gox_giode.Element {
+		if count >= 10 {
+			return []gox_giode.Element{gox_giode.Text("That's a lot")}
+		}
+		return nil
+	}()...,
 	add)
 ```
 
@@ -46,8 +56,9 @@ return gox_giode.Stack(gox_giode.Styles{Gap: 16, Align: giode.AlignCenter},
   compiler, `go vet` and stack traces name `view.gox` and its lines.
 - **File names keep their meaning.** Build-constraint and test suffixes stay last:
   `view_windows.gox` gives `view_gox_windows.go`, and `view_test.gox` gives `view_gox_test.go`.
-- **Imports.** The generated file imports Giode as `gox_giode` (and `fmt` as `gox_fmt` when
-  text needs it), so your own imports and names don't clash with it.
+- **Imports.** The generated file imports Giode as `gox_giode`, and when needed `fmt` as
+  `gox_fmt` and Giode's `ui/styles/properties` as `gox_props`, so your own imports and names
+  don't clash with them.
 
 ## Elements
 
@@ -61,6 +72,12 @@ Lowercase tags are Giode's elements:
 | `<divider/>` | `giode.Divider(style)` | none |
 | `<image props={img}/>` | `giode.Image(img, style)` | none |
 | `<canvas props={draw}/>` | `giode.Canvas(style, draw)` | none |
+| `<visible if={cond}>` | its children when `cond` is true, nothing otherwise | see below |
+
+`<visible>` shows or hides its children. Inside another element it takes any number of
+children, and they're built only when `cond` is true. On its own, as in
+`return <visible if={ok}>...</visible>`, it takes exactly one element and gives
+`giode.Box(giode.Styles{Display: "none"})` when hidden, since a view must return an element.
 
 A capitalized or package-qualified tag is a Go function, your own component or any other:
 `<Card>`, `<ui.Panel>`. It's called with, in this order, `props`, `style` and the children,
@@ -81,12 +98,51 @@ func Card(title string, st giode.Styles, children ...giode.Element) giode.Elemen
 
 ## Attributes
 
-Elements take two attributes, and only these:
+Elements take two attributes, and only these (`<visible>` takes only `if={...}`):
 
 - **`style={...}`** takes a `giode.Styles` value: `style={cardStyle}`. `style={{Gap: 8}}` is
-  short for `style={giode.Styles{Gap: 8}}`.
+  short for `style={giode.Styles{Gap: 8}}`, with the values below.
 - **`props={...}`** takes what the function needs before the style: one expression, or
   several separated by commas, which are passed as they are (`props={title, count}`).
+
+## Style values
+
+In `style={{...}}`, every field takes a string or a number, written as in CSS:
+
+```go
+<box style={{
+	Align: "center", Justify: "space-between", Position: "absolute", Overflow: "hidden",
+	Padding: 16, Margin: "8 16", BorderRadii: "8 8 0 0",
+	Width: "50%", Height: "fill",
+	BoxShadow: "0 8 24 #0000002a", Transition: "200ms ease-out",
+	Transform: "rotate(45) scale(1.2)", GridColumn: "2 / span 3",
+}}/>
+```
+
+| Fields | Take |
+| --- | --- |
+| choices: `Align`, `Justify`, `Position`, `Overflow`, `Wrap`, `Display`, `FontWeight`, ... | one of the field's values, plain: `"start"`, `"center"`, `"absolute"`, `"hidden"`, `"wrap"` |
+| `Gap`, `BorderWidth`, `MinWidth`, `ZIndex`, `FontSize`, `Opacity`, ... | a number |
+| `Width`, `Height` | a number, `"fill"` to take the space there is, or a percentage of it: `"50%"` |
+| `Padding`, `Margin` | a number for every side, or 2 to 4 numbers as in CSS: `"8 16"`, `"8 16 4"`, `"8 16 4 0"` |
+| `BorderRadii` | the same for the corners, top-left first |
+| `Background`, `Color`, `BorderColor` | a color: `"#1e88e5"`, `"theme.surface"` |
+| `FontFamily`, `GridColumns`, `GridRows` | a string |
+| `BoxShadow` | `"x y blur [spread] color"` |
+| `Transition` | `"200ms"`, with an easing: `"200ms ease-out"` |
+| `Transform` | `"rotate(45) scale(1.2) translate(4, 8)"`; also `scaleX`, `scaleY`, `translateX`, `translateY` |
+| `GridColumn`, `GridRow` | a line, `"span 2"`, or `"2 / span 3"` |
+| `AspectRatio` | a number or `"16/9"` |
+| `BackgroundGradient` | `"angle, color, color..."` |
+| `BackgroundImage`, `ScrollBar` | a Go value only |
+
+The values are checked when the code is generated: a misspelt field or value is an error
+that names the `.gox` line and lists what the field takes. A value that isn't a literal is a
+Go expression and passes through, converted to the field's type for the plain kinds above,
+so an `int` variable can set `Gap`.
+
+Choices are strings in Go too, so `giode.Styles{Align: "center"}` works in `.go` files; the
+constants such as `giode.AlignCenter` name the same values.
 
 Event handlers and other settings aren't attributes. Make stateful components (a `Button`
 with its `OnClick`, an `Input`) once, outside the view, as anywhere in Giode, and place
@@ -104,8 +160,9 @@ them with `{add}`. Chained methods go in an expression: `{giode.Box(st).OnHover(
 - **`{...slice}`** spreads a `[]giode.Element`, as from a loop that built the rows.
 - **`{/* comments */}`** are dropped.
 
-Go has no `&&` or `?:` that yields an element, so choose before the markup or with a helper
-function. Fragments (`<>...</>`) aren't supported: wrap the children in a `<stack>` or `<row>`.
+To show something only when a condition holds, use `<visible>`. To choose between two
+elements, choose before the markup or with a helper function. Fragments (`<>...</>`) aren't
+supported: wrap the children in a `<stack>` or `<row>`.
 
 ## In the rest of the file
 
@@ -116,3 +173,12 @@ receives.
 
 Editors don't know `.gox` files yet: associate the extension with Go or JSX for highlighting.
 gopls works on the generated `_gox.go` files.
+
+## For editor extensions
+
+Each version of Giode ships `ui/styles/schema.json`, generated from the `Styles` source: every
+field with its doc comment, the Go type in `ui/styles/properties`, the kind of value it takes,
+and for choices each value with its doc. `giode generate` checks styles against the copy in
+the project's Giode module (`go list -m -f '{{.Dir}}' github.com/xmhrnx/giode/v2`). An editor
+extension should read that same file instead of carrying its own list, so its suggestions
+match the Giode version the project uses.

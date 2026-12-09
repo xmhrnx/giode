@@ -12,7 +12,7 @@ defer p.Close()
 cues, _ := media.ParseCaptions(srtFile) // SRT or WebVTT
 p.AddCaptions(media.Track{Label: "English", Language: "en", Cues: cues})
 
-giode.Box(giode.Styles{Width: -1, Height: 360, BorderRadius: 8, Overflow: giode.OverflowHidden},
+giode.Box(giode.Styles{Width: -1, Height: 360, BorderRadius: 8, Overflow: "hidden"},
 	p.View(media.ViewOptions{}))
 ```
 
