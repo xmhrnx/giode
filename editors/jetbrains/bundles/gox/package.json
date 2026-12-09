@@ -1,0 +1,22 @@
+{
+  "name": "gox",
+  "displayName": "Gox",
+  "description": "Giode's .gox view files. The grammar includes Go's (source.go), which the TextMate plugin bundles.",
+  "contributes": {
+    "languages": [
+      {
+        "id": "gox",
+        "aliases": ["Gox", "gox"],
+        "extensions": [".gox"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "gox",
+        "scopeName": "source.gox",
+        "path": "./syntaxes/gox.tmLanguage.json"
+      }
+    ]
+  }
+}

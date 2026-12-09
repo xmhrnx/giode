@@ -1,0 +1,197 @@
+name: Editors
+
+# Tests the editor extensions in editors/ against the Giode CLI's language
+# server, packages the VS Code extension and the JetBrains plugin, and, with
+# "publish", puts them on their marketplaces. Run by hand only:
+# Actions > Editors > Run workflow.
+#
+# Publishing uses these secrets:
+#   VSCE_PAT                        Visual Studio Marketplace (publisher "giode")
+#   OVSX_PAT                        Open VSX
+#   JETBRAINS_MARKETPLACE_TOKEN     JetBrains Marketplace
+#   JETBRAINS_CERTIFICATE_CHAIN,    optional: signs the JetBrains plugin
+#   JETBRAINS_PRIVATE_KEY,
+#   JETBRAINS_PRIVATE_KEY_PASSWORD
+# Zed's extension is published with a pull request to zed-industries/extensions
+# (editors/zed/README.md); the other editors install from this repository.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version for the VS Code extension and the JetBrains plugin (like 0.2.0); empty keeps theirs
+        required: false
+        default: ""
+      publish:
+        description: Publish to the Visual Studio Marketplace, Open VSX and JetBrains Marketplace
+        type: boolean
+        default: false
+      cli:
+        description: The Giode CLI version the tests run (a tag like v0.3.0, or main)
+        required: false
+        default: main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: editors
+  cancel-in-progress: false
+
+env:
+  VERSION: ${{ inputs.version }}
+  CLI: ${{ inputs.cli || 'main' }}
+
+jobs:
+  tree-sitter:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: editors/tree-sitter-gox
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: The generated parser is up to date
+        run: npm run generate && git diff --exit-code src
+      - run: npx tree-sitter test
+      - name: The queries compile
+        run: |
+          for q in queries/*.scm ../zed/languages/gox/*.scm; do
+            echo "$q"
+            npx tree-sitter query "$q" examples/view.gox > /dev/null
+          done
+
+  vscode:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: editors/vscode
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+      - name: The Giode CLI and gopls
+        run: |
+          go install "github.com/xmhrnx/giode-cli/cmd/giode@$CLI"
+          go install golang.org/x/tools/gopls@latest
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+      - run: npm ci
+      - name: Grammar
+        run: npm test
+      - name: In VS Code
+        run: xvfb-run -a npm run test:e2e
+      - name: Version
+        if: env.VERSION != ''
+        run: npm version "${VERSION#v}" --no-git-tag-version --allow-same-version
+      - name: Package
+        run: npx vsce package -o giode.vsix
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vscode
+          path: editors/vscode/giode.vsix
+      - name: Publish to the Visual Studio Marketplace
+        if: inputs.publish
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        run: npx vsce publish --packagePath giode.vsix
+      - name: Publish to Open VSX
+        if: inputs.publish
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+        run: npx --yes ovsx@1.4.0 publish giode.vsix
+
+  jetbrains:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: editors/jetbrains
+    steps:
+      - uses: actions/checkout@v4
+      # The Plugin Verifier unpacks several IDEs.
+      - name: Disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: The grammar is up to date
+        run: |
+          (cd ../vscode && npm ci)
+          node grammar.js
+          git diff --exit-code bundles
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Version
+        run: |
+          v="${VERSION#v}"
+          echo "GRADLE_ARGS=${v:+-PpluginVersion=$v}" >> "$GITHUB_ENV"
+      - name: Test, verify and build
+        run: ./gradlew $GRADLE_ARGS test verifyPlugin buildPlugin
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jetbrains
+          path: editors/jetbrains/build/distributions/*.zip
+      - name: Publish to JetBrains Marketplace
+        if: inputs.publish
+        env:
+          JETBRAINS_MARKETPLACE_TOKEN: ${{ secrets.JETBRAINS_MARKETPLACE_TOKEN }}
+          JETBRAINS_CERTIFICATE_CHAIN: ${{ secrets.JETBRAINS_CERTIFICATE_CHAIN }}
+          JETBRAINS_PRIVATE_KEY: ${{ secrets.JETBRAINS_PRIVATE_KEY }}
+          JETBRAINS_PRIVATE_KEY_PASSWORD: ${{ secrets.JETBRAINS_PRIVATE_KEY_PASSWORD }}
+        run: ./gradlew $GRADLE_ARGS publishPlugin
+
+  zed:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: editors/zed
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup target add wasm32-wasip1
+      - name: Build
+        run: cargo build --release --target wasm32-wasip1
+      - name: extension.toml and Cargo.toml agree on the version
+        run: |
+          a=$(sed -n 's/^version = "\(.*\)"/\1/p' extension.toml)
+          b=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml)
+          echo "extension.toml $a, Cargo.toml $b"
+          test "$a" = "$b"
+
+  others:
+    name: Neovim, Emacs, Helix, Sublime Text
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+      - name: The Giode CLI, gopls and the editors
+        run: |
+          go install "github.com/xmhrnx/giode-cli/cmd/giode@$CLI"
+          go install golang.org/x/tools/gopls@latest
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+          sudo apt-get update -q
+          sudo apt-get install -y -q neovim emacs-nox
+      - name: Neovim
+        run: editors/test/run.sh nvim
+      - name: Emacs
+        run: editors/test/run.sh emacs
+      - name: Helix
+        run: editors/helix/test.sh
+      - name: Sublime Text
+        run: editors/sublime/test.sh

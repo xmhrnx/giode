@@ -49,13 +49,6 @@
         "language": "gox",
         "scopeName": "source.gox",
         "path": "./syntaxes/gox.tmLanguage.json"
-      },
-      {
-        "scopeName": "gox.injection",
-        "path": "./syntaxes/gox.injection.json",
-        "injectTo": [
-          "source.gox"
-        ]
       }
     ],
     "configuration": {

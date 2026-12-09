@@ -12,3 +12,4 @@ node_modules/
 /tree-sitter-gox/*.so
 /tree-sitter-gox/*.dylib
 /vscode/.vscode-test/
+/jetbrains/.kotlin/

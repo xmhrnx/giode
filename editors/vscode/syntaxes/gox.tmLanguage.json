@@ -1,7 +1,7 @@
 {
   "name": "Gox",
   "scopeName": "source.gox",
-  "comment": "Giode's .gox files: Go whose expressions can also be elements. Elements are found where an expression can start; the injection grammar (gox.injection.json) also finds them inside Go's own constructs.",
+  "comment": "Giode's .gox files: Go whose expressions can also be elements. Elements are found where an expression can start, and the injection finds them inside Go's own constructs.",
   "patterns": [
     {
       "include": "#element"
@@ -10,6 +10,15 @@
       "include": "source.go"
     }
   ],
+  "injections": {
+    "L:source.gox -comment -string": {
+      "patterns": [
+        {
+          "include": "#element"
+        }
+      ]
+    }
+  },
   "repository": {
     "element": {
       "name": "meta.tag.gox",

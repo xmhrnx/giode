@@ -15,7 +15,6 @@ const onig = oniguruma.loadWASM(wasm).then(() => ({
 
 const grammars = {
   'source.gox': path.join(root, 'syntaxes/gox.tmLanguage.json'),
-  'gox.injection': path.join(root, 'syntaxes/gox.injection.json'),
   'source.go': require.resolve('tm-grammars/grammars/go.json'),
 };
 
@@ -26,7 +25,6 @@ const registry = new vsctm.Registry({
     if (!file) return null;
     return vsctm.parseRawGrammar(fs.readFileSync(file, 'utf8'), file);
   },
-  getInjections: (scope) => (scope === 'source.gox' ? ['gox.injection'] : undefined),
 });
 
 const src = `package main

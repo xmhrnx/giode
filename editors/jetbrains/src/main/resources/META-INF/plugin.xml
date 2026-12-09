@@ -1,0 +1,30 @@
+<idea-plugin>
+    <id>dev.giode</id>
+    <name>Giode</name>
+    <vendor url="https://giode.dev">Giode</vendor>
+    <description><![CDATA[
+<p>Giode's <code>.gox</code> view files: Go whose expressions can also be elements.</p>
+<ul>
+  <li>Highlighting of elements, tags and attributes over Go's.</li>
+  <li>Completion and documentation for tags, attributes and <code>style={{...}}</code> values, from the
+      style schema of the project's Giode version.</li>
+  <li>The mistakes <code>giode generate</code> would report, as you type.</li>
+  <li>Go completion, documentation, go to definition, references and errors through gopls.</li>
+  <li>Saving a <code>.gox</code> file writes its <code>_gox.go</code> file.</li>
+</ul>
+<p>The language server is the Giode CLI's <code>giode lsp</code> command:
+<a href="https://giode.dev/docs/cli">install the CLI</a>. Settings are under
+Languages &amp; Frameworks | Giode.</p>
+]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.modules.lsp</depends>
+    <depends>org.jetbrains.plugins.textmate</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <platform.lsp.serverSupportProvider implementation="dev.giode.jetbrains.GiodeLspServerSupportProvider"/>
+        <textmate.bundleProvider implementation="dev.giode.jetbrains.GoxBundleProvider"/>
+        <applicationConfigurable parentId="language" instance="dev.giode.jetbrains.GiodeConfigurable"
+                                 id="dev.giode.settings" displayName="Giode"/>
+    </extensions>
+</idea-plugin>

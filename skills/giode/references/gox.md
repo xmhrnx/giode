@@ -171,8 +171,9 @@ where an expression begins (after `return`, `=`, `(`, `,`, `{` and the like) and
 directly followed by a letter. So `a < b`, `x<y` and `<-ch` stay comparisons and channel
 receives.
 
-Editors don't know `.gox` files yet: associate the extension with Go or JSX for highlighting.
-gopls works on the generated `_gox.go` files.
+Giode's [editor extensions](editors.md) highlight `.gox` files and run the CLI's language
+server, `giode lsp`, for style completion and checking, and Go completion, hover and errors
+through gopls.
 
 ## For editor extensions
 
@@ -181,4 +182,5 @@ field with its doc comment, the Go type in `ui/styles/properties`, the kind of v
 and for choices each value with its doc. `giode generate` checks styles against the copy in
 the project's Giode module (`go list -m -f '{{.Dir}}' github.com/xmhrnx/giode/v2`). An editor
 extension should read that same file instead of carrying its own list, so its suggestions
-match the Giode version the project uses.
+match the Giode version the project uses. `giode lsp` reads it this way, so an extension that runs
+the language server gets this for free.
