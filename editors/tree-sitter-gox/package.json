@@ -1,0 +1,16 @@
+{
+  "name": "tree-sitter-gox",
+  "version": "0.1.0",
+  "description": "Giode's .gox files for tree-sitter: Go with JSX-like elements",
+  "license": "Apache-2.0",
+  "private": true,
+  "main": "grammar.js",
+  "scripts": {
+    "generate": "tree-sitter generate --abi 14",
+    "test": "tree-sitter test"
+  },
+  "devDependencies": {
+    "tree-sitter-cli": "0.25.9",
+    "tree-sitter-go": "0.25.0"
+  }
+}

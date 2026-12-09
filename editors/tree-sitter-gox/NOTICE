@@ -1,0 +1,4 @@
+tree-sitter-gox extends tree-sitter-go (https://github.com/tree-sitter/tree-sitter-go),
+whose grammar is part of the generated parser in src/ and whose highlight query starts
+queries/highlights.scm. tree-sitter-go is under the MIT
+license, in LICENSE-tree-sitter-go. The rest is under Giode's license, Apache-2.0.

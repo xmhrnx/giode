@@ -1,0 +1,23 @@
+package main
+
+import "github.com/xmhrnx/giode/v2"
+
+func view(count int, rows []giode.Element, add giode.Element) giode.Element {
+	if count < 10 && count > 0 {
+		count++
+	}
+	return <stack style={{Gap: 16, Align: "center", Padding: "8 16"}}>
+		<text style={{FontSize: 48}}>{count}</text>
+		<text>Pressed {count} times, that's {"{"}fine{"}"}</text>
+		<visible if={count >= 10}>
+			<text>That's a lot</text>
+			<divider/>
+		</visible>
+		<Card props={"Totals", count} style={cardStyle}>
+			{...rows}
+			{/* a comment */}
+		</Card>
+		<ui.Panel>{pick(ok, <text>Yes</text>, <text>No</text>)}</ui.Panel>
+		{add}
+	</stack>
+}

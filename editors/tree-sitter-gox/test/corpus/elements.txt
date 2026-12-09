@@ -1,0 +1,178 @@
+================================================================================
+Element with a style and children
+================================================================================
+
+package p
+
+func v(n int) any {
+	return <stack style={{Gap: 8, Align: "center"}}>
+		<text>Count {n}</text>
+		<divider/>
+	</stack>
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (package_clause
+    (package_identifier))
+  (function_declaration
+    (identifier)
+    (parameter_list
+      (parameter_declaration
+        (identifier)
+        (type_identifier)))
+    (type_identifier)
+    (block
+      (statement_list
+        (return_statement
+          (expression_list
+            (element
+              (start_tag
+                (tag_name
+                  (identifier))
+                (attribute
+                  (identifier)
+                  (attribute_value
+                    (literal_value
+                      (keyed_element
+                        (literal_element
+                          (identifier))
+                        (literal_element
+                          (int_literal)))
+                      (keyed_element
+                        (literal_element
+                          (identifier))
+                        (literal_element
+                          (interpreted_string_literal
+                            (interpreted_string_literal_content))))))))
+              (element
+                (start_tag
+                  (tag_name
+                    (identifier)))
+                (text)
+                (child_expression
+                  (identifier))
+                (end_tag
+                  (tag_name
+                    (identifier))))
+              (element
+                (self_closing_tag
+                  (tag_name
+                    (identifier))))
+              (end_tag
+                (tag_name
+                  (identifier))))))))))
+
+================================================================================
+Components, props, spreads, visible and nested elements
+================================================================================
+
+package p
+
+var x = <ui.Panel props={title, 2}>
+	<visible if={ok}>{...rows}</visible>
+	{pick(ok, <text>Yes</text>, <icon/>)}
+	{/* a note */}
+</ui.Panel>
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (package_clause
+    (package_identifier))
+  (var_declaration
+    (var_spec
+      (identifier)
+      (expression_list
+        (element
+          (start_tag
+            (tag_name
+              (identifier)
+              (identifier))
+            (attribute
+              (identifier)
+              (attribute_value
+                (identifier)
+                (int_literal))))
+          (element
+            (start_tag
+              (tag_name
+                (identifier))
+              (attribute
+                (identifier)
+                (attribute_value
+                  (identifier))))
+            (spread_child
+              (identifier))
+            (end_tag
+              (tag_name
+                (identifier))))
+          (child_expression
+            (call_expression
+              (identifier)
+              (argument_list
+                (identifier)
+                (element
+                  (start_tag
+                    (tag_name
+                      (identifier)))
+                  (text)
+                  (end_tag
+                    (tag_name
+                      (identifier))))
+                (element
+                  (self_closing_tag
+                    (tag_name
+                      (identifier)))))))
+          (child_expression
+            (comment))
+          (end_tag
+            (tag_name
+              (identifier)
+              (identifier))))))))
+
+================================================================================
+Comparisons and receives stay Go
+================================================================================
+
+package p
+
+func f() {
+	if a < b && c > d {
+		x := <-ch
+		_ = x
+	}
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (package_clause
+    (package_identifier))
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (block
+      (statement_list
+        (if_statement
+          (binary_expression
+            (binary_expression
+              (identifier)
+              (identifier))
+            (binary_expression
+              (identifier)
+              (identifier)))
+          (block
+            (statement_list
+              (short_var_declaration
+                (expression_list
+                  (identifier))
+                (expression_list
+                  (unary_expression
+                    (identifier))))
+              (assignment_statement
+                (expression_list
+                  (identifier))
+                (expression_list
+                  (identifier))))))))))

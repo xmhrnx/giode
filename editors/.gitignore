@@ -1,0 +1,13 @@
+node_modules/
+*.vsix
+/vscode/out/
+/jetbrains/build/
+/jetbrains/.gradle/
+/jetbrains/.intellijPlatform/
+/zed/target/
+/zed/grammars/
+/zed/extension.wasm
+/tree-sitter-gox/build/
+/tree-sitter-gox/*.wasm
+/tree-sitter-gox/*.so
+/tree-sitter-gox/*.dylib
