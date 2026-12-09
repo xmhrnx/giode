@@ -53,7 +53,8 @@ giode fmt -check .         # list unformatted files and exit unsuccessfully if a
 ```
 
 The formatter uses Go formatting for code and indents nested tags while preserving tag spelling,
-comments, and spaces that affect rendered text. It needs neither a running project nor gopls.
+comments, and spaces that affect rendered text. A tag with one single-line Go child, such as
+`<stack>{...children}</stack>`, stays on one line. Formatting works without a running project or gopls.
 With no paths, it reads GOX from standard input. Editors connected to `giode lsp` can use their
 normal Format Document command.
 
