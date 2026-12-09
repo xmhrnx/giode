@@ -11,7 +11,7 @@ format.
 | --- | --- | --- | --- |
 | Visual Studio Code, Cursor, VSCodium | [vscode](vscode) | TextMate | Visual Studio Marketplace, Open VSX |
 | GoLand, IntelliJ IDEA and other JetBrains IDEs | [jetbrains](jetbrains) | TextMate | JetBrains Marketplace |
-| Zed | [zed](zed) | tree-sitter | Zed's extensions |
+| Zed | [zed](zed) | tree-sitter | Install Dev Extension |
 | Neovim | [nvim](nvim) | tree-sitter | this folder |
 | Helix | [helix](helix) | tree-sitter | this folder |
 | Sublime Text | [sublime](sublime) | sublime-syntax | this folder |
@@ -38,6 +38,6 @@ To run the tests here:
 | tree-sitter-gox | `npm ci && npx tree-sitter test` |
 | VS Code | `npm ci && npm test && npm run test:e2e` (the last under `xvfb-run` on Linux) |
 | JetBrains | `./gradlew test verifyPlugin` |
-| Zed | `cargo build --target wasm32-wasip1` |
+| Zed | `cargo build --target wasm32-wasip2` |
 | Neovim, Emacs | `test/run.sh nvim`, `test/run.sh emacs` |
 | Helix, Sublime Text | `helix/test.sh`, `sublime/test.sh` |

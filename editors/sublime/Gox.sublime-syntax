@@ -11,9 +11,7 @@ file_extensions:
   - gox
 
 variables:
-  gox_tag: '[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)?'
-  # After = ( , { [ : ; ! & | > } or return, or at a line's start.
-  gox_before: '(?:(?<=[=(,{\[:;!&|>}])|(?<=\breturn)|^)'
+  gox_before: '(?:(?<=[=(,{\[:;!&|>+*/%^~\-])|(?<=\breturn)|(?<=\bcase)|(?<=\bif)|(?<=\brange)|(?<=\bswitch)|(?<=\bgo)|(?<=\bdefer)|(?<=\bfor)|^)'
 
 contexts:
   match-operators:
@@ -27,13 +25,14 @@ contexts:
       push: [gox-start-tag, gox-tag-name]
 
   gox-tag-name:
-    - match: '([A-Za-z_]\w*)(\.)([A-Za-z_]\w*)'
+    - match: '([A-Za-z_]\w*)(\.)'
       captures:
         1: variable.namespace.gox
         2: punctuation.accessor.gox
-        3: support.class.component.gox
+    - match: '(?<=\.)[A-Za-z_]\w*'
+      scope: support.class.component.gox
       pop: 1
-    - match: '(?i:(?:box|row|stack|grid|text|icon|divider|image|canvas|visible)\b)'
+    - match: '(?i:(?:box|row|stack|grid|text|icon|divider|image|canvas|visible|button)\b)'
       scope: entity.name.tag.gox
       pop: 1
     - match: '\w+'

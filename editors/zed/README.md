@@ -27,8 +27,10 @@ All optional: `binary.path` when `giode` isn't on `PATH`; `gopls` names the gopl
 
 ## Trying it
 
-With Rust installed through rustup, in Zed: **Extensions | Install Dev Extension**, and pick this
-folder. Zed builds the extension and fetches the grammar.
+Install Rust through rustup. In Zed, choose **Extensions → Install Dev Extension** and
+select `editors/zed`. Current Zed builds the extension for `wasm32-wasip2` and fetches the
+grammar. If Zed cannot install the Rust target, run `rustup target add wasm32-wasip2` and
+try again.
 
 ## Publishing
 

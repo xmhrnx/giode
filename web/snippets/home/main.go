@@ -9,23 +9,33 @@ import (
 	"github.com/xmhrnx/giode/v2"
 )
 
+func fetchUser() string { return "Ada" }
+
 // HERO
 func main() {
-	count := giode.NewState(0)
-	add := giode.Button("Add one", giode.Styles{
-		Background:   "theme.primary",
-		BorderRadius: 10,
-	}).OnClick(func() {
-		count.Update(func(n int) int { return n + 1 })
-	})
+	var count int
+	increment := func() { count++ }
+	add := giode.Button("Add one").OnClick(increment)
 
 	app := giode.New(giode.Config{Title: "Counter"})
 	app.Run(func() giode.Element {
 		return giode.Stack(giode.Styles{Gap: 16, Align: giode.AlignCenter},
-			giode.Text(fmt.Sprintf("%d", count.Get()), giode.Styles{FontSize: 48}),
+			giode.Text(fmt.Sprint(count), giode.Styles{FontSize: 48}),
 			add,
 		)
 	})
+}
+
+// PROPS
+func panel(content giode.Element) giode.Element {
+	return giode.Stack(giode.Styles{
+		Padding:      giode.UniformInset(20),
+		Gap:          12,
+		BorderRadius: 16,
+		BoxShadow:    giode.BoxShadow{Y: 8, Blur: 24, Color: "#0000002a"},
+		Background:   "theme.surface",
+		Justify:      giode.JustifySpaceBetween,
+	}, content)
 }
 
 // STYLE
@@ -58,13 +68,15 @@ func header() giode.Element {
 }
 
 // COMPONENTS
-func form() giode.Element {
+func form() func() giode.Element {
 	name := giode.Input.Text("Your name")
 	toasts := giode.Toaster()
 	save := giode.Button("Save").OnClick(func() {
 		toasts.Show(giode.ToastSuccess, "Saved "+name.Text())
 	})
-	return giode.Stack(giode.Styles{Gap: 12}, name, save, toasts)
+	return func() giode.Element {
+		return giode.Stack(giode.Styles{Gap: 12}, name, save, toasts)
+	}
 }
 
 // RESPONSIVE
@@ -78,11 +90,3 @@ func page(sidebar, content giode.Element) giode.Element {
 		}},
 	)
 }
-
-func fetchUser() string { return "" }
-
-var _ = card
-var _ = login
-var _ = header
-var _ = form
-var _ = page

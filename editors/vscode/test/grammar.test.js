@@ -46,6 +46,13 @@ func view(count int, rows []giode.Element) giode.Element {
 		{pick(count > 1, <text>Yes</text>, <text>No</text>)}
 	</stack>
 }
+
+func controls(save func()) {
+	field := <giode.Input.Text props={"Email"}/>
+	_ = wrap(<BuTtOn onClick={func() { save() }}>Save</button>)
+	_ = <v.Pane props={wrap(<giode.Input.Text props={"Name"}/>), field}/>
+	_ = <Text>{ok && count <limit && ready}</Text>
+}
 `;
 
 (async () => {
@@ -94,6 +101,18 @@ func view(count int, rows []giode.Element) giode.Element {
   expect(17, 'stack', 'entity.name.tag.gox');      // the closing tag
   expect(18, '}', 'punctuation');
   expectNot(18, '}', 'meta.tag.gox');               // the element closed
+  expect(21, 'giode', 'entity.name.namespace.gox');
+  expect(21, 'Input', 'entity.name.namespace.gox');
+  expect(21, 'Text', 'support.class.component.gox');
+  expect(22, 'BuTtOn', 'entity.name.tag.gox');
+  expect(22, 'onClick', 'entity.other.attribute-name.gox');
+  expect(22, 'func', 'keyword');
+  expect(22, 'button', 'entity.name.tag.gox');
+  expect(23, 'Pane', 'support.class.component.gox');
+  expect(23, 'Input', 'entity.name.namespace.gox');
+  expect(23, 'Text', 'support.class.component.gox');
+  expect(24, 'limit', 'meta.embedded.expression.gox');
+  expectNot(24, 'limit', 'support.class.component.gox');
   console.log('grammar: ok');
 })().catch((e) => {
   console.error(e.message);

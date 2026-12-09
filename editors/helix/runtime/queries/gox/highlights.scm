@@ -1,15 +1,16 @@
 ; Giode's elements. The first pattern that matches wins in Helix, so these
 ; come before Go's, which follow.
 
-(tag_name
-  . (identifier) @namespace
-  (identifier))
+(tag_name qualifier: (identifier) @namespace)
+
+(tag_name qualifier: (identifier) name: (identifier) @type)
 
 (tag_name
-  (identifier) @type
-  (#not-match? @type "(?i)^(box|row|stack|grid|text|icon|divider|image|canvas|visible)$"))
+  !qualifier
+  name: (identifier) @type
+  (#not-match? @type "(?i)^(box|row|stack|grid|text|icon|divider|image|canvas|visible|button)$"))
 
-(tag_name (identifier) @tag)
+(tag_name name: (identifier) @tag)
 
 (start_tag ["<" ">"] @punctuation.bracket)
 (end_tag ["</" ">"] @punctuation.bracket)

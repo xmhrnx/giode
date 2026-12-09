@@ -15,27 +15,25 @@ and the web, with no webview and no JavaScript. Raw Gio stays one call away.
 The app above is [`examples/tour`](examples/tour/main.go), about 150 lines. The
 [18 apps built with Giode](#apps-built-with-giode) are ready to download.
 
-```go
+Save this counter as `main.gox` and run it with `giode run`. The website shows
+this syntax alongside the equivalent Go for its code samples.
+[Go and GOX examples](https://giode.dev/next/#/docs/getting-started)
+
+```gox
 package main
 
-import (
-	"fmt"
-
-	"github.com/xmhrnx/giode/v2"
-)
+import "github.com/xmhrnx/giode/v2"
 
 func main() {
 	count := 0
-	button := giode.Button("Click me", giode.Styles{Background: "#3b82f6", BorderRadius: 8}).
-		OnClick(func() { count++ })
+	button := <button style={{Background: "#3b82f6", BorderRadius: 8}} onClick={func() { count++ }}>Click me</button>
 
 	app := giode.New(giode.Config{Title: "Hello", Background: "theme.background"})
-	app.Run(func() giode.Element { // runs every frame: build the UI from the current state
-		return giode.Stack(giode.Styles{Width: -1, Height: -1, Gap: 12,
-			Align: giode.AlignCenter, Justify: giode.JustifyCenter},
-			giode.Text(fmt.Sprintf("Clicked %d times", count), giode.Styles{FontSize: 20, Color: "theme.text"}),
-			button,
-		)
+	app.Run(func() giode.Element {
+		return <stack style={{Width: "fill", Height: "fill", Gap: 12, Align: "center", Justify: "center"}}>
+			<text style={{FontSize: 20, Color: "theme.text"}}>Clicked {count} times</text>
+			{button}
+		</stack>
 	})
 }
 ```
@@ -45,7 +43,7 @@ func main() {
 |  | **Giode** | **Gio** | **Fyne** | **Wails** |
 | --- | --- | --- | --- | --- |
 | Drawing | Gio, on the GPU | On the GPU | Its own renderer (OpenGL) | The system webview |
-| UI written in | Go | Go | Go | HTML, CSS and JS, with a Go backend |
+| UI written in | Go and GOX | Go | Go | HTML, CSS and JS, with a Go backend |
 | Styling | CSS-like properties on every element, with light and dark theme tokens | Code: you draw each widget; a Material theme for the basic ones | An app-wide theme; a custom look per widget means writing a widget | CSS |
 | Layout | Flex rows and stacks, gap, padding, positioning, breakpoints | `layout.Flex`, `Inset`, `Stack` | Containers (Border, Grid, VBox, …) | CSS |
 | Components | 40+, from buttons to virtual lists, tree views, menus, sheets and toasts | A handful; you build the rest | A large standard set | The web's |

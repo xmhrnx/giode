@@ -6,6 +6,7 @@
   "scripts": {
     "predev": "node build-gallery.mjs",
     "dev": "vite",
+    "test": "node --test",
     "prebuild": "node build-gallery.mjs",
     "build": "vite build",
     "preview": "vite preview"

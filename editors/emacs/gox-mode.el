@@ -142,14 +142,16 @@ An entry of `treesit-language-source-alist'.")
      (end_tag ["</" ">"] @font-lock-bracket-face)
      (self_closing_tag ["<" "/>"] @font-lock-bracket-face))))
 
-(defconst gox--elements '("box" "row" "stack" "grid" "text" "icon" "divider" "image" "canvas" "visible"))
+(defconst gox--elements '("box" "row" "stack" "grid" "text" "icon" "divider" "image" "canvas" "visible" "button"))
 
 (defun gox--tag-face (node override start end &rest _)
   "Fontify the tag name NODE: a component, a package or an element.
 OVERRIDE, START and END are as for `treesit-fontify-with-override'."
   (let* ((text (treesit-node-text node t))
          (next (treesit-node-next-sibling node))
+         (previous (treesit-node-prev-sibling node))
          (face (cond ((and next (equal (treesit-node-type next) ".")) 'font-lock-constant-face)
+                     ((and previous (equal (treesit-node-type previous) ".")) 'gox-component-face)
                      ((member (downcase text) gox--elements) 'gox-tag-face)
                      (t 'gox-component-face))))
     (treesit-fontify-with-override
@@ -194,10 +196,12 @@ OVERRIDE, START and END are as for `treesit-fontify-with-override'."
 (defconst gox--regexp-font-lock
   `((,(regexp-opt gox--keywords 'symbols) . font-lock-keyword-face)
     ("\\_<func\\s-+\\(?:([^)]*)\\s-*\\)?\\([[:alpha:]_][[:alnum:]_]*\\)" 1 font-lock-function-name-face)
-    ("</?\\(?:[[:alpha:]_][[:alnum:]_]*\\.\\)?\\([[:alpha:]_][[:alnum:]_]*\\)\\_>"
-     1 (if (member (downcase (match-string-no-properties 1)) gox--elements)
-           'gox-tag-face 'gox-component-face))
-    ("\\_<\\(style\\|props\\|if\\)=" 1 'gox-attribute-face)
+    ("</?\\(\\(?:[[:alpha:]_][[:alnum:]_]*\\.\\)*\\)\\([[:alpha:]_][[:alnum:]_]*\\)\\_>"
+     (1 'font-lock-constant-face)
+     (2 (if (and (equal (match-string-no-properties 1) "")
+                (member (downcase (match-string-no-properties 2)) gox--elements))
+            'gox-tag-face 'gox-component-face)))
+    ("\\_<\\(style\\|props\\|if\\|on[A-Z][[:alnum:]_]*\\)\\s-*=" 1 'gox-attribute-face)
     ("\\_<\\([A-Z][[:alnum:]_]*\\):" 1 'gox-style-field-face))
   "Highlighting of .gox files without the tree-sitter grammar.")
 

@@ -124,33 +124,35 @@ export function highlight(code, lang) {
 
 // --- Blocks ---------------------------------------------------------------
 
-let codeStore = [];
-
-// codeFor returns the source of a rendered code block, for its copy
-// button.
-export function codeFor(i) {
-	return codeStore[i] || "";
-}
-
 function codeBlock(code, lang, title) {
-	const idx = codeStore.push(code) - 1;
 	const label = title || lang;
 	return `<div class="codeblock">` +
 		`<div class="code-head"><span class="code-lang">${escapeHtml(label || "")}</span>` +
-		`<button class="copy" data-code="${idx}" aria-label="Copy code">Copy</button></div>` +
+		`<button class="copy" aria-label="Copy code">Copy</button></div>` +
 		`<pre><code class="lang-${escapeHtml(lang || "text")}">${highlight(code, lang)}</code></pre></div>`;
 }
 
 let tabGroup = 0;
 
-function tabs(blocks) {
+function tabs(blocks, label = "Code example") {
 	const g = tabGroup++;
 	const head = blocks.map((b, i) =>
-		`<button class="tab${i === 0 ? " active" : ""}" data-group="${g}" data-tab="${i}">${escapeHtml(b.tab)}</button>`).join("");
+		`<button class="tab${i === 0 ? " active" : ""}" role="tab" id="tab-${g}-${i}" aria-controls="panel-${g}-${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-group="${g}" data-tab="${i}">${escapeHtml(b.tab)}</button>`).join("");
 	const body = blocks.map((b, i) =>
-		`<div class="tab-panel${i === 0 ? " active" : ""}" data-group="${g}" data-tab="${i}" data-label="${escapeHtml(b.tab)}">` +
-		codeBlock(b.code, b.lang) + `</div>`).join("");
-	return `<div class="tabs"><div class="tab-head">${head}</div>${body}</div>`;
+		`<div class="tab-panel${i === 0 ? " active" : ""}" role="tabpanel" id="panel-${g}-${i}" aria-labelledby="tab-${g}-${i}" data-group="${g}" data-tab="${i}">` +
+		codeBlock(b.code, b.lang, b.title) + `</div>`).join("");
+	return `<div class="tabs"><div class="tab-head" role="tablist" aria-label="${label}">${head}</div>${body}</div>`;
+}
+
+export function syntaxTabs(gox, go, title = "") {
+	return tabs([
+		{ code: gox, lang: "gox", tab: "GOX", title },
+		{ code: go, lang: "go", tab: "Go", title },
+	], "Example syntax");
+}
+
+function isSyntaxTab(block) {
+	return (block.lang === "gox" || block.lang === "go") && block.tab.toLowerCase() === block.lang;
 }
 
 function isBlockStart(l) {
@@ -180,14 +182,8 @@ function parseFence(info) {
 	return { lang, tab, title };
 }
 
-// render turns Markdown into HTML, and returns the h2/h3 headings for a
-// table of contents.
+// Render Markdown into HTML, and collect h2/h3 headings for the table of contents.
 export function render(text) {
-	codeStore = [];
-	return blocks(text);
-}
-
-function blocks(text) {
 	const lines = text.split(/\r?\n/);
 	const out = [];
 	const toc = [];
@@ -195,6 +191,9 @@ function blocks(text) {
 	const flushTabs = () => {
 		if (pendingTabs.length === 1) {
 			out.push(codeBlock(pendingTabs[0].code, pendingTabs[0].lang, pendingTabs[0].tab));
+		} else if (pendingTabs.length === 2 && pendingTabs.every(isSyntaxTab) && pendingTabs[0].lang !== pendingTabs[1].lang) {
+			if (pendingTabs[0].lang === "go") pendingTabs.reverse();
+			out.push(tabs(pendingTabs, "Example syntax"));
 		} else if (pendingTabs.length > 1) {
 			out.push(tabs(pendingTabs));
 		}
@@ -216,11 +215,15 @@ function blocks(text) {
 			i++;
 			const code = buf.join("\n");
 			if (f.tab) {
-				pendingTabs.push({ code, lang: f.lang, tab: f.tab });
+				// A language pair is a complete example, even if another pair
+				// or a set of platform tabs follows immediately.
+				if (pendingTabs.length && (isSyntaxTab(f) !== isSyntaxTab(pendingTabs[0]) ||
+					(isSyntaxTab(f) && pendingTabs.some((b) => b.lang === f.lang)))) flushTabs();
+				pendingTabs.push({ ...f, code });
 				continue;
 			}
 			flushTabs();
-			out.push(codeBlock(code, f.lang, f.title));
+			out.push(f.lang === "go" ? syntaxTabs(code, code, f.title) : codeBlock(code, f.lang, f.title));
 			continue;
 		}
 		if (t === "") {
@@ -254,7 +257,7 @@ function blocks(text) {
 			const first = buf[0] || "";
 			const kind = /^\*\*(note|warning|tip|alpha)\b/i.test(first) ? first.match(/^\*\*(\w+)/)[1].toLowerCase()
 				: /\balpha\b/i.test(first) ? "alpha" : "note";
-			out.push(`<blockquote class="callout callout-${kind}">${blocks(buf.join("\n")).html}</blockquote>`);
+			out.push(`<blockquote class="callout callout-${kind}">${render(buf.join("\n")).html}</blockquote>`);
 			continue;
 		}
 		if (line.includes("|") && i + 1 < lines.length && /^\s*\|?\s*:?-{2,}/.test(lines[i + 1])) {

@@ -3,7 +3,6 @@ import { renderHome } from "./pages/home.js";
 import { renderDocs, hasDoc } from "./pages/docs.js";
 import { renderExamples, openProject } from "./pages/examples.js";
 import { renderGallery } from "./pages/gallery.js";
-import { codeFor } from "./markdown.js";
 import { selectTab } from "./widgets.js";
 
 // The site is one page routed by the URL hash, so it works from any
@@ -125,7 +124,7 @@ navBtn.addEventListener("click", () => {
 document.addEventListener("click", (e) => {
 	const copy = e.target.closest("[data-copy], .copy");
 	if (copy) {
-		const text = copy.dataset.copy !== undefined ? copy.dataset.copy : codeFor(Number(copy.dataset.code));
+		const text = copy.dataset.copy ?? copy.closest(".codeblock").querySelector("pre code").textContent;
 		navigator.clipboard.writeText(text).then(() => {
 			copy.classList.add("copied");
 			const label = copy.querySelector(".copy-label") || copy;
@@ -144,6 +143,18 @@ document.addEventListener("click", (e) => {
 	}
 });
 
+document.addEventListener("keydown", (event) => {
+	const tab = event.target.closest('[role="tab"]');
+	if (!tab) return;
+	const list = [...tab.closest('[role="tablist"]').querySelectorAll('[role="tab"]')];
+	const i = list.indexOf(tab);
+	const indices = { Home: 0, End: list.length - 1, ArrowLeft: (i + list.length - 1) % list.length, ArrowRight: (i + 1) % list.length };
+	if (!Object.hasOwn(indices, event.key)) return;
+	event.preventDefault();
+	const next = list[indices[event.key]];
+	selectTab(next.dataset.group, next.dataset.tab, next.closest(".tabs"));
+	next.focus();
+});
 
 window.addEventListener("hashchange", route);
 route();

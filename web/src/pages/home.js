@@ -1,5 +1,5 @@
 import snippets from "virtual:snippets";
-import { highlight, escapeHtml } from "../markdown.js";
+import { syntaxTabs, escapeHtml } from "../markdown.js";
 import { PROJECTS, PLATFORM_NAMES } from "../projects.js";
 import { detectOS } from "../download.js";
 import { icon, platformIcon } from "./icons.js";
@@ -31,8 +31,8 @@ const SAMPLES = [
 	{ key: "responsive", label: "Responsive", title: "One view, every width", text: "Responsive switches layouts by the width a component is given, so the same code serves a phone and a 4K monitor." },
 ];
 
-function code(src) {
-	return `<pre><code class="lang-go">${highlight(src, "go")}</code></pre>`;
+function sample(key) {
+	return syntaxTabs(snippets.gox[key], snippets.go[key]);
 }
 
 export function renderHome(view) {
@@ -64,8 +64,7 @@ export function renderHome(view) {
 			</div>
 			<div class="hero-demo">
 				<div class="code-window">
-					<div class="window-bar"><i></i><i></i><i></i><span>main.go</span></div>
-					${code(snippets.hero)}
+					${sample("hero")}
 				</div>
 				<div class="app-preview" data-mode="dark">
 					<div class="window-bar"><i></i><i></i><i></i><span>Counter</span>
@@ -98,7 +97,7 @@ export function renderHome(view) {
 				<div class="feature-icon">${icon(f.icon)}</div>
 				<h3>${f.title}</h3>
 				<p>${f.text}</p>
-				${f.demo === "props" ? propsDemo() : ""}
+				${f.demo === "props" ? sample("props") : ""}
 				${f.demo === "terminal" ? miniTerminal() : ""}
 			</div>`).join("")}
 		</div>
@@ -108,13 +107,13 @@ export function renderHome(view) {
 		<div class="section-head reveal">
 			<span class="eyebrow">Write it like you think</span>
 			<h2>Plain Go, top to bottom.</h2>
-			<p class="lead">No templates, no code generation, no framework rules. Functions return elements; structs remember things. <a href="#/docs/recipes">See the recipes →</a></p>
+			<p class="lead">Write views in GOX or Go. Both use the same elements, styles and state. <a href="#/docs/recipes">See the recipes →</a></p>
 		</div>
 		<div class="sample-tabs reveal">
 			<div class="sample-nav" role="tablist">${SAMPLES.map((s, i) => `<button class="tab sample-tab${i === 0 ? " active" : ""}" data-group="samples" data-tab="${i}" role="tab">${s.label}</button>`).join("")}</div>
 			${SAMPLES.map((s, i) => `<div class="tab-panel sample${i === 0 ? " active" : ""}" data-group="samples" data-tab="${i}">
 				<div class="sample-text"><h3>${s.title}</h3><p>${s.text}</p></div>
-				<div class="code-window">${code(snippets[s.key])}</div>
+				<div class="code-window">${sample(s.key)}</div>
 			</div>`).join("")}
 		</div>
 	</section>
@@ -172,11 +171,6 @@ export function renderHome(view) {
 	observeReveal(view);
 	startTerminal(view.querySelector(".term-body"));
 	selectTab("install", installTab, view.querySelector(".install"));
-}
-
-function propsDemo() {
-	const props = [["Padding", "UniformInset(20)"], ["Gap", "12"], ["BorderRadius", "16"], ["BoxShadow", "{Y: 8, Blur: 24}"], ["Background", "\"theme.surface\""], ["Justify", "JustifyBetween"]];
-	return `<div class="props-demo">${props.map(([k, v]) => `<span><b>${k}</b>: ${escapeHtml(v)}</span>`).join("")}</div>`;
 }
 
 function miniTerminal() {

@@ -2,7 +2,13 @@
 
 Clickable button.
 
-```go
+```gox tab="GOX"
+btn := <button style={{Background: "#3b82f6", BorderRadius: 8}} onClick={func() { count++ }}>Click me</button>
+
+// in the view:
+<stack>{btn}</stack>
+```
+```go tab="Go"
 btn := giode.Button("Click me",
 	giode.Styles{Background: "#3b82f6", BorderRadius: 8},
 ).OnClick(func() { count++ })

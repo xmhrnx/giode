@@ -10,7 +10,8 @@ Use Node 22 or newer and the Go version specified in the root `go.mod`. Both the
 ```sh
 npm install
 npm run dev       # http://localhost:5173
-npm run build     # dist/, with the docs copied in
+npm test          # checks the renderer and every documentation example
+npm run build     # dist/, including both syntax variants in the docs
 npm run preview   # serves dist/
 ```
 
@@ -20,7 +21,7 @@ npm run preview   # serves dist/
 | --- | --- |
 | `index.html` | The shell: top bar, footer, theme bootstrap. |
 | `src/main.js` | The hash router (`#/`, `#/docs/<page>`, `#/examples/<slug>`), theme toggle, copy buttons and tabs. Old links like `#/styles` redirect to `#/docs/styles`. |
-| `src/pages/home.js` | The home page. Its code samples come from `snippets/home/main.go`. |
+| `src/pages/home.js` | The home page. Its GOX and Go samples come from the two programs in `snippets/home/`. |
 | `src/pages/docs.js` | Docs: navigation, search, table of contents, previous/next, edit links. |
 | `gallery/`, `src/pages/gallery.js` | Live component previews and their Go and GOX source at `#/gallery`. |
 | `src/pages/examples.js` | The examples list and each app's page with its downloads. |
@@ -30,7 +31,20 @@ npm run preview   # serves dist/
 | `src/markdown.js` | The Markdown renderer and syntax highlighter. |
 | `src/style.css` | The design: tokens for dark and light, then each page. |
 | `public/` | The favicon and the examples' icons and screenshots. |
-| `snippets/` | Go programs holding the code the site shows (home page, recipes), so `go vet ./...` keeps it compiling. |
+| `snippets/` | Go and GOX source for the home page and Go source for the recipes. Matching section comments in both home programs identify each sample. |
+
+## Writing code examples
+
+A fenced `go` example on the website opens in GOX. Readers can switch to Go or
+copy the visible sample. Vite runs `internal/cmd/docvariants` once for all the
+Markdown sources and generates GOX for recognized Giode expressions. Ordinary
+Go statements can be used verbatim in either file type.
+
+When teaching a particular spelling, put two fenced blocks next to each other
+with the info strings `gox tab="GOX"` and `go tab="Go"`. These show the exact
+code you supply. A standalone `gox` fence displays only the authored GOX.
+Shell, configuration and platform-specific examples keep their original languages
+and tab labels.
 
 ## Adding an example app
 

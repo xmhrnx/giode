@@ -17,6 +17,7 @@ in this conversation; the API is alpha and changes. Map:
 
 | Need | Read |
 | --- | --- |
+| GOX tags, events, and formatting | `references/gox.md`, `references/editors.md` |
 | First app, project layout | `references/getting-started.md`, `references/recipes.md` |
 | Box/Row/Stack/Text/Table/Canvas/Responsive | `references/elements.md` |
 | Every style property, colors, themes, `Mix` | `references/styles.md` |
@@ -77,11 +78,15 @@ in this conversation; the API is alpha and changes. Map:
 
 ## Minimal app
 
-```go
+Use GOX for new view code. A tag is a Go expression in a `.gox` file. Use
+`<button>Click</button>` in an assignment, argument, or return. Attach fluent event
+handlers with `onClick={handler}` or `onChange={handler}`. Create stateful controls once.
+Run `giode fmt -w .` to format views and `giode test ./...` to test the module.
+
+```gox
 package main
 
 import (
-	"fmt"
 	"image"
 
 	"github.com/xmhrnx/giode/v2"
@@ -89,15 +94,14 @@ import (
 
 func main() {
 	count := 0
-	btn := giode.Button("Add", giode.Styles{Background: "theme.primary", Color: "theme.onprimary", BorderRadius: 8}).
-		OnClick(func() { count++ }) // created once, outside the view
+	btn := <button style={{Background: "theme.primary", Color: "theme.onprimary", BorderRadius: 8}} onClick={func() { count++ }}>Add</button>
 
 	app := giode.New(giode.Config{Title: "Counter", Size: image.Pt(480, 320), Resizable: true})
 	if err := app.Run(func() giode.Element {
-		return giode.Stack(giode.Styles{Width: -1, Height: -1, Align: giode.AlignCenter, Justify: giode.JustifyCenter, Gap: 12},
-			giode.Text(fmt.Sprintf("Count: %d", count), giode.Styles{FontSize: 20}),
-			btn,
-		)
+		return <stack style={{Width: "fill", Height: "fill", Align: "center", Justify: "center", Gap: 12}}>
+			<text style={{FontSize: 20}}>Count: {count}</text>
+			{btn}
+		</stack>
 	}); err != nil {
 		panic(err)
 	}

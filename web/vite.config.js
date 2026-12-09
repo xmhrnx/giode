@@ -1,54 +1,57 @@
 import { defineConfig } from "vite";
 import fs from "node:fs";
+import { buildDocs } from "./doc-variants.mjs";
 import path from "node:path";
 
 const docsDir = path.resolve(import.meta.dirname, "../docs");
 
-// Serves ../docs over /docs/ in dev and copies the markdown into the
-// build output, so the site stays dependency-free at runtime.
+// Serve and publish the same Markdown with generated syntax alternatives.
 function docsPlugin() {
+	let files;
+	function documents() {
+		return files ??= buildDocs(docsDir);
+	}
 	return {
 		name: "giode-docs",
 		configureServer(server) {
+			server.watcher.add(docsDir);
+			server.watcher.on("all", (_event, file) => {
+				if (file.startsWith(docsDir + path.sep)) files = undefined;
+			});
 			server.middlewares.use("/docs/", (req, res, next) => {
-				// Connect strips the mount prefix, so req.url is
-				// already relative to ../docs.
-				const p = path.join(docsDir, decodeURIComponent(req.url));
-				if (!p.startsWith(docsDir)) {
-					res.statusCode = 403;
-					res.end();
+				const file = decodeURIComponent(req.url.split("?")[0]).replace(/^\/+/, "");
+				if (!file.endsWith(".md")) return next();
+				const source = documents().get(file);
+				if (source === undefined) {
+					res.statusCode = 404;
+					res.end("not found");
 					return;
 				}
-				if (!p.endsWith(".md")) {
-					next();
-					return;
-				}
-				fs.readFile(p, (err, data) => {
-					if (err) {
-						res.statusCode = 404;
-						res.end("not found");
-						return;
-					}
-					res.setHeader("Content-Type", "text/markdown; charset=utf-8");
-					res.end(data);
-				});
+				res.setHeader("Content-Type", "text/markdown; charset=utf-8");
+				res.end(source);
 			});
 		},
-		closeBundle() {
-			const out = path.resolve(import.meta.dirname, "dist/docs");
-			fs.rmSync(out, { recursive: true, force: true });
-			fs.mkdirSync(out, { recursive: true });
-			copyMd(docsDir, out);
+		generateBundle() {
+			for (const [file, source] of documents()) {
+				this.emitFile({ type: "asset", fileName: "docs/" + file, source });
+			}
 		},
 	};
 }
 
-// snippetsPlugin serves "virtual:snippets": the samples in
-// snippets/home/main.go, by the name in the "// NAME" comment before
-// each, so the home page shows code that compiles.
+// Extract matching landing-page samples from the two source programs.
+function readSamples(file) {
+	const parts = fs.readFileSync(file, "utf8").split(/^\/\/ ([A-Z]+)\r?\n/m);
+	const samples = {};
+	for (let i = 1; i < parts.length; i += 2) {
+		samples[parts[i].toLowerCase()] = parts[i + 1].trim();
+	}
+	return samples;
+}
+
 function snippetsPlugin() {
 	const id = "virtual:snippets";
-	const file = path.resolve(import.meta.dirname, "snippets/home/main.go");
+	const dir = path.resolve(import.meta.dirname, "snippets/home");
 	return {
 		name: "giode-snippets",
 		resolveId(src) {
@@ -56,29 +59,15 @@ function snippetsPlugin() {
 		},
 		load(src) {
 			if (src !== "\0" + id) return null;
-			this.addWatchFile(file);
-			const text = fs.readFileSync(file, "utf8");
-			const out = {};
-			const parts = text.split(/^\/\/ ([A-Z]+)\n/m);
-			for (let i = 1; i < parts.length; i += 2) {
-				out[parts[i].toLowerCase()] = parts[i + 1].replace(/\nvar _ = [\s\S]*$/, "").replace(/\nfunc fetchUser[\s\S]*$/, "").trim();
+			const samples = {};
+			for (const [lang, name] of [["go", "main.go"], ["gox", "gox/main.gox"]]) {
+				const file = path.join(dir, name);
+				this.addWatchFile(file);
+				samples[lang] = readSamples(file);
 			}
-			return "export default " + JSON.stringify(out) + ";";
+			return "export default " + JSON.stringify(samples) + ";";
 		},
 	};
-}
-
-function copyMd(src, dst) {
-	for (const e of fs.readdirSync(src, { withFileTypes: true })) {
-		const s = path.join(src, e.name);
-		const d = path.join(dst, e.name);
-		if (e.isDirectory()) {
-			fs.mkdirSync(d, { recursive: true });
-			copyMd(s, d);
-		} else if (e.name.endsWith(".md")) {
-			fs.copyFileSync(s, d);
-		}
-	}
 }
 
 export default defineConfig({

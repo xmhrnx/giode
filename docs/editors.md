@@ -1,7 +1,7 @@
 # Editors
 
 Giode has extensions for [`.gox` files](gox.md) in VS Code, the JetBrains IDEs, Zed, Neovim,
-Helix, Sublime Text and Emacs. Each highlights the elements and the Go around them and runs the
+Helix, Sublime Text and Emacs. Each highlights elements in Go expressions and runs the
 Giode CLI's language server, `giode lsp`, which gives every editor the same features:
 
 - **Styles.** Completion of `style={{...}}` fields and their values: `Align: "` offers
@@ -20,13 +20,38 @@ All of them need the [Giode CLI](cli/index.md) and [gopls](https://go.dev/gopls)
 (`go install golang.org/x/tools/gopls@latest`; the Go extensions of VS Code and GoLand's own
 setup usually have it already). The server finds gopls on `PATH` or in `$(go env GOPATH)/bin`.
 
+## Highlighting GOX expressions
+
+Built-in tags such as `<Button>` and `<button>` share the same highlighting.
+A selector such as `<giode.Input.Text/>` is highlighted as a Go component.
+Event handlers are Go expressions inside attribute braces, so a function literal
+can use the same completion and navigation as the surrounding Go code.
+
+```gox tab="GOX"
+actions := []giode.Element{
+	<Button onClick={func() { save() }}>Save</Button>,
+	<giode.Input.Text props={"Email"}/>,
+}
+```
+```go tab="Go"
+actions := []giode.Element{
+	giode.Button("Save").OnClick(func() { save() }),
+	giode.Input.Text("Email"),
+}
+```
+
+Elements can also appear inside arguments and attributes, for example
+`<v.Pane props={wrap(<Text>Ready</Text>)}/>`. After updating the Neovim,
+Helix or Emacs extension, rebuild its GOX parser with the command for your
+editor below to pick up selector-chain highlighting.
+
 ## Installing
 
 | Editor | |
 | --- | --- |
 | VS Code, Cursor, VSCodium | Install **Giode** from the Extensions view (Visual Studio Marketplace, or Open VSX). |
 | GoLand, IntelliJ IDEA and the other JetBrains IDEs, 2025.2 or later | Install **Giode** from **Settings \| Plugins \| Marketplace**. |
-| Zed | Install **Giode** from **Extensions**. |
+| Zed | Clone Giode and choose **Extensions → Install Dev Extension**, then select [`editors/zed`](https://github.com/xmhrnx/giode/tree/main/editors/zed). |
 | Neovim 0.9 or later | Add [`editors/nvim`](https://github.com/xmhrnx/giode/tree/main/editors/nvim) to the runtime path; with nvim-treesitter, `:TSInstall gox`. |
 | Helix | Add [`editors/helix`](https://github.com/xmhrnx/giode/tree/main/editors/helix)'s `languages.toml` and queries to your configuration, then `hx --grammar fetch && hx --grammar build`. |
 | Sublime Text 4 | Copy [`editors/sublime`](https://github.com/xmhrnx/giode/tree/main/editors/sublime) to `Packages/Gox`, and add its client to the LSP package's settings. |

@@ -1,32 +1,45 @@
 # Views in .gox files
 
-A `.gox` file is a Go file in which an expression can also be an element, written like JSX:
+GOX adds JSX-like elements to Go. In a `.gox` file you can assign an element to a
+variable, pass it to a function, put it in a slice or struct, or return it from a view.
 
-```go
-// view.gox
+```gox tab="GOX"
 package main
 
 import "github.com/xmhrnx/giode/v2"
 
-func view(count int, add giode.Element) giode.Element {
-	return <stack style={{Gap: 16, Align: "center", Padding: "8 16"}}>
-		<text style={{FontSize: 48}}>{count}</text>
-		<text style={{Color: "theme.muted"}}>Pressed {count} times</text>
-		<visible if={count >= 10}>
-			<text>That's a lot</text>
-		</visible>
-		{add}
-	</stack>
+func counter() func() giode.Element {
+	count := 0
+	button := <button onClick={func() { count++ }}>Click</button>
+	return func() giode.Element {
+		status := <text>Clicks: {count}</text>
+		return <stack style={{Gap: 16, Align: "center"}}>
+			{status}
+			{button}
+		</stack>
+	}
+}
+```
+```go tab="Go"
+package main
+
+import (
+	"fmt"
+
+	"github.com/xmhrnx/giode/v2"
+)
+
+func counter() func() giode.Element {
+	count := 0
+	button := giode.Button("Click").OnClick(func() { count++ })
+	return func() giode.Element {
+		status := giode.Text(fmt.Sprintf("Clicks: %d", count))
+		return giode.Stack(giode.Styles{Gap: 16, Align: giode.AlignCenter}, status, button)
+	}
 }
 ```
 
-It's an alternative way to write views. Nothing else changes: `.go` files, the API and
-components work as they always have, and a package can mix `.gox` and `.go` files. The
-elements in a `.gox` file are turned into ordinary calls to Giode when the code is
-generated, so there's no runtime cost or runtime package.
-
-Try the [GOX counter example](https://github.com/xmhrnx/giode/tree/main/examples/gox)
-to see the startup code and view in separate files.
+A package can mix `.gox` and `.go` files. Tags compile to ordinary calls to Giode.
 
 ## Run or build a GOX app
 
@@ -61,20 +74,14 @@ normal Format Document command.
 
 ### What the compiler sees
 
-The CLI translates views into ordinary Go calls in a temporary build directory. For example, the return statement above compiles to:
+The CLI translates views into ordinary Go calls in a temporary build directory.
+The button above compiles to a constructor and its click handler.
 
-```go
-return gox_giode.Stack(gox_giode.Styles{Gap: 16, Align: "center",
-	Padding: gox_props.Inset{Top: 8, Right: 16, Bottom: 8, Left: 16}},
-	gox_giode.Text(gox_fmt.Sprint(count), gox_giode.Styles{FontSize: 48}),
-	gox_giode.Text(gox_fmt.Sprintf("Pressed %v times", count), gox_giode.Styles{Color: "theme.muted"}),
-	func() []gox_giode.Element {
-		if count >= 10 {
-			return []gox_giode.Element{gox_giode.Text("That's a lot")}
-		}
-		return nil
-	}()...,
-	add)
+```gox tab="GOX"
+button := <button onClick={func() { count++ }}>Click</button>
+```
+```go tab="Go"
+button := giode.Button("Click").OnClick(func() { count++ })
 ```
 
 - **Release builds.** `giode release` uses the same temporary compiler overlay as `giode build`.
@@ -95,6 +102,7 @@ Built-in tags accept any capitalization. For example, `<Stack><TEXT>Hello</text>
 | --- | --- | --- |
 | `<box>`, `<row>`, `<stack>`, `<grid>` | `giode.Box(style, children...)` and the like; no `style` gives `giode.Styles{}` | elements, `{expressions}`, text (each piece becomes a `giode.Text`) |
 | `<text>` | `giode.Text(text, style)` | text and `{expressions}`, joined into one string (`fmt`'s `%v`); or `props={str}` |
+| `<button>` | `giode.Button(label, style)` | text and `{expressions}` for the label, or `props={label}` |
 | `<icon>` | `giode.Icon(name, style)` | the icon's name as text, or `props={name}` |
 | `<divider/>` | `giode.Divider(style)` | none |
 | `<image props={img}/>` | `giode.Image(img, style)` | none |
@@ -106,44 +114,70 @@ children, and they're built only when `cond` is true. On its own, as in
 `return <visible if={ok}>...</visible>`, it takes exactly one element and gives
 `giode.Box(giode.Styles{Display: "none"})` when hidden, since a view must return an element.
 
-A custom tag refers to a Go function in the current package or an imported package. Tag names match without case. If two declarations differ only in case, use the exact Go spelling:
-`<Card>`, `<ui.Panel>`. It's called with, in this order, `props`, `style` and the children,
-each only when given:
+A custom tag can call a Go constructor or a method. For example, `<Card>` calls a
+function in the current package and `<giode.Input.Text>` calls the text field constructor.
+The compiler matches built-in names and Go declarations without case. Use the Go spelling
+for nested field or method selectors and to disambiguate names that differ only in case.
+Closing tags can use any capitalization. The call receives `props`, `style`, and children
+in that order, skipping any that are absent.
 
-```go
-<Card props={"Totals"} style={{Gap: 8}}>
+```gox tab="GOX"
+card := <Card props={"Totals"} style={{Gap: 8}}>
 	<text>12 tasks</text>
 	{...rows}
 </Card>
 ```
-
-becomes `Card("Totals", giode.Styles{Gap: 8}, giode.Text("12 tasks"), rows...)`, which fits
-
-```go
-func Card(title string, st giode.Styles, children ...giode.Element) giode.Element
+```go tab="Go"
+children := append([]giode.Element{giode.Text("12 tasks")}, rows...)
+card := Card("Totals", giode.Styles{Gap: 8}, children...)
 ```
 
 ## Attributes
 
-Elements take two attributes, and only these (`<visible>` takes only `if={...}`):
+Use these attributes to configure a tag. The `<visible>` tag takes only `if={...}`.
 
 - **`style={...}`** takes a `giode.Styles` value: `style={cardStyle}`. `style={{Gap: 8}}` is
   short for `style={giode.Styles{Gap: 8}}`, with the values below.
 - **`props={...}`** takes what the function needs before the style: one expression, or
   several separated by commas, which are passed as they are (`props={title, count}`).
 
+- **Events** call a fluent method on the new component. `onClick={save}` calls
+  `OnClick(save)`, and `onChange={update}` calls `OnChange(update)`. The component must
+  expose the corresponding method. The compiler applies handlers in attribute order.
+
+Create buttons and inputs once outside the view function so they keep their state
+across frames. Put the existing elements in the view with `{button}` or `{input}`.
+
+```gox tab="GOX"
+button := <button onClick={save}>Save</button>
+input := <giode.Input.Text props={"Name"} onChange={updateName} />
+```
+```go tab="Go"
+button := giode.Button("Save").OnClick(save)
+input := giode.Input.Text("Name").OnChange(updateName)
+```
+
 ## Style values
 
 In `style={{...}}`, every field takes a string or a number, written as in CSS:
 
-```go
+```gox tab="GOX"
 <box style={{
-	Align: "center", Justify: "space-between", Position: "absolute", Overflow: "hidden",
-	Padding: 16, Margin: "8 16", BorderRadii: "8 8 0 0",
-	Width: "50%", Height: "fill",
-	BoxShadow: "0 8 24 #0000002a", Transition: "200ms ease-out",
-	Transform: "rotate(45) scale(1.2)", GridColumn: "2 / span 3",
-}}/>
+	Align: "center",
+	Padding: "8 16",
+	Width: "50%",
+	BorderRadius: 8,
+	Background: "theme.surface",
+}} />
+```
+```go tab="Go"
+giode.Box(giode.Styles{
+	Align: giode.AlignCenter,
+	Padding: giode.Inset{Top: 8, Right: 16, Bottom: 8, Left: 16},
+	WidthPct: 50,
+	BorderRadius: 8,
+	Background: "theme.surface",
+})
 ```
 
 | Fields | Take |
@@ -171,10 +205,6 @@ so an `int` variable can set `Gap`.
 Choices are strings in Go too, so `giode.Styles{Align: "center"}` works in `.go` files; the
 constants such as `giode.AlignCenter` name the same values.
 
-Event handlers and other settings aren't attributes. Make stateful components (a `Button`
-with its `OnClick`, an `Input`) once, outside the view, as anywhere in Giode, and place
-them with `{add}`. Chained methods go in an expression: `{giode.Box(st).OnHover(hover)}`.
-
 ## Children
 
 - **Text** is trimmed as JSX trims it: each line loses its leading and trailing whitespace,
@@ -183,7 +213,7 @@ them with `{add}`. Chained methods go in an expression: `{giode.Box(st).OnHover(
   trimming would drop.
 - **`{expr}`** is any Go expression; it can hold elements too, as in
   `{pick(ok, <text>Yes</text>, <text>No</text>)}`. Inside a container it must be a
-  `giode.Element`; inside `<text>` and `<icon>`, any value.
+  `giode.Element`; inside `<text>`, `<button>` and `<icon>`, any value.
 - **`{...slice}`** spreads a `[]giode.Element`, as from a loop that built the rows.
 - **`{/* comments */}`** are dropped.
 
@@ -193,10 +223,21 @@ supported: wrap the children in a `<stack>` or `<row>`.
 
 ## In the rest of the file
 
-Everything outside the elements is ordinary Go, copied as it is. A `<` starts an element only
-where an expression begins (after `return`, `=`, `(`, `,`, `{` and the like) and when it's
-directly followed by a letter. So `a < b`, `x<y` and `<-ch` stay comparisons and channel
-receives.
+Everything outside an element follows ordinary Go syntax. Markup works in short
+declarations, package variables, composite literals, function arguments, callbacks
+and return expressions. Comparisons such as `n<4`, shifts such as `1<<n`, and
+channel operations such as `<-ch` keep their Go meaning.
+
+```gox tab="GOX"
+button := <button>Click</button>
+controls := []giode.Element{button, <text>Status</text>}
+panel := makePanel(<button>OK</button>)
+```
+```go tab="Go"
+button := giode.Button("Click")
+controls := []giode.Element{button, giode.Text("Status")}
+panel := makePanel(giode.Button("OK"))
+```
 
 Giode's [editor extensions](editors.md) highlight `.gox` files and run the CLI's language
 server, `giode lsp`, for style completion and checking, and Go completion, hover and errors

@@ -29,3 +29,19 @@ func view(n int) giode.Element {
 	</stack>
 // ^^^^^ entity.name.tag.gox
 }
+
+func controls(save func()) {
+	field := <giode.Input.Text props={"Email"}/>
+//         ^^^^^ variable.namespace.gox
+//               ^^^^^ variable.namespace.gox
+//                     ^^^^ support.class.component.gox
+	_ = wrap(<BuTtOn onClick={func() { save() }}>Save</button>)
+//         ^^^^^^ entity.name.tag.gox
+//                ^^^^^^^ entity.other.attribute-name.gox
+//                                                  ^^^^^^ entity.name.tag.gox
+	_ = <v.Pane props={wrap(<giode.Input.Text props={"Name"}/>), field}/>
+//      ^^^^ support.class.component.gox
+//                        ^^^^^ variable.namespace.gox
+//                              ^^^^^ variable.namespace.gox
+//                                    ^^^^ support.class.component.gox
+}

@@ -268,7 +268,9 @@ without the Photo Picker, through the file picker for images and videos.
 
 ```go
 media, err := files.PickMedia(ctx, app, files.MediaOptions{}) // Limit: 0 for any number; Photos, Videos: both by default
-``` `files.PickPhoto` returns an upright JPEG scaled to
+```
+
+`files.PickPhoto` returns an upright JPEG scaled to
 `MaxSide`: Android's photo picker (Android 13+, the image picker before) or camera, and
 PHPicker on iOS 14+, decode HEIC on the device, so HEIC never reaches the app. On desktops
 it picks an image file (JPEG, PNG, GIF, WebP). Like `files.Open`, these block: call them

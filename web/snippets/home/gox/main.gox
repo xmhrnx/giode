@@ -1,0 +1,87 @@
+package main
+
+import "github.com/xmhrnx/giode/v2"
+
+func fetchUser() string { return "Ada" }
+
+// HERO
+func main() {
+	var count int
+	increment := func() { count++ }
+	add := <button onClick={increment}>Add one</button>
+
+	app := giode.New(giode.Config{Title: "Counter"})
+	app.Run(func() giode.Element {
+		return <stack style={{Gap: 16, Align: "center"}}>
+			       <text style={{FontSize: 48}}>{count}</text>
+			       {add}
+		       </stack>
+	})
+}
+
+// PROPS
+func panel(content giode.Element) giode.Element {
+	return <stack style={{
+		       Padding: 20, Gap: 12, BorderRadius: 16,
+		       BoxShadow: "0 8 24 #0000002a", Background: "theme.surface",
+		       Justify: "space-between",
+	       }}>
+		       {content}
+	       </stack>
+}
+
+// STYLE
+func card() giode.Element {
+	box := <stack style={{
+		       Gap: 8, Padding: 20, Background: "theme.surface",
+		       BorderRadius: 16, BoxShadow: "0 8 24 #0000002a",
+	       }}>
+		       <text style={{FontSize: 18, FontWeight: "semibold"}}>Weekly report</text>
+		       <text style={{Color: "theme.muted"}}>12 tasks done, 3 to go</text>
+	       </stack>
+	return box.OnHover(giode.Styles{BorderColor: "theme.primary", BorderWidth: 1})
+}
+
+// STATE
+var user = giode.NewState("")
+
+func login() {
+	go func() {
+		name := fetchUser()
+		user.Set(name)
+	}()
+}
+
+func header() giode.Element {
+	return <text>Hello, {user.Get()}</text>
+}
+
+// COMPONENTS
+func form() func() giode.Element {
+	name := giode.Input.Text("Your name")
+	toasts := giode.Toaster()
+	notify := func() { toasts.Show(giode.ToastSuccess, "Saved "+name.Text()) }
+	save := <button onClick={notify}>Save</button>
+	return func() giode.Element {
+		return <stack style={{Gap: 12}}>
+			       {name}
+			       {save}
+			       {toasts}
+		       </stack>
+	}
+}
+
+// RESPONSIVE
+func page(sidebar, content giode.Element) giode.Element {
+	return giode.Responsive(
+		giode.Breakpoint{MaxWidth: 640, Name: "compact", View: func() giode.Element {
+			return content
+		}},
+		giode.Breakpoint{View: func() giode.Element {
+			return <row style={{Gap: 24}}>
+				       {sidebar}
+				       {content}
+			       </row>
+		}},
+	)
+}

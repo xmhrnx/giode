@@ -2,15 +2,16 @@
 
 ; Giode's elements. Later patterns win in Neovim, so these follow Go's.
 
-(tag_name (identifier) @tag)
+(tag_name name: (identifier) @tag)
 
 (tag_name
-  (identifier) @type
-  (#not-vim-match? @type "\\c^\\%(box\\|row\\|stack\\|grid\\|text\\|icon\\|divider\\|image\\|canvas\\|visible\\)$"))
+  !qualifier
+  name: (identifier) @type
+  (#not-vim-match? @type "\\c^\\%(box\\|row\\|stack\\|grid\\|text\\|icon\\|divider\\|image\\|canvas\\|visible\\|button\\)$"))
 
-(tag_name
-  . (identifier) @module
-  (identifier))
+(tag_name qualifier: (identifier) name: (identifier) @type)
+
+(tag_name qualifier: (identifier) @module)
 
 (start_tag ["<" ">"] @tag.delimiter)
 (end_tag ["</" ">"] @tag.delimiter)

@@ -108,9 +108,41 @@ giode run web          # in the browser
 
 ## 5. Read the code
 
-`view.gox` is where you edit the starter’s layout. The app entry point and state live in `main.go`. Here’s a small Go-only version of the same idea.
+`view.gox` is where you edit the starter’s layout. The app entry point and state live in `main.go`. Use the selector to see the same counter in GOX and Go.
 
-```go
+```gox tab="GOX"
+package main
+
+import (
+	"image"
+
+	"github.com/xmhrnx/giode/v2"
+)
+
+func main() {
+	count := 0
+	btn := <button
+		style={{Background: "#3b82f6", Color: "#ffffff", BorderRadius: 8}}
+		onClick={func() { count++ }}>Click me</button>
+
+	app := giode.New(giode.Config{
+		Title: "Hello",
+		Size: image.Pt(800, 600),
+		Resizable: true,
+		Background: "#0f172a",
+	})
+
+	if err := app.Run(func() giode.Element {
+		return <stack style={{Align: "center", Justify: "center", Width: "fill", Height: "fill"}}>
+			<text style={{Color: "#f8fafc"}}>Clicks: {count}</text>
+			{btn}
+		</stack>
+	}); err != nil {
+		panic(err)
+	}
+}
+```
+```go tab="Go"
 package main
 
 import (

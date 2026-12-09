@@ -13,7 +13,7 @@
  "repository": {
   "element": {
    "name": "meta.tag.gox",
-   "begin": "(?:(?<=[=(,{\\[:;!&|>}])|(?<=\\breturn)|^)\\s*(<)([A-Za-z_][\\w]*(?:\\.[A-Za-z_][\\w]*)?)(?=[\\s/>])",
+   "begin": "(?:(?<=[=(,{\\[:;!&|>+*/%^~\\-])|(?<=\\breturn)|(?<=\\bcase)|(?<=\\bif)|(?<=\\brange)|(?<=\\bswitch)|(?<=\\bgo)|(?<=\\bdefer)|(?<=\\bfor)|^)\\s*(<)([A-Za-z_]\\w*(?:\\.[A-Za-z_]\\w*)*)(?=[\\s/>])",
    "beginCaptures": {
     "1": {
      "name": "punctuation.definition.tag.begin.gox"
@@ -74,7 +74,7 @@
   },
   "child-element": {
    "name": "meta.tag.gox",
-   "begin": "(<)([A-Za-z_][\\w]*(?:\\.[A-Za-z_][\\w]*)?)(?=[\\s/>])",
+   "begin": "(<)([A-Za-z_]\\w*(?:\\.[A-Za-z_]\\w*)*)(?=[\\s/>])",
    "beginCaptures": {
     "1": {
      "name": "punctuation.definition.tag.begin.gox"
@@ -136,21 +136,19 @@
   "tag-name": {
    "patterns": [
     {
-     "match": "([A-Za-z_]\\w*)(\\.)([A-Za-z_]\\w*)",
-     "captures": {
-      "1": {
-       "name": "entity.name.namespace.gox"
-      },
-      "2": {
-       "name": "punctuation.accessor.gox"
-      },
-      "3": {
-       "name": "support.class.component.gox"
-      }
-     }
+     "match": "[A-Za-z_]\\w*(?=\\.)",
+     "name": "entity.name.namespace.gox"
     },
     {
-     "match": "(?i:\\b(?:box|row|stack|grid|text|icon|divider|image|canvas|visible)\\b)",
+     "match": "\\.",
+     "name": "punctuation.accessor.gox"
+    },
+    {
+     "match": "(?<=\\.)[A-Za-z_]\\w*",
+     "name": "support.class.component.gox"
+    },
+    {
+     "match": "(?i:\\b(?:box|row|stack|grid|text|icon|divider|image|canvas|visible|button)\\b)",
      "name": "entity.name.tag.gox"
     },
     {
@@ -203,7 +201,7 @@
        "include": "#braces"
       },
       {
-       "include": "#child-element"
+       "include": "#element"
       },
       {
        "include": "#go"
@@ -235,7 +233,7 @@
        "include": "#braces"
       },
       {
-       "include": "#child-element"
+       "include": "#element"
       },
       {
        "include": "#go"
@@ -263,7 +261,7 @@
      "include": "#braces"
     },
     {
-     "include": "#child-element"
+     "include": "#element"
     },
     {
      "include": "#go"
@@ -288,7 +286,7 @@
      "include": "#braces"
     },
     {
-     "include": "#child-element"
+     "include": "#element"
     },
     {
      "include": "#go"
