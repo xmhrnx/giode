@@ -1,0 +1,3 @@
+; inherits: go
+
+(element) @fold

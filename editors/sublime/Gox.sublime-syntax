@@ -1,0 +1,105 @@
+%YAML 1.2
+---
+# Giode's .gox files: Go whose expressions can also be elements, written
+# like JSX. This extends Sublime Text's Go syntax: elements are matched
+# where Go would see a comparison, wherever an expression can start.
+name: Gox
+scope: source.gox
+version: 2
+extends: Packages/Go/Go.sublime-syntax
+file_extensions:
+  - gox
+
+variables:
+  gox_tag: '[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)?'
+  # After = ( , { [ : ; ! & | > } or return, or at a line's start.
+  gox_before: '(?:(?<=[=(,{\[:;!&|>}])|(?<=\breturn)|^)'
+
+contexts:
+  match-operators:
+    - meta_prepend: true
+    - include: gox-element
+
+  gox-element:
+    - match: '{{gox_before}}\s*(<)(?=[A-Za-z_])'
+      captures:
+        1: punctuation.definition.tag.begin.gox
+      push: [gox-start-tag, gox-tag-name]
+
+  gox-tag-name:
+    - match: '([A-Za-z_]\w*)(\.)([A-Za-z_]\w*)'
+      captures:
+        1: variable.namespace.gox
+        2: punctuation.accessor.gox
+        3: support.class.component.gox
+      pop: 1
+    - match: '[A-Z]\w*'
+      scope: support.class.component.gox
+      pop: 1
+    - match: '\w+'
+      scope: entity.name.tag.gox
+      pop: 1
+    - match: ''
+      pop: 1
+
+  gox-start-tag:
+    - meta_scope: meta.tag.gox
+    - match: '/>'
+      scope: punctuation.definition.tag.end.gox
+      pop: 1
+    - match: '>'
+      scope: punctuation.definition.tag.end.gox
+      set: gox-children
+    - match: '\b(style)\s*(=)\s*(\{)\s*(\{)'
+      captures:
+        1: entity.other.attribute-name.gox
+        2: keyword.operator.assignment.gox
+        3: punctuation.section.embedded.begin.gox
+        4: punctuation.section.braces.begin.go
+      push: gox-style
+    - match: '\b([A-Za-z_]\w*)\s*(=)\s*(\{)'
+      captures:
+        1: entity.other.attribute-name.gox
+        2: keyword.operator.assignment.gox
+        3: punctuation.section.embedded.begin.gox
+      push: gox-expression
+
+  gox-children:
+    - meta_content_scope: meta.tag.children.gox
+    - match: '(</)'
+      captures:
+        1: punctuation.definition.tag.begin.gox
+      set: [gox-end-tag, gox-tag-name]
+    - match: '(<)(?=[A-Za-z_])'
+      captures:
+        1: punctuation.definition.tag.begin.gox
+      push: [gox-start-tag, gox-tag-name]
+    - match: '\{'
+      scope: punctuation.section.embedded.begin.gox
+      push: gox-expression
+
+  gox-end-tag:
+    - meta_scope: meta.tag.gox
+    - match: '>'
+      scope: punctuation.definition.tag.end.gox
+      pop: 1
+
+  gox-expression:
+    - meta_scope: meta.embedded.expression.gox
+    - match: '\}'
+      scope: punctuation.section.embedded.end.gox
+      pop: 1
+    - include: match-any
+
+  gox-style:
+    - meta_scope: meta.embedded.expression.gox
+    - match: '(\})\s*(\})'
+      captures:
+        1: punctuation.section.braces.end.go
+        2: punctuation.section.embedded.end.gox
+      pop: 1
+    - match: '\b([A-Z]\w*)\s*(:)'
+      captures:
+        1: support.type.property-name.gox
+        2: punctuation.separator.key-value.gox
+    - include: match-any

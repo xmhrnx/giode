@@ -1,0 +1,15 @@
+// Add the "giode" client below to Preferences > Package Settings > LSP >
+// Settings (the LSP package's LSP.sublime-settings), under "clients".
+{
+	"clients": {
+		"giode": {
+			"enabled": true,
+			"command": ["giode", "lsp"],
+			"selector": "source.gox",
+			"initializationOptions": {
+				"gopls": "",
+				"generateOnSave": true
+			}
+		}
+	}
+}

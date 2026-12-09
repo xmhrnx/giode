@@ -1,0 +1,31 @@
+// SYNTAX TEST "Packages/Gox/Gox.sublime-syntax"
+
+package main
+
+func view(n int) giode.Element {
+	if n < 10 {
+//    ^ keyword.operator.comparison.go
+	}
+	return <stack style={{Gap: 8, Align: "center"}}>
+//      ^ punctuation.definition.tag.begin.gox
+//       ^^^^^ entity.name.tag.gox
+//             ^^^^^ entity.other.attribute-name.gox
+//                     ^^^ support.type.property-name.gox
+//                                    ^^^^^^^^ string.quoted.double.go
+		<text>Count {n}</text>
+// ^^^^ entity.name.tag.gox
+//      ^^^^^ meta.tag.children.gox
+//             ^ meta.embedded.expression.gox variable.other.go
+		<ui.Card props={n}/>
+// ^^ variable.namespace.gox
+//    ^^^^ support.class.component.gox
+//         ^^^^^ entity.other.attribute-name.gox
+//                  ^^ punctuation.definition.tag.end.gox
+		{pick(n > 1, <text>Yes</text>, <divider/>)}
+// ^^^^ meta.embedded.expression.gox
+//        ^ keyword.operator.comparison.go
+//              ^^^^ entity.name.tag.gox
+//                                ^^^^^^^ entity.name.tag.gox
+	</stack>
+// ^^^^^ entity.name.tag.gox
+}

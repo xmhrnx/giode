@@ -1,3 +1,37 @@
+; Giode's .gox additions. Where patterns overlap, the first one wins, as in
+; the tree-sitter CLI and Helix, so these come before Go's.
+
+(tag_name
+  . (identifier) @module
+  (identifier))
+
+(tag_name
+  (identifier) @type
+  (#match? @type "^[A-Z]"))
+
+(tag_name (identifier) @tag)
+
+(start_tag ["<" ">"] @punctuation.bracket)
+(end_tag ["</" ">"] @punctuation.bracket)
+(self_closing_tag ["<" "/>"] @punctuation.bracket)
+
+(attribute name: (identifier) @attribute)
+(attribute "=" @operator)
+(attribute_value ["{" "}"] @punctuation.special)
+(child_expression ["{" "}"] @punctuation.special)
+(spread_child ["{" "}"] @punctuation.special)
+
+; style={{Name: value}}: the field names.
+(attribute
+  name: (identifier) @_style
+  value: (attribute_value
+    (literal_value
+      (keyed_element
+        key: (literal_element (identifier) @property))))
+  (#eq? @_style "style"))
+
+; Go, from tree-sitter-go.
+
 ; Function calls
 
 (call_expression
@@ -121,32 +155,3 @@
 ] @constant.builtin
 
 (comment) @comment
-
-; Elements
-
-(start_tag ["<" ">"] @punctuation.bracket)
-(end_tag ["</" ">"] @punctuation.bracket)
-(self_closing_tag ["<" "/>"] @punctuation.bracket)
-
-(tag_name (identifier) @tag)
-(tag_name
-  (identifier) @type
-  (#match? @type "^[A-Z]"))
-(tag_name
-  . (identifier) @module
-  (identifier))
-
-(attribute name: (identifier) @attribute)
-(attribute "=" @operator)
-(attribute_value ["{" "}"] @punctuation.special)
-(child_expression ["{" "}"] @punctuation.special)
-(spread_child ["{" "}"] @punctuation.special)
-
-; style={{Name: value}}: the field names.
-(attribute
-  name: (identifier) @_style
-  value: (attribute_value
-    (literal_value
-      (keyed_element
-        key: (literal_element (identifier) @property))))
-  (#eq? @_style "style"))

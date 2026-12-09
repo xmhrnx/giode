@@ -1,0 +1,24 @@
+# Giode's .gox files for Helix. Add this to ~/.config/helix/languages.toml
+# (or a project's .helix/languages.toml), copy runtime/queries/gox to
+# ~/.config/helix/runtime/queries/gox, then run:
+#
+#   hx --grammar fetch && hx --grammar build
+
+[[language]]
+name = "gox"
+scope = "source.gox"
+file-types = ["gox"]
+roots = ["go.work", "go.mod"]
+comment-token = "//"
+block-comment-tokens = { start = "/*", end = "*/" }
+language-servers = ["giode"]
+indent = { tab-width = 4, unit = "\t" }
+
+[language-server.giode]
+command = "giode"
+args = ["lsp"]
+# config = { gopls = "", generateOnSave = true }
+
+[[grammar]]
+name = "gox"
+source = { git = "https://github.com/xmhrnx/giode", rev = "99b0febe6c4125df5942cc429c0b010450618f16", subpath = "editors/tree-sitter-gox" }
