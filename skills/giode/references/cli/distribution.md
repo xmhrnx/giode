@@ -143,7 +143,7 @@ actions take them.
 
 ## Flathub
 
-Flathub builds open-source apps from source, offline, on its own servers.
+Flathub builds open-source apps from source, offline, on its own servers. For a GOX project, the manifest includes the GOX translator source and its pinned dependency. The offline build compiles the translator and reads the views from the tagged app checkout.
 `giode build flathub` writes a submission into `dist/linux/flathub`:
 
 - a manifest building the app from its git tag (the tag on the checked-out commit, or
@@ -344,7 +344,7 @@ published, adding the files to it, instead of on a pushed tag:
 ```toml
 [ci]
 trigger = "release"                    # default "tag"
-test = "go vet ./... && go test ./..." # default "go test ./..."; "" runs none
+test = "giode test -race ./..."       # default "giode test ./..."; "" runs none
 build = "tag"                          # default "run": the build number is the run number
 dispatch = false                       # default true for "tag", false for "release"
 ```
@@ -358,6 +358,8 @@ nothing extra.
 
 Rerun `giode ci -f` after changing `[ci]` rather than editing the workflow: it's written
 from giode.toml and overwritten.
+
+The workflow pins the CLI that generated it and prints its version when it runs. To select a different release or full commit SHA, run `giode ci --cli-version VERSION -f`.
 
 Every package's name carries its CPU, so builds for two CPUs can share a release:
 `<App>-<version>-<arch>-setup.exe`, `<App>-<version>-<arch>.msix` and

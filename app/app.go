@@ -1,6 +1,7 @@
 package app
 
 import (
+	"github.com/xmhrnx/giode/v2/internal/inspect"
 	"github.com/xmhrnx/giode/v2/internal/platform/giopatch"
 	"github.com/xmhrnx/giode/v2/internal/platform/power"
 	"github.com/xmhrnx/giode/v2/internal/platform/window"
@@ -120,6 +121,7 @@ func (a *App) RunRaw(view func(gtx layout.Context) layout.Dimensions) error {
 func (a *App) runLoop(view func() elements.Element) error {
 	var ops op.Ops
 	ready := false
+	var dev *devTools
 	for {
 		ev := a.window.Event()
 		a.explorer.ListenEvents(ev)
@@ -159,7 +161,11 @@ func (a *App) runLoop(view func() elements.Element) error {
 			a.runUICalls()
 			gtx := a.frameContext(&ops, e)
 			a.applyHideKeyboard(gtx)
-			recordTree := a.mcp != nil || elements.SemanticsWanted()
+			if dev != nil && dev.window.Closed() {
+				dev = nil
+			}
+			inspectView := dev != nil && !dev.profiler
+			recordTree := inspectView || a.mcp != nil || elements.SemanticsWanted()
 			if recordTree {
 				elements.BeginSemantics()
 			}
@@ -186,8 +192,16 @@ func (a *App) runLoop(view func() elements.Element) error {
 				a.layoutInlinePortals(gtx)
 				return dims
 			})
+			if inspectView {
+				dev.scene = new(inspect.Scene)
+				inspect.Current = dev.scene
+			}
 			if ui.Frame(gtx, root) {
 				a.window.Invalidate()
+			}
+			if inspectView {
+				inspect.Current = nil
+				dev.overlay(gtx)
 			}
 			fc := elements.FirstClickAreas()
 			a.firstClick.Store(&fc)
@@ -209,7 +223,13 @@ func (a *App) runLoop(view func() elements.Element) error {
 			built := time.Now()
 			a.frameMu.Unlock()
 			e.Frame(gtx.Ops)
-			a.frames.add(start, built, time.Now())
+			end := time.Now()
+			a.frames.add(start, built, end)
+			if dev != nil {
+				a.frameMu.Lock()
+				dev.frame(start, built, end)
+				a.frameMu.Unlock()
+			}
 			a.updateSystemBars()
 			a.updateNativeFrame()
 			if a.mcp != nil {
@@ -217,6 +237,11 @@ func (a *App) runLoop(view func() elements.Element) error {
 			}
 			if !ready {
 				ready = true
+				if os.Getenv("GIODE_DEVTOOLS") == "1" && !singleWindow() {
+					a.frameMu.Lock()
+					dev = a.openDevTools()
+					a.frameMu.Unlock()
+				}
 				// The frame is on screen: later ones paint over the
 				// window themselves.
 				giopatch.SetBackground(color.NRGBA{}, false)

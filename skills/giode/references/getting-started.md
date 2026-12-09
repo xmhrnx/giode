@@ -91,7 +91,7 @@ website, each with a suggestion in parentheses that **Enter** accepts:
 ? Version (0.1.0)
 ```
 
-You get a counter app in `main.go`, `go.mod` with the latest Giode, `giode.toml` set up
+You get a counter app with its layout in `view.gox` and startup code in `main.go`, `go.mod` with the latest Giode, `giode.toml` set up
 for the platforms you picked, a placeholder icon and a README. Skip the questions with
 `giode new -y -platforms android,ios notes`.
 
@@ -99,7 +99,8 @@ for the platforms you picked, a placeholder icon and a README. Skip the question
 
 ```sh
 cd notes
-giode run              # on this computer
+giode dev              # desktop app with watch mode and DevTools
+giode test ./...       # test the starter
 giode run android      # on a connected phone or emulator: builds, installs, launches, shows the log
 giode run ios-sim      # in the iOS simulator (macOS)
 giode run web          # in the browser
@@ -107,7 +108,7 @@ giode run web          # in the browser
 
 ## 5. Read the code
 
-`main.go` is a complete app. Here's the same idea in its smallest form:
+`view.gox` is where you edit the starter’s layout. The app entry point and state live in `main.go`. Here’s a small Go-only version of the same idea.
 
 ```go
 package main
@@ -170,7 +171,7 @@ publishes them for every tag.
 ## Without the CLI
 
 For desktop apps written entirely in `.go` files, use the standard Go toolchain directly.
-For an app with [GOX views](gox.md), use `giode run` or `giode build` so the compiler sees those views.
+For an app with [GOX views](gox.md), use `giode run`, `giode build`, or `giode test` so the compiler sees those views.
 
 ```sh
 go get github.com/xmhrnx/giode/v2@latest

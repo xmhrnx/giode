@@ -195,7 +195,6 @@ func (b *Button) layoutSelf(gtx layout.Context) layout.Dimensions {
 		b.focusReq = false
 		gtx.Execute(key.FocusCmd{Tag: &b.clickable})
 	}
-	b.hasFocus = gtx.Source.Focused(&b.clickable)
 	if b.CacheSafe() {
 		if b.cache == nil {
 			b.cache = elements.NewMemoCache()
@@ -214,6 +213,7 @@ func (b *Button) layoutSelf(gtx layout.Context) layout.Dimensions {
 }
 
 func (b *Button) layoutUncached(gtx layout.Context) layout.Dimensions {
+	b.hasFocus = gtx.Focused(&b.clickable)
 	if b.inert() {
 		// No events reach a disabled or loading button.
 		gtx = gtx.Disabled()
@@ -233,7 +233,8 @@ func (b *Button) layoutUncached(gtx layout.Context) layout.Dimensions {
 			if b.inert() {
 				gtx = gtx.Disabled()
 			}
-			return b.update(gtx)
+			clicked := b.update(gtx)
+			return clicked || b.focusReq || b.hasFocus != gtx.Focused(&b.clickable)
 		})
 	}
 	if !kit.HandleInput(b.pass) && !b.inert() && (gtx.Source.Focused(&b.clickable) || b.clickable.Pressed()) {

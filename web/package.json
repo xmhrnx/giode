@@ -4,7 +4,9 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "predev": "node build-gallery.mjs",
     "dev": "vite",
+    "prebuild": "node build-gallery.mjs",
     "build": "vite build",
     "preview": "vite preview"
   },

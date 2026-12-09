@@ -29,8 +29,9 @@ error under it; `form.Label` is the label alone.
 
 Errors show once the user has left a field or tried to submit, and then follow every edit, so
 an error goes as soon as it's fixed. `Submit` validates everything, focuses the first wrong
-field and calls the `OnSubmit` handler only when all are valid. `ErrorSummary` lists the
-problems after a failed attempt, each a link to its field, announced by screen readers.
+field and calls the `OnSubmit` handler only when all are valid. After a failed attempt, `ErrorSummary` announces the problem
+count. Each focusable field has a keyboard-accessible link named with its label and error.
+For a custom `Value` field, supply the focus handler with `Field.Focus` to enable the link.
 
 | Rule | |
 |---|---|

@@ -102,6 +102,9 @@ type MemoCache struct {
 	// nodes are the semantic nodes recorded with the subtree, relative
 	// to its origin.
 	nodes []SemanticNode
+	// recordedSemantics distinguishes an empty subtree from a frame recorded
+	// before an accessibility client requested the tree.
+	recordedSemantics bool
 	// probes are the positions tracked inside the subtree (see
 	// TrackPosition) and their offsets from its origin, restored when
 	// it's replayed.

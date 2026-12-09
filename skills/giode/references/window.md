@@ -174,9 +174,14 @@ On Windows 10 and later `share.Share` opens the system's share sheet for the app
 Messages, Notes...) under the window's top. Linux has no share sheet: `share.Text` copies the
 text to the clipboard and `share.File` shows the file in the file manager, as Windows and macOS
 do when their sheet can't open. On iOS it opens
-the share sheet (`UIActivityViewController`, a popover on iPad) with the file itself; on
-the web `share.Share` returns `ErrNotSupported`. A large file takes a moment to copy, so
-call `share.Share` from a goroutine too.
+the share sheet (`UIActivityViewController`, a popover on iPad) with the file itself. A large file takes a moment to copy, so call `share.Share` from a goroutine.
+
+On the web, `share.Text` opens the browser’s share sheet for text or a single HTTP(S) URL.
+Use `item.Available()` to decide whether to show the share action, and start the share from
+a direct click or tap while browser activation is still current. Start it in a goroutine
+if the app needs to stay interactive while the share sheet is open. For browsers without Web
+Share, offer a Copy link action with `app.SetClipboard(link)`. File sharing returns
+`giode.ErrNotSupported` on the web. Dismissing the sheet returns `context.Canceled`.
 
 ## Background and foreground
 

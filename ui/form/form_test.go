@@ -113,3 +113,41 @@ func TestForm(t *testing.T) {
 		t.Errorf("reset: %q dirty %v", name.Text(), f.Dirty())
 	}
 }
+
+func TestErrorSummaryLinkKeepsFocusTarget(t *testing.T) {
+	fonts.UseGofont()
+	var value string
+	focused := false
+	f := New()
+	f.Value("email", "Email", func() string { return value }, nil, Required(), Email()).
+		Focus(func() { focused = true })
+	f.Submit()
+	link := func(wantLabel string) *elements.Pressable {
+		t.Helper()
+		elements.BeginFrame()
+		elements.BeginSemantics()
+		f.ErrorSummary().Layout(layout.Context{
+			Ops: new(op.Ops), Constraints: layout.Constraints{Max: image.Pt(400, 600)},
+		})
+		nodes := elements.EndSemantics()
+		elements.EndFrame()
+		for _, n := range nodes {
+			if n.Kind == elements.SemanticLink && n.Label == wantLabel {
+				return n.Target.(*elements.Pressable)
+			}
+		}
+		t.Fatalf("missing summary link %q", wantLabel)
+		return nil
+	}
+
+	first := link("Email: Required")
+	value = "invalid"
+	second := link("Email: Enter an email address")
+	if first != second {
+		t.Fatal("editing the field replaced the summary link's focus target")
+	}
+	second.Click()
+	if !focused {
+		t.Error("activating the summary link did not focus the field")
+	}
+}

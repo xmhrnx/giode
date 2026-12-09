@@ -1,10 +1,11 @@
 # Website (Vite)
 
-Giode's website: the home page, the examples pages and the documentation, which renders
-the Markdown in [`../docs`](../docs). Plain JavaScript, no framework, no runtime
-dependencies.
+Giode's website: the home page, the live component gallery, the examples pages and the documentation, which renders
+the Markdown in [`../docs`](../docs). Plain JavaScript powers the site. Gallery previews run Giode in WebAssembly.
 
 ## Run it
+
+Use Node 22 or newer and the Go version specified in the root `go.mod`. Both the development server and the production build compile the gallery for the browser.
 
 ```sh
 npm install
@@ -21,6 +22,7 @@ npm run preview   # serves dist/
 | `src/main.js` | The hash router (`#/`, `#/docs/<page>`, `#/examples/<slug>`), theme toggle, copy buttons and tabs. Old links like `#/styles` redirect to `#/docs/styles`. |
 | `src/pages/home.js` | The home page. Its code samples come from `snippets/home/main.go`. |
 | `src/pages/docs.js` | Docs: navigation, search, table of contents, previous/next, edit links. |
+| `gallery/`, `src/pages/gallery.js` | Live component previews and their Go and GOX source at `#/gallery`. |
 | `src/pages/examples.js` | The examples list and each app's page with its downloads. |
 | `src/nav.js` | The docs' navigation. |
 | `src/projects.js` | The apps on the examples pages. |
@@ -40,9 +42,27 @@ archives named for a system).
 
 ## Deploy to giode.dev
 
-`.github/workflows/deploy-site.yml` builds `web/` and deploys it to Cloudflare Pages when a
-release is published (or on a manual run). It needs two repository secrets, under
-**Settings → Secrets and variables → Actions**:
+The [release site](https://giode.dev/) uses the most recently published Giode framework
+release, including alpha releases. [Next](https://giode.dev/next/) follows `main`.
+The version link on each site opens the same URL hash on the other version.
+
+The [deployment workflow](../.github/workflows/deploy-site.yml) runs on pushes to
+`main`, published releases and manual runs. It builds each checkout with its own
+docs, navigation, examples and assets. The `apps` release collects application
+downloads and does not supply a documentation version. Both sites ship together
+because Cloudflare Pages replaces the previous deployment with each upload.
+
+To check the combined site locally, build the website in a release checkout and your
+working checkout, then run these commands from the working repository root. Give the
+staging script a new output directory and the tag used for the release build.
+
+```sh
+node .github/scripts/stage-site.mjs ../giode-release/web/dist web/dist v2.0.11-alpha.1 /tmp/giode-pages
+python3 -m http.server --directory /tmp/giode-pages 8000
+```
+
+Open `http://localhost:8000/` and `http://localhost:8000/next/`. For production,
+configure two repository secrets under **Settings → Secrets and variables → Actions**.
 
 | Secret | Value |
 |---|---|

@@ -1,0 +1,10 @@
+package main
+
+import "github.com/xmhrnx/giode/v2"
+
+func counter(count int, increment giode.Element) giode.Element {
+	return <Stack style={{Width: -1, Height: -1, Align: "center", Justify: "center", Gap: 12}}>
+		<Text style={{FontSize: 24}}>Count: {count}</Text>
+		{increment}
+	</stack>
+}

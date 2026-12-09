@@ -2,6 +2,8 @@ package share
 
 import (
 	"context"
+	"errors"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -25,6 +27,12 @@ func TestShareFilesMIME(t *testing.T) {
 
 func TestShareFile_MissingFile(t *testing.T) {
 	err := Share(context.Background(), app.New(app.Config{}), File{Path: "/does/not/exist.wav"})
+	if runtime.GOOS == "js" {
+		if !errors.Is(err, app.ErrNotSupported) {
+			t.Errorf("err = %v, want ErrNotSupported", err)
+		}
+		return
+	}
 	if err == nil || !strings.Contains(err.Error(), "exist") {
 		t.Errorf("err = %v, want a missing-file error", err)
 	}

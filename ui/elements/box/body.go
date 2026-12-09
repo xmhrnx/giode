@@ -10,15 +10,29 @@ import (
 	"gioui.org/op/clip"
 	"gioui.org/op/paint"
 
+	"github.com/xmhrnx/giode/v2/internal/inspect"
 	"github.com/xmhrnx/giode/v2/internal/textrender"
 	"github.com/xmhrnx/giode/v2/ui/elements/internal/base"
 	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
-func (b *BoxElement) layoutBody(gtx layout.Context) layout.Dimensions {
+func (b *BoxElement) layoutBody(gtx layout.Context) (out layout.Dimensions) {
 	st := b.resolveStyles(gtx)
 	if st.Display == properties.DisplayNone {
 		return layout.Dimensions{}
+	}
+	if base.Inspecting() && st.Visibility != properties.VisibilityHidden {
+		kind := "Box"
+		switch {
+		case st.Display == properties.DisplayGrid:
+			kind = "Grid"
+		case st.FlexDirection == properties.FlexDirectionRow:
+			kind = "Row"
+		case st.FlexDirection == properties.FlexDirectionColumn:
+			kind = "Stack"
+		}
+		n := base.InspectNode(kind, "", st)
+		defer func() { inspect.Current.Leave(n, out.Size) }()
 	}
 	st = st.Px(gtx.Metric)
 	// Start and End sides follow the reading direction.

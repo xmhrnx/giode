@@ -52,7 +52,7 @@ function span(cls, text) {
 export function highlight(code, lang) {
 	lang = (lang || "").toLowerCase();
 	let rules;
-	if (lang === "go") {
+	if (lang === "go" || lang === "gox") {
 		rules = [
 			[/^\/\/[^\n]*/, "comment"],
 			[/^\/\*[\s\S]*?\*\//, "comment"],

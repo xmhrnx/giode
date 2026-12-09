@@ -2,6 +2,7 @@ package base
 
 import (
 	"fmt"
+	"github.com/xmhrnx/giode/v2/internal/inspect"
 	"image"
 	"sync"
 	"sync/atomic"
@@ -63,6 +64,12 @@ func RecordSemantic(gtx layout.Context, n SemanticNode, size image.Point) {
 	if n.Bounds.Empty() {
 		origin := AbsolutePosition()
 		n.Bounds = image.Rectangle{Min: origin, Max: origin.Add(size)}
+	}
+	if Inspecting() && n.Kind != SemanticText {
+		node := inspect.Current.Enter(string(n.Kind), n.Label, n.Value)
+		trackInspectNode(node)
+		node.Origin = n.Bounds.Min
+		inspect.Current.Leave(node, n.Bounds.Size())
 	}
 	if n.ID == "" {
 		n.ID = semanticID(n.Kind, n.Target)

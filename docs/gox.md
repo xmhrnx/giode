@@ -25,19 +25,24 @@ components work as they always have, and a package can mix `.gox` and `.go` file
 elements in a `.gox` file are turned into ordinary calls to Giode when the code is
 generated, so there's no runtime cost or runtime package.
 
+Try the [GOX counter example](https://github.com/xmhrnx/giode/tree/main/examples/gox)
+to see the startup code and view in separate files.
+
 ## Run or build a GOX app
 
 Keep `view.gox` alongside the other source files in its Go package. From the project directory run:
 
 ```sh
+giode dev                 # launch with watch mode and DevTools
 giode run                 # build and launch the app on this computer
+giode test -race ./...    # test Go and GOX, with the race detector
 giode build               # build the desktop package
 giode generate view.gox   # optional: print the Go translation to stdout
 ```
 
 Commit the `.gox` file. The CLI translates it for the compiler in a temporary directory,
 and the editor works with the translation in memory. Both leave the source directory alone.
-Plain `go build` and `go test` ignore `.gox` files.
+Plain `go build` and `go test` ignore `.gox` files. Pass ordinary Go test flags and package patterns to `giode test`, for example `giode test -run TestCounterView ./...`.
 
 ### What the compiler sees
 

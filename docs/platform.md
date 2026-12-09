@@ -54,7 +54,7 @@ The clipboard, safe area, theme and window state stay on the App: `app.SetClipbo
 | `biometric` package | BiometricPrompt (9+) | Face ID / Touch ID | Touch ID | Windows Hello | fprintd | – |
 | `printing` package | print service (PDF) | print panel | print panel | Print verb | print portal (PDF), `lp` | – |
 | `dictate.Start` | ✓ | Info.plist keys | – | – | – | – |
-| `share.Share` (`share.Files` too) | share sheet | share sheet | share picker | share sheet | reveal / clipboard | – |
+| `share.Share` (`share.Files` too) | share sheet | share sheet | share picker | share sheet | reveal / clipboard | share sheet for text and links when supported |
 | `ReadClipboardImage` | ✓ | ✓ | ✓ | ✓ | `wl-paste` or `xclip` | ✓ (async clipboard) |
 | `sound.Play` | AudioTrack | AVAudioPlayer | NSSound | PlaySound (one at a time) | `pw-play`, `paplay` or `aplay` | Web Audio |
 | `OnShareReceived` (share target) | `app.share_target` | share extension, `app.share_target` | – | – | – | – |

@@ -2,10 +2,12 @@
 
 | Command | What it does |
 | --- | --- |
-| `giode new [dir]` | Creates a project: a counter app in `main.go`, `go.mod` with the latest giode, `giode.toml` set up for the chosen platforms, placeholder assets (`assets/icon.png`, `assets/README.md`), `.gitignore` and a README. In a terminal it asks first: a checklist of every platform (Windows, macOS, Linux, Android, iOS, Web - whether or not this computer builds them; arrow keys move, Space checks, Enter goes on), then the name, app ID, version, module path, publisher, description and website, each with a suggestion Enter takes. `-y` skips the questions; `-platforms android,ios`, `-id`, `-name` and `-version` answer them. |
+| `giode new [dir]` | Creates a project: a counter app with a GOX view in `view.gox`, startup code in `main.go` and a test, `go.mod` with the latest giode, `giode.toml` set up for the chosen platforms, placeholder assets (`assets/icon.png`, `assets/README.md`), `.gitignore` and a README. In a terminal it asks first: a checklist of every platform (Windows, macOS, Linux, Android, iOS, Web - whether or not this computer builds them; arrow keys move, Space checks, Enter goes on), then the name, app ID, version, module path, publisher, description and website, each with a suggestion Enter takes. `-y` skips the questions; `-platforms android,ios`, `-id`, `-name` and `-version` answer them. |
 | `giode build` (no target) | Builds for this computer's platform: `macos`, `windows` or `linux`, the same as `giode build desktop`. |
 | `giode init` | Adds `giode.toml` to an existing Go module. |
 | `giode build <target>...` | Builds into `dist/<platform>`. Targets: `android` (APK), `aab` (Play bundle), `ios` (IPA), `ios-sim`, `macos` (universal), `dmg`, `mas` (Mac App Store package), `windows`, `windows-installer` (setup program), `msix`, `winget`, `linux`, `deb`, `rpm`, `appimage`, `flatpak`, `snap`, `flathub` (a Flathub submission built from source), `web`, `desktop` (this computer) and `all` (every target this computer has the tools and settings for, within `app.platforms`; it lists what it skips and why). `-release` signs with your certificates. Each step shows live as it runs, with a summary at the end. |
+| `giode dev [-C directory]` | Watches the desktop project and opens Elements and Profiler in a separate window. |
+| `giode test [-C directory] [Go test flags and packages]` | Runs Go tests with GOX translated through a temporary overlay. |
 | `giode run [target]` | Builds for a target and runs it: `desktop` (default: `go build`, then the program), `linux`, `windows` (Wine off Windows), `windows-installer`, `macos`, `android` (builds the device's architecture, installs, launches, follows the log), `ios` (a connected iPhone or iPad: builds, signs with `ios.profile`, installs and launches with the app's output, through Xcode 15's `devicectl`; `-device` picks one by name or UDID), `ios-sim`, `web` (serves `dist/web`). `-mcp` starts giode's MCP server so an AI agent can drive the app. |
 | `giode generate [file.gox or dir]` | Print the translated Go for a file, or validate a directory of views. Build, run and release compile views automatically. |
 | `giode lsp` | The language server for `.gox` files, which Giode's [editor extensions](../editors.md) run: completion and docs for tags, attributes and `style={{...}}` values from the project's style schema, the mistakes `giode generate` would report, and Go completion, hover, definitions and errors through gopls. Views stay in memory while editing. `--gopls` names the gopls to use, or `off`; `--log file` records every message. |
@@ -36,3 +38,25 @@ to print what they run. Targets have short names too: `apk`, `bundle`, `win`, `m
 took when they finish (`Done in 21.3s.`), and `build` and `release` each target's time next
 to its output. `run` prints how long the build (and on a device, the install) took before
 the app starts.
+
+## Desktop development
+
+DevTools needs support in both the CLI and the app’s Giode dependency. To try the
+development versions, install the CLI with `go install github.com/xmhrnx/giode-cli/cmd/giode@main`
+and create the project with `giode new -giode main my-app`. In an existing module,
+use `go get github.com/xmhrnx/giode/v2@main` to update the framework.
+
+Run `giode dev` from the app directory. The app and **Giode DevTools** open in separate
+windows on a desktop app built with the DevTools-enabled Giode framework. In **Elements**, click **Pick element**, then click in the app to inspect the
+element at that point. You can also select a row in the tree. The inspector highlights
+the selection and shows its bounds, resolved colors, spacing and responsive breakpoint
+where the element exposes them.
+
+In **Profiler**, click **Record**, interact with the app, then click **Stop recording**.
+The last 240 recorded frames show how long Giode spent building the frame and submitting
+it to the renderer. The summary includes averages, 95th percentiles, and the frame rate
+while frames were arriving.
+
+Edits rebuild the app in the background. A compile error leaves the running window open.
+A successful build restarts the app with fresh state. Use `giode run --watch` for the
+same reload behavior with just the app window.

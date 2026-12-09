@@ -1,0 +1,5 @@
+[app]
+name = "GOX Counter"
+id = "org.giode.example.gox"
+version = "0.1.0"
+platforms = ["linux", "macos", "windows", "web"]

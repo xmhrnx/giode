@@ -10,10 +10,10 @@
 //
 // On desktops, Text copies the text to the clipboard and File shows the
 // file in the file manager. On iOS it opens the share sheet (a popover
-// on iPad). On the web Share returns giode.ErrNotSupported.
+// on iPad). Web browsers with Web Share support can share text and links.
 //
-// Sharing can take a while for a large file, so call Share from a
-// goroutine rather than a click handler.
+// Start web shares from a click or tap while browser activation is current.
+// Sharing a large file on native platforms may require a goroutine.
 package share
 
 import (
@@ -39,6 +39,10 @@ type Text struct {
 	// Title heads the share sheet. Optional.
 	Title string
 }
+
+// Available reports whether the platform accepts this text or link. Browsers
+// check Web Share support for the payload. Desktop clipboard fallback counts.
+func (t Text) Available() bool { return shell.CanShareText(t.Text, t.Subject, t.Title) }
 
 // File shares the file at Path.
 type File struct {

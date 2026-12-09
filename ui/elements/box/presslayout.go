@@ -89,7 +89,7 @@ func (p *Pressable) layoutSelf(gtx layout.Context) layout.Dimensions {
 	if !kit.HandleInput(p.passFn) && (p.hovered || p.pressed || p.focused || p.dragging) {
 		kit.MarkLive()
 	}
-	if p.onClick != nil || p.onDouble != nil || p.onSecondary != nil || p.onLongPress != nil || p.draggable() {
+	if p.onClick != nil || p.onPrimary != nil || p.onDouble != nil || p.onSecondary != nil || p.onLongPress != nil || p.draggable() {
 		// Only something that reacts to clicks is a button to
 		// automation; a Pressable used just for hover state isn't.
 		n := base.SemanticNode{Kind: base.SemanticButton, Label: p.label, Disabled: p.disabled, Focused: p.focused, Target: p}

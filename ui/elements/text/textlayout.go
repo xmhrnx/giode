@@ -14,6 +14,7 @@ import (
 	"gioui.org/widget"
 	"golang.org/x/image/math/fixed"
 
+	"github.com/xmhrnx/giode/v2/internal/inspect"
 	"github.com/xmhrnx/giode/v2/internal/textrender"
 	"github.com/xmhrnx/giode/v2/ui/components/kit"
 	"github.com/xmhrnx/giode/v2/ui/elements/internal/base"
@@ -144,6 +145,10 @@ func (t *TextElement) layoutSelf(gtx layout.Context) layout.Dimensions {
 
 	paintDecoration(gtx, l, st.TextDecoration, col)
 	if st.Visibility != properties.VisibilityHidden {
+		if base.Inspecting() {
+			n := base.InspectNode("Text", str, st)
+			inspect.Current.Leave(n, dims.Size)
+		}
 		base.RecordSemanticLabeled(gtx, base.SemanticText, str, "", dims.Size)
 	}
 	t.RegisterArea(gtx, image.Pt(0, 0), dims.Size, st.Cursor)

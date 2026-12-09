@@ -46,7 +46,7 @@ func (c *MemoCache) Layout(gtx layout.Context, build func() Element, deps ...any
 		}
 	}
 
-	reuse := c.fresh(gtx, deps) && !(c.input.Opaque && (active || c.inside))
+	reuse := !Inspecting() && c.fresh(gtx, deps) && !(c.input.Opaque && (active || c.inside))
 	// Deliver input to the widgets inside without laying them out;
 	// rebuild only if one changed.
 	if reuse && len(c.input.Passes) > 0 && kit.RunPasses(gtx, c.input.Passes) {

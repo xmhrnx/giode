@@ -2,6 +2,7 @@ import "./style.css";
 import { renderHome } from "./pages/home.js";
 import { renderDocs, hasDoc } from "./pages/docs.js";
 import { renderExamples, openProject } from "./pages/examples.js";
+import { renderGallery } from "./pages/gallery.js";
 import { codeFor } from "./markdown.js";
 import { selectTab } from "./widgets.js";
 
@@ -10,6 +11,7 @@ import { selectTab } from "./widgets.js";
 //
 //	#/                      home
 //	#/docs/<page>[#section] a docs page (Markdown under ../docs)
+//	#/gallery/<component>   live component and source
 //	#/examples              apps built with Giode
 //	#/examples/<slug>       redirects to that app's own website
 
@@ -42,6 +44,8 @@ async function route() {
 		renderHome(view);
 	} else if (parts[0] === "docs") {
 		await renderDocs(view, parts.slice(1).join("/") || "index");
+	} else if (parts[0] === "gallery") {
+		renderGallery(view, parts[1]);
 	} else if (parts[0] === "examples") {
 		if (parts[1]) {
 			openProject(view, parts[1]);

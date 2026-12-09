@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"gioui.org/io/input"
+	"gioui.org/io/key"
 	"gioui.org/layout"
 	"gioui.org/op"
 
@@ -44,4 +45,36 @@ func TestLabelSetterReachesThroughMemo(t *testing.T) {
 	if _, m := b.cache.Stats(); m != misses {
 		t.Errorf("unchanged button rebuilt %d times in 3 frames", m-misses)
 	}
+}
+
+// A screen reader can attach after the toolbar has been drawn. Its cached
+// button must appear immediately and report focus entering and leaving it.
+func TestMemoButtonSemanticsAfterScreenReaderStarts(t *testing.T) {
+	fonts.UseGofont()
+	var router input.Router
+	button := New("Edit")
+	memo := elements.Memo("cached-edit", func() elements.Element { return button })
+	cacheFrame(&router, memo)
+
+	check := func(wantFocus bool) {
+		t.Helper()
+		elements.BeginSemantics()
+		cacheFrame(&router, memo)
+		for _, n := range elements.EndSemantics() {
+			if n.Target == button {
+				if n.Focused != wantFocus {
+					t.Fatalf("cached Edit button focused = %v, want %v", n.Focused, wantFocus)
+				}
+				return
+			}
+		}
+		t.Fatal("missing cached Edit button")
+	}
+
+	check(false)
+	button.Focus()
+	cacheFrame(&router, memo)
+	check(true)
+	router.Source().Execute(key.FocusCmd{})
+	check(false)
 }

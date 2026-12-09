@@ -1,0 +1,11 @@
+<nav aria-label="Documentation version" style="display:flex;justify-content:center;align-items:baseline;flex-wrap:wrap;gap:.4em 1em;padding:.4rem 1rem;background:var(--surface);border-bottom:1px solid var(--border);font-size:.875rem">
+	<strong>{{channel}}</strong>
+	<a id="other-docs-version" href="{{href}}">{{other}}</a>
+</nav>
+<script>
+	// Keep the current page and section when following the version link.
+	const versionLink = document.getElementById("other-docs-version");
+	function updateVersionLink() { versionLink.hash = location.hash; }
+	window.addEventListener("hashchange", updateVersionLink);
+	updateVersionLink();
+</script>

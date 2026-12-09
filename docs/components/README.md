@@ -1,7 +1,7 @@
 # Components
 
 Stateful components are created once and laid out every frame. They are built on the
-stateless elements.
+stateless elements. Try Dialog, AutoComplete and DataGrid in the [live component gallery](#/gallery). Each preview includes copyable GOX and Go source.
 
 | Component | Constructor | State |
 | --- | --- | --- |

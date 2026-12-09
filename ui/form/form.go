@@ -43,17 +43,18 @@ func New() *Form { return &Form{} }
 type Field struct {
 	Name, Label string
 
-	form     *Form
-	get      func() string
-	set      func(string)
-	focus    func()
-	show     func(msg string)
-	rules    []Rule
-	required bool
-	initial  string
-	last     string
-	touched  bool
-	err      string
+	form        *Form
+	get         func() string
+	set         func(string)
+	focus       func()
+	show        func(msg string)
+	rules       []Rule
+	required    bool
+	summaryLink *elements.Pressable
+	initial     string
+	last        string
+	touched     bool
+	err         string
 }
 
 // Value adds a field read by get and written by set (for a checkbox, a
@@ -285,20 +286,36 @@ func (f *Form) ErrorSummary() elements.Element {
 			title = "Fix " + itoa(len(errs)) + " problems:"
 		}
 		kids := []elements.Element{elements.Text(title, styles.Styles{Color: "theme.danger", FontWeight: properties.FontWeightSemiBold})}
-		for _, e := range errs {
-			fd := f.Field(e.Name)
-			kids = append(kids, elements.NewPressable(func(elements.PressState) elements.Element {
-				return elements.Text("• "+e.Label+": "+e.Message, styles.Styles{Color: "theme.danger", TextDecoration: properties.TextDecorationUnderline})
-			}).OnClick(func(elements.ClickEvent) {
-				if fd.focus != nil {
-					fd.focus()
-				}
-			}))
+		for _, fd := range f.fields {
+			if fd.err != "" {
+				kids = append(kids, fd.summaryItem())
+			}
 		}
 		box := elements.Box(styles.Styles{FlexDirection: properties.FlexDirectionColumn, Gap: 4, Width: -1,
 			Padding: properties.UniformInset(12), BorderRadius: 8, BorderWidth: 1, BorderColor: "theme.danger"}, kids...)
 		return elements.AccessibleGroup(elements.SemanticNode{Kind: elements.SemanticAlert, Label: title}, box).Layout(gtx)
 	})
+}
+
+// Keep each link's target across frames so keyboard and screen reader focus
+// survive editing a field or redrawing the dialog.
+func (fd *Field) summaryItem() elements.Element {
+	label := fd.Label + ": " + fd.err
+	if fd.focus == nil {
+		return elements.Text("• "+label, styles.Styles{Color: "theme.danger"})
+	}
+	if fd.summaryLink == nil {
+		fd.summaryLink = elements.NewPressable(func(elements.PressState) elements.Element {
+			return elements.Text("• "+fd.Label+": "+fd.err, styles.Styles{
+				Color: "theme.danger", TextDecoration: properties.TextDecorationUnderline,
+			})
+		}).OnPrimaryClick(func(elements.ClickEvent) {
+			if fd.focus != nil {
+				fd.focus()
+			}
+		}).Semantics(func(n *elements.SemanticNode) { n.Kind = elements.SemanticLink })
+	}
+	return fd.summaryLink.Label(label)
 }
 
 func itoa(n int) string {

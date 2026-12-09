@@ -13,6 +13,7 @@ import (
 // deps, input aside.
 func (c *MemoCache) fresh(gtx layout.Context, deps []any) bool {
 	return c.valid && !c.live && !c.portal && !c.dirty && !c.dragStale() &&
+		(semantics == nil || c.recordedSemantics) &&
 		c.constraints == gtx.Constraints &&
 		c.metric == gtx.Metric &&
 		c.theme == properties.ThemeVersion() &&
@@ -96,7 +97,8 @@ func (c *MemoCache) record(gtx layout.Context, build func() Element, deps []any)
 		c.probeRel = append(c.probeRel, p.Sub(origin))
 	}
 	c.nodes = c.nodes[:0]
-	if semantics != nil {
+	c.recordedSemantics = semantics != nil
+	if c.recordedSemantics {
 		for _, n := range (*semantics)[semStart:] {
 			n.Bounds = n.Bounds.Sub(origin)
 			c.nodes = append(c.nodes, n)

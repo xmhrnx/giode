@@ -4,13 +4,35 @@ Giode describes the UI as a tree of nodes - what each element is, what it says, 
 it's in - and hands it to the platform's screen reader. The same tree serves automation
 (the [MCP server](mcp.md) and tests).
 
-| Platform | Screen reader | Status |
-| --- | --- | --- |
-| Android | TalkBack | Built with the giode CLI (its Gio patches, revision 20 on): every node, its actions and announcements reach TalkBack. Not yet checked on a device. |
-| Windows | Narrator, NVDA, JAWS (UI Automation) | Every node, its patterns (invoke, toggle, value, range, expand and collapse, selection), focus changes and announcements. Asked for a point, it answers for the mouse cursor's. Not yet checked with a screen reader. |
-| macOS | VoiceOver (NSAccessibility) | Every node as an accessibility element with its role, label, value, state and frame; press, increment and decrement, setting text, focus; focus and value changes and announcements. The first request from VoiceOver or another assistive app turns the tree on. Not yet checked with VoiceOver. |
-| iOS | VoiceOver, Switch Control (UIAccessibility) | The nodes a screen reader stops on, in reading order, with labels, values, hints and traits; activate, adjust (sliders); focus moves and announcements. Recorded while VoiceOver or Switch Control runs. Not yet checked on a device. |
-| Linux | Orca (AT-SPI) | The application, its window and every node on the accessibility bus, with roles, states, names, descriptions, relations, text (entries and labels), values (sliders, progress), actions and extents (screen coordinates on X11, window coordinates on Wayland); focus, state, value and text changes and announcements as events. Checked against the AT-SPI registry with pyatspi; not yet with Orca. Set `NO_AT_BRIDGE=1` to turn it off. |
+| Platform | Screen reader | Bridge support | Verification |
+| --- | --- | --- | --- |
+| Android | TalkBack | The giode CLI's Gio patches (revision 20 onwards) expose nodes, actions and announcements. | Device check pending. |
+| Windows | Narrator, NVDA, JAWS | UI Automation exposes nodes, invoke, toggle, value, range, expand/collapse and selection patterns, focus changes and announcements. Point queries use the current mouse position. | Screen-reader check pending. |
+| macOS | VoiceOver | NSAccessibility exposes nodes with roles, labels, values, states and frames. It supports pressing, adjusting, setting text, focusing and announcements. An assistive app's first request enables the tree. | VoiceOver check pending. |
+| iOS | VoiceOver, Switch Control | UIAccessibility exposes nodes in reading order with labels, values, hints, traits, activation, slider adjustments, focus moves and announcements while assistive technology runs. | Device check pending. |
+| Linux | Orca | AT-SPI exposes the window, roles, states, names, descriptions, relations, text, values, actions and extents. Focus, state, value and text changes and announcements generate events. Coordinates are screen-relative on X11 and window-relative on Wayland. Set `NO_AT_BRIDGE=1` to disable the bridge. | Orca 48.1 and the AT-SPI registry checked on Debian 13, X11, with the contact form below. Wayland and audible playback remain unverified. |
+
+## Check a form with a screen reader
+
+Start your screen reader, then run the contact form from the Giode repository root.
+
+```sh
+go run ./examples/accessibility
+```
+
+1. Focus the **Contact settings** window. Tab to **Edit contact** and press Enter. The **Contact details** dialog opens with focus on the required **Email** entry.
+2. Press Shift+Tab to wrap to **Save** and Tab to wrap back to **Email**. Tab to **Save** again and press Enter with the field empty. Focus returns to **Email**. Look for the invalid state, the message “Enter an email address” and the “Fix 1 problem” summary.
+3. Press Shift+Tab to focus the summary link **Email: Enter an email address**. Activate it with Enter and check that **Email** has focus again.
+4. Type `tester@example.com`, Tab to **Save** and press Enter. The dialog closes, focus returns to **Edit contact** and the status announces “Saved tester@example.com”.
+5. Press Enter to reopen the dialog. The field contains the saved address. Press Escape and check that focus returns to **Edit contact**.
+
+On December 9, 2026, this sequence ran on Xvfb with keyboard input, Orca 48.1
+and Speech Dispatcher. Orca’s English speech-output log contained “Contact details dialog”,
+“Email entry required”, “invalid entry”, the validation message and summary, the named
+error link, “Edit contact button” and the saved status. A separate AT-SPI client confirmed
+the modal role, the focused invalid field, the focused link and the restored button focus.
+The run used a virtual audio output. Audible delivery, timing and pronunciation still need
+a listening check.
 
 ## What components report
 
