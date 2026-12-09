@@ -8,8 +8,9 @@ Giode CLI's language server, `giode lsp`, which gives every editor the same feat
   `"start"`, `"center"` and the rest, each with its doc. The values come from the style schema of
   the Giode version the project uses, so they match it after an upgrade.
 - **Tags and attributes.** Completion and docs for element names and their attributes.
-- **Mistakes** that `giode generate` would report, as you type: a misspelt field or value, an
-  unknown tag, an unclosed element.
+- **Mistakes** that `giode generate` would report, as you type: a misspelt field or value, a
+  mismatched closing tag, or an unclosed element. Go type errors, including undefined
+  component functions, come from gopls.
 - **Go.** Completion, hover, go to definition, references, signature help and type errors for
   the Go in `.gox` files, from gopls, which the server runs on the generated code and maps back
   to the `.gox` file.

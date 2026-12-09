@@ -169,7 +169,8 @@ publishes them for every tag.
 
 ## Without the CLI
 
-The CLI is optional on the desktop. In any Go module:
+For desktop apps written entirely in `.go` files, use the standard Go toolchain directly.
+For an app with [GOX views](gox.md), use `giode run` or `giode build` so the compiler sees those views.
 
 ```sh
 go get github.com/xmhrnx/giode/v2@latest
@@ -188,6 +189,7 @@ and run `go get github.com/xmhrnx/giode/v2@latest` and `go mod tidy`.
 
 ## Where next
 
+- [GOX views](gox.md) shows how to write the counter view with tags such as `<Stack>` and `<Text>`.
 - [Recipes](recipes.md): the different ways to write components with Giode.
 - [Elements](elements.md) and [Style properties](styles.md): the building blocks.
 - [Components](components/README.md): buttons, inputs, lists, dialogs, menus and more.

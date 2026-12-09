@@ -25,7 +25,21 @@ components work as they always have, and a package can mix `.gox` and `.go` file
 elements in a `.gox` file are turned into ordinary calls to Giode when the code is
 generated, so there's no runtime cost or runtime package.
 
-## Generating the Go
+## Run or build a GOX app
+
+Keep `view.gox` alongside the other source files in its Go package. From the project directory run:
+
+```sh
+giode run                 # build and launch the app on this computer
+giode build               # build the desktop package
+giode generate view.gox   # optional: print the Go translation to stdout
+```
+
+Commit the `.gox` file. The CLI translates it for the compiler in a temporary directory,
+and the editor works with the translation in memory. Both leave the source directory alone.
+Plain `go build` and `go test` ignore `.gox` files.
+
+### What the compiler sees
 
 The CLI translates views into ordinary Go calls in a temporary build directory. For example, the return statement above compiles to:
 
@@ -43,8 +57,8 @@ return gox_giode.Stack(gox_giode.Styles{Gap: 16, Align: "center",
 	add)
 ```
 
-- **Build and edit.** Keep the `.gox` source in your project. `giode build`, `giode run` and `giode release` supply its translation to Go through a temporary compiler overlay.
-- **Inspect a translation.** `giode generate view.gox` prints Go to stdout. `giode generate` checks all views in the module.
+- **Release builds.** `giode release` uses the same temporary compiler overlay as `giode build`.
+- **Check views.** Run `giode generate` to check GOX syntax and styles throughout the module. Use `giode build` for Go type checking and compilation.
 - **Errors point at the `.gox` file.** The generated file carries line directives, so the
   compiler, `go vet` and stack traces name `view.gox` and its lines.
 - **File names keep their meaning.** Build-constraint and test suffixes stay last:
