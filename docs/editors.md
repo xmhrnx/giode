@@ -7,6 +7,7 @@ Giode CLI's language server, `giode lsp`, which gives every editor the same feat
 - **Styles.** Completion of `style={{...}}` fields and their values: `Align: "` offers
   `"start"`, `"center"` and the rest, each with its doc. The values come from the style schema of
   the Giode version the project uses, so they match it after an upgrade.
+- **Formatting.** Use your editor’s Format Document command with an updated `giode lsp`. The same formatter is available as `giode fmt` on the command line.
 - **Tags and attributes.** Completion and docs for element names and their attributes.
 - **Mistakes** that `giode generate` would report, as you type: a misspelt field or value, a
   mismatched closing tag, or an unclosed element. Go type errors, including undefined

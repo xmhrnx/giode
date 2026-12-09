@@ -44,6 +44,19 @@ Commit the `.gox` file. The CLI translates it for the compiler in a temporary di
 and the editor works with the translation in memory. Both leave the source directory alone.
 Plain `go build` and `go test` ignore `.gox` files. Pass ordinary Go test flags and package patterns to `giode test`, for example `giode test -run TestCounterView ./...`.
 
+### Format GOX
+
+```sh
+giode fmt view.gox         # print the formatted view
+giode fmt -w .             # format .gox files in the project
+giode fmt -check .         # list unformatted files and exit unsuccessfully if any need changes
+```
+
+The formatter uses Go formatting for code and indents nested tags while preserving tag spelling,
+comments, and spaces that affect rendered text. It needs neither a running project nor gopls.
+With no paths, it reads GOX from standard input. Editors connected to `giode lsp` can use their
+normal Format Document command.
+
 ### What the compiler sees
 
 The CLI translates views into ordinary Go calls in a temporary build directory. For example, the return statement above compiles to:

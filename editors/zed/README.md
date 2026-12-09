@@ -2,7 +2,7 @@
 
 Support for [Giode](https://giode.dev)'s `.gox` view files in [Zed](https://zed.dev):
 highlighting, outline and indentation from the gox tree-sitter grammar, and the Giode CLI's
-language server (`giode lsp`) for style completion and checking and, through gopls, Go
+language server (`giode lsp`) for document formatting, style completion and checking and, through gopls, Go
 completion, hover, definitions and errors.
 
 It needs the [Giode CLI](https://giode.dev/docs/cli) on `PATH` and [gopls](https://go.dev/gopls).
