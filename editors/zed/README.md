@@ -16,14 +16,14 @@ In Zed's `settings.json`:
   "lsp": {
     "giode": {
       "binary": { "path": "/path/to/giode", "arguments": ["lsp"] },
-      "initialization_options": { "gopls": "", "generateOnSave": true }
+      "initialization_options": { "gopls": "" }
     }
   }
 }
 ```
 
 All optional: `binary.path` when `giode` isn't on `PATH`; `gopls` names the gopls to use, or
-`"off"`; `generateOnSave: false` stops saving `view.gox` from writing `view_gox.go`.
+`"off"`.
 
 ## Trying it
 

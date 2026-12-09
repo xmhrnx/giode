@@ -41,7 +41,7 @@ class GiodeLspServerDescriptor(project: Project) : ProjectWideLspServerDescripto
 
     override fun createInitializationOptions(): Any {
         val settings = GiodeSettings.getInstance().state
-        return mapOf("gopls" to settings.gopls, "generateOnSave" to settings.generateOnSave)
+        return mapOf("gopls" to settings.gopls)
     }
 }
 

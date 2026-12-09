@@ -9,11 +9,10 @@ other JetBrains IDEs, 2025.2 or later.
 - **Mistakes** that `giode generate` would report, as you type.
 - **Go.** Completion, documentation, go to definition, references and errors for the Go in
   `.gox` files, from gopls.
-- **Generate on save.** Saving `view.gox` writes `view_gox.go`.
 
 It needs the [Giode CLI](https://giode.dev/docs/cli), whose `giode lsp` is the language server,
 and [gopls](https://go.dev/gopls) for the Go features. Settings are in **Settings | Languages &
-Frameworks | Giode**: where the CLI and gopls are, and whether to generate on save. The
+Frameworks | Giode**: where the CLI and gopls are. The
 language server's widget in the status bar shows it running and restarts it.
 
 ## Building

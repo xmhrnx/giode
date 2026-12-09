@@ -14,8 +14,7 @@ The language server needs the [Giode CLI](https://giode.dev/docs/cli) on `PATH` 
 2. Install the LSP package, then add the `giode` client from `LSP-giode.sublime-settings` to
    **Preferences | Package Settings | LSP | Settings**.
 
-In `initializationOptions`, `gopls` names the gopls to use, or `"off"`, and
-`"generateOnSave": false` stops saving `view.gox` from writing `view_gox.go`.
+In `initializationOptions`, `gopls` names the gopls to use, or `"off"`.
 
 ## Testing
 

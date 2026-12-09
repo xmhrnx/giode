@@ -11,7 +11,6 @@ import com.intellij.openapi.project.ProjectManager
 import com.intellij.openapi.util.IconLoader
 import com.intellij.platform.lsp.api.LspServerManager
 import com.intellij.ui.dsl.builder.AlignX
-import com.intellij.ui.dsl.builder.bindSelected
 import com.intellij.ui.dsl.builder.bindText
 import com.intellij.ui.dsl.builder.panel
 
@@ -27,8 +26,6 @@ class GiodeState : BaseState() {
     /** The gopls for the Go in .gox files; empty finds it, "off" runs none. */
     var gopls by string("")
 
-    /** Writes view_gox.go when view.gox is saved without mistakes. */
-    var generateOnSave by property(true)
 }
 
 @Service(Service.Level.APP)
@@ -55,11 +52,6 @@ class GiodeConfigurable : BoundConfigurable("Giode") {
                 .bindText({ state.gopls ?: "" }, { state.gopls = it })
                 .align(AlignX.FILL)
                 .comment("Answers for the Go in .gox files. Empty finds it on PATH or in GOPATH/bin; <code>off</code> runs none.")
-        }
-        row {
-            checkBox("Generate on save")
-                .bindSelected({ state.generateOnSave }, { state.generateOnSave = it })
-                .comment("Writes view_gox.go when view.gox is saved without mistakes, so the rest of the package sees it.")
         }
     }
 

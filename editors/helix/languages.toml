@@ -17,7 +17,7 @@ indent = { tab-width = 4, unit = "\t" }
 [language-server.giode]
 command = "giode"
 args = ["lsp"]
-# config = { gopls = "", generateOnSave = true }
+# config = { gopls = "" }
 
 [[grammar]]
 name = "gox"

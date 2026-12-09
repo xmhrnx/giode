@@ -7,8 +7,7 @@
 			"command": ["giode", "lsp"],
 			"selector": "source.gox",
 			"initializationOptions": {
-				"gopls": "",
-				"generateOnSave": true
+				"gopls": ""
 			}
 		}
 	}

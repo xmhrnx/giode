@@ -33,11 +33,11 @@ contexts:
         2: punctuation.accessor.gox
         3: support.class.component.gox
       pop: 1
-    - match: '[A-Z]\w*'
-      scope: support.class.component.gox
+    - match: '(?i:(?:box|row|stack|grid|text|icon|divider|image|canvas|visible)\b)'
+      scope: entity.name.tag.gox
       pop: 1
     - match: '\w+'
-      scope: entity.name.tag.gox
+      scope: support.class.component.gox
       pop: 1
     - match: ''
       pop: 1

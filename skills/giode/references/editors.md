@@ -13,8 +13,6 @@ Giode CLI's language server, `giode lsp`, which gives every editor the same feat
 - **Go.** Completion, hover, go to definition, references, signature help and type errors for
   the Go in `.gox` files, from gopls, which the server runs on the generated code and maps back
   to the `.gox` file.
-- **Generate on save.** Saving `view.gox` writes `view_gox.go`, so the rest of the package,
-  `go build` and other tools see the change.
 
 All of them need the [Giode CLI](cli/index.md) and [gopls](https://go.dev/gopls)
 (`go install golang.org/x/tools/gopls@latest`; the Go extensions of VS Code and GoLand's own
@@ -37,17 +35,14 @@ details.
 
 ## Settings
 
-Every extension has the same three settings, under its own names:
+Every extension has the same two settings, under its own names:
 
 | | VS Code | Default |
 | --- | --- | --- |
 | The Giode CLI | `giode.path` | `giode` on `PATH` |
 | The gopls to use; `off` runs none | `giode.gopls` | found |
-| Write `_gox.go` files on save | `giode.generateOnSave` | on |
 
-Other editors pass the last two to the server as initialization options,
-`{"gopls": "", "generateOnSave": true}`, and `giode lsp` takes them as flags too:
-`--gopls path` and `--no-generate-on-save`. `--log file` records every message between the
+Other editors can pass `{"gopls": ""}` as an initialization option. The CLI also accepts `--gopls path`. Its `--log file` option records every message between the
 editor, the server and gopls, to see what goes wrong.
 
 ## Other editors

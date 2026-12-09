@@ -65,7 +65,7 @@ class GoxTest : BasePlatformTestCase() {
         settings.gopls = "off"
         val descriptor = GiodeLspServerDescriptor(project)
         assertEquals(listOf("/opt/giode/giode", "lsp"), descriptor.createCommandLine().getCommandLineList(null))
-        assertEquals(mapOf("gopls" to "off", "generateOnSave" to true), descriptor.createInitializationOptions())
+        assertEquals(mapOf("gopls" to "off"), descriptor.createInitializationOptions())
         assertTrue(descriptor.isSupportedFile(myFixture.configureByText("view.gox", src).virtualFile))
         assertFalse(descriptor.isSupportedFile(myFixture.configureByText("main.go", "package main").virtualFile))
     }

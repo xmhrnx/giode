@@ -31,7 +31,7 @@ Eglot starts the server with `M-x eglot`, or in every `.gox` file with:
 ## Settings
 
 `M-x customize-group RET gox`: `gox-giode-program` (the Giode CLI), `gox-gopls` (the gopls to
-use, or `"off"`), `gox-generate-on-save` and `gox-indent-offset`.
+use, or `"off"`), and `gox-indent-offset`.
 
 ## Testing
 

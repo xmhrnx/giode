@@ -27,9 +27,7 @@ generated, so there's no runtime cost or runtime package.
 
 ## Generating the Go
 
-`giode generate` turns each `view.gox` into `view_gox.go` next to it: the same code with the
-elements replaced by calls. The `return` above becomes, in effect (the generated file keeps
-each statement on its original lines):
+The CLI translates views into ordinary Go calls in a temporary build directory. For example, the return statement above compiles to:
 
 ```go
 return gox_giode.Stack(gox_giode.Styles{Gap: 16, Align: "center",
@@ -45,13 +43,8 @@ return gox_giode.Stack(gox_giode.Styles{Gap: 16, Align: "center",
 	add)
 ```
 
-- **When it runs.** `giode build`, `giode run` and `giode release` generate before they
-  build. Run `giode generate` yourself before using plain `go build`, `go test` or `go vet`,
-  or add `//go:generate giode generate` to a `.go` file and use `go generate`.
-- **Commit the generated files.** Then the module builds with plain Go tools, `go install`
-  works for others, and gopls and `go vet` check the code.
-- **What gets rewritten.** A generated file is only rewritten when it changes. One whose
-  `.gox` file is gone is removed. A hand-written file of the same name is never overwritten.
+- **Build and edit.** Keep the `.gox` source in your project. `giode build`, `giode run` and `giode release` supply its translation to Go through a temporary compiler overlay.
+- **Inspect a translation.** `giode generate view.gox` prints Go to stdout. `giode generate` checks all views in the module.
 - **Errors point at the `.gox` file.** The generated file carries line directives, so the
   compiler, `go vet` and stack traces name `view.gox` and its lines.
 - **File names keep their meaning.** Build-constraint and test suffixes stay last:
@@ -62,7 +55,7 @@ return gox_giode.Stack(gox_giode.Styles{Gap: 16, Align: "center",
 
 ## Elements
 
-Lowercase tags are Giode's elements:
+Built-in tags accept any capitalization. For example, `<Stack><TEXT>Hello</text></STACK>` builds the same view as the lowercase spelling.
 
 | Tag | Becomes | Children |
 | --- | --- | --- |
@@ -79,7 +72,7 @@ children, and they're built only when `cond` is true. On its own, as in
 `return <visible if={ok}>...</visible>`, it takes exactly one element and gives
 `giode.Box(giode.Styles{Display: "none"})` when hidden, since a view must return an element.
 
-A capitalized or package-qualified tag is a Go function, your own component or any other:
+A custom tag refers to a Go function in the current package or an imported package. Tag names match without case. If two declarations differ only in case, use the exact Go spelling:
 `<Card>`, `<ui.Panel>`. It's called with, in this order, `props`, `style` and the children,
 each only when given:
 

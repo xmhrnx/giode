@@ -30,7 +30,6 @@ All optional, before the first `.gox` file opens:
 vim.g.giode = {
   path = 'giode',          -- the Giode CLI
   gopls = '',              -- the gopls to use; 'off' for none
-  generateOnSave = true,   -- write view_gox.go when view.gox is saved
 }
 ```
 

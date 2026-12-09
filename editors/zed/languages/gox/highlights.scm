@@ -81,7 +81,7 @@
 
 (tag_name
   (identifier) @type
-  (#match? @type "^[A-Z]"))
+  (#not-match? @type "(?i)^(box|row|stack|grid|text|icon|divider|image|canvas|visible)$"))
 
 (tag_name
   . (identifier) @namespace

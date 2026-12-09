@@ -4,12 +4,11 @@
 -- Settings, all optional, in vim.g.giode:
 --   path            the Giode CLI (default "giode")
 --   gopls           the gopls to use; "off" for none (default: found)
---   generateOnSave  write view_gox.go when view.gox is saved (default true)
 -- Set vim.g.giode_lsp = false to leave starting the server to you.
 local M = {}
 
 local function settings()
-  return vim.tbl_extend('keep', vim.g.giode or {}, { path = 'giode', generateOnSave = true })
+  return vim.tbl_extend('keep', vim.g.giode or {}, { path = 'giode' })
 end
 
 local function root(buf)
@@ -25,7 +24,7 @@ function M.config(buf)
     name = 'giode',
     cmd = { s.path, 'lsp' },
     root_dir = root(buf),
-    init_options = { gopls = s.gopls or '', generateOnSave = s.generateOnSave },
+    init_options = { gopls = s.gopls or '' },
   }
 end
 

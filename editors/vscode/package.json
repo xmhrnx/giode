@@ -64,11 +64,6 @@
           "default": "",
           "markdownDescription": "The gopls that answers for the Go in `.gox` files. Empty finds it on `PATH` or in `$(go env GOPATH)/bin`; `off` runs none."
         },
-        "giode.generateOnSave": {
-          "type": "boolean",
-          "default": true,
-          "markdownDescription": "Write `view_gox.go` when `view.gox` is saved without mistakes, so the rest of the package sees it."
-        },
         "giode.trace.server": {
           "type": "string",
           "enum": [

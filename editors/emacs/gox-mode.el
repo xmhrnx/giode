@@ -41,20 +41,16 @@
   "The gopls the language server uses: empty finds it, \"off\" runs none."
   :type 'string)
 
-(defcustom gox-generate-on-save t
-  "Whether saving view.gox writes view_gox.go."
-  :type 'boolean)
-
 (defcustom gox-indent-offset 4
   "Indentation of a level, in columns.  .gox files indent with tabs."
   :type 'integer
   :safe #'integerp)
 
 (defface gox-tag-face '((t :inherit font-lock-function-call-face))
-  "Lowercase tags: Giode's elements.")
+  "Built-in Giode element tags.")
 
 (defface gox-component-face '((t :inherit font-lock-type-face))
-  "Capitalized tags: components.")
+  "Go component tags.")
 
 (defface gox-attribute-face '((t :inherit font-lock-constant-face))
   "Attributes: style, props and if.")
@@ -146,14 +142,16 @@ An entry of `treesit-language-source-alist'.")
      (end_tag ["</" ">"] @font-lock-bracket-face)
      (self_closing_tag ["<" "/>"] @font-lock-bracket-face))))
 
+(defconst gox--elements '("box" "row" "stack" "grid" "text" "icon" "divider" "image" "canvas" "visible"))
+
 (defun gox--tag-face (node override start end &rest _)
   "Fontify the tag name NODE: a component, a package or an element.
 OVERRIDE, START and END are as for `treesit-fontify-with-override'."
   (let* ((text (treesit-node-text node t))
          (next (treesit-node-next-sibling node))
          (face (cond ((and next (equal (treesit-node-type next) ".")) 'font-lock-constant-face)
-                     ((let ((case-fold-search nil)) (string-match-p "\\`[A-Z]" text)) 'gox-component-face)
-                     (t 'gox-tag-face))))
+                     ((member (downcase text) gox--elements) 'gox-tag-face)
+                     (t 'gox-component-face))))
     (treesit-fontify-with-override
      (treesit-node-start node) (treesit-node-end node) face override start end)))
 
@@ -196,8 +194,9 @@ OVERRIDE, START and END are as for `treesit-fontify-with-override'."
 (defconst gox--regexp-font-lock
   `((,(regexp-opt gox--keywords 'symbols) . font-lock-keyword-face)
     ("\\_<func\\s-+\\(?:([^)]*)\\s-*\\)?\\([[:alpha:]_][[:alnum:]_]*\\)" 1 font-lock-function-name-face)
-    ("</?\\([[:alpha:]_][[:alnum:]_]*\\.\\)?\\([A-Z][[:alnum:]_]*\\)\\_>" 2 'gox-component-face)
-    ("</?\\([a-z][[:alnum:]_]*\\)\\_>[[:space:]/>]" 1 'gox-tag-face)
+    ("</?\\(?:[[:alpha:]_][[:alnum:]_]*\\.\\)?\\([[:alpha:]_][[:alnum:]_]*\\)\\_>"
+     1 (if (member (downcase (match-string-no-properties 1)) gox--elements)
+           'gox-tag-face 'gox-component-face))
     ("\\_<\\(style\\|props\\|if\\)=" 1 'gox-attribute-face)
     ("\\_<\\([A-Z][[:alnum:]_]*\\):" 1 'gox-style-field-face))
   "Highlighting of .gox files without the tree-sitter grammar.")
@@ -248,8 +247,7 @@ OVERRIDE, START and END are as for `treesit-fontify-with-override'."
   "How Eglot starts the language server."
   (list gox-giode-program "lsp"
         :initializationOptions
-        (list :gopls gox-gopls
-              :generateOnSave (if gox-generate-on-save t :json-false))))
+        (list :gopls gox-gopls)))
 
 ;;;###autoload
 (with-eval-after-load 'eglot

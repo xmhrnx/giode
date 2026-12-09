@@ -19,7 +19,6 @@ It needs the [Giode CLI](https://giode.dev/docs/cli) on `PATH` and [gopls](https
    ```
 
 `hx --health gox` shows what Helix found. To give the server options, uncomment the `config`
-line in `[language-server.giode]`: `gopls` names the gopls to use, or `"off"`, and
-`generateOnSave = false` stops saving `view.gox` from writing `view_gox.go`.
+line in `[language-server.giode]`: `gopls` names the gopls to use, or `"off"`.
 
 `test.sh` does all of this in a temporary configuration and checks the result.

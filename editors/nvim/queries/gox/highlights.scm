@@ -6,7 +6,7 @@
 
 (tag_name
   (identifier) @type
-  (#lua-match? @type "^[A-Z]"))
+  (#not-vim-match? @type "\\c^\\%(box\\|row\\|stack\\|grid\\|text\\|icon\\|divider\\|image\\|canvas\\|visible\\)$"))
 
 (tag_name
   . (identifier) @module

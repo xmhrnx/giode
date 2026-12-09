@@ -22,8 +22,6 @@ func view(count int) giode.Element {
   unknown tag, an unclosed element.
 - **Go.** Completion, hover, go to definition, references and type errors for the Go in `.gox`
   files, from gopls.
-- **Generate on save.** Saving `view.gox` writes `view_gox.go`, so the rest of the package and
-  other tools see it.
 
 ## Requirements
 
@@ -38,7 +36,6 @@ func view(count int) giode.Element {
 | --- | --- | --- |
 | `giode.path` | `giode` | The Giode CLI. |
 | `giode.gopls` | (found) | The gopls to use; `off` for none. |
-| `giode.generateOnSave` | `true` | Write `_gox.go` files on save. |
 | `giode.trace.server` | `off` | Log the language server's messages. |
 
 **Giode: Restart the language server** restarts it, after updating the CLI for example.

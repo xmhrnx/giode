@@ -20,7 +20,6 @@ function clientOptions() {
     documentSelector: [{ scheme: 'file', language: 'gox' }],
     initializationOptions: {
       gopls: cfg.get('gopls') || '',
-      generateOnSave: cfg.get('generateOnSave', true),
     },
     // Sends giode.* settings to the server when they change.
     synchronize: { configurationSection: 'giode' },

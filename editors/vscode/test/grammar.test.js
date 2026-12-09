@@ -36,7 +36,7 @@ func view(count int, rows []giode.Element) giode.Element {
 		count++
 	}
 	cards := []giode.Element{<text>One</text>}
-	return <stack style={{Gap: 16, Align: "center"}}>
+	return <StAcK style={{Gap: 16, Align: "center"}}>
 		<text style={{FontSize: 48}}>{count}</text>
 		<text>Pressed {count} times</text>
 		<visible if={count >= 10}>
@@ -76,7 +76,7 @@ func view(count int, rows []giode.Element) giode.Element {
   expect(5, '<', 'keyword.operator');            // count < 10 compares
   expectNot(5, '<', 'meta.tag.gox');
   expect(8, 'text', 'entity.name.tag.gox');       // inside a composite literal (injection)
-  expect(9, 'stack', 'entity.name.tag.gox');
+  expect(9, 'StAcK', 'entity.name.tag.gox');
   expect(9, 'style', 'entity.other.attribute-name.gox');
   expect(9, 'Gap', 'support.type.property-name.gox');
   expect(9, '"', 'string');
