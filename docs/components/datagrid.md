@@ -134,7 +134,7 @@ measured on a phone yet.
 A column with an `Editor` is editable once `OnEdit` is set:
 
 ```go
-grid.OnEdit(func(row int, col string, v any) error {
+saveEdit := func(row int, col string, v any) error {
 	d := src.Row(row)
 	switch col {
 	case "value":
@@ -148,7 +148,22 @@ grid.OnEdit(func(row int, col string, v any) error {
 		d.Won = v.(bool)
 	}
 	return store.Save(d) // an error shows under the cell
-})
+}
+```
+
+```gox tab="GOX"
+grid := <DataGrid source={src} onEdit={saveEdit}>
+	<column key="value" title="Value" editor={datagrid.EditNumber} />
+	<column key="stage" title="Stage" editor={datagrid.EditText} />
+	<column key="won" title="Won" editor={datagrid.EditCheckbox} />
+</DataGrid>
+```
+```go tab="Go"
+grid := giode.DataGrid(src, []giode.DataGridColumn{
+	{Key: "value", Title: "Value", Editor: datagrid.EditNumber},
+	{Key: "stage", Title: "Stage", Editor: datagrid.EditText},
+	{Key: "won", Title: "Won", Editor: datagrid.EditCheckbox},
+}).OnEdit(saveEdit)
 ```
 
 | `Editor` | Starts with | `OnEdit` gets |

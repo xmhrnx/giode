@@ -4,7 +4,18 @@
 user drags to share the space, such as a sidebar and an editor, or an editor and a
 terminal. Create it once and lay it out every frame. It fills the space it's given.
 
-```go
+```gox tab="GOX"
+split := <splitPane firstSize={240} onResize={func(ratio, firstDp float32) { prefs.SidebarWidth = firstDp }}>
+	{fileTree}
+	{editor}
+</splitPane>
+
+work := <splitPane axis={giode.SplitVertical} ratio={0.7}>
+	{editor}
+	{terminal}
+</splitPane>
+```
+```go tab="Go"
 split := giode.SplitPane(
 	func() giode.Element { return fileTree },
 	func() giode.Element { return editor },

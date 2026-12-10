@@ -4,15 +4,18 @@ import "github.com/xmhrnx/giode/v2"
 
 func dialogView() func() giode.Element {
 	var open bool
-	show := giode.Button("Open dialog").OnClick(func() { open = true })
-	closeButton := giode.Button("Close").OnClick(func() { open = false })
-	dialog := giode.Dialog(&open, func() giode.Element {
-		return <stack style={{Gap: 12}}>
-			<text>Your changes are saved.</text>
-			{closeButton}
-		</stack>
-	}, giode.Styles{Background: "theme.surface"}).Label("Changes saved")
+	show := <button onClick={func() { open = true }}>Open dialog</button>
+	closeButton := <button onClick={func() { open = false }}>Close</button>
+	dialog := <dialog open={&open} label="Changes saved" style={{Background: "theme.surface"}}>
+		          <stack style={{Gap: 12}}>
+			          <text>Your changes are saved.</text>
+			          {closeButton}
+		          </stack>
+	          </dialog>
 	return func() giode.Element {
-		return <stack style={{Padding: 20}}>{show}{dialog}</stack>
+		return <stack style={{Padding: 20}}>
+			       {show}
+			       {dialog}
+		       </stack>
 	}
 }

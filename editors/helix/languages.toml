@@ -21,4 +21,4 @@ args = ["lsp"]
 
 [[grammar]]
 name = "gox"
-source = { git = "https://github.com/xmhrnx/giode", rev = "96c92612a870da968b42de89e2b8d266c5cc945c", subpath = "editors/tree-sitter-gox" }
+source = { git = "https://github.com/xmhrnx/giode", rev = "43b2c733bf62480bc2c0f0baa46f4f12b6e08ef1", subpath = "editors/tree-sitter-gox" }

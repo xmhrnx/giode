@@ -3,16 +3,23 @@
 Right-click menu that opens at the cursor and keeps itself within the window bounds,
 flipping above the cursor when it would overflow the bottom edge.
 
+In GOX, the direct children of `<menu>` describe the rows in display order.
+Use `<item label="Open" onClick={open} shortcut="Mod+O" />` for a command and
+`<separator />` for a divider. `<iconItem>` also takes `icon`, `<checkItem>`
+takes a `checked` function and `<radioItem>` takes a `selected` function.
+A `<disabledItem>` takes a label. A `<subMenu>` takes a label and a nested
+`<menu>` or `menu={existingMenu}`. Use `<iconSubMenu>` to add an icon.
+
 ## Global right-click
 
 ```go
 menu := giode.Menu(giode.Styles{}).
-	Item("New", func() { ... }).
-	IconItem(trashIcon, "Delete", func() { ... }). // any IconSource, see Icons
+	Item("New", newDocument).
+	IconItem(trashIcon, "Delete", deleteSelection). // any IconSource, see Icons
 	Separator().
 	DisabledItem("Locked")
 
-app := giode.New(giode.Config{...})
+app := giode.New(giode.Config{Title: "Editor"})
 app.SetContextMenu(menu) // right-click anywhere in the window opens it
 ```
 
@@ -105,7 +112,17 @@ that menu, as a desktop menu bar does, and so does clicking it or pressing Left 
 `OpenOnHover(true)` opens a menu as soon as the pointer reaches its trigger, without a
 click.
 
-```go
+```gox tab="GOX"
+bar := <menuBar />
+titleBar := <titleBar window={app} title="Editor">
+	<leading>
+		<bar.Add props={fileMenu}><button>File</button></bar.Add>
+		<bar.Add props={editMenu}><button>Edit</button></bar.Add>
+		<bar.Add props={viewMenu}><button>View</button></bar.Add>
+	</leading>
+</titleBar>
+```
+```go tab="Go"
 bar := giode.MenuBar() // .OpenOnHover(true) to open without clicking
 titleBar.Leading(
 	bar.Add(fileMenu, giode.Button("File")),
@@ -126,11 +143,11 @@ hovered:
 
 ```go
 sub := giode.Menu().
-	Item("Copy", func() { ... }).
-	Item("Paste", func() { ... })
+	Item("Copy", copySelection).
+	Item("Paste", pasteSelection)
 
 menu := giode.Menu().
-	Item("New", func() { ... }).
+	Item("New", newDocument).
 	SubMenu("More", sub)
 ```
 

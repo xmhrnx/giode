@@ -32,14 +32,13 @@ func panel(content giode.Element) giode.Element {
 
 // STYLE
 func card() giode.Element {
-	box := <stack style={{
+	return <stack onHover={{BorderColor: "theme.primary", BorderWidth: 1}} style={{
 		       Gap: 8, Padding: 20, Background: "theme.surface",
 		       BorderRadius: 16, BoxShadow: "0 8 24 #0000002a",
 	       }}>
 		       <text style={{FontSize: 18, FontWeight: "semibold"}}>Weekly report</text>
 		       <text style={{Color: "theme.muted"}}>12 tasks done, 3 to go</text>
 	       </stack>
-	return box.OnHover(giode.Styles{BorderColor: "theme.primary", BorderWidth: 1})
 }
 
 // STATE
@@ -58,8 +57,8 @@ func header() giode.Element {
 
 // COMPONENTS
 func form() func() giode.Element {
-	name := giode.Input.Text("Your name")
-	toasts := giode.Toaster()
+	name := <input.Text placeholder="Your name" />
+	toasts := <toaster />
 	notify := func() { toasts.Show(giode.ToastSuccess, "Saved "+name.Text()) }
 	save := <button onClick={notify}>Save</button>
 	return func() giode.Element {
@@ -73,15 +72,13 @@ func form() func() giode.Element {
 
 // RESPONSIVE
 func page(sidebar, content giode.Element) giode.Element {
-	return giode.Responsive(
-		giode.Breakpoint{MaxWidth: 640, Name: "compact", View: func() giode.Element {
-			return content
-		}},
-		giode.Breakpoint{View: func() giode.Element {
-			return <row style={{Gap: 24}}>
+	return <responsive>
+		       <breakpoint maxWidth={640} name="compact">{content}</breakpoint>
+		       <breakpoint>
+			       <row style={{Gap: 24}}>
 				       {sidebar}
 				       {content}
 			       </row>
-		}},
-	)
+		       </breakpoint>
+	       </responsive>
 }

@@ -45,6 +45,10 @@ test("all documentation Go examples have a corresponding GOX tab after building"
 	for (const [file, text] of buildDocs(docs)) {
 		const source = fs.readFileSync(path.join(docs, file), "utf8");
 		const goCount = (source.match(/^\s*```go\b/gm) || []).length;
+		for (const [, code] of text.matchAll(/^```gox[^\n]*\n([\s\S]*?)^```/gm)) {
+			assert.doesNotMatch(code, /(?:\/>|<\/[\w.]+>)\s*\.(?:\s*\/\/[^\n]*)?\s*(?:On[A-Z]\w*|Item|Add)\s*\(/,
+				`${file} has a GOX example with a detached component property or child`);
+		}
 		const { html } = render(text);
 		assert.equal(count(html, 'class="lang-go"'), goCount, file);
 		assert.equal(count(html, 'aria-label="Example syntax"'), goCount, file);

@@ -4,7 +4,7 @@ import "github.com/xmhrnx/giode/v2"
 
 func autocompleteView() func() giode.Element {
 	cities := []string{"Barcelona", "Berlin", "Bern", "Kyoto", "Paris", "Tokyo"}
-	city := giode.Input.AutoComplete("Search cities", cities)
+	city := <autoComplete placeholder="Search cities" options={cities} />
 	return func() giode.Element {
 		return <stack style={{Padding: 20}}>{city}</stack>
 	}

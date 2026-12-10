@@ -62,7 +62,7 @@ the user copied (a screenshot, an image from a browser) and paste text otherwise
 on the UI goroutine; `pasteText` can be called then, or later through `App.Post`:
 
 ```go
-composer.OnPaste(func(pasteText func()) {
+pasteAttachment := func(pasteText func()) {
 	go func() {
 		img, err := app.ReadClipboardImage(ctx)
 		app.Post(func() {
@@ -73,7 +73,14 @@ composer.OnPaste(func(pasteText func()) {
 			}
 		})
 	}()
-})
+}
+```
+
+```gox tab="GOX"
+composer := <Input.Text placeholder="Message" onPaste={pasteAttachment} />
+```
+```go tab="Go"
+composer := giode.Input.Text("Message").OnPaste(pasteAttachment)
 ```
 
 A read-only field doesn't paste and doesn't call `fn`.
@@ -117,19 +124,28 @@ terminal, a game, a drawing canvas - without a text field. Create it once and la
 every frame:
 
 ```go
+writeText := func(s string) { pty.Write([]byte(s)) }
+handleKey := func(e giode.KeyEvent) bool {
+	if e.State != giode.KeyPress {
+		return false
+	}
+	return sendKey(pty, e)
+}
+```
+
+```gox tab="GOX"
+term := <KeyboardInput content={screen} onText={writeText} onKey={handleKey}
+	onFocus={showCursor} onBlur={hideCursor} keyboard={giode.KeyboardText}
+	label="Terminal" focus={} />
+```
+```go tab="Go"
 term := giode.KeyboardInput(screen).
-	OnText(func(s string) { pty.Write([]byte(s)) }).
-	OnKey(func(e giode.KeyEvent) bool {
-		if e.State != giode.KeyPress {
-			return false
-		}
-		return sendKey(pty, e) // arrows, Enter, Tab, Backspace, Ctrl+C...
-	}).
+	OnText(writeText).
+	OnKey(handleKey).
 	OnFocus(showCursor).
 	OnBlur(hideCursor).
-	Keyboard(giode.KeyboardText). // the on-screen keyboard on phones
+	Keyboard(giode.KeyboardText).
 	Label("Terminal")
-
 term.Focus()
 ```
 
@@ -155,9 +171,13 @@ term.Focus()
   Without `Keyboard(...)` no on-screen keyboard shows on phones.
 
 
-```go
-notify := giode.Input.Checkbox("Enable notifications").
-	OnChange(func(checked bool) { ... })
+## Checkbox
+
+```gox tab="GOX"
+notify := <Input.Checkbox label="Enable notifications" onChange={savePreference} setChecked />
+```
+```go tab="Go"
+notify := giode.Input.Checkbox("Enable notifications").OnChange(savePreference)
 notify.SetChecked(true)
 ```
 
@@ -190,7 +210,7 @@ Styles: `Color` (fill), `Background` (track), `BorderColor` (thumb).
 
 ```go
 size := giode.Input.Select(giode.Styles{}, "Small", "Medium", "Large").
-	OnChange(func(i int) { ... })
+	OnChange(setSize)
 ```
 
 | Member | Description |
@@ -225,8 +245,8 @@ pressing Back closes it.
 ## AutoComplete
 
 ```go
-city := giode.Input.AutoComplete("City", []string{"Paris", "London", "Tokyo", ...}).
-	OnSelect(func(value string) { ... })
+city := giode.Input.AutoComplete("City", []string{"Paris", "London", "Tokyo"}).
+	OnSelect(selectCity)
 ```
 
 | Member | Description |

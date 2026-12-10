@@ -23,6 +23,9 @@ type tableElement struct {
 	rows []base.Element
 }
 
+// Element is the concrete component returned by Table.
+type Element = tableElement
+
 // Table returns a stack of rows (TableRow/TableHeader) with column
 // widths aligned across all of them. A row built some other way (e.g.
 // a plain Divider between sections) is passed through unmeasured.

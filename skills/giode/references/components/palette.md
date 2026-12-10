@@ -4,7 +4,19 @@
 Apple systems, Ctrl+K elsewhere). Matching is fuzzy, recent commands come first, and each
 command's shortcut shows beside it.
 
-```go
+```gox tab="GOX"
+pal := <commandPalette>
+	<command id="new" title="New document" shortcut="Mod+N" run={newDoc} />
+	<command id="close" title="Close window" keywords={[]string{"quit"}} run={closeWin} />
+	<command id="dark" title="Toggle dark mode" group="View" run={toggleDark} />
+</commandPalette>
+
+app.Run(func() giode.Element {
+	giode.Shortcuts(pal.Shortcuts()...)
+	return <stack style={st}>{content}{pal}</stack>
+})
+```
+```go tab="Go"
 pal := giode.CommandPalette(
 	giode.PaletteCommand{ID: "new", Title: "New document", Shortcut: "Mod+N", Run: newDoc},
 	giode.PaletteCommand{ID: "close", Title: "Close window", Keywords: []string{"quit"}, Run: closeWin},

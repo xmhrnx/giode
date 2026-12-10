@@ -84,15 +84,15 @@ screen. A skip link is the first Tab stop: hidden until focused, then shown in t
 Enter moves the focus to the first control of a landmark.
 
 ```go
-main := giode.NewLandmark("Main content")
-nav := giode.NewLandmark("Navigation")
-skip := giode.SkipLink("Skip to main content", main)
+var mainLandmark = giode.NewLandmark("Main content")
+var nav = giode.NewLandmark("Navigation")
+var skip = giode.SkipLink("Skip to main content", mainLandmark)
 
 func view() giode.Element {
 	return giode.Row(giode.Styles{},
 		skip, // first: the first Tab stop, taking no space
 		nav.Wrap(sidebar()),
-		main.Wrap(content()),
+		mainLandmark.Wrap(content()),
 	)
 }
 ```

@@ -34,7 +34,8 @@ giode.Stack(giode.Styles{}, btn)
 | `Click()` | Simulates a click (ignored while disabled or loading). |
 
 ```go
-save := giode.Button("Save").
+var save *giode.ButtonElement
+save = giode.Button("Save").
 	Icon(giode.Icon("save", giode.Styles{Width: 16})).
 	OnClick(func() {
 		save.Loading(true)

@@ -6,7 +6,8 @@ changes; an optional "+" button follows the tabs; tabs that don't fit shrink, th
 The strip shows tabs only: the app lays out the selected document under it.
 
 ```go
-tabs := giode.DocTabs().
+var tabs *giode.DocTabsElement
+tabs = giode.DocTabs().
 	OnSelect(func(id string) { editor.Show(id) }).
 	OnClose(func(id string) {
 		// Ask about unsaved changes, then:
@@ -55,6 +56,12 @@ giode.Stack(giode.Styles{Width: -1, Height: -1}, tabs, editorView)
 - **Right to left.** In right-to-left locales the tabs run from the right.
 - **Automation.** Tabs, their close buttons and "+" are semantic nodes that MCP clients can
   click.
+
+In GOX, a `<tab>` inside `<docTabs>` defines a document with `id` and `title`.
+It can also set `tooltip`, `modified`, `icon` and `pinned`. For example,
+`<tab id="readme" title="README" pinned={true} />` adds a pinned document.
+Use `<tab props={tabDefinition} />` for an existing `giode.DocTab`. As new
+documents open at runtime, append or update them with `tabs.Add`.
 
 ## API
 

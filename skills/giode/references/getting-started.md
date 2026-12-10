@@ -240,7 +240,6 @@ Immediate mode rebuilds the UI every frame. Giode handles the two consequences e
 
 ```go
 name := giode.Input.Text("Name")  // once
-...
 app.Run(func() giode.Element {    // every frame
 	return giode.Stack(giode.Styles{}, name)
 })

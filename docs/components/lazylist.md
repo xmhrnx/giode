@@ -5,7 +5,18 @@ viewport — giode's equivalent of React Native's `FlatList`, Flutter's `ListVie
 Compose's `LazyColumn`. Use it for feeds, chats and anything whose rows differ in height; for
 equal-height rows with keyboard navigation, [VirtualList](virtuallist.md) is simpler.
 
-```go
+```gox tab="GOX"
+list := <lazyList
+	count={func() int { return len(model.msgs) }}
+	key={func(i int) any { return model.msgs[i].ID }}
+	item={func(i int) giode.Element { return messageRow(model.msgs[i]) }}
+	style={{Gap: 8}}
+	version={func(i int) any { return model.msgs[i].Revision }}
+	anchor={giode.LazyAnchorBottom}
+	onReachTop={loadOlder}
+/>
+```
+```go tab="Go"
 list := giode.LazyList(
 	func() int { return len(model.msgs) },              // count, read every frame
 	func(i int) any { return model.msgs[i].ID },         // stable key per row

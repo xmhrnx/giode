@@ -16,7 +16,8 @@ The app above is [`examples/tour`](examples/tour/main.go), about 150 lines. The
 [18 apps built with Giode](#apps-built-with-giode) are ready to download.
 
 Save this counter as `main.gox` and run it with the development CLI (`giode run`). The website shows
-this syntax alongside the equivalent Go for its code samples.
+GOX and Go side by side. A component such as `<Pagination total={20} onChange={loadPage} />`
+calls `giode.Pagination(20).OnChange(loadPage)`.
 [Go and GOX examples](https://giode.dev/next/#/docs/getting-started)
 
 ```gox

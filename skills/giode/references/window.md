@@ -313,7 +313,8 @@ Declare them in `giode.toml` (see the CLI's README) or in `Config.ContextActions
 handle them in `Config.OnContextAction`:
 
 ```go
-a := giode.New(giode.Config{
+var a *giode.App
+a = giode.New(giode.Config{
 	SingleInstanceLock: &giode.SingleInstanceLock{UniqueID: "com.example.agent"},
 	ContextActions: []giode.ContextAction{
 		{ID: "ask", Label: "Ask Pocket Agent", Extensions: []string{".md", ".txt"}},

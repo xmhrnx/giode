@@ -2,7 +2,16 @@
 
 Stateful list of expand/collapse sections.
 
-```go
+```gox tab="GOX"
+acc := <accordion>
+	<item title="Section one"><text>...</text></item>
+	<item title="Section two"><text>...</text></item>
+</accordion>
+
+// in the view:
+<stack>{acc}</stack>
+```
+```go tab="Go"
 acc := giode.Accordion(giode.Styles{}).
 	Item("Section one", func() giode.Element { return giode.Text("...") }).
 	Item("Section two", func() giode.Element { return giode.Text("...") })
@@ -13,6 +22,10 @@ giode.Stack(giode.Styles{}, acc)
 
 Create it once with `New`/`giode.Accordion` and lay it out every frame - sections may be
 added at any time.
+
+In GOX, each direct `<item>` adds a section. Its title accepts a string or Go
+expression. Give the item one child element, or pass an existing view function
+with `content={sectionView}`. Both forms build the content when the section is open.
 
 ## API
 

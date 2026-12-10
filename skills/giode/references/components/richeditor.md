@@ -6,14 +6,20 @@ blocks, tables, images and horizontal rules, with bold, italic, underline, strik
 inline code, color, highlight and links, and atoms such as @mentions that edit as one
 character.
 
-```go
-editor := giode.RichEditor("Write a note…").
+```gox tab="GOX"
+var editor *giode.RichEditorElement
+editor = <RichEditor placeholder="Write a note…" onChange={func() { saveDraft(editor.Markdown()) }} />
+view := func() giode.Element {
+	return <stack style={{Gap: 8}}>{editor.Toolbar()}{editor}</stack>
+}
+```
+```go tab="Go"
+var editor *giode.RichEditorElement
+editor = giode.RichEditor("Write a note…").
 	OnChange(func() { saveDraft(editor.Markdown()) })
-
-giode.Box(giode.Styles{FlexDirection: "column", Gap: 8},
-	editor.Toolbar(),
-	editor,
-)
+view := func() giode.Element {
+	return giode.Stack(giode.Styles{Gap: 8}, editor.Toolbar(), editor)
+}
 ```
 
 It grows with its content from `MinHeight` up to the height it's given, then scrolls. Only
@@ -69,16 +75,26 @@ dictation), and screen readers see its text, caret and selection.
 
 ## Chat composers
 
-```go
-composer := giode.RichEditor("Message #general").
-	SubmitOn(giode.RichSubmitEnter). // Enter sends; Shift+Enter starts a new paragraph
+```gox tab="GOX"
+var composer *giode.RichEditorElement
+composer = <RichEditor placeholder="Message #general" submitOn={giode.RichSubmitEnter}
+	onSubmit={func() {
+		send(composer.Markdown())
+		composer.Clear()
+	}} />
+```
+```go tab="Go"
+var composer *giode.RichEditorElement
+composer = giode.RichEditor("Message #general").
+	SubmitOn(giode.RichSubmitEnter).
 	OnSubmit(func() {
 		send(composer.Markdown())
 		composer.Clear()
 	})
 ```
 
-`RichSubmitShortcut` sends with Ctrl+Enter instead.
+With `RichSubmitEnter`, Enter sends and Shift+Enter starts a new paragraph.
+Use `RichSubmitShortcut` to send with Ctrl+Enter.
 
 ## Mentions, references and slash commands
 
@@ -86,7 +102,7 @@ composer := giode.RichEditor("Message #general").
 atom (or text, or runs its command) in place of what was typed:
 
 ```go
-editor.Suggest('@', func(query string) []giode.RichSuggestion {
+mentionSuggestions := func(query string) []giode.RichSuggestion {
 	var out []giode.RichSuggestion
 	for _, u := range users.Search(query) {
 		out = append(out, giode.RichSuggestion{
@@ -95,9 +111,21 @@ editor.Suggest('@', func(query string) []giode.RichSuggestion {
 		})
 	}
 	return out
-})
-editor.Suggest('#', ticketSuggestions) // Kind: "ref"
-editor.Suggest(':', emojiSuggestions)  // Kind: "emoji", Text: "🎉"
+}
+```
+
+```gox tab="GOX"
+editor := <RichEditor placeholder="Message">
+	<suggest trigger={'@'} source={mentionSuggestions} />
+	<suggest trigger={'#'} source={ticketSuggestions} />
+	<suggest trigger={':'} source={emojiSuggestions} />
+</RichEditor>
+```
+```go tab="Go"
+editor := giode.RichEditor("Message").
+	Suggest('@', mentionSuggestions).
+	Suggest('#', ticketSuggestions).
+	Suggest(':', emojiSuggestions)
 ```
 
 Atoms show as chips (emoji as text), delete as one character, and are written to Markdown as
@@ -137,9 +165,20 @@ block, splitting and joining blocks, and inserting, removing or changing blocks.
 receives each one (they marshal to JSON) and `Apply` applies a collaborator's, keeping the
 local caret in place, so a CRDT or OT layer can sync documents:
 
+```gox tab="GOX"
+editor := <RichEditor placeholder="Write together…" onOps={func(tx *richdoc.Tx) { session.Send(tx.Ops) }} />
+```
+```go tab="Go"
+editor := giode.RichEditor("Write together…").
+	OnOps(func(tx *richdoc.Tx) { session.Send(tx.Ops) })
+```
+
+When the session receives a remote edit, apply it on the UI goroutine.
+
 ```go
-editor.OnOps(func(tx *richdoc.Tx) { session.Send(tx.Ops) })
-session.OnReceive(func(ops []richdoc.Op) { app.Post(func() { editor.Apply(ops) }) })
+session.OnReceive(func(ops []richdoc.Op) {
+	app.Post(func() { editor.Apply(ops) })
+})
 ```
 
 `richdoc.Op.Map` moves a position through an operation, and `Invert` undoes it.

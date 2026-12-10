@@ -52,6 +52,9 @@ func controls(save func()) {
 	_ = wrap(<BuTtOn onClick={func() { save() }}>Save</button>)
 	_ = <v.Pane props={wrap(<giode.Input.Text props={"Name"}/>), field}/>
 	_ = <Text>{ok && count <limit && ready}</Text>
+	_ = <Accordion singleOpen><item title="Account"><text>Details</text></item></Accordion>
+	_ = <giode.Input.Text placeholder="Email" required lines={2, 4}/>
+	_ = <DocTabs noTabMenu={} />
 }
 `;
 
@@ -113,6 +116,13 @@ func controls(save func()) {
   expect(23, 'Text', 'support.class.component.gox');
   expect(24, 'limit', 'meta.embedded.expression.gox');
   expectNot(24, 'limit', 'support.class.component.gox');
+  expect(25, 'singleOpen', 'entity.other.attribute-name.gox');
+  expect(25, 'title', 'entity.other.attribute-name.gox');
+  expect(25, 'Account', 'string');
+  expect(26, 'required', 'entity.other.attribute-name.gox');
+  expect(26, 'lines', 'entity.other.attribute-name.gox');
+  expect(26, '4', 'constant.numeric');
+  expect(27, 'noTabMenu', 'entity.other.attribute-name.gox');
   console.log('grammar: ok');
 })().catch((e) => {
   console.error(e.message);

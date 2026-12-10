@@ -4,11 +4,16 @@ Stateful row of page-number controls, built on [Button](button.md): prev/next an
 windowed set of page buttons (first, last, and a few pages around the current one, with
 an ellipsis for the gap on a large page count).
 
-```go
-pager := giode.Pagination(20). // 20 total pages
-	OnChange(func(page int) { loadPage(page) })
+```gox tab="GOX"
+pager := <Pagination total={20} onChange={loadPage} />
 
-// in the view:
+// In the view
+<stack>{pager}</stack>
+```
+```go tab="Go"
+pager := giode.Pagination(20).OnChange(loadPage)
+
+// In the view
 giode.Stack(giode.Styles{}, pager)
 ```
 

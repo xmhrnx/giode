@@ -3,6 +3,10 @@
 A custom window title bar for frameless windows: a drag handle with the title, an optional
 icon and menus, and minimize / maximize-restore / close buttons.
 
+Place controls inside `<leading>` and `<trailing>` when building a title bar
+in GOX. Each group passes its child elements to the corresponding Go method.
+Groups may repeat, and each appends its elements in declaration order.
+
 ```go
 app := giode.New(giode.Config{
 	Title:     "My app",
@@ -22,7 +26,12 @@ app.Run(func() giode.Element {
 
 For an editor showing the open file's name between the menus and the window buttons:
 
-```go
+```gox tab="GOX"
+bar := <titleBar window={app} title="Editor" titlePlacement={giode.TitleBarTitleCenter} titleMaxWidth={320}>
+	<leading>{fileTrigger}{editTrigger}{viewTrigger}</leading>
+</titleBar>
+```
+```go tab="Go"
 bar.Leading(fileTrigger, editTrigger, viewTrigger).
 	TitlePlacement(giode.TitleBarTitleCenter).
 	TitleMaxWidth(320)

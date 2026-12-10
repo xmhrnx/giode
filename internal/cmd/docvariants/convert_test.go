@@ -24,19 +24,53 @@ func TestToGOX(t *testing.T) {
 			input: "return giode.Stack(style(),\n" +
 				"\tgiode.Text(label, giode.Styles{FontSize: 18}),\n\trows()...,\n)",
 			wanted: "return <stack style={style()}>\n" +
-				"\t       <text props={label} style={giode.Styles{FontSize: 18}} />\n" +
+				"\t       <text text={label} style={giode.Styles{FontSize: 18}} />\n" +
 				"\t       {...rows()}\n       </stack>",
 		},
 		{
 			name:   "grouped constructors and chained setters",
 			input:  `field := giode.Input.Text("Name").Required(true).OnChange(update)`,
-			wanted: `field := <giode.Input.Text props={"Name"} />.Required(true).OnChange(update)`,
+			wanted: `field := <input required={true} onChange={update}>Name</input>`,
 		},
 		{
 			name:   "handlers stay ordered",
 			input:  `field := giode.Input.Text("Name").OnChange(update).OnSubmit(save)`,
-			wanted: `field := <giode.Input.Text props={"Name"} onChange={update} onSubmit={save} />`,
+			wanted: `field := <input onChange={update} onSubmit={save}>Name</input>`,
 		},
+		{
+			name:   "named constructor argument and fluent methods",
+			input:  "giode.Pagination(20).OnChange(update)",
+			wanted: "<pagination total={20} onChange={update} />",
+		},
+		{
+			name:  "menu items and shortcut retain their order",
+			input: "giode.Menu().Item(\"Open\", open).Shortcut(\"Mod+O\").Separator().Item(\"Close\", close)",
+			wanted: "<menu>\n\t<item label=\"Open\" onClick={open} shortcut=\"Mod+O\" />\n" +
+				"\t<separator />\n\t<item label=\"Close\" onClick={close} />\n</menu>",
+		},
+		{
+			name: "configuration comments are retained",
+			input: "giode.Input.Number(12).Range(6, 96). // allow values in range\n" +
+				"\tStep(1)",
+			wanted: "<number value={12} range={6, 96 /* allow values in range */} step={1} />",
+		},
+		{
+			name:  "accordion child remains lazy",
+			input: "giode.Accordion().Item(\"One\", func() giode.Element { return giode.Text(\"Hello\") }).SingleOpen(true)",
+			wanted: "<accordion singleOpen={true}>\n\t<item title=\"One\">\n\t\t<text>Hello</text>\n" +
+				"\t</item>\n</accordion>",
+		},
+		{
+			name:   "select options and zero-argument setter",
+			input:  "giode.Input.Select(giode.Styles{}, \"Small\", \"Medium\")",
+			wanted: "<select>\n\t<option>Small</option>\n\t<option>Medium</option>\n</select>",
+		},
+		{
+			name:   "incomplete tabs retain zero-value fields",
+			input:  "giode.Tabs(giode.Styles{}, giode.Tab{Label: \"Empty\"})",
+			wanted: "<tabs>\n\t<tab props={giode.Tab{Label: \"Empty\"}} />\n</tabs>",
+		},
+
 		{
 			name:   "repeat setter remains valid",
 			input:  `add := giode.Button("Add").OnClick(old).OnClick(new)`,
@@ -45,7 +79,7 @@ func TestToGOX(t *testing.T) {
 		{
 			name:   "literal and dynamic text keep their values",
 			input:  `a, b, c := giode.Text("  "), giode.Text("Say <hi>"), giode.Text(label())`,
-			wanted: `a, b, c := <text props={"  "} />, <text props={"Say <hi>"} />, <text props={label()} />`,
+			wanted: `a, b, c := <text text="  " />, <text text="Say <hi>" />, <text text={label()} />`,
 		},
 		{
 			name:   "empty style uses default for container",
@@ -62,7 +96,7 @@ func TestToGOX(t *testing.T) {
 			input: "import \"example.org/widget\"\n" +
 				"btn := giode.Button(widget.Label())",
 			wanted: "import \"example.org/widget\"\n" +
-				"btn := <button props={widget.Label()} />",
+				"btn := <button label={widget.Label()} />",
 		},
 		{
 			name: "handles several code groups",
@@ -86,6 +120,34 @@ func TestToGOX(t *testing.T) {
 			input:  "giode := fake()\ngiode.Button(\"Go\")",
 			wanted: "giode := fake()\ngiode.Button(\"Go\")",
 		},
+		{
+			name:   "initializer does not shadow its own tag",
+			input:  "menu := giode.Menu()",
+			wanted: "menu := <menu />",
+		},
+		{
+			name:   "preceding declaration keeps the tag qualified",
+			input:  "menu := customMenu()\nview := giode.Menu()",
+			wanted: "menu := customMenu()\nview := <giode.Menu />",
+		},
+		{
+			name: "framework tag does not call a same-package function",
+			input: "func Pagination() giode.Element { return page }\n" +
+				"func view() giode.Element { return giode.Pagination(20) }",
+			wanted: "func Pagination() giode.Element { return page }\n" +
+				"func view() giode.Element { return <giode.Pagination total={20} /> }",
+		},
+		{
+			name:   "function argument keeps aliased tags qualified",
+			input:  "func view(input string) giode.Element { return giode.Input.Text(input) }",
+			wanted: "func view(input string) giode.Element { return <giode.Input.Text placeholder={input} /> }",
+		},
+		{
+			name:   "out-of-scope declarations do not affect a tag",
+			input:  "if visible { menu := special(); show(menu) }\nview := giode.Menu()",
+			wanted: "if visible { menu := special(); show(menu) }\nview := <menu />",
+		},
+
 		{
 			name:   "unrelated calls remain Go",
 			input:  "giode.SetLocale(\"fr\")\nfmt.Println(\"giode.Button()\")",

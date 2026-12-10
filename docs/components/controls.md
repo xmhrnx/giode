@@ -5,7 +5,7 @@
 An on/off switch with an animated knob, the standard settings control on phones.
 
 ```go
-wifi := giode.Input.Switch("Wi-Fi").OnChange(func(on bool) { ... })
+wifi := giode.Input.Switch("Wi-Fi").OnChange(setWiFi)
 ```
 
 With a label it fills the row, label on the left and switch on the right, as in a settings
@@ -19,8 +19,19 @@ list; the whole row is tappable. `Checked()`, `SetChecked(v)` (without calling O
 
 Mutually exclusive options in one rounded track, for switching views or modes:
 
-```go
-mode := giode.Input.Segmented("Chat", "Deep research").OnChange(func(i int) { ... })
+```gox tab="GOX"
+mode := <segmented
+	style={{Width: "fill"}}
+	icons={chatIcon, searchIcon}
+	onChange={switchView}
+>
+	<option>Chat</option>
+	<option>Deep research</option>
+</segmented>
+```
+
+```go tab="Go"
+mode := giode.Input.Segmented("Chat", "Deep research").OnChange(switchView)
 mode.Styles(giode.Styles{Width: -1}) // fill the row with equal segments (or Width: 240)
 mode.Icons(chatIcon, searchIcon)      // optional, before each label
 ```

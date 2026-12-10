@@ -224,7 +224,8 @@ type (
 	Wrap            = properties.Wrap
 	Fit             = properties.Fit
 
-	BoxElement = elements.BoxElement
+	TableElement = elements.TableElement
+	BoxElement   = elements.BoxElement
 	// KeyframeAnimation plays styles through keyframes on a Box
 	// (BoxElement.Animation); Keyframe is one of its steps.
 	KeyframeAnimation = elements.KeyframeAnimation

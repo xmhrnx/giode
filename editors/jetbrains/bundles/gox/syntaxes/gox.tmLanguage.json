@@ -239,6 +239,28 @@
        "include": "#go"
       }
      ]
+    },
+    {
+     "name": "meta.attribute.gox",
+     "begin": "\\b([A-Za-z_]\\w*)\\s*(=)\\s*(?=\")",
+     "beginCaptures": {
+      "1": {
+       "name": "entity.other.attribute-name.gox"
+      },
+      "2": {
+       "name": "keyword.operator.assignment.gox"
+      }
+     },
+     "end": "(?<=\")",
+     "patterns": [
+      {
+       "include": "#go"
+      }
+     ]
+    },
+    {
+     "match": "\\b[A-Za-z_]\\w*\\b",
+     "name": "entity.other.attribute-name.gox"
     }
    ]
   },

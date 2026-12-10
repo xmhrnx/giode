@@ -17,7 +17,7 @@ func (f *Folder) Children() []giode.TreeNode { return f.children }
 func (f *Folder) HasChildren() bool          { return !f.loaded || len(f.children) > 0 }
 func (f *Folder) Label() string              { return filepath.Base(f.Path) } // optional: names rows for automation
 
-tree := giode.TreeView(
+var tree = giode.TreeView(
 	func() []giode.TreeNode { return roots },
 	func(n giode.TreeNode, s giode.TreeRowState) giode.Element {
 		return giode.Text(filepath.Base(n.Key().(string)), giode.Styles{Color: "theme.text"})

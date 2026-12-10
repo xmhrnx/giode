@@ -12,6 +12,7 @@ import (
 // Raw, Divider, Glyph, Canvas, Responsive and Table, re-exported from
 // their own subpackages.
 type (
+	TableElement = table.Element
 	// RawFunc adapts a function to the Element interface.
 	RawFunc = raw.RawFunc
 	// DividerElement is a thin horizontal line.

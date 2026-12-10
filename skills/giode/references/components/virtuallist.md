@@ -3,7 +3,18 @@
 A vertical list of equal-height rows that only builds the rows in or near the viewport, so a
 list of a million items costs the same per frame as one of twenty.
 
-```go
+```gox tab="GOX"
+list := <virtualList
+	count={func() int { return len(model.rows) }}
+	itemHeight={32}
+	item={func(i int) giode.Element { return rowView(model.rows[i]) }}
+	style={{Background: "theme.surface"}}
+	overscan={5}
+	onReachEnd={loadMore}
+	onActivate={func(i int) { open(model.rows[i]) }}
+/>
+```
+```go tab="Go"
 list := giode.VirtualList(
 	func() int { return len(model.rows) }, // count, read every frame
 	32,                                     // row height in dp

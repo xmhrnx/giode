@@ -20,7 +20,9 @@ func init() {
 	}
 }
 
-giode.Icon("home", giode.Styles{Color: "theme.text", Width: 20})
+func homeIcon() giode.Element {
+	return giode.Icon("home", giode.Styles{Color: "theme.text", Width: 20})
+}
 ```
 
 Other ways to fill the registry:

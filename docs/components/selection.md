@@ -8,7 +8,14 @@ Escape to close, and loading, error and empty states.
 
 ## Combobox
 
-```go
+```gox tab="GOX"
+city := <combobox placeholder="City" onSelect={func(o giode.ComboOption) { save(o.Value) }}>
+	<option value="ber" group="Germany">Berlin</option>
+	<option value="mun" group="Germany">Munich</option>
+	<option value="par" group="France" detail="FR">Paris</option>
+</combobox>
+```
+```go tab="Go"
 city := giode.Combobox("City").
 	Options(
 		giode.ComboOption{Value: "ber", Label: "Berlin", Group: "Germany"},
@@ -36,9 +43,19 @@ An `Option` has a `Value`, a `Label` (the value when empty), a dimmed `Detail`, 
 
 ## MultiSelect and tag input
 
-```go
+```gox tab="GOX"
+langs := <multiSelect placeholder="Languages" onChange={saveLanguages}>
+	<option value="Go" />
+	<option value="Rust" />
+	<option value="Zig" />
+	<option value="Swift" />
+</multiSelect>
+
+tags := <multiSelect placeholder="Add tags" creatable max={10} />
+```
+```go tab="Go"
 langs := giode.MultiSelect("Languages").Strings("Go", "Rust", "Zig", "Swift").
-	OnChange(func(v []giode.ComboOption) { ... })
+	OnChange(saveLanguages)
 
 tags := giode.MultiSelect("Add tags").Creatable(true).Max(10)
 ```

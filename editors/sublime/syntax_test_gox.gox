@@ -44,4 +44,9 @@ func controls(save func()) {
 //                        ^^^^^ variable.namespace.gox
 //                              ^^^^^ variable.namespace.gox
 //                                    ^^^^ support.class.component.gox
+	_ = <Input.Text placeholder="Email" required lines={2, 4}/>
+//               ^^^^^^^^^^^ entity.other.attribute-name.gox
+//                            ^^^^^ string.quoted.double.go
+//                                   ^^^^^^^^ entity.other.attribute-name.gox
+//                                            ^^^^^ entity.other.attribute-name.gox
 }

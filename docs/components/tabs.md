@@ -2,15 +2,28 @@
 
 Tab bar with per-tab views. Only the selected view is built each frame.
 
-```go
+```gox tab="GOX"
+tabs := <tabs onChange={func(i int) { selectTab(i) }}>
+	<tab label="Home">{homeView}</tab>
+	<tab label="Settings">{settingsView}</tab>
+</tabs>
+
+// in the view:
+<stack>{tabs}</stack>
+```
+```go tab="Go"
 tabs := giode.Tabs(giode.Styles{},
 	giode.Tab{Label: "Home", View: func() giode.Element { return homeView }},
 	giode.Tab{Label: "Settings", View: func() giode.Element { return settingsView }},
-).OnChange(func(i int) { ... })
+).OnChange(func(i int) { selectTab(i) })
 
 // in the view:
 giode.Stack(giode.Styles{}, tabs)
 ```
+
+Each direct `<tab>` adds a label and a view. A child element becomes the lazy view
+function. Use `view={renderHome}` to supply an existing function, or
+`<tab props={tabDefinition} />` to add an existing `giode.Tab`.
 
 ## API
 

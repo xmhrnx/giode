@@ -3,7 +3,15 @@
 `giode/ui/router` is a simple navigation layer. Views are functions that build elements; the
 router renders the active one.
 
-```go
+```gox tab="GOX"
+router := <newRouter>
+	<route path="/" view={home} />
+	<route path="/settings"><settings /></route>
+</newRouter>
+
+<box>{router}</box>
+```
+```go tab="Go"
 router := giode.NewRouter(
 	giode.Route{Path: "/", View: func() giode.Element { return home() }},
 	giode.Route{Path: "/settings", View: func() giode.Element { return settings() }},
@@ -25,7 +33,14 @@ giode.Box(giode.Styles{}, router)
 | `NotFound(v View) *Router` | View for unknown paths. |
 | `Link(path, text string, st ...Styles) *Router` | Element that navigates when clicked. |
 
-```go
+```gox tab="GOX"
+// Navigate from any callback.
+router.Push("/settings")
+
+// Render a link in the view.
+<box><router.Link props={"/settings", "Settings"} /></box>
+```
+```go tab="Go"
 // navigate from any callback
 router.Push("/settings")
 

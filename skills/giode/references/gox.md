@@ -74,7 +74,7 @@ giode fmt -check .         # list unformatted files and exit unsuccessfully if a
 The formatter uses Go formatting for code and aligns closing tags beneath their opening tags,
 including when an opening tag follows `return` or an assignment. A compact tag such as
 `<stack>{...children}</stack>` stays on one line. Tag spelling, comments, and spaces that affect
-rendered text are preserved. Formatting works without a running project or gopls.
+rendered text are preserved. When you break an opening tag across lines, each property gets its own aligned line. Formatting works without a running project or gopls.
 With no paths, it reads GOX from standard input. Editors connected to `giode lsp` can use their
 normal Format Document command.
 
@@ -111,8 +111,8 @@ Built-in tags accept any capitalization. For example, `<Stack><TEXT>Hello</text>
 | `<button>` | `giode.Button(label, style)` | text and `{expressions}` for the label, or `props={label}` |
 | `<icon>` | `giode.Icon(name, style)` | the icon's name as text, or `props={name}` |
 | `<divider/>` | `giode.Divider(style)` | none |
-| `<image props={img}/>` | `giode.Image(img, style)` | none |
-| `<canvas props={draw}/>` | `giode.Canvas(style, draw)` | none |
+| `<image image={img}/>` | `giode.Image(img, style)` | none |
+| `<canvas draw={draw}/>` | `giode.Canvas(style, draw)` | none |
 | `<visible if={cond}>` | its children when `cond` is true, nothing otherwise | see below |
 
 `<visible>` shows or hides its children. Inside another element it takes any number of
@@ -124,8 +124,8 @@ A custom tag can call a Go constructor or a method. For example, `<Card>` calls 
 function in the current package and `<giode.Input.Text>` calls the text field constructor.
 The compiler matches built-in names and Go declarations without case. Use the Go spelling
 for nested field or method selectors and to disambiguate names that differ only in case.
-Closing tags can use any capitalization. The call receives `props`, `style`, and children
-in that order, skipping any that are absent.
+Closing tags can use any capitalization. For a custom constructor, positional `props`
+come first, followed by `style` and children when supplied.
 
 ```gox tab="GOX"
 card := <Card props={"Totals"} style={{Gap: 8}}>
@@ -140,28 +140,72 @@ card := Card("Totals", giode.Styles{Gap: 8}, children...)
 
 ## Attributes
 
-Use these attributes to configure a tag. The `<visible>` tag takes only `if={...}`.
+Giode components accept their constructor arguments by name, in any order. For example,
+`<pagination total={20}/>` calls `giode.Pagination(20)`. A quoted attribute such
+as `placeholder="Name"` supplies a Go string. Use braces for variables, numbers,
+callbacks, nested elements and other Go expressions. Choose named arguments or
+positional `props` for a constructor call. You can use methods with either form.
 
-- **`style={...}`** takes a `giode.Styles` value: `style={cardStyle}`. `style={{Gap: 8}}` is
-  short for `style={giode.Styles{Gap: 8}}`, with the values below.
-- **`props={...}`** takes what the function needs before the style: one expression, or
-  several separated by commas, which are passed as they are (`props={title, count}`).
+| Syntax | Meaning |
+| --- | --- |
+| `style={cardStyle}` or `style={{Gap: 8}}` | A `giode.Styles` value or inline style fields. Style-valued methods also accept this syntax, for example `onHover={{Color: "blue"}}`. |
+| `props={title, count}` | Positional constructor arguments. Useful for custom Go constructors. |
+| `onClick={save}` | Calls `OnClick(save)` on the constructed component. `OnClick={save}` also works. |
+| `disabled` or `disabled={true}` | Calls `Disabled(true)`. The bare spelling supplies a single boolean argument. |
+| `lines={2, 4}` | Calls `Lines(2, 4)` on a text input. Commas separate method arguments. |
+| `noTabMenu={}` | Calls `NoTabMenu()` on document tabs. Empty braces supply zero arguments. |
+| `setCurrent={2}` | Calls the built-in pagination control’s void setter and keeps the control as the result. |
+| `if={cond}` | The condition on `<visible>`. This tag takes only `if`. |
 
-- **Events** call a fluent method on the new component. `onClick={save}` calls
-  `OnClick(save)`, and `onChange={update}` calls `OnChange(update)`. The component must
-  expose the corresponding method. The compiler applies handlers in attribute order.
+GOX constructs the component and its declared children, then applies method attributes in opening-tag order. For example, `setExpanded={0, true}` can open the first declared accordion item. Use the exported Go method
+name or its lower-camel spelling. Component-specific methods, including handlers,
+take the same argument types as the corresponding Go API.
 
 Create buttons and inputs once outside the view function so they keep their state
 across frames. Put the existing elements in the view with `{button}` or `{input}`.
 
 ```gox tab="GOX"
-button := <button onClick={save}>Save</button>
-input := <giode.Input.Text props={"Name"} onChange={updateName} />
+button := <button disabled={busy} onClick={save}>Save</button>
+input := <Input.Text placeholder="Name" lines={1, 3} onChange={updateName} />
 ```
 ```go tab="Go"
-button := giode.Button("Save").OnClick(save)
-input := giode.Input.Text("Name").OnChange(updateName)
+button := giode.Button("Save").Disabled(busy).OnClick(save)
+input := giode.Input.Text("Name").Lines(1, 3).OnChange(updateName)
 ```
+
+### Components with item builders
+
+Some components configure their contents through child tags. An accordion's
+`<item>` calls `Item` and wraps its child in the content function, so the body
+is built when that section opens.
+
+```gox tab="GOX"
+faq := <Accordion singleOpen>
+	<item title="Delivery"><text>Ships on Monday</text></item>
+</Accordion>
+```
+```go tab="Go"
+faq := giode.Accordion().
+	Item("Delivery", func() giode.Element { return giode.Text("Ships on Monday") }).
+	SingleOpen(true)
+```
+
+| Parent | Child tags | What they describe |
+| --- | --- | --- |
+| [Accordion](components/accordion.md) | `item` | An expandable section and its lazy content. |
+| [Tabs](components/tabs.md), [DocTabs](components/doctabs.md) | `tab` | A tab’s label and view, or a document tab’s ID and title. |
+| [Menu](components/menu.md) | `item`, `iconItem`, `checkItem`, `radioItem`, `disabledItem`, `separator`, `subMenu`, `iconSubMenu` | Menu rows in display order. |
+| [TitleBar](components/titlebar.md) | `leading`, `trailing` | Controls on each side of the title. |
+| [AppShell](components/appshell.md) | `header`, `navbar`, `main`, `footer`, `aside` | The shell's layout regions. |
+| [DataGrid](components/datagrid.md) | `column` | A grid column. |
+| [CommandPalette](components/palette.md) | `command` | A searchable command. |
+| `Responsive` | `breakpoint` | A view for a width range. |
+| [NewRouter](routing.md) | `route` | A route and its view. |
+| [RichEditor](components/richeditor.md) | `suggest` | A trigger character and its suggestion source. |
+| [Input.Select, Input.Segmented, Input.AutoComplete](components/input.md) | `option` | A choice in the control. |
+
+The parent determines each child's attributes. For example, a menu's `item` can
+take `onClick`, while an accordion's `item` takes a title and content.
 
 ## Style values
 

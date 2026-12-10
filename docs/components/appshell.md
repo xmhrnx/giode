@@ -3,7 +3,16 @@
 Full-window application layout: an optional fixed header, navbar, aside and footer
 around a main content area that's automatically offset so it never sits under them.
 
-```go
+```gox tab="GOX"
+shell := <appShell>
+	<header height={60}><text style={{Color: "white"}}>My App</text></header>
+	<navbar width={240}>{navLinks}</navbar>
+	<main>{pageContent}</main>
+</appShell>
+
+app.Run(func() giode.Element { return shell })
+```
+```go tab="Go"
 shell := giode.AppShell(giode.AppShellConfig{
 	Header: giode.Header(60, giode.Text("My App", giode.Styles{Color: "white"})),
 	Navbar: giode.Navbar(240, navLinks),
@@ -39,7 +48,17 @@ wrapper over [Scroll](scroll.md), so build it **once** and reuse it (like any st
 component) rather than rebuilding it inside the view function, or its scroll offset
 resets every frame:
 
-```go
+```gox tab="GOX"
+navbar := <section>
+	<stack>{link1}{link2}{link3}</stack>
+</section>
+
+shell := <appShell>
+	<navbar width={240}>{navbar}</navbar>
+	<main>{content}</main>
+</appShell>
+```
+```go tab="Go"
 navbar := giode.Section(func() giode.Element {
 	return giode.Stack(giode.Styles{}, link1, link2, link3)
 })

@@ -80,7 +80,11 @@ in this conversation; the API is alpha and changes. Map:
 
 Use GOX for new view code. A tag is a Go expression in a `.gox` file. Use
 `<button>Click</button>` in an assignment, argument, or return. Attach fluent event
-handlers with `onClick={handler}` or `onChange={handler}`. Create stateful controls once.
+handlers with `onClick={handler}` or `onChange={handler}`. Pass named constructor
+arguments (`<Pagination total={20} />`), quoted strings (`placeholder="Email"`),
+and component methods (`disabled`, `lines={1, 3}`, `noTabMenu={}`) as attributes.
+Use scoped children for builder APIs, such as `<Accordion><item title="Help"><text>Details</text></item></Accordion>`.
+Create stateful controls once.
 Run `giode fmt -w .` to format views and `giode test ./...` to test the module.
 
 ```gox

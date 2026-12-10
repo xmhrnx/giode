@@ -180,7 +180,7 @@ giode.RichText(giode.Styles{FontSize: 15, LineHeight: 22},
 	giode.Span("go test", giode.Styles{FontFamily: "JetBrains Mono", Background: "theme.surface"}),
 	giode.Span(" or read the "),
 	giode.Link("docs", "https://gioui.org"),
-).OnLink(func(url string) { ... })
+).OnLink(openURL)
 ```
 
 The paragraph's styles (`Color`, `FontSize`, `FontWeight`, `FontStyle`, `FontFamily`) are
@@ -516,7 +516,14 @@ Any symbol can also be typed as itself: `ℰ`, `☉` and `∯` set like their co
 
 Simplified media queries: renders different views depending on the available width.
 
-```go
+```gox tab="GOX"
+<responsive>
+	<breakpoint maxWidth={600} name="compact">{phoneView}</breakpoint>
+	<breakpoint maxWidth={1024} name="medium">{tabletView}</breakpoint>
+	<breakpoint>{desktopView}</breakpoint>
+</responsive>
+```
+```go tab="Go"
 giode.Responsive(
 	giode.Breakpoint{MaxWidth: 600, Name: "compact", View: func() giode.Element { return phoneView }},
 	giode.Breakpoint{MaxWidth: 1024, Name: "medium", View: func() giode.Element { return tabletView }},
@@ -567,7 +574,11 @@ func Mac() giode.Element {
 	})
 }
 
-// the view: only this platform's frame shows
+```
+
+Only the current platform’s frame appears in the view.
+
+```go
 giode.Stack(giode.Styles{}, frame.Windows(), frame.Mac(), frame.Linux(), content)
 ```
 

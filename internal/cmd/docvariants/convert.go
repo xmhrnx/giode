@@ -8,7 +8,6 @@ import (
 	"strconv"
 	"strings"
 	"unicode"
-	"unicode/utf8"
 )
 
 // Only change calls to known UI constructors. Go remains useful in a GOX
@@ -25,7 +24,7 @@ var constructors = map[string]bool{
 	"Scroll": true, "SelectionArea": true, "Sheet": true, "SkipLink": true,
 	"Sparkline": true, "Spinner": true, "Swipeable": true, "Table": true,
 	"TableCell": true, "TableHeader": true, "TableRow": true, "Tabs": true,
-	"Tooltip": true, "TreeView": true, "Zoomable": true,
+	"Tooltip": true, "TitleBar": true, "TitleBarFlex": true, "TreeView": true, "Zoomable": true,
 	"IconSVG": true, "IconSVGCustom": true, "IconSVGStroke": true, "IconSVGEvenOdd": true,
 	"IconIconVG": true, "IconImage": true,
 }
@@ -248,34 +247,6 @@ func (s snippet) anchor(start int) string {
 	}, line)
 }
 
-// Rewriting preserves comments inside argument expressions. A comment
-// between arguments or beside a selector has no unambiguous destination.
-func (s snippet) detachedComment(call *ast.CallExpr) bool {
-	for _, comment := range s.file.Comments {
-		if comment.Pos() < call.Pos() || comment.Pos() >= call.End() {
-			continue
-		}
-		if comment.End() <= call.Fun.End() {
-			base, ok := receiverCall(call)
-			if ok && comment.End() <= base.End() && !s.detachedComment(base) {
-				continue
-			}
-			return true
-		}
-		insideArg := false
-		for _, arg := range call.Args {
-			if comment.Pos() >= arg.Pos() && comment.End() <= arg.End() {
-				insideArg = true
-				break
-			}
-		}
-		if !insideArg {
-			return true
-		}
-	}
-	return false
-}
-
 func receiverCall(call *ast.CallExpr) (*ast.CallExpr, bool) {
 	sel, ok := call.Fun.(*ast.SelectorExpr)
 	if !ok {
@@ -309,36 +280,11 @@ func (s snippet) isEmptyStyle(expr ast.Expr) bool {
 }
 
 func (s snippet) element(call *ast.CallExpr, indent string) (string, bool) {
-	if s.detachedComment(call) {
+	constructor, settings, ok := s.peelSettings(call)
+	if !ok {
 		return "", false
 	}
-	var events []string
-	eventNames := make(map[string]bool)
-	constructor := call
-	for {
-		sel, ok := constructor.Fun.(*ast.SelectorExpr)
-		if !ok || !strings.HasPrefix(sel.Sel.Name, "On") || len(constructor.Args) != 1 || constructor.Ellipsis.IsValid() {
-			break
-		}
-		base, ok := receiverCall(constructor)
-		if !ok {
-			break
-		}
-		// A method changing the callback returns the same stateful widget;
-		// preserve the order in which multiple chained setters run.
-		suffix := strings.TrimPrefix(sel.Sel.Name, "On")
-		r, _ := utf8.DecodeRuneInString(suffix)
-		if !unicode.IsUpper(r) {
-			break
-		}
-		event := "on" + suffix
-		if eventNames[event] {
-			return "", false
-		}
-		eventNames[event] = true
-		events = append(events, event+"={"+s.expr(constructor.Args[0])+"}")
-		constructor = base
-	}
+
 	tag := selectorName(constructor.Fun)
 	alias, name, ok := strings.Cut(tag, ".")
 	if !ok || !s.aliases[alias] {
@@ -346,98 +292,44 @@ func (s snippet) element(call *ast.CallExpr, indent string) (string, bool) {
 	}
 
 	args := constructor.Args
-	ellipsis := constructor.Ellipsis.IsValid()
-	var attrs []string
-	var children string
-	style := func(arg ast.Expr) {
-		attrs = append(attrs, "style={"+s.expr(arg)+"}")
-	}
-	props := func(arg ast.Expr) {
-		attrs = append(attrs, "props={"+s.expr(arg)+"}")
-	}
-	switch name {
-	case "Box", "Stack", "Row", "Grid":
-		if len(args) == 0 || ellipsis && len(args) < 2 {
-			return "", false
+	spread := constructor.Ellipsis.IsValid()
+	attrs, children, named := s.namedConstructor(name, args, spread, indent)
+	if named {
+		if short := shortTag(name); !s.hasLocalTag(short, constructor.Pos()) {
+			tag = short
 		}
-		tag = strings.ToLower(name)
-		if !s.isEmptyStyle(args[0]) {
-			style(args[0])
-		}
-		children = s.children(args[1:], indent, ellipsis)
-	case "Text", "Button", "Icon":
-		if len(args) < 1 {
-			return "", false
-		}
-		if len(args) > 2 || ellipsis {
-			attrs = append(attrs, s.args(args, ellipsis))
-			break
-		}
-		tag = strings.ToLower(name)
-		if label, ok := literalLabel(args[0]); ok {
-			children = label
-		} else {
-			props(args[0])
-		}
-		if len(args) == 2 {
-			style(args[1])
-		}
-	case "Divider":
-		if len(args) > 1 || ellipsis {
-			attrs = append(attrs, s.args(args, ellipsis))
-			break
-		}
-		tag = "divider"
-		if len(args) == 1 {
-			style(args[0])
-		}
-	case "Image", "Canvas":
-		if ellipsis || len(args) < 1 || len(args) > 2 || name == "Canvas" && len(args) != 2 {
-			attrs = append(attrs, s.args(args, ellipsis))
-			break
-		}
-		tag = strings.ToLower(name)
-		if name == "Canvas" {
-			if !s.isEmptyStyle(args[0]) {
-				style(args[0])
-			}
-			props(args[1])
-		} else {
-			props(args[0])
-			if len(args) == 2 {
-				style(args[1])
-			}
-		}
-	default:
-		if !strings.HasPrefix(name, "Input.") && !constructors[name] {
+	} else {
+		if _, ok := namedSignatures[name]; !ok && !constructors[name] {
 			return "", false
 		}
 		if len(args) > 0 {
-			attrs = append(attrs, s.args(args, ellipsis))
+			attrs = []string{s.args(args, spread)}
 		}
 	}
 
-	var out strings.Builder
-	out.WriteByte('<')
-	out.WriteString(tag)
+	ordinary, nested, ok := s.splitChildren(name, settings, indent)
+	if !ok {
+		return "", false
+	}
+	names := constructorParameterNames(name)
 	for _, attr := range attrs {
-		out.WriteByte(' ')
-		out.WriteString(attr)
+		name, _, _ := strings.Cut(attr, "=")
+		names[name] = true
 	}
-	for i := len(events) - 1; i >= 0; i-- {
-		out.WriteByte(' ')
-		out.WriteString(events[i])
+	for _, st := range ordinary {
+		if names[st.name] {
+			return "", false
+		}
+		names[st.name] = true
+		attrs = append(attrs, s.settingAttribute(st))
 	}
-	if children == "" {
-		out.WriteString(" />")
-	} else {
-		out.WriteByte('>')
-		out.WriteString(children)
-		out.WriteString("</")
-		out.WriteString(tag)
-		out.WriteByte('>')
+	if len(nested) > 0 {
+		if children != "" {
+			return "", false
+		}
+		children = nestedMarkup(nested, indent)
 	}
-	return out.String(), true
+	return renderTag(tag, attrs, children, indent), true
 }
 
 func literalLabel(expr ast.Expr) (string, bool) {
@@ -452,6 +344,10 @@ func literalLabel(expr ast.Expr) (string, bool) {
 }
 
 func (s snippet) args(args []ast.Expr, spread bool) string {
+	return "props={" + s.argumentList(args, spread) + "}"
+}
+
+func (s snippet) argumentList(args []ast.Expr, spread bool) string {
 	codes := make([]string, len(args))
 	for i, arg := range args {
 		codes[i] = s.expr(arg)
@@ -459,7 +355,7 @@ func (s snippet) args(args []ast.Expr, spread bool) string {
 	if spread && len(codes) > 0 {
 		codes[len(codes)-1] += "..."
 	}
-	return "props={" + strings.Join(codes, ", ") + "}"
+	return strings.Join(codes, ", ")
 }
 
 func (s snippet) children(args []ast.Expr, indent string, spread bool) string {

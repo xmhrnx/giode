@@ -48,8 +48,29 @@ with a sideways drag and passes vertical drags and the mouse wheel on to the cha
 
 An intersection-observer-like pair for infinite scroll and lazy rendering:
 
-```go
-list := giode.Scroll(func() giode.Element {
+```gox tab="GOX"
+var list *giode.ScrollElement
+list = <scroll
+	onReachBottom={func() {
+		loaded += pageSize // fetch or reveal the next page
+	}}
+	content={func() giode.Element {
+		items := make([]giode.Element, 0, loaded)
+		for i, top := 0, 0; i < loaded; i, top = i+1, top+itemHeight {
+			if !list.Visible(top, itemHeight) {
+				items = append(items, placeholder)
+				continue
+			}
+			items = append(items, renderItem(i))
+		}
+		return <stack>{...items}</stack>
+	}}
+/>
+```
+
+```go tab="Go"
+var list *giode.ScrollElement
+list = giode.Scroll(func() giode.Element {
 	items := make([]giode.Element, 0, loaded)
 	for i, top := 0, 0; i < loaded; i, top = i+1, top+itemHeight {
 		if !list.Visible(top, itemHeight) {

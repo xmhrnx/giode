@@ -186,6 +186,7 @@ type (
 	TextDecoration  = ui.TextDecoration
 	Wrap            = ui.Wrap
 	Fit             = ui.Fit
+	TableElement    = ui.TableElement
 	BoxElement      = ui.BoxElement
 	// KeyframeAnimation plays styles through keyframes on a Box
 	// (BoxElement.Animation); Keyframe is one of its steps.

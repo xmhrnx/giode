@@ -193,6 +193,21 @@ OVERRIDE, START and END are as for `treesit-fontify-with-override'."
 
 ;;; Without the grammar
 
+(defun gox--after-tag-name-p (pos)
+  "Return non-nil when POS follows a name in a GOX opening tag."
+  (save-match-data
+    (save-excursion
+      (goto-char pos)
+      (let ((depth (car (syntax-ppss))) found)
+        (while (and (not found) (re-search-backward "[<>]" nil t))
+          (let ((state (syntax-ppss)))
+            (unless (or (nth 3 state) (nth 4 state) (> (car state) depth))
+              (setq found (if (and (eq (char-after) ?<)
+                                   (looking-at "<[[:alpha:]_][[:alnum:]_.]*[[:space:]]")
+                                   (= (car state) depth))
+                              'tag 'go)))))
+        (eq found 'tag)))))
+
 (defconst gox--regexp-font-lock
   `((,(regexp-opt gox--keywords 'symbols) . font-lock-keyword-face)
     ("\\_<func\\s-+\\(?:([^)]*)\\s-*\\)?\\([[:alpha:]_][[:alnum:]_]*\\)" 1 font-lock-function-name-face)
@@ -201,7 +216,8 @@ OVERRIDE, START and END are as for `treesit-fontify-with-override'."
      (2 (if (and (equal (match-string-no-properties 1) "")
                 (member (downcase (match-string-no-properties 2)) gox--elements))
             'gox-tag-face 'gox-component-face)))
-    ("\\_<\\(style\\|props\\|if\\|on[A-Z][[:alnum:]_]*\\)\\s-*=" 1 'gox-attribute-face)
+    ("[[:space:]]+\\([[:alpha:]_][[:alnum:]_]*\\)"
+     (1 (when (gox--after-tag-name-p (match-beginning 1)) 'gox-attribute-face)))
     ("\\_<\\([A-Z][[:alnum:]_]*\\):" 1 'gox-style-field-face))
   "Highlighting of .gox files without the tree-sitter grammar.")
 
