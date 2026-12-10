@@ -46,6 +46,13 @@ irm https://raw.githubusercontent.com/xmhrnx/giode-cli/main/install.ps1 | iex
 go install github.com/xmhrnx/giode-cli/cmd/giode@latest
 ```
 
+The installers above follow tagged releases. For the component properties and child tags
+shown on the **Next** website, install the development CLI:
+
+```sh
+go install github.com/xmhrnx/giode-cli/cmd/giode@main
+```
+
 Then let it check your computer:
 
 ```sh
