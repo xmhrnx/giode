@@ -83,7 +83,20 @@ A long navigation before the content costs a keyboard user a Tab for every link 
 screen. A skip link is the first Tab stop: hidden until focused, then shown in the corner;
 Enter moves the focus to the first control of a landmark.
 
-```go
+```gox tab="GOX"
+var mainLandmark = <newLandmark>Main content</newLandmark>
+var nav = <newLandmark>Navigation</newLandmark>
+var skip = <skipLink label="Skip to main content" target={mainLandmark} />
+
+func view() giode.Element {
+	return <row>
+		{skip}
+		<nav.Wrap><sidebar /></nav.Wrap>
+		<mainLandmark.Wrap><content /></mainLandmark.Wrap>
+	</row>
+}
+```
+```go tab="Go"
 var mainLandmark = giode.NewLandmark("Main content")
 var nav = giode.NewLandmark("Navigation")
 var skip = giode.SkipLink("Skip to main content", mainLandmark)
