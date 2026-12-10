@@ -8,7 +8,12 @@ import (
 	"strconv"
 )
 
+type Property struct {
+	Name, Value string
+}
+
 type Node struct {
+	Properties                 []Property
 	Path, Kind, Label, Details string
 	Depth                      int
 	Origin, Size               image.Point

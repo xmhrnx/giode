@@ -21,8 +21,14 @@ func InspectNode(kind, label string, st styles.Styles) *inspect.Node {
 	c := ResolveColor(st.Color)
 	bg := properties.CalcColor(st.Background)
 	p := st.Padding
-	details := fmt.Sprintf("Padding  %d %d %d %d dp    Gap  %v dp\nColor  %s    Background  %s\nBreakpoint  %s", p.Top, p.Right, p.Bottom, p.Left, st.Gap, properties.CalcColorReverse(c), properties.CalcColorReverse(bg), bp)
-	n := inspect.Current.Enter(kind, label, details)
+	n := inspect.Current.Enter(kind, label, "")
+	n.Properties = []inspect.Property{
+		{Name: "Padding", Value: fmt.Sprintf("%d %d %d %d dp", p.Top, p.Right, p.Bottom, p.Left)},
+		{Name: "Gap", Value: fmt.Sprintf("%v dp", st.Gap)},
+		{Name: "Color", Value: properties.CalcColorReverse(c)},
+		{Name: "Background", Value: properties.CalcColorReverse(bg)},
+		{Name: "Breakpoint", Value: bp},
+	}
 	trackInspectNode(n)
 	return n
 }
