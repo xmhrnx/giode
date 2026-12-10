@@ -49,11 +49,11 @@ use `go get github.com/xmhrnx/giode/v2@main` to update the framework.
 
 Run `giode dev` from the app directory. The app and **Giode DevTools** open in separate
 windows on a desktop app built with the DevTools-enabled Giode framework. In **Elements**, click **Pick element**, then click in the app to inspect the
-element at that point. The component tree expands to reveal the picked element. Click a chevron to fold a branch, or select a row to highlight its bounds in the app. The **Properties** pane shows the selection’s size and origin in pixels, plus its label, resolved colors, spacing and responsive breakpoint when available. On narrow windows the properties move below the tree.
+element at that point. The component tree expands to reveal the picked element. Click a chevron to fold a branch, or select a row to highlight its bounds in the app. The **Properties** pane shows the selection’s size and origin in pixels, plus its label, spacing and responsive breakpoint when available. Color and background values include a swatch beside the hex value. On narrow windows the properties move below the tree.
 
 In **Profiler**, click **Record**, interact with the app, then click **Stop recording**.
 The last 240 recorded frames show how long Giode spent building the frame and submitting
-it to the renderer. The timeline stacks build and render time by frame. The summary shows averages, 95th percentiles, peaks and the frame rate while frames were arriving. The frame history lists the newest frame first.
+it to the renderer. The timeline stacks build and render time by frame. The timeline header shows the capture size and frame rate. The phase table below it compares average, 95th percentile and peak times for build and render. The frame history lists the newest frame first.
 
 Edits rebuild the app in the background. A compile error leaves the running window open.
 A successful build restarts the app with fresh state. Use `giode run --watch` for the

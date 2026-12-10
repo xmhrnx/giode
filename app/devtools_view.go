@@ -12,25 +12,27 @@ import (
 	"gioui.org/layout"
 	"gioui.org/op/clip"
 	"gioui.org/op/paint"
+	"gioui.org/text"
 	"gioui.org/unit"
 	"gioui.org/widget"
 	"gioui.org/widget/material"
 	"golang.org/x/exp/shiny/materialdesign/icons"
 
 	"github.com/xmhrnx/giode/v2/internal/inspect"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
 type toolRow struct{ selectRow, fold widget.Clickable }
 
 var (
-	toolPanel        = toolColor(0x1d222b)
-	toolLine         = toolColor(0x343c49)
-	toolText         = toolColor(0xe7edf5)
-	toolMuted        = toolColor(0xa2adbf)
-	toolAccent       = toolColor(0x83dfca)
-	toolSelected     = toolColor(0x24423f)
-	toolBuild        = toolColor(0x78cdb7)
-	toolRender       = toolColor(0xa99aef)
+	toolPanel        = toolColor(0xf5f7fa)
+	toolLine         = toolColor(0xd9dee6)
+	toolText         = toolColor(0x202733)
+	toolMuted        = toolColor(0x556171)
+	toolAccent       = toolColor(0x255eb7)
+	toolSelected     = toolColor(0xe6effe)
+	toolBuild        = toolColor(0x276fa3)
+	toolRender       = toolColor(0x7653b0)
 	toolPickIcon     = toolIcon(icons.ImageCenterFocusStrong)
 	toolElementsIcon = toolIcon(icons.ActionCode)
 	toolProfileIcon  = toolIcon(icons.ActionTimeline)
@@ -80,27 +82,45 @@ func toolGlyph(icon *widget.Icon, size unit.Dp, tint color.NRGBA) layout.Widget 
 	}
 }
 
+// toolBand centers natural-height content in a shared row. Gio's west
+// alignment keeps the minimum height when it measures its child.
+func toolBand(gtx layout.Context, height unit.Dp, content layout.Widget) layout.Dimensions {
+	gtx.Constraints.Min.Y = min(gtx.Dp(height), gtx.Constraints.Max.Y)
+	return layout.W.Layout(gtx, func(inner layout.Context) layout.Dimensions {
+		inner.Constraints.Min.Y = 0
+		return content(inner)
+	})
+}
+
+func (d *devTools) list(state *widget.List) material.ListStyle {
+	l := material.List(d.theme, state)
+	l.AnchorStrategy = material.Overlay
+	return l
+}
+
 func (d *devTools) control(w *widget.Clickable, icon *widget.Icon, name string, active bool) layout.Widget {
 	return func(gtx layout.Context) layout.Dimensions {
 		return w.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
-			pointer.CursorPointer.Add(gtx.Ops)
 			semantic.Button.Add(gtx.Ops)
+			pointer.CursorPointer.Add(gtx.Ops)
 			fg := toolMuted
+			if active {
+				fg = toolAccent
+			}
 			return layout.Background{}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
-				if active || w.Hovered() || gtx.Focused(w) {
-					bg := toolLine
-					if active {
-						bg = toolSelected
-					}
-					paint.FillShape(gtx.Ops, bg, clip.UniformRRect(image.Rectangle{Max: gtx.Constraints.Min}, gtx.Dp(5)).Op(gtx.Ops))
+				size := gtx.Constraints.Min
+				if w.Hovered() || gtx.Focused(w) {
+					toolFill(gtx, size, toolSelected)
 				}
-				return layout.Dimensions{Size: gtx.Constraints.Min}
-			}, func(gtx layout.Context) layout.Dimensions {
 				if active {
-					fg = toolAccent
+					paint.FillShape(gtx.Ops, toolAccent, clip.Rect(image.Rect(0, size.Y-gtx.Dp(3), size.X, size.Y)).Op())
 				}
-				return layout.Inset{Left: 10, Right: 10, Top: 7, Bottom: 7}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
-					return layout.Flex{Alignment: layout.Middle}.Layout(gtx, layout.Rigid(toolGlyph(icon, 16, fg)), layout.Rigid(layout.Spacer{Width: 6}.Layout), layout.Rigid(d.caption(13, name, fg, font.Medium)))
+				return layout.Dimensions{Size: size}
+			}, func(gtx layout.Context) layout.Dimensions {
+				return toolBand(gtx, 44, func(gtx layout.Context) layout.Dimensions {
+					return layout.Inset{Left: 12, Right: 12}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+						return layout.Flex{Alignment: layout.Middle}.Layout(gtx, layout.Rigid(toolGlyph(icon, 16, fg)), layout.Rigid(layout.Spacer{Width: 8}.Layout), layout.Rigid(d.caption(13, name, fg, font.Medium)))
+					})
 				})
 			})
 		})
@@ -108,29 +128,35 @@ func (d *devTools) control(w *widget.Clickable, icon *widget.Icon, name string, 
 }
 
 func (d *devTools) toolbar(gtx layout.Context) layout.Dimensions {
-	toolFill(gtx, image.Pt(gtx.Constraints.Max.X, gtx.Dp(52)), toolPanel)
-	return layout.Inset{Top: 10, Bottom: 10, Left: 10, Right: 10}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
-		action := d.control(&d.picker, toolPickIcon, "Pick element", false)
-		if d.picking {
-			action = d.control(&d.picker, toolPickIcon, "Cancel picker", true)
+	action := d.control(&d.picker, toolPickIcon, "Pick element", d.picking)
+	if d.picking {
+		action = d.control(&d.picker, toolPickIcon, "Cancel picker", true)
+	}
+	if d.profiler {
+		action = d.control(&d.record, toolRecordIcon, "Record", false)
+		if d.recording {
+			action = d.control(&d.record, toolStopIcon, "Stop recording", true)
 		}
-		if d.profiler {
-			action = d.control(&d.record, toolRecordIcon, "Record", false)
-			if d.recording {
-				action = d.control(&d.record, toolStopIcon, "Stop recording", true)
-			}
-		}
-		return layout.Flex{Alignment: layout.Middle}.Layout(gtx,
-			layout.Rigid(d.control(&d.elementsTab, toolElementsIcon, "Elements", !d.profiler)),
-			layout.Rigid(d.control(&d.profilerTab, toolProfileIcon, "Profiler", d.profiler)),
-			layout.Flexed(1, layout.Spacer{}.Layout), layout.Rigid(action))
-	})
+	}
+	return layout.Flex{Alignment: layout.Middle}.Layout(gtx,
+		layout.Rigid(d.control(&d.elementsTab, toolElementsIcon, "Elements", !d.profiler)),
+		layout.Rigid(d.control(&d.profilerTab, toolProfileIcon, "Profiler", d.profiler)),
+		layout.Flexed(1, layout.Spacer{}.Layout), layout.Rigid(action))
 }
 
 func (d *devTools) heading(title, value string) layout.Widget {
 	return func(gtx layout.Context) layout.Dimensions {
-		return layout.Inset{Left: 16, Right: 16, Top: 12, Bottom: 10}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
-			return layout.Flex{Alignment: layout.Middle}.Layout(gtx, layout.Flexed(1, d.caption(14, title, toolText, font.SemiBold)), layout.Rigid(d.caption(12, value, toolMuted, font.Normal)))
+		return layout.Background{}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+			toolFill(gtx, gtx.Constraints.Min, toolPanel)
+			return layout.Dimensions{Size: gtx.Constraints.Min}
+		}, func(gtx layout.Context) layout.Dimensions {
+			return toolBand(gtx, 36, func(inner layout.Context) layout.Dimensions {
+				inner.Constraints.Min.X = inner.Constraints.Max.X
+				return layout.Inset{Left: 16, Right: 16}.Layout(inner, func(gtx layout.Context) layout.Dimensions {
+					return layout.Flex{Alignment: layout.Baseline}.Layout(gtx,
+						layout.Flexed(1, d.caption(13, title, toolText, font.SemiBold)), layout.Rigid(d.caption(12, value, toolMuted, font.Normal)))
+				})
+			})
 		})
 	}
 }
@@ -169,7 +195,7 @@ func (d *devTools) hierarchy(gtx layout.Context) layout.Dimensions {
 		visible = append(visible, i)
 	}
 	return layout.Flex{Axis: layout.Vertical}.Layout(gtx, layout.Rigid(d.heading("Component tree", fmt.Sprintf("%d elements", len(nodes)))), layout.Rigid(toolDivider), layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
-		return material.List(d.theme, &d.tree).Layout(gtx, len(visible), func(gtx layout.Context, i int) layout.Dimensions {
+		return d.list(&d.tree).Layout(gtx, len(visible), func(gtx layout.Context, i int) layout.Dimensions {
 			idx := visible[i]
 			n := nodes[idx]
 			branch := idx+1 < len(nodes) && nodes[idx+1].Depth > n.Depth
@@ -196,8 +222,12 @@ func (d *devTools) hierarchy(gtx layout.Context) layout.Dimensions {
 			} else if row.selectRow.Hovered() || gtx.Focused(&row.selectRow) {
 				toolFill(gtx, image.Pt(width, height), toolPanel)
 			}
+			for level := 0; level < min(n.Depth, 12); level++ {
+				x := gtx.Dp(unit.Dp(20 + 16*level))
+				paint.FillShape(gtx.Ops, toolLine, clip.Rect(image.Rect(x, 0, x+1, height)).Op())
+			}
 			gtx.Constraints = layout.Exact(image.Pt(width, height))
-			return layout.Inset{Left: unit.Dp(8 + min(n.Depth, 12)*12)}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+			return layout.Inset{Left: unit.Dp(9 + min(n.Depth, 12)*16)}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 				return layout.Flex{Alignment: layout.Middle}.Layout(gtx, layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 					if !branch {
 						return layout.Spacer{Width: 22}.Layout(gtx)
@@ -217,8 +247,8 @@ func (d *devTools) hierarchy(gtx layout.Context) layout.Dimensions {
 					gtx.Constraints.Min.Y = height
 					return row.selectRow.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 						pointer.CursorPointer.Add(gtx.Ops)
-						return layout.W.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
-							return layout.Flex{Alignment: layout.Middle}.Layout(gtx,
+						return toolBand(gtx, 30, func(gtx layout.Context) layout.Dimensions {
+							return layout.Flex{Alignment: layout.Baseline}.Layout(gtx,
 								layout.Rigid(d.caption(13, n.Kind, toolText, font.Medium)),
 								layout.Rigid(layout.Spacer{Width: 8}.Layout),
 								layout.Flexed(1, d.caption(13, n.Label, toolMuted, font.Normal)))
@@ -231,7 +261,6 @@ func (d *devTools) hierarchy(gtx layout.Context) layout.Dimensions {
 }
 
 func (d *devTools) properties(gtx layout.Context) layout.Dimensions {
-	toolFill(gtx, gtx.Constraints.Max, toolPanel)
 	n := d.node(d.selected)
 	return layout.Flex{Axis: layout.Vertical}.Layout(gtx, layout.Rigid(d.heading("Properties", "")), layout.Rigid(toolDivider), layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
 		if n == nil {
@@ -254,20 +283,49 @@ func (d *devTools) properties(gtx layout.Context) layout.Dimensions {
 			fields = append(fields, inspect.Property{Name: "Value", Value: n.Details})
 		}
 		fields = append(fields, n.Properties...)
-		return material.List(d.theme, &d.details).Layout(gtx, len(fields)+1, func(gtx layout.Context, i int) layout.Dimensions {
+		return d.list(&d.details).Layout(gtx, len(fields)+1, func(gtx layout.Context, i int) layout.Dimensions {
 			if i == 0 {
-				return layout.UniformInset(16).Layout(gtx, d.caption(19, n.Kind, toolAccent, font.Medium))
+				return layout.Inset{Left: 16, Right: 16}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+					return toolBand(gtx, 44, d.caption(18, n.Kind, toolText, font.Medium))
+				})
 			}
-			f := fields[i-1]
-			return layout.Inset{Left: 16, Right: 12, Bottom: 10}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
-				return layout.Flex{}.Layout(gtx, layout.Flexed(.4, d.caption(13, f.Name, toolMuted, font.Normal)), layout.Flexed(.6, func(gtx layout.Context) layout.Dimensions {
-					l := material.Label(d.theme, 13, f.Value)
+			return d.propertyRow(gtx, fields[i-1])
+		})
+	}))
+}
+
+func (d *devTools) propertyRow(gtx layout.Context, field inspect.Property) layout.Dimensions {
+	return layout.Flex{Axis: layout.Vertical}.Layout(gtx, layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+		return layout.Inset{Left: 16, Right: 16, Top: 6, Bottom: 6}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+			return layout.Flex{Alignment: layout.Baseline}.Layout(gtx,
+				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+					gtx.Constraints.Min.X = min(gtx.Dp(104), gtx.Constraints.Max.X/2)
+					return d.caption(13, field.Name, toolMuted, font.Normal)(gtx)
+				}),
+				layout.Rigid(func(gtx layout.Context) layout.Dimensions { return propertySwatch(gtx, field) }),
+				layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
+					l := material.Label(d.theme, 13, field.Value)
 					l.Color = toolText
 					return l.Layout(gtx)
 				}))
-			})
 		})
-	}))
+	}), layout.Rigid(toolDivider))
+}
+
+func propertySwatch(gtx layout.Context, field inspect.Property) layout.Dimensions {
+	if field.Name != "Color" && field.Name != "Background" {
+		return layout.Dimensions{}
+	}
+	col, err := properties.ParseColor(field.Value)
+	if err != nil {
+		return layout.Dimensions{}
+	}
+	edge := gtx.Dp(14)
+	toolFill(gtx, image.Pt(edge, edge), toolMuted)
+	inner := clip.Rect(image.Rect(1, 1, edge-1, edge-1)).Op()
+	paint.FillShape(gtx.Ops, toolColor(0xffffff), inner)
+	paint.FillShape(gtx.Ops, col, inner)
+	return layout.Dimensions{Size: image.Pt(edge+gtx.Dp(6), edge), Baseline: gtx.Dp(2)}
 }
 
 func (d *devTools) profile(gtx layout.Context) layout.Dimensions {
@@ -284,39 +342,24 @@ func (d *devTools) profile(gtx layout.Context) layout.Dimensions {
 	} else if len(samples) > 0 {
 		status = "Capture stopped"
 	}
+	if st.Frames > 0 {
+		status = fmt.Sprintf("%s  ·  %d frames", status, st.Frames)
+		if st.FPS > 0 {
+			status += fmt.Sprintf("  ·  %.1f fps", st.FPS)
+		}
+	}
 	return layout.Flex{Axis: layout.Vertical}.Layout(gtx,
 		layout.Rigid(d.heading("Frame timeline", status)),
 		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-			return layout.Inset{Left: 16, Right: 16, Bottom: 10}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
-				return layout.Flex{}.Layout(gtx,
-					layout.Flexed(1, d.metric("Frames", fmt.Sprint(st.Frames), toolText)),
-					layout.Flexed(1, d.metric("Frame rate", toolMeasure(st.FPS > 0, fmt.Sprintf("%.1f fps", st.FPS)), toolText)),
-					layout.Flexed(1, d.metric("Avg build", toolMeasure(st.Frames > 0, ms(st.Build.Avg)), toolBuild)),
-					layout.Flexed(1, d.metric("Avg render", toolMeasure(st.Frames > 0, ms(st.Render.Avg)), toolRender)))
-			})
+			return layout.Inset{Left: 16, Right: 16, Top: 12, Bottom: 12}.Layout(gtx, func(gtx layout.Context) layout.Dimensions { return d.timeline(gtx, samples) })
 		}),
-		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-			return layout.Inset{Left: 16, Right: 16, Bottom: 10}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
-				return d.timeline(gtx, samples)
-			})
-		}),
-		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-			if len(samples) == 0 {
-				return layout.Dimensions{}
-			}
-			return layout.Inset{Left: 16, Right: 16, Bottom: 10}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
-				build := d.caption(12, fmt.Sprintf("Build   P95 %s   Peak %s", ms(st.Build.P95), ms(st.Build.Max)), toolBuild, font.Normal)
-				render := d.caption(12, fmt.Sprintf("Render   P95 %s   Peak %s", ms(st.Render.P95), ms(st.Render.Max)), toolRender, font.Normal)
-				if gtx.Constraints.Max.X < gtx.Dp(480) {
-					return layout.Flex{Axis: layout.Vertical}.Layout(gtx, layout.Rigid(build), layout.Rigid(render))
-				}
-				return layout.Flex{}.Layout(gtx, layout.Flexed(1, build), layout.Flexed(1, render))
-			})
-		}),
+		layout.Rigid(d.frameColumns([4]string{"Phase", "Average", "P95", "Peak"}, true)),
+		layout.Rigid(d.phase("Build", st.Build, st.Frames > 0)),
+		layout.Rigid(d.phase("Render", st.Render, st.Frames > 0)),
 		layout.Rigid(toolDivider), layout.Rigid(d.heading("Frame history", "Newest first")),
 		layout.Rigid(d.frameColumns([4]string{"Frame", "Build", "Render", "Total"}, true)),
 		layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
-			return material.List(d.theme, &d.history).Layout(gtx, len(samples), func(gtx layout.Context, i int) layout.Dimensions {
+			return d.list(&d.history).Layout(gtx, len(samples), func(gtx layout.Context, i int) layout.Dimensions {
 				s := samples[i]
 				return d.frameColumns([4]string{fmt.Sprint(d.frameNumber - i), ms(s.build), ms(s.render), ms(s.build + s.render)}, false)(gtx)
 			})
@@ -354,32 +397,52 @@ func (d *devTools) timeline(gtx layout.Context, samples []frameSample) layout.Di
 	return layout.Dimensions{Size: image.Pt(width, height)}
 }
 
-func toolMeasure(available bool, value string) string {
+func (d *devTools) phase(name string, timing FrameTiming, available bool) layout.Widget {
+	values := [4]string{name, "—", "—", "—"}
 	if available {
-		return value
+		values = [4]string{name, ms(timing.Avg), ms(timing.P95), ms(timing.Max)}
 	}
-	return "—"
-}
-
-func (d *devTools) metric(name, value string, tint color.NRGBA) layout.Widget {
-	return func(gtx layout.Context) layout.Dimensions {
-		return layout.Flex{Axis: layout.Vertical}.Layout(gtx, layout.Rigid(d.caption(12, name, toolMuted, font.Normal)), layout.Rigid(d.caption(20, value, tint, font.Medium)))
-	}
+	return d.frameColumns(values, false)
 }
 
 func (d *devTools) frameColumns(values [4]string, header bool) layout.Widget {
 	return func(gtx layout.Context) layout.Dimensions {
-		tint := toolText
-		if header {
-			tint = toolMuted
-			toolFill(gtx, image.Pt(gtx.Constraints.Max.X, gtx.Dp(29)), toolPanel)
-		}
-		return layout.Inset{Left: 16, Right: 16, Top: 5, Bottom: 5}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
-			var cols [4]layout.FlexChild
-			for i, v := range values {
-				cols[i] = layout.Flexed(1, d.caption(13, v, tint, font.Normal))
+		return layout.Background{}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+			size := gtx.Constraints.Min
+			if header {
+				toolFill(gtx, size, toolPanel)
 			}
-			return layout.Flex{}.Layout(gtx, cols[:]...)
+			paint.FillShape(gtx.Ops, toolLine, clip.Rect(image.Rect(0, size.Y-1, size.X, size.Y)).Op())
+			return layout.Dimensions{Size: size}
+		}, func(gtx layout.Context) layout.Dimensions {
+			return toolBand(gtx, 28, func(gtx layout.Context) layout.Dimensions {
+				gtx.Constraints.Min.X = gtx.Constraints.Max.X
+				return layout.Inset{Left: 16, Right: 16}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+					var cols [4]layout.FlexChild
+					for i, v := range values {
+						cols[i] = layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
+							l := material.Label(d.theme, 13, v)
+							l.MaxLines = 1
+							l.Color = toolText
+							if header {
+								l.Color = toolMuted
+								l.Font.Weight = font.Medium
+							}
+							if i > 0 {
+								l.Alignment = text.End
+							}
+							if i == 0 && v == "Build" {
+								l.Color = toolBuild
+							}
+							if i == 0 && v == "Render" {
+								l.Color = toolRender
+							}
+							return l.Layout(gtx)
+						})
+					}
+					return layout.Flex{Alignment: layout.Baseline}.Layout(gtx, cols[:]...)
+				})
+			})
 		})
 	}
 }

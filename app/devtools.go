@@ -38,11 +38,12 @@ type devTools struct {
 
 func (a *App) openDevTools() *devTools {
 	d := &devTools{app: a, theme: material.NewTheme(), scene: new(inspect.Scene), folded: make(map[string]bool), rows: make(map[string]*toolRow)}
+	d.theme.Face = "system-ui, sans-serif"
 	d.theme.Fg = toolMuted
 	d.tree.Axis = layout.Vertical
 	d.history.Axis = layout.Vertical
 	d.details.Axis = layout.Vertical
-	d.window = a.OpenPortal(PortalOptions{Title: "Giode DevTools — " + a.cfg.Title, Frame: PortalFrameOS, Size: image.Pt(880, 600), MinSize: image.Pt(380, 380), Background: "#171b22", OnClose: a.window.Invalidate}, func() elements.Element { return elements.Raw(d.layout) })
+	d.window = a.OpenPortal(PortalOptions{Title: "Giode DevTools — " + a.cfg.Title, Frame: PortalFrameOS, Size: image.Pt(880, 600), MinSize: image.Pt(380, 380), Background: "#ffffff", OnClose: a.window.Invalidate}, func() elements.Element { return elements.Raw(d.layout) })
 	a.window.Invalidate()
 	return d
 }
