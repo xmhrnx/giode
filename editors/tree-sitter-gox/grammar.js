@@ -28,16 +28,14 @@ module.exports = grammar(go, {
     // Box, ui.Card, giode.Input.Text.
     tag_name: $ => seq(repeat(seq(field('qualifier', $.identifier), '.')), field('name', $.identifier)),
 
-    // style={{...}}, style={st}, props={a, b}, if={cond}.
+    // disabled, title="Read me", clear={}, lines={2, 4}, style={{...}}.
     attribute: $ => seq(
       field('name', $.identifier),
-      '=',
-      field('value', $.attribute_value),
+      optional(seq('=', field('value', $.attribute_value))),
     ),
-    attribute_value: $ => seq(
-      '{',
-      choice($.literal_value, seq($._expression, repeat(seq(',', $._expression)))),
-      '}',
+    attribute_value: $ => choice(
+      $.interpreted_string_literal,
+      seq('{', optional(choice($.literal_value, seq($._expression, repeat(seq(',', $._expression))))), '}'),
     ),
 
     _child: $ => choice($.element, $.text, $.child_expression, $.spread_child),

@@ -278,3 +278,85 @@ func controls(save func()) []any {
                                       (interpreted_string_literal
                                         (interpreted_string_literal_content))))))))
                           (identifier))))))))))))))
+
+================================================================================
+Constructor properties, fluent options and compound children
+================================================================================
+
+package p
+
+var contact = <giode.Input.Text placeholder="Email" required lines={2, 4} />
+var documents = <DocTabs noTabMenu={} />
+var faq = <Accordion singleOpen><item title="Account"><text>Details</text></item></Accordion>
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (package_clause
+    (package_identifier))
+  (var_declaration
+    (var_spec
+      (identifier)
+      (expression_list
+        (element
+          (self_closing_tag
+            (tag_name
+              (identifier)
+              (identifier)
+              (identifier))
+            (attribute
+              (identifier)
+              (attribute_value
+                (interpreted_string_literal
+                  (interpreted_string_literal_content))))
+            (attribute
+              (identifier))
+            (attribute
+              (identifier)
+              (attribute_value
+                (int_literal)
+                (int_literal))))))))
+  (var_declaration
+    (var_spec
+      (identifier)
+      (expression_list
+        (element
+          (self_closing_tag
+            (tag_name
+              (identifier))
+            (attribute
+              (identifier)
+              (attribute_value)))))))
+  (var_declaration
+    (var_spec
+      (identifier)
+      (expression_list
+        (element
+          (start_tag
+            (tag_name
+              (identifier))
+            (attribute
+              (identifier)))
+          (element
+            (start_tag
+              (tag_name
+                (identifier))
+              (attribute
+                (identifier)
+                (attribute_value
+                  (interpreted_string_literal
+                    (interpreted_string_literal_content)))))
+            (element
+              (start_tag
+                (tag_name
+                  (identifier)))
+              (text)
+              (end_tag
+                (tag_name
+                  (identifier))))
+            (end_tag
+              (tag_name
+                (identifier))))
+          (end_tag
+            (tag_name
+              (identifier))))))))
