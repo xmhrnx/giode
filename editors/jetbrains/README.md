@@ -6,7 +6,7 @@ other JetBrains IDEs, 2025.2 or later.
 - **Highlighting** of elements, tags and attributes, and the Go around them.
 - **Styles.** Completion of `style={{...}}` fields and their values, with their docs, from the
   style schema of the Giode version the project uses.
-- **Mistakes** that `giode generate` would report, as you type.
+- **GOX diagnostics.** The editor flags syntax and style errors as you type.
 - **Go.** Completion, documentation, go to definition, references and errors for the Go in
   `.gox` files, from gopls.
 

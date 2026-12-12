@@ -8,7 +8,7 @@
   <li>Highlighting of elements, tags and attributes over Go's.</li>
   <li>Completion and documentation for tags, attributes and <code>style={{...}}</code> values, from the
       style schema of the project's Giode version.</li>
-  <li>The mistakes <code>giode generate</code> would report, as you type.</li>
+  <li>GOX syntax and style errors as you type.</li>
   <li>Go completion, documentation, go to definition, references and errors through gopls.</li>
 </ul>
 <p>The language server is the Giode CLI's <code>giode lsp</code> command:

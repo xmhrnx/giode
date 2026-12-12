@@ -56,7 +56,6 @@ giode dev                 # launch with watch mode and DevTools
 giode run                 # build and launch the app on this computer
 giode test -race ./...    # test Go and GOX, with the race detector
 giode build               # build the desktop package
-giode generate view.gox   # optional: print the Go translation to stdout
 ```
 
 Commit the `.gox` file. The CLI translates it for the compiler in a temporary directory,
@@ -91,11 +90,11 @@ button := giode.Button("Click").OnClick(func() { count++ })
 ```
 
 - **Release builds.** `giode release` uses the same temporary compiler overlay as `giode build`.
-- **Check views.** Run `giode generate` to check GOX syntax and styles throughout the module. Use `giode build` for Go type checking and compilation.
+- **Check views.** Run `giode test ./...` to check GOX syntax and styles, compile the packages and run their tests.
 - **Errors point at the `.gox` file.** The generated file carries line directives, so the
   compiler, `go vet` and stack traces name `view.gox` and its lines.
-- **File names keep their meaning.** Build-constraint and test suffixes stay last:
-  `view_windows.gox` gives `view_gox_windows.go`, and `view_test.gox` gives `view_gox_test.go`.
+- **File names keep their meaning.** The build overlay respects platform and test suffixes.
+  For example, `view_windows.gox` targets Windows and `view_test.gox` runs with `giode test`.
 - **Imports.** The generated file imports Giode as `gox_giode`, and when needed `fmt` as
   `gox_fmt` and Giode's `ui/styles/properties` as `gox_props`, so your own imports and names
   don't clash with them.
@@ -297,7 +296,7 @@ through gopls.
 
 Each version of Giode ships `ui/styles/schema.json`, generated from the `Styles` source: every
 field with its doc comment, the Go type in `ui/styles/properties`, the kind of value it takes,
-and for choices each value with its doc. `giode generate` checks styles against the copy in
+and for choices each value with its doc. The CLI checks styles against the copy in
 the project's Giode module (`go list -m -f '{{.Dir}}' github.com/xmhrnx/giode/v2`). An editor
 extension should read that same file instead of carrying its own list, so its suggestions
 match the Giode version the project uses. `giode lsp` reads it this way, so an extension that runs

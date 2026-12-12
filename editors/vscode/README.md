@@ -18,8 +18,8 @@ func view(count int) giode.Element {
 - **Styles.** Completion of `style={{...}}` fields and their values (`Align: "` offers `"start"`,
   `"center"` and the rest), with their docs on hover, from the style schema of the Giode version
   the project uses.
-- **Mistakes** that `giode generate` would report, as you type: a misspelt field or value, a
-  mismatched closing tag, or an unclosed element. Go type errors, including undefined
+- **GOX diagnostics.** The editor flags misspelled style fields and values, mismatched
+  closing tags and unclosed elements as you type. Go type errors, including undefined
   component functions, come from gopls.
 - **Go.** Completion, hover, go to definition, references and type errors for the Go in `.gox`
   files, from gopls.

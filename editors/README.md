@@ -2,8 +2,8 @@
 
 Support for Giode's `.gox` view files ([gox](../docs/gox.md)) in editors. Every editor gets the
 same features from the Giode CLI's language server, `giode lsp`: completion and docs for tags,
-attributes and `style={{...}}` values from the project's style schema, the mistakes
-`giode generate` would report, Go completion, hover, definitions, references and errors through
+attributes and `style={{...}}` values from the project's style schema, GOX diagnostics as you type,
+Go completion, hover, definitions, references and errors through
 gopls. Highlighting comes from each editor's own grammar
 format.
 

@@ -50,7 +50,7 @@ exports.run = async () => {
   assert.deepStrictEqual(range.start, at('count int', 0));
   console.log('definition: ok');
 
-  // A mistake giode generate reports.
+  // A GOX diagnostic from the Giode language server.
   await editor.edit((e) => {
     const s = doc.getText().indexOf('Gap');
     e.replace(new vscode.Range(doc.positionAt(s), doc.positionAt(s + 3)), 'Gapp');

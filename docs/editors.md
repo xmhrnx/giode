@@ -9,8 +9,8 @@ Giode CLI's language server, `giode lsp`, which gives every editor the same feat
   the Giode version the project uses, so they match it after an upgrade.
 - **Formatting.** Use your editor’s Format Document command with an updated `giode lsp`. The same formatter is available as `giode fmt` on the command line.
 - **Tags and attributes.** Completion and docs for element names and their attributes.
-- **Mistakes** that `giode generate` would report, as you type: a misspelt field or value, a
-  mismatched closing tag, or an unclosed element. Go type errors, including undefined
+- **GOX diagnostics.** The editor flags misspelled style fields and values, mismatched
+  closing tags and unclosed elements as you type. Go type errors, including undefined
   component functions, come from gopls.
 - **Go.** Completion, hover, go to definition, references, signature help and type errors for
   the Go in `.gox` files, from gopls, which the server runs on the generated code and maps back
