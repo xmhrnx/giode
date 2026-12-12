@@ -57,7 +57,25 @@ func Overlay(root, work string, schema *Schema) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	// Go subprocesses can see either the caller's PWD or the physical
+	// working directory (e.g. /var and /private/var on macOS). Walk the
+	// real directory once, then map both names to the same backing files.
+	logical := root
+	root, err = filepath.EvalSymlinks(root)
+	if err != nil {
+		return "", err
+	}
+	// Every path here comes from walking root, so it has root as a prefix.
+	logicalPath := func(path string) string {
+		return filepath.Join(logical, strings.TrimPrefix(path, root))
+	}
 	replace := make(map[string]string)
+	add := func(path, backing string) {
+		replace[path] = backing
+		if logical != root {
+			replace[logicalPath(path)] = backing
+		}
+	}
 	err = filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
@@ -72,7 +90,7 @@ func Overlay(root, work string, schema *Schema) (string, error) {
 			// Ignore obsolete sidecars from earlier CLI versions without deleting them.
 			if name, ok := generatedFrom(path); ok {
 				if _, err := os.Stat(filepath.Join(filepath.Dir(path), name)); errors.Is(err, fs.ErrNotExist) {
-					replace[path] = ""
+					add(path, "")
 				}
 			}
 			return nil
@@ -84,7 +102,7 @@ func Overlay(root, work string, schema *Schema) (string, error) {
 		if err != nil {
 			return err
 		}
-		out, problems, err := check(path, src, schema, true, path)
+		out, problems, err := check(path, src, schema, true, logicalPath(path))
 		if err == nil {
 			err = errors.Join(problems...)
 		}
@@ -112,7 +130,7 @@ func Overlay(root, work string, schema *Schema) (string, error) {
 		if err := os.WriteFile(backing, out, 0600); err != nil {
 			return err
 		}
-		replace[virtual] = backing
+		add(virtual, backing)
 		return nil
 	})
 	if err != nil || len(replace) == 0 {
@@ -165,6 +183,9 @@ func skipDir(name string) bool {
 
 // HasFiles reports whether there's a .gox file under root.
 func HasFiles(root string) bool {
+	if resolved, err := filepath.EvalSymlinks(root); err == nil {
+		root = resolved
+	}
 	found := errors.New("found")
 	err := filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {

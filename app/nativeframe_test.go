@@ -34,13 +34,13 @@ func TestNativeFrameStyle(t *testing.T) {
 	if s.Dark != 2 || s.HasTitleBar {
 		t.Errorf("after SetNativeFrame: %+v", s)
 	}
-	// Content under the title bar is read when the window is created,
-	// and only macOS has it.
+	// Content under the title bar is a creation-time option on macOS
+	// and on Windows versions supporting native caption buttons.
 	if s.UnderTitleBar {
 		t.Error("ContentUnderTitleBar applied after the window was created")
 	}
 	b := New(Config{NativeFrame: NativeFrame{ContentUnderTitleBar: true}})
-	if got := b.frameStyle(b.NativeFrame(), b.underTitleBar()).UnderTitleBar; got != (runtime.GOOS == "darwin") {
+	if got := b.frameStyle(b.NativeFrame(), b.underTitleBar()).UnderTitleBar; got != underTitleBarHere() {
 		t.Errorf("ContentUnderTitleBar on %s: %v", runtime.GOOS, got)
 	}
 }

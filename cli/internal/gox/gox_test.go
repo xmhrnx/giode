@@ -102,6 +102,12 @@ func TestGenerateCompiles(t *testing.T) {
 		t.Skip("runs go vet")
 	}
 	root := t.TempDir()
+	// Match macOS temp directories: the Go command may see the real
+	// directory while the caller uses a symlink in its path.
+	alias := filepath.Join(t.TempDir(), "alias")
+	if err := os.Symlink(root, alias); err == nil {
+		root = alias
+	}
 	write := func(name, body string) {
 		t.Helper()
 		p := filepath.Join(root, name)

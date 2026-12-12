@@ -323,13 +323,14 @@ func customized(dir string) Options {
 }
 
 func TestScript_Customized(t *testing.T) {
-	s, err := Script(customized("C:/b"))
+	opts := customized("C:/b")
+	s, err := Script(opts)
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, want := range []string{
-		`!define MUI_WELCOMEFINISHPAGE_BITMAP "C:/b/welcome.png"`,
-		`!define MUI_HEADERIMAGE_BITMAP "C:/b/header.png"`,
+		`!define MUI_WELCOMEFINISHPAGE_BITMAP "` + opts.WelcomeImage + `"`,
+		`!define MUI_HEADERIMAGE_BITMAP "` + opts.HeaderImage + `"`,
 		`!define MUI_WELCOMEPAGE_TITLE "Welcome to $\"Notes$\""`,
 		`!define MUI_WELCOMEPAGE_TEXT "Line one.$\r$\nLine two costs $$0."`,
 		`!define MUI_FINISHPAGE_TITLE "All set"`,

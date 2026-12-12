@@ -137,8 +137,8 @@ func (a *App) NativeFrame() NativeFrame {
 	return a.nativeFrame
 }
 
-// underTitleBar reports whether the window is created undecorated for
-// NativeFrame.ContentUnderTitleBar, which only macOS has.
+// underTitleBar reports whether the window was configured to draw
+// content behind native caption buttons on this system.
 func (a *App) underTitleBar() bool {
 	return underTitleBarHere() && !a.cfg.Frameless && a.cfg.NativeFrame.ContentUnderTitleBar
 }
