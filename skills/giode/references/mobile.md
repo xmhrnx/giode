@@ -7,7 +7,7 @@ but fewer of the mobile APIs below are implemented there yet.
 
 ## Building
 
-The [giode CLI](https://github.com/xmhrnx/giode-cli) wraps everything below:
+The [giode CLI](https://github.com/xmhrnx/giode/tree/main/cli) wraps everything below:
 `giode build android` reads the app's name, ID, version, icon and permissions from
 `giode.toml`, `giode run android` builds, installs and launches on a connected device,
 `giode doctor` checks the tools listed here, and `giode doctor install android` (or `ios`)

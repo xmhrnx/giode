@@ -121,7 +121,14 @@ func (a *App) RunRaw(view func(gtx layout.Context) layout.Dimensions) error {
 func (a *App) runLoop(view func() elements.Element) error {
 	var ops op.Ops
 	ready := false
-	var dev *devTools
+	var dev *DevTools
+	defer func() {
+		if dev != nil {
+			a.frameMu.Lock()
+			dev.stop()
+			a.frameMu.Unlock()
+		}
+	}()
 	for {
 		ev := a.window.Event()
 		a.explorer.ListenEvents(ev)
@@ -162,9 +169,10 @@ func (a *App) runLoop(view func() elements.Element) error {
 			gtx := a.frameContext(&ops, e)
 			a.applyHideKeyboard(gtx)
 			if dev != nil && dev.window.Closed() {
+				dev.stop()
 				dev = nil
 			}
-			inspectView := dev != nil && !dev.profiler
+			inspectView := dev != nil && !dev.Profiler
 			recordTree := inspectView || a.mcp != nil || elements.SemanticsWanted()
 			if recordTree {
 				elements.BeginSemantics()
@@ -237,7 +245,7 @@ func (a *App) runLoop(view func() elements.Element) error {
 			}
 			if !ready {
 				ready = true
-				if os.Getenv("GIODE_DEVTOOLS") == "1" && !singleWindow() {
+				if devView != nil && os.Getenv("GIODE_DEVTOOLS") == "1" && !singleWindow() {
 					a.frameMu.Lock()
 					dev = a.openDevTools()
 					a.frameMu.Unlock()

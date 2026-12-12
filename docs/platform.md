@@ -172,7 +172,7 @@ only runs a service the app's manifest declares:
 </application>
 ```
 
-The [giode CLI](https://github.com/xmhrnx/giode-cli) adds them when `giode.toml` has
+The [giode CLI](https://github.com/xmhrnx/giode/tree/main/cli) adds them when `giode.toml` has
 `keep_alive = true` under `[android]`; gogio alone can't. Without the declaration
 `power.KeepAlive` returns an error wrapping `ErrNotSupported`; keep the app open with
 `power.KeepScreenOn` and save progress in `OnBackground` as a fallback. Android 15
@@ -593,7 +593,7 @@ and `NSSpeechRecognitionUsageDescription` in Info.plist (`ios.usage.microphone` 
 
 iOS ends an app that uses the camera, microphone or speech recognition without a line in
 its Info.plist explaining why, shown in the permission prompt. With the
-[giode CLI](https://github.com/xmhrnx/giode-cli), list them in `giode.toml`:
+[giode CLI](https://github.com/xmhrnx/giode/tree/main/cli), list them in `giode.toml`:
 
 ```toml
 [ios.usage]

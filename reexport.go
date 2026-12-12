@@ -1634,6 +1634,23 @@ type ContextAction = app.ContextAction
 // UUID (version 5) of "giode-context-action:" + prefix + "." + id.
 var ContextActionCLSID = app.ContextActionCLSID
 
+// DevTools is the desktop inspector model shared with the CLI's GOX view.
+// Both windows access it under the app frame lock.
+type DevTools = app.DevTools
+
+// RegisterDevTools connects the GOX view compiled alongside the main package
+// by giode dev. Ordinary builds do not include that view.
+var RegisterDevTools = app.RegisterDevTools
+
+// DevNode is a component in the captured view hierarchy.
+type DevNode = app.DevNode
+
+// DevProperty is a named detail of an inspected component.
+type DevProperty = app.DevProperty
+
+// DevFrame holds both phases of one recorded frame.
+type DevFrame = app.DevFrame
+
 // ErrCanceled is returned when the user closes a dialog, picker or
 // prompt without choosing: the file dialogs of package system/files,
 // an app chooser.

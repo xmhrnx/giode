@@ -16,8 +16,20 @@ Open an [issue](https://github.com/xmhrnx/giode/issues) with:
 ```sh
 git clone https://github.com/xmhrnx/giode
 cd giode
+go install ./cli/cmd/giode
 go test ./...
+npm --prefix support test
 ```
+
+The framework and CLI share the root `go.mod`. The command is in `cli/cmd/giode`,
+its compiler and packaging tools in `cli/internal`, and the Cloudflare Worker in
+`support/`. The Go client stays in `services/support`.
+
+Run `giode dev -C examples/gox` to try the checked-out framework with your installed
+CLI. Reinstall the CLI after editing its embedded DevTools view in
+`cli/internal/devtools/_view/window.gox`. CI tests both parts together and builds
+starter projects against the checkout. A `v2.*` tag publishes the framework and
+the CLI archives on the same GitHub release.
 
 - **Style.** `gofmt`, doc comments on everything exported, and comments that say why
   rather than what.

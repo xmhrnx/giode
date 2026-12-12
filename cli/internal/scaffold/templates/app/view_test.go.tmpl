@@ -1,0 +1,11 @@
+package main
+
+import (
+	"testing"
+)
+
+func TestCounterView(t *testing.T) {
+	if view := counterView("Counter", 2, incrementButton(func() {})); view == nil {
+		t.Fatal("counter view is empty")
+	}
+}

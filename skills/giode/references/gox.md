@@ -46,7 +46,7 @@ A package can mix `.gox` and `.go` files. Tags compile to ordinary calls to Giod
 Use the development CLI to try the JSX syntax shown on the Next site.
 
 ```sh
-go install github.com/xmhrnx/giode-cli/cmd/giode@main
+go install github.com/xmhrnx/giode/v2/cli/cmd/giode@main
 ```
 
 Keep `view.gox` alongside the other source files in its Go package. From the project directory run:

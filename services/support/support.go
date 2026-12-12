@@ -2,7 +2,7 @@
 // its development.
 //
 // Report opens a form whose reports become GitHub issues through a small
-// relay you deploy (see support/relay: a Cloudflare Worker), so users
+// relay you deploy (see support: a Cloudflare Worker), so users
 // need no GitHub account and the token never ships in the app. Donate
 // opens your donation page (Ko-fi, say), or, where the store requires
 // its own payments (the App Store, the Mac App Store, Google Play), a

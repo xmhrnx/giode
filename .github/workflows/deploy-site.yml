@@ -6,6 +6,7 @@ on:
   release:
     types: [published]
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -50,6 +51,9 @@ jobs:
           cache-dependency-path: |
             released/web/package-lock.json
             web/package-lock.json
+      - name: Point older docs at the current CLI installers
+        if: ${{ hashFiles('released/cli/install.sh') == '' }}
+        run: node .github/scripts/install-links.mjs released
       - name: Build the released website
         working-directory: released/web
         run: |

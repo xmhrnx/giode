@@ -29,7 +29,7 @@ current user into `%LOCALAPPDATA%\Programs`, without an administrator prompt;
 
 ### Customizing the installer
 
-Everything under `[windows.installer]`; see the [giode.toml reference](https://github.com/xmhrnx/giode-cli#giodetoml) for each setting, and `[macos.dmg]` below for the disk image.
+Everything under `[windows.installer]`; see the [giode.toml reference](https://github.com/xmhrnx/giode/tree/main/cli#giodetoml) for each setting, and `[macos.dmg]` below for the disk image.
 
 - **Shortcuts:** `start_menu = false` leaves out the Start menu shortcut, `desktop_shortcut`
   adds a desktop one, and `choose_shortcuts = true` adds a page where the user ticks them

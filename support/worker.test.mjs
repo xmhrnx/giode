@@ -1,4 +1,4 @@
-// Run with: node --test support/relay/worker.test.mjs (or npm test there).
+// Run with: node --test support/worker.test.mjs (or npm test there).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import worker, { _test } from "./worker.js";

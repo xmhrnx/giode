@@ -1,7 +1,7 @@
 # Support relay
 
 A [Cloudflare Worker](https://developers.cloudflare.com/workers/) that turns the problem
-reports Giode apps send with [`giode/services/support`](../../docs/support.md) into GitHub issues.
+reports Giode apps send with [`giode/services/support`](../docs/support.md) into GitHub issues.
 Users need no GitHub account, and the GitHub token stays in the Worker instead of
 shipping in every copy of the app. One relay serves all your apps. Cloudflare's free plan
 covers it: 100,000 requests a day.
@@ -17,6 +17,11 @@ covers it: 100,000 requests a day.
   `GET /contact?repo=owner/repo&issue=12` and `Authorization: Bearer <ADMIN_TOKEN>`.
 
 ## Deploy
+
+Use `wrangler.jsonc` for your own deployment. The existing Giode relay keeps its
+app mappings and KV binding in `wrangler.production.toml`. Its maintainers can use
+`npx wrangler deploy --config wrangler.production.toml` from `support/` to update it.
+Worker secrets remain in Cloudflare.
 
 You need Node.js and a free Cloudflare account.
 

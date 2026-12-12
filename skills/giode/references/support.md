@@ -55,7 +55,7 @@ version, build, OS, CPU, device model and locale.
 
 ## The relay
 
-The relay is a Cloudflare Worker in [`services/support/relay`](../services/support/relay/README.md),
+The relay is a Cloudflare Worker in [`support`](../support/README.md),
 deployed once for all your apps. Cloudflare's free plan covers it. It:
 
 - opens an issue in the app's repository, labelled `user report` (plus `crash` when a

@@ -35,23 +35,21 @@ The [giode CLI](cli/index.md) creates projects, runs them on your computer, a ph
 simulator or the browser, and builds signed packages and installers.
 
 ```sh tab="macOS / Linux"
-curl -fsSL https://raw.githubusercontent.com/xmhrnx/giode-cli/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/xmhrnx/giode/main/cli/install.sh | sh
 ```
 
 ```powershell tab="Windows"
-irm https://raw.githubusercontent.com/xmhrnx/giode-cli/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/xmhrnx/giode/main/cli/install.ps1 | iex
 ```
 
 ```sh tab="With Go"
-go install github.com/xmhrnx/giode-cli/cmd/giode@latest
+go install github.com/xmhrnx/giode/v2/cli/cmd/giode@main
 ```
 
-The installers above follow tagged releases. For the component properties and child tags
-shown on the **Next** website, install the development CLI:
-
-```sh
-go install github.com/xmhrnx/giode-cli/cmd/giode@main
-```
+The CLI and framework come from [one repository](https://github.com/xmhrnx/giode).
+The scripts install a tagged CLI archive when available and build from `main` with Go
+until the first combined release. The Go command installs **Next** directly.
+If you have the old standalone CLI, reinstall it once with one of these commands.
 
 Then let it check your computer:
 
@@ -98,7 +96,7 @@ website, each with a suggestion in parentheses that **Enter** accepts:
 ? Version (0.1.0)
 ```
 
-You get a counter app with its layout in `view.gox` and startup code in `main.go`, `go.mod` with the latest Giode, `giode.toml` set up
+You get a counter app with its layout in `view.gox` and startup code in `main.go`, `go.mod` with the framework version matching the CLI, `giode.toml` set up
 for the platforms you picked, a placeholder icon and a README. Skip the questions with
 `giode new -y -platforms android,ios notes`.
 

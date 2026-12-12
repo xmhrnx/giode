@@ -5,6 +5,14 @@ the API simple, and Gio only produces a frame when something happens — input, 
 `State` change, an animation. Within a frame, Giode avoids redoing work for the parts of the
 UI that didn't change.
 
+## Measure function calls
+
+Run `giode dev`, open **Profiler** in the second window, and record the interaction
+you want to investigate. Start with **Functions** to find expensive or frequently
+called code. Use **Calls** to see individual durations and **Frames** to compare
+build and render times. These are inclusive wall-clock measurements.
+See [desktop development](cli/commands.md#desktop-development) for coverage and limits.
+
 ## Stateful components cache themselves
 
 Components you keep and lay out every frame - `Button`, `Checkbox`, `Switch`, `Slider`, and a
@@ -236,7 +244,7 @@ blurs anything.
 
 Gio as released renders Android apps at most at 60fps on 120Hz displays: it asks for the
 next frame only after presenting the current one, which misses the next vsync. Apps built
-with the [giode CLI](https://github.com/xmhrnx/giode-cli) (`giode build android`)
+with the [giode CLI](https://github.com/xmhrnx/giode/tree/main/cli) (`giode build android`)
 are built against a copy of Gio with that fixed and run at the display's full rate. The
 CLI's README describes how, and how to turn it off.
 

@@ -1,0 +1,39 @@
+// Command [[.Binary]] is a giode app.
+package main
+
+import (
+	_ "embed"
+	"log"
+
+	"github.com/xmhrnx/giode/v2"
+)
+
+// icon is the window icon. Replace assets/icon.png with your own; giode
+// build also uses it for the app icon on every platform.
+//
+//go:embed assets/icon.png
+var icon []byte
+
+func main() {
+	giode.UseGofont()
+
+	// App state. Plain variables work: the view below is rebuilt after
+	// every event. Use giode.NewState for values other goroutines set.
+	count := 0
+
+	increment := incrementButton(func() { count++ })
+
+	app := giode.New(giode.Config{
+		Title:      [[printf "%q" .Name]],
+		Resizable:  true,
+		Background: "theme.background",
+		Icon:       icon,
+	})
+
+	// The view: a function returning the UI for the current state.
+	if err := app.Run(func() giode.Element {
+		return counterView([[printf "%q" .Name]], count, increment)
+	}); err != nil {
+		log.Fatal(err)
+	}
+}

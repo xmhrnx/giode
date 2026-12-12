@@ -8,7 +8,7 @@ description: Build, debug and ship cross-platform Go apps with the Giode UI libr
 Giode is a Go UI library on top of [Gio](https://gioui.org): no webview, GPU-rendered,
 one codebase for Windows, macOS, Linux, Android, iOS and the web. UIs are composed from Go
 functions returning `giode.Element`s, styled with CSS-like `giode.Styles`. The Giode CLI
-(`github.com/xmhrnx/giode-cli/cmd/giode`) creates, builds, runs, signs and packages
+(`github.com/xmhrnx/giode/v2/cli/cmd/giode`) creates, builds, runs, signs and packages
 apps from a `giode.toml`.
 
 The full documentation is in `references/` next to this file (a copy of the repository's
@@ -85,6 +85,11 @@ arguments (`<Pagination total={20} />`), quoted strings (`placeholder="Email"`),
 and component methods (`disabled`, `lines={1, 3}`, `noTabMenu={}`) as attributes.
 Use scoped children for builder APIs, such as `<Accordion><item title="Help"><text>Details</text></item></Accordion>`.
 Create stateful controls once.
+For desktop profiling, run `giode dev` with a matching CLI and framework. Record an
+interaction in **Profiler**. Functions shows inclusive timings for Go and GOX calls
+in the main module, Calls shows individual invocations, and Frames shows build and
+render timings. See `references/cli/commands.md` for limits.
+
 Run `giode fmt -w .` to format views and `giode test ./...` to test the module.
 
 ```gox
@@ -252,12 +257,13 @@ pixels where a GPU (or Mesa with `EGL_PLATFORM=surfaceless`) is available.
 
 ## The CLI
 
-Install: `go install github.com/xmhrnx/giode-cli/cmd/giode@latest` (or the install
+Install: `go install github.com/xmhrnx/giode/v2/cli/cmd/giode@main` (or the install
 scripts in the Giode CLI README).
 
 | Command | What it does |
 | --- | --- |
 | `giode new [dir]` | Scaffold a project (asks for platforms, id, name; `-y` skips) |
+| `giode dev` | Watch the desktop app with the element picker, function profiler and frame timeline in a separate window |
 | `giode run [target]` | Build and run: desktop by default, `android` (device), `ios-sim`, `web` |
 | `giode build [target...]` | Build into `dist/<platform>`; no target builds this computer's platform. Targets: `android`, `aab`, `ios`, `ios-sim`, `macos`, `dmg`, `windows`, `windows-installer`, `msix`, `winget`, `linux`, `deb`, `rpm`, `appimage`, `flatpak`, `web`, `desktop`, `all`. `-release` signs |
 | `giode doctor` | What this computer is missing per platform, with install commands |

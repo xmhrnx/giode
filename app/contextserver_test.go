@@ -12,7 +12,7 @@ func TestContextActionCLSID(t *testing.T) {
 		t.Errorf("CLSID %s isn't a version 5 UUID in braces", got)
 	}
 	// The giode CLI's installer derives the same ID: keep the two in
-	// step (giode-cli internal/config TestContextActionCLSID).
+	// step (cli/internal/config TestContextActionCLSID).
 	if want := "{7D2BADB1-E06C-5098-B45A-CB79C5D1A596}"; got != want {
 		t.Errorf("CLSID %s, want %s", got, want)
 	}

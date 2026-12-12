@@ -1,0 +1,416 @@
+// Compiled into a virtual package beside the desktop command by giode dev.
+package devwindow
+
+import (
+	"cmp"
+	"fmt"
+	"slices"
+	"time"
+
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/app"
+	"github.com/xmhrnx/giode/v2/devtools/profile"
+)
+
+type giodeDevWindow struct {
+	*app.DevTools
+	page        string
+	narrow      bool
+	visible     []int
+	details     *giode.LazyListElement
+	fields      []app.DevProperty
+	lastPath    string
+	tree, table *giode.VirtualListElement
+	frames      []app.DevFrame
+	functions   []profile.Function
+	calls       []profile.Call
+}
+
+func init() {
+	app.RegisterDevTools(func(d *app.DevTools) func() giode.Element {
+		w := &giodeDevWindow{DevTools: d, page: "Functions"}
+		w.tree = <virtualList count={func() int { return len(w.visible) }} itemHeight={32} item={w.treeRow} />
+		w.details = <lazyList count={func() int { return len(w.fields) }} key={func(i int) any { return i }} item={w.property} />
+		w.table = w.newTable()
+		return func() giode.Element {
+			return giode.Responsive(
+				giode.Breakpoint{MaxWidth: 680, View: func() giode.Element { return w.view(true) }},
+				giode.Breakpoint{View: func() giode.Element { return w.view(false) }},
+			)
+		}
+	})
+}
+
+func (w *giodeDevWindow) control(id, label string, active bool, click func()) giode.Element {
+	b := giode.Keyed(w, id, func() *giode.ButtonElement {
+		return <button onClick={click}>{label}</button>
+	})
+	bg, fg := "#f1f4f9", "#46546a"
+	if active {
+		bg, fg = "#ffffff", "#174ab9"
+	}
+	if id == "picker" || id == "record" {
+		bg, fg = "#2152c5", "#ffffff"
+		if active {
+			bg = "#b32d45"
+		}
+	}
+	return b.Label(label).Styles(giode.Styles{Background: bg, Color: fg, FontSize: 13, Padding: giode.SymmetricInset(12, 7), BorderRadius: 6})
+}
+
+func (w *giodeDevWindow) action() giode.Element {
+	label := "Pick element"
+	if w.Picking {
+		label = "Cancel picker"
+	}
+	if !w.Profiler {
+		return w.control("picker", label, w.Picking, w.TogglePicker)
+	}
+	label = "Record"
+	if w.Recording {
+		label = "Stop recording"
+	}
+	return w.control("record", label, w.Recording, func() {
+		w.ToggleRecording()
+		if w.Recording {
+			w.table = w.newTable()
+		}
+	})
+}
+
+func (w *giodeDevWindow) view(narrow bool) giode.Element {
+	w.narrow = narrow
+	var content giode.Element
+	if w.Profiler {
+		content = w.profiler()
+	} else {
+		content = w.inspector()
+	}
+	return <stack style={{Width: "fill", Height: "fill", Background: "#ffffff", Color: "#14233c"}}>
+		       <row style={{Width: "fill", Height: 54, Align: "center", Padding: "0 12", Background: "#f1f4f9", Gap: 4, Wrap: "nowrap"}}>
+			       {w.control("elements", "Elements", !w.Profiler, func() { w.ShowProfiler(false) })}
+			       {w.control("profiler", "Profiler", w.Profiler, func() { w.ShowProfiler(true) })}
+			       <box style={{FlexGrow: 1}} />
+			       {w.action()}
+		       </row>
+		       <box style={{Width: "fill", Height: 1, Background: "#dfe5ef"}} />
+		       <box style={{Width: "fill", FlexGrow: 1}}>{content}</box>
+	       </stack>
+}
+
+func (w *giodeDevWindow) header(title, detail string) giode.Element {
+	return <row style={{Width: "fill", Height: 40, Padding: "0 16", Align: "center", Justify: "space-between", Background: "#f8faff", Wrap: "nowrap"}}>
+		       <text style={{FontSize: 13, FontWeight: "semibold", Color: "#14233c"}}>{title}</text>
+		       <text style={{FontSize: 12, Color: "#566782"}}>{detail}</text>
+	       </row>
+}
+
+func (w *giodeDevWindow) inspector() giode.Element {
+	nodes := w.Nodes()
+	w.visible = w.visible[:0]
+	hidden := -1
+	for i, n := range nodes {
+		if hidden >= 0 && n.Depth > hidden {
+			continue
+		}
+		hidden = -1
+		if w.Folded[n.Path] {
+			hidden = n.Depth
+		}
+		if w.Reveal && n.Path == w.Selected {
+			w.tree.ScrollToIndex(len(w.visible), giode.ScrollAlignCenter)
+			w.Reveal = false
+		}
+		w.visible = append(w.visible, i)
+	}
+	tree := <stack style={{Width: "fill", Height: "fill"}}>
+		        {w.header("Component tree", fmt.Sprintf("%d elements", len(nodes)))}
+		        <box style={{Width: "fill", FlexGrow: 1}}>{w.tree}</box>
+	        </stack>
+	details := <stack style={{Width: "fill", Height: "fill"}}>
+		           {w.header("Properties", "")}
+		           <box style={{Width: "fill", FlexGrow: 1}}>{w.properties()}</box>
+	           </stack>
+	if w.narrow {
+		return <stack style={{Width: "fill", Height: "fill"}}>
+			       <box style={{FlexGrow: 1, Width: "fill"}}>{tree}</box>
+			       <box style={{Width: "fill", Height: 1, Background: "#dfe5ef"}} />
+			       <box style={{FlexGrow: 1, Width: "fill"}}>{details}</box>
+		       </stack>
+	}
+	return <row style={{Width: "fill", Height: "fill", Wrap: "nowrap"}}>
+		       <box style={{FlexGrow: 6, Height: "fill"}}>{tree}</box>
+		       <box style={{Width: 1, Height: "fill", Background: "#dfe5ef"}} />
+		       <box style={{FlexGrow: 5, Height: "fill"}}>{details}</box>
+	       </row>
+}
+
+func (w *giodeDevWindow) treeRow(i int) giode.Element {
+	idx := w.visible[i]
+	nodes := w.Nodes()
+	n := nodes[idx]
+	branch := idx+1 < len(nodes) && nodes[idx+1].Depth > n.Depth
+	path := n.Path
+	p := giode.Keyed(w, "row"+path, func() *giode.PressableElement {
+		return <pressable content={nil} onClick={func(giode.ClickEvent) { w.Select(path) }} />
+	})
+	return p.Label(n.Kind + " " + n.Label).Content(func(s giode.PressState) giode.Element {
+		bg, fg := "#ffffff", "#14233c"
+		if s.Hovered || s.Focused {
+			bg = "#f4f7fd"
+		}
+		if path == w.Selected {
+			bg, fg = "#e5eeff", "#174ab9"
+		}
+		var arrow giode.Element = <box style={{Width: 24}} />
+		if branch {
+			a := giode.Keyed(w, "fold"+path, func() *giode.ButtonElement {
+				return <button onClick={func() { w.Folded[path] = !w.Folded[path]; w.Refresh() }}>+</button>
+			})
+			glyph := "−"
+			if w.Folded[path] {
+				glyph = "+"
+			}
+			arrow = a.Label(glyph).Styles(giode.Styles{Width: 24, Height: 24, Padding: giode.NoInset, FontSize: 16, Background: bg, Color: "#52637d", BorderRadius: 5})
+		}
+		inset := giode.Inset{Left: 10 + 14*min(12, n.Depth), Right: 10}
+		return <row style={{Width: "fill", Height: 32, Align: "center", Gap: 6, Wrap: "nowrap", Padding: inset, Background: bg}}>
+			       {arrow}
+			       <text style={{FontSize: 13, FontWeight: "semibold", Color: fg, MaxLines: 1}}>{n.Kind}</text>
+			       <text style={{FlexGrow: 1, FontSize: 13, Color: "#566782", MaxLines: 1}}>{n.Label}</text>
+		       </row>
+	})
+}
+
+func (w *giodeDevWindow) hint(msg string) giode.Element {
+	return <box style={{Width: "fill", Padding: 18}}>
+		       <text style={{FontSize: 14, Color: "#566782"}}>{msg}</text>
+	       </box>
+}
+
+func (w *giodeDevWindow) properties() giode.Element {
+	if w.Picking {
+		return w.hint("Click an element in the app window.")
+	}
+	n := w.Node(w.Selected)
+	if n == nil {
+		return w.hint("Select a component in the tree or use Pick element.")
+	}
+	r := n.Bounds()
+	w.fields = []app.DevProperty{
+		{Name: "Size", Value: fmt.Sprintf("%d × %d px", r.Dx(), r.Dy())},
+		{Name: "Origin", Value: fmt.Sprintf("%d, %d px", r.Min.X, r.Min.Y)},
+	}
+	if n.Label != "" {
+		w.fields = append(w.fields, app.DevProperty{Name: "Label", Value: n.Label})
+	}
+	if n.Details != "" {
+		w.fields = append(w.fields, app.DevProperty{Name: "Value", Value: n.Details})
+	}
+	w.fields = append(w.fields, n.Properties...)
+	if w.lastPath != w.Selected {
+		w.lastPath = w.Selected
+		w.details.ScrollToKey(0, giode.LazyAlignStart)
+	}
+	return <stack style={{Width: "fill", Height: "fill"}}>
+		       <box style={{Padding: "14 16"}}>
+			       <text style={{FontSize: 18, FontWeight: "semibold", Color: "#14233c"}}>{n.Kind}</text>
+		       </box>
+		       <box style={{Width: "fill", FlexGrow: 1}}>{w.details}</box>
+	       </stack>
+}
+
+func (w *giodeDevWindow) property(i int) giode.Element {
+	f := w.fields[i]
+	_, err := giode.ParseColor(f.Value)
+	swatch := (f.Name == "Color" || f.Name == "Background") && err == nil
+	return <stack style={{Width: "fill"}}>
+		       <row style={{Width: "fill", Padding: "9 16", Gap: 8, Wrap: "nowrap"}}>
+			       <box style={{Width: 98}}>
+				       <text style={{FontSize: 13, Color: "#566782"}}>{f.Name}</text>
+			       </box>
+			       <visible if={swatch}>
+				       <box style={{Width: 14, Height: 14, BorderRadius: 3, BorderWidth: 1, BorderColor: "#cad3e2", Background: f.Value}} />
+			       </visible>
+			       <text style={{FlexGrow: 1, FontSize: 13, Color: "#14233c"}}>{f.Value}</text>
+		       </row>
+		       <box style={{Width: "fill", Height: 1, Background: "#edf0f6"}} />
+	       </stack>
+}
+
+func (w *giodeDevWindow) newTable() *giode.VirtualListElement {
+	height := 48
+	if w.page == "Frames" {
+		height = 30
+	}
+	count := func() int {
+		switch w.page {
+		case "Frames":
+			return len(w.frames)
+		case "Calls":
+			return len(w.calls)
+		default:
+			return len(w.functions)
+		}
+	}
+	return <virtualList count={count} itemHeight={height} item={w.tableRow} />
+}
+
+func (w *giodeDevWindow) profiler() giode.Element {
+	st, frames := w.Frames()
+	w.frames = frames
+	var count uint64
+	count, w.functions, w.calls = w.Calls.Snapshot(w.page == "Calls")
+	slices.SortFunc(w.functions, func(a, b profile.Function) int {
+		return cmp.Or(cmp.Compare(b.Total, a.Total), cmp.Compare(a.Name, b.Name), cmp.Compare(a.Source, b.Source))
+	})
+	var tabs []giode.Element
+	for _, page := range []string{"Functions", "Calls", "Frames"} {
+		tabs = append(tabs, w.control(page, page, w.page == page, func() {
+			w.page = page
+			w.table = w.newTable()
+			w.Refresh()
+		}))
+	}
+	status := "Ready"
+	if w.Recording {
+		status = "Recording"
+	} else if w.Calls != nil {
+		status = "Stopped"
+	}
+	summary := fmt.Sprintf("%s   ·   %d calls   ·   %d frames", status, count, w.FrameNumber)
+	if st.FPS > 0 {
+		summary += fmt.Sprintf("   ·   %.1f fps", st.FPS)
+	}
+	var content giode.Element
+	if w.Calls == nil {
+		content = w.hint("Press Record, then interact with the app to measure function calls and frames.")
+	} else {
+		title, detail := "Functions", "By total time, including callees"
+		columns := []string{"Calls", "Total", "Average", "Peak"}
+		if w.page == "Calls" {
+			title, detail = "Calls", fmt.Sprintf("Latest %d of %d, newest first", len(w.calls), count)
+			columns = []string{"Start", "Duration"}
+		}
+		if w.page == "Frames" {
+			title, detail = "Frame history", fmt.Sprintf("Latest %d, newest first", len(frames))
+			columns = []string{"Build", "Render", "Total"}
+		}
+		content = <stack style={{Width: "fill", Height: "fill"}}>
+			          <visible if={w.page == "Frames"}>{w.timeline(st)}</visible>
+			          {w.header(title, detail)}
+			          {w.columns("Function", "", columns, true)}
+			          <box style={{Width: "fill", FlexGrow: 1}}>{w.table}</box>
+		          </stack>
+	}
+	return <stack style={{Width: "fill", Height: "fill"}}>
+		       <row style={{Width: "fill", Padding: "10 12", Gap: 4, Align: "center", Background: "#f1f4f9", Wrap: "nowrap"}}>
+			       {...tabs}
+			       <box style={{FlexGrow: 1}} />
+			       <visible if={!w.narrow}>
+				       <text style={{FontSize: 13, Color: "#46546a"}}>{summary}</text>
+			       </visible>
+		       </row>
+		       <visible if={w.narrow}>{w.header("Capture", summary)}</visible>
+		       <box style={{Width: "fill", FlexGrow: 1}}>{content}</box>
+	       </stack>
+}
+
+func (w *giodeDevWindow) duration(d time.Duration) string {
+	switch {
+	case d >= time.Second:
+		return fmt.Sprintf("%.2f s", d.Seconds())
+	case d >= time.Millisecond:
+		return fmt.Sprintf("%.2f ms", float64(d)/1e6)
+	case d >= time.Microsecond:
+		return fmt.Sprintf("%.1f µs", float64(d)/1e3)
+	default:
+		return fmt.Sprintf("%d ns", d)
+	}
+}
+
+func (w *giodeDevWindow) tableRow(i int) giode.Element {
+	t := w.duration
+	switch w.page {
+	case "Frames":
+		f := w.frames[i]
+		return w.columns(fmt.Sprint(w.FrameNumber-i), "", []string{t(f.Build), t(f.Render), t(f.Build + f.Render)}, false)
+	case "Calls":
+		c := w.calls[i]
+		return w.columns(c.Name, c.Source, []string{t(c.Start), t(c.Duration)}, false)
+	default:
+		f := w.functions[i]
+		return w.columns(f.Name, f.Source, []string{fmt.Sprint(f.Count), t(f.Total), t(f.Total / time.Duration(f.Count)), t(f.Peak)}, false)
+	}
+}
+
+func (w *giodeDevWindow) columns(name, source string, values []string, header bool) giode.Element {
+	color := "#172943"
+	if header {
+		color = "#52637d"
+	}
+	if header && w.page == "Frames" && name == "Function" {
+		name = "Frame"
+	}
+	width := 112
+	if w.narrow {
+		width = 78
+	}
+	var cells []giode.Element
+	for i, value := range values {
+		if w.narrow && len(values) == 4 && i >= 2 {
+			continue
+		}
+		cells = append(cells, <box style={{Width: width, Justify: "end"}}>
+			                      <text style={{FontSize: 13, Color: color, MaxLines: 1}}>{value}</text>
+		                      </box>)
+	}
+	height := 29
+	if source != "" {
+		height = 47
+	}
+	return <stack style={{Width: "fill"}}>
+		       <row style={{Width: "fill", Height: height, Padding: "0 16", Align: "center", Wrap: "nowrap"}}>
+			       <stack style={{FlexGrow: 1, Gap: 1}}>
+				       <text style={{FontSize: 13, Color: color, MaxLines: 1, FontWeight: "medium"}}>{name}</text>
+				       <visible if={source != ""}>
+					       <text style={{FontSize: 12, Color: "#596b86", MaxLines: 1}}>{source}</text>
+				       </visible>
+			       </stack>
+			       {...cells}
+		       </row>
+		       <box style={{Width: "fill", Height: 1, Background: "#e9edf4"}} />
+	       </stack>
+}
+
+func (w *giodeDevWindow) timeline(st app.FrameStats) giode.Element {
+	ceiling := time.Second / 60
+	for _, f := range w.frames {
+		ceiling = max(ceiling, f.Build+f.Render)
+	}
+	draw := func(p *giode.Painter) {
+		dx := p.Width() / float32(max(24, len(w.frames)))
+		scale := p.Height() / float32(ceiling)
+		for i, f := range w.frames {
+			x := float32(len(w.frames)-1-i) * dx
+			h := float32(f.Build) * scale
+			r := float32(f.Render) * scale
+			p.Rect(x, p.Height()-h, max(1, dx-1), h, 0, "#2152c5")
+			p.Rect(x, p.Height()-h-r, max(1, dx-1), r, 0, "#8862bc")
+		}
+	}
+	phase := func(name string, f app.FrameTiming) giode.Element {
+		return w.columns(name, "", []string{w.duration(f.Avg), w.duration(f.P95), w.duration(f.Max)}, false)
+	}
+	return <stack style={{Width: "fill"}}>
+		       <row style={{Padding: "8 16", Gap: 12, Align: "center"}}>
+			       <text style={{FontSize: 12, Color: "#2152c5"}}>Build</text>
+			       <text style={{FontSize: 12, Color: "#8051ae"}}>Render</text>
+			       <text style={{FontSize: 12, Color: "#566782"}}>Scale 0 – {w.duration(ceiling)}</text>
+		       </row>
+		       <canvas style={{Width: "fill", Height: 64, Background: "#f7f9fd"}} draw={draw} />
+		       {w.columns("Phase", "", []string{"Average", "P95", "Peak"}, true)}
+		       {phase("Build", st.Build)}
+		       {phase("Render", st.Render)}
+	       </stack>
+}

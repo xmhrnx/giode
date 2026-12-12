@@ -2,7 +2,7 @@
 
 | Command | What it does |
 | --- | --- |
-| `giode new [dir]` | Creates a project: a counter app with a GOX view in `view.gox`, startup code in `main.go` and a test, `go.mod` with the latest giode, `giode.toml` set up for the chosen platforms, placeholder assets (`assets/icon.png`, `assets/README.md`), `.gitignore` and a README. In a terminal it asks first: a checklist of every platform (Windows, macOS, Linux, Android, iOS, Web - whether or not this computer builds them; arrow keys move, Space checks, Enter goes on), then the name, app ID, version, module path, publisher, description and website, each with a suggestion Enter takes. `-y` skips the questions; `-platforms android,ios`, `-id`, `-name` and `-version` answer them. |
+| `giode new [dir]` | Creates a project: a counter app with a GOX view in `view.gox`, startup code in `main.go` and a test, `go.mod` with the framework version matching the CLI, `giode.toml` set up for the chosen platforms, placeholder assets (`assets/icon.png`, `assets/README.md`), `.gitignore` and a README. In a terminal it asks first: a checklist of every platform (Windows, macOS, Linux, Android, iOS, Web - whether or not this computer builds them; arrow keys move, Space checks, Enter goes on), then the name, app ID, version, module path, publisher, description and website, each with a suggestion Enter takes. `-y` skips the questions; `-platforms android,ios`, `-id`, `-name` and `-version` answer them. |
 | `giode build` (no target) | Builds for this computer's platform: `macos`, `windows` or `linux`, the same as `giode build desktop`. |
 | `giode init` | Adds `giode.toml` to an existing Go module. |
 | `giode build <target>...` | Builds into `dist/<platform>`. Targets: `android` (APK), `aab` (Play bundle), `ios` (IPA), `ios-sim`, `macos` (universal), `dmg`, `mas` (Mac App Store package), `windows`, `windows-installer` (setup program), `msix`, `winget`, `linux`, `deb`, `rpm`, `appimage`, `flatpak`, `snap`, `flathub` (a Flathub submission built from source), `web`, `desktop` (this computer) and `all` (every target this computer has the tools and settings for, within `app.platforms`; it lists what it skips and why). `-release` signs with your certificates. Each step shows live as it runs, with a summary at the end. |
@@ -41,18 +41,37 @@ the app starts.
 
 ## Desktop development
 
-DevTools needs support in both the CLI and the app’s Giode dependency. To try the
-development versions, install the CLI with `go install github.com/xmhrnx/giode-cli/cmd/giode@main`
-and create the project with `giode new -giode main my-app`. In an existing module,
-use `go get github.com/xmhrnx/giode/v2@main` to update the framework.
+The CLI and framework share one version. `giode new` selects the framework matching
+your installed CLI. To upgrade an existing project to the development version, run
+these commands from the project directory.
+
+```sh
+go install github.com/xmhrnx/giode/v2/cli/cmd/giode@main
+go get github.com/xmhrnx/giode/v2@main
+```
 
 Run `giode dev` from the app directory. The app and **Giode DevTools** open in separate
 windows on a desktop app built with the DevTools-enabled Giode framework. In **Elements**, click **Pick element**, then click in the app to inspect the
 element at that point. The component tree expands to reveal the picked element. Click a chevron to fold a branch, or select a row to highlight its bounds in the app. The **Properties** pane shows the selection’s size and origin in pixels, plus its label, spacing and responsive breakpoint when available. Color and background values include a swatch beside the hex value. On narrow windows the properties move below the tree.
 
 In **Profiler**, click **Record**, interact with the app, then click **Stop recording**.
-The last 240 recorded frames show how long Giode spent building the frame and submitting
-it to the renderer. The timeline stacks build and render time by frame. The timeline header shows the capture size and frame rate. The phase table below it compares average, 95th percentile and peak times for build and render. The frame history lists the newest frame first.
+Switch between three views of the same capture.
+
+- **Functions** ranks functions by total elapsed time. Each row gives the source file
+  and line, call count, total, average and slowest call. Widen the window to see all columns.
+- **Calls** shows the latest 2,048 completed calls, newest first, with their start time
+  relative to Record and their duration. Function totals cover the entire recording.
+- **Frames** stacks build and render time for the last 240 frames, with frame rate,
+  average, 95th percentile and peak times, and a newest-first frame history.
+
+The CLI instruments Go and GOX function bodies, methods and closures in the app's
+main module, including calls on background goroutines. Each call that starts and
+finishes during recording is timed. Durations include nested calls and time spent
+waiting, so adding rows together can double-count time. Standard library and dependency
+internals, assembly and `//go:nosplit` functions have no separate rows.
+
+Instrumentation adds overhead. Only `giode dev` adds the hooks and the Giode/GOX
+window through a temporary build overlay. Starting a new recording clears the previous one.
 
 Edits rebuild the app in the background. A compile error leaves the running window open.
 A successful build restarts the app with fresh state. Use `giode run --watch` for the

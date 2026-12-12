@@ -73,12 +73,15 @@ go get github.com/xmhrnx/giode/v2
 Requires Go 1.26 or later. On Linux, Gio needs the usual development packages (Wayland,
 X11, EGL, Vulkan headers); see [Gio's install guide](https://gioui.org/doc/install).
 
-The [giode CLI](https://github.com/xmhrnx/giode-cli) creates projects and builds and
+This repository contains the Giode framework at the root, the [CLI](cli/)
+and the [support relay](support/). Giode and its CLI share one Go module and release tag.
+
+The CLI creates projects and builds and
 runs them on every platform:
 
 ```sh
-go install github.com/xmhrnx/giode-cli/cmd/giode@main
-giode new myapp && cd myapp && giode run
+go install github.com/xmhrnx/giode/v2/cli/cmd/giode@main
+giode new myapp && cd myapp && giode dev
 ```
 
 Mobile builds can also use Gio's `gogio` tool directly; see [docs/mobile.md](docs/mobile.md).

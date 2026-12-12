@@ -21,27 +21,28 @@ permission, raw XML), Info.plist keys (permission texts, background modes), Wind
 installers, Authenticode signing, Linux desktop packaging, a project file instead of
 long flag lists, and the run, doctor and device commands.
 
-The CLI is optional - a Giode app is a plain Go program that `go run` runs on your
-desktop - but it's how you get to phones, installers and stores without a pile of
-platform tools and flags.
+Use the CLI to compile GOX, open DevTools and build packages for other platforms.
+You can also run a desktop project written entirely in Go with `go run .`.
 
 ## Install
 
 ```sh tab="macOS / Linux"
-curl -fsSL https://raw.githubusercontent.com/xmhrnx/giode-cli/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/xmhrnx/giode/main/cli/install.sh | sh
 ```
 
 ```powershell tab="Windows"
-irm https://raw.githubusercontent.com/xmhrnx/giode-cli/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/xmhrnx/giode/main/cli/install.ps1 | iex
 ```
 
 ```sh tab="With Go"
-go install github.com/xmhrnx/giode-cli/cmd/giode@latest
+go install github.com/xmhrnx/giode/v2/cli/cmd/giode@main
 ```
 
 The install scripts download the latest release for your system and put `giode` on your PATH
 (`/usr/local/bin` or `~/.local/bin`; `%LOCALAPPDATA%\Programs\giode` on Windows). Set
-`GIODE_VERSION=v0.2.0` for a specific release. `go install` puts `giode` in
+`GIODE_VERSION` to a shared release tag for a specific version. Until the first
+combined release, the scripts build the CLI from `main` using Go. Reinstall once
+when moving from the standalone CLI to change the source of future updates. `go install` puts `giode` in
 `$(go env GOPATH)/bin`. `giode self-update` updates a release
 install. Building apps needs Go 1.26 or later; `giode doctor` lists what else each
 target needs, and `giode doctor install <target>` sets it up.

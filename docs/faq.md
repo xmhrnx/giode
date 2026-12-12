@@ -38,8 +38,9 @@ AppImage, Flatpak, APK, AAB, IPA and a PWA.
 
 ## Do I need the CLI?
 
-Not on the desktop: a Giode app is a Go program that `go run` runs. The CLI is how you get
-to phones, simulators, installers, signing and stores without a pile of tools and flags.
+Use `giode dev` for a GOX project or the visual inspector and profiler. A desktop app
+written entirely in Go can also run with `go run .`. The CLI handles mobile builds,
+simulators, installers, signing and stores.
 
 ## Does it use cgo?
 
@@ -75,6 +76,5 @@ Apache 2.0, for the library and the CLI. Gio is MIT or Unlicense.
 
 ## Where do I report bugs or ask questions?
 
-On GitHub: [issues](https://github.com/xmhrnx/giode/issues) for bugs and requests,
-[giode-cli issues](https://github.com/xmhrnx/giode-cli/issues) for the CLI. Pull
-requests are welcome; see [Contributing](contributing.md).
+Use [Giode issues](https://github.com/xmhrnx/giode/issues) for the framework, CLI
+and support relay. See [Contributing](contributing.md) for pull requests.

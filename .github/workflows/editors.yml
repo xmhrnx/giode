@@ -26,7 +26,7 @@ on:
         type: boolean
         default: false
       cli:
-        description: The Giode CLI version the tests run (a tag like v0.3.0, or main)
+        description: The Giode CLI version the tests run (a tag like v2.1.0, or main)
         required: false
         default: main
 
@@ -81,7 +81,7 @@ jobs:
           cache: false
       - name: The Giode CLI and gopls
         run: |
-          go install "github.com/xmhrnx/giode-cli/cmd/giode@$CLI"
+          go install "github.com/xmhrnx/giode/v2/cli/cmd/giode@$CLI"
           go install golang.org/x/tools/gopls@latest
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
       - run: npm ci
@@ -182,7 +182,7 @@ jobs:
           cache: false
       - name: The Giode CLI, gopls and the editors
         run: |
-          go install "github.com/xmhrnx/giode-cli/cmd/giode@$CLI"
+          go install "github.com/xmhrnx/giode/v2/cli/cmd/giode@$CLI"
           go install golang.org/x/tools/gopls@latest
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
           sudo apt-get update -q
