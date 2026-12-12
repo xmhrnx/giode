@@ -13,13 +13,14 @@ settings of desktop applications; unsupported platform features are ignored.
 | `MinWidth` / `MinHeight` / `MaxWidth` / `MaxHeight` | `int` | — | Per-axis size bounds; combine with `MinSize`/`MaxSize` (tighter bound wins). |
 | `Resizable` | `bool` | `false` | Allow user resizing. When false the size is locked to `Size`. |
 | `Frameless` | `bool` | `false` | Remove the OS title bar and borders, for a frame the app draws with [TitleBar](components/titlebar.md). |
-| `NativeFrame` | `NativeFrame` | system look | Style the OS frame instead, through the platform's API: see [Native frame](#native-frame). |
+| `Theme` | `Theme` | current palettes | [Choose a preset](styles.md#themes) for light and dark mode. |
+| `NativeFrame` | `NativeFrame` | `ThemedFrame()` | Style the system title bar and border. See [Native frame](#native-frame). |
 | `Draggable` | `bool` | `false` | Drag the window from empty (non-widget) space anywhere. Frameless only. For a custom title bar, use [TitleBar](components/titlebar.md) instead. |
 | `OnFileDrop` | `func(paths []string)` | `nil` | Files dropped onto the window from the file manager, on the UI goroutine; see [File drop](#file-drop). |
 | `OnFileDrag` | `func(FileDrag)` | `nil` | Files dragged over the window: enter, over, leave, drop, with the position. |
 | `OnWindowStateChange` | `func(WindowState)` | `nil` | Runs when the window is minimized, maximized, made fullscreen or restored. |
 | `OnFocusChange` | `func(focused bool)` | `nil` | Runs on the UI goroutine when the window gains or loses the keyboard focus (another window or app comes to the front), instead of polling `App.Focused`. |
-| `Background` | `string` | `"#000000"` | Window background color (any CSS hex, or a theme token such as `"theme.background"`, which follows `SetMode`/`SetPalette`). |
+| `Background` | `string` | `"theme.background"` | CSS color or theme token. Empty stays transparent with `Transparent` or a native backdrop. |
 | `StatusBar` / `NavigationBar` | `string` | `Background` | Colors of Android's status and navigation bars. They follow theme changes, so the bars match a light or dark app. Ignored elsewhere. |
 | `Orientation` | `Orientation` | `OrientationAny` | Rotation on mobile: `OrientationAny`, `OrientationPortrait`, `OrientationLandscape`. Ignored on desktop. |
 | `Icon` | `[]byte` | `nil` | Window icon, PNG or JPEG bytes. Applied at runtime on Windows. |
@@ -469,32 +470,30 @@ Other platforms don't report capture: `ScreenCaptured` is false there.
 
 ## Native frame
 
-A window has two ways to fit its frame to the app:
+The default window uses the operating system's own title bar, controls, sizing
+and snap behavior. The native frame follows [the app theme](styles.md#themes).
+Changing the preset, mode or palette repaints it where the OS supports that setting.
+There is no need to add a `TitleBar` to your view.
 
-- **A custom frame:** `Frameless: true` and a [TitleBar](components/titlebar.md) the app lays
-  out: its own buttons (Windows, Mac, GNOME or KDE look), menus, tabs and colors, the same on
-  every platform.
-- **The native frame, styled:** `NativeFrame` sets what the platform lets an app change in
-  its own frame, through the platform's API. The system still draws it, with its snap
-  layouts, accessibility and behavior.
+The default is `giode.ThemedFrame()`. It uses `FrameAppearanceTheme` and resolves
+`TitleBar`, `TitleText` and `Border` from `theme.titlebar`, `theme.titletext` and
+`theme.frameborder`. A nonzero `Config.NativeFrame` replaces that style. To override
+one field and keep the rest, start with the default.
 
 ```go
-app := giode.New(giode.Config{
-	NativeFrame: giode.NativeFrame{
-		Appearance: giode.FrameAppearanceTheme, // light or dark with the app's theme
-		TitleBar:   "theme.surface",            // theme tokens follow theme switches
-		TitleText:  "theme.text",
-		Border:     "theme.border",
-		Corners:    giode.FrameCornersRound,
-	},
-})
-// Later, from any goroutine:
-app.SetNativeFrame(giode.NativeFrame{Backdrop: giode.FrameBackdropMica, Appearance: giode.FrameAppearanceDark})
+frame := giode.ThemedFrame()
+frame.Border = "theme.primary"
+app := giode.New(giode.Config{Theme: giode.ThemeOcean, NativeFrame: frame})
+
+// Follow the OS appearance and return the colors to the system.
+app.SetNativeFrame(giode.NativeFrame{Appearance: giode.FrameAppearanceSystem})
+// Restore the palette.
+app.SetNativeFrame(giode.ThemedFrame())
 ```
 
 | Field | Windows | macOS | Linux |
 | --- | --- | --- | --- |
-| `Appearance`: `FrameAppearanceSystem` (default), `Light`, `Dark`, `Theme` | Windows 10 20H1 and 11 (immersive dark mode) | `NSAppearance` | X11: `_GTK_THEME_VARIANT`, which GNOME's window manager reads |
+| `Appearance`: `FrameAppearanceSystem`, `Light`, `Dark`, `Theme` (themed frame) | Windows 10 20H1 and 11 (immersive dark mode) | `NSAppearance` | X11: `_GTK_THEME_VARIANT`, which GNOME's window manager reads |
 | `TitleBar` | Windows 11 caption color | the window's color behind a transparent title bar | – |
 | `TitleText`, `Border` | Windows 11 | – | – |
 | `Backdrop`: `FrameBackdropMica`, `Acrylic`, `Tabbed` | Windows 11 22H2 (`DWMWA_SYSTEMBACKDROP_TYPE`) | vibrancy (`NSVisualEffectView`) | – |
@@ -508,12 +507,16 @@ Windows, where a native frame stays light unless the app asks, Giode watches the
 it. Wayland's frames are drawn by the compositor (or by Gio where it draws none), which takes
 no colors from apps.
 
-On Windows, `giode build` and `giode run` style the frame before the window first appears,
+On Windows, `giode dev`, `giode build` and `giode run` style the frame before the window first appears,
 through the giode CLI's Gio patches, so a dark title bar or a caption color is there from the
 start; with content under the title bar, the patches also clear the window transparent rather
 than white, so the caption buttons show the backdrop from the first frame. A plain `go build`
 styles it just after Gio shows the window, so the title bar can show white for a moment at
 launch.
+
+Maximizing keeps the native controls and work area. True fullscreen on Windows
+hides the system caption, including the buttons. Use `app.SetFullscreen(false)`
+to restore it. For a large window that keeps its controls, use `app.Maximize()`.
 
 **Backdrops** fill the window behind its transparent parts with a system material: Mica
 (tinted by the wallpaper, for main windows), Acrylic (a blur of what's behind the window,
@@ -521,7 +524,7 @@ for transient ones) or Tabbed (Mica Alt, for tabs in the title bar); on macOS th
 under-window, popover and sidebar materials. The window turns transparent for it: give it a
 transparent `Background` (`""`) and draw translucent panels where the material should show.
 
-**Content under the title bar** extends the view under the title bar, which keeps only the
+**Content under the title bar** is optional and separate from theme colors. It extends the view under the title bar, which keeps only the
 system's window buttons, drawn and handled by the system. Lay out a `TitleBar` with
 `NativeButtons()` at the top of the view for the title, tabs and the drag area; it draws no
 buttons of its own. It's read when the window is created.

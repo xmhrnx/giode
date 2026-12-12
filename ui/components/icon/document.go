@@ -148,7 +148,7 @@ func (d *Document) ViewBox() (x, y, w, h float32) {
 }
 
 // Icon renders the document in a single color: every fill and stroke
-// paints with styles.Color (default black), so icons follow the theme
+// paints with styles.Color (inherited or theme.text), so icons follow the theme
 // like text does. Size comes from styles.Width/Height (default 24dp);
 // the drawing is scaled uniformly to fit and centered.
 func (d *Document) Icon(st ...styles.Styles) elements.Element {

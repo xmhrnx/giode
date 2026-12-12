@@ -388,10 +388,9 @@ func (w *PortalWindow) loop() {
 			if runtime.GOOS == "windows" && e.Valid() {
 				// Its own window procedure, for content under its title
 				// bar; closing and minimizing stay its own.
-				window.Subclass(portalHost{w}, e, window.SubclassOptions{Portal: true})
-				if w.under {
-					window.SetUnderTitleBar(portalHost{w})
-				}
+				window.Subclass(portalHost{w}, e, window.SubclassOptions{
+					Portal: true, UnderTitleBar: w.under,
+				})
 				// Already shown in the default frame: style it now.
 				w.updateNativeFrame()
 			}

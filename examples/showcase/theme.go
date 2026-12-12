@@ -2,25 +2,21 @@ package main
 
 import "github.com/xmhrnx/giode/v2"
 
-// themePage demonstrates "theme.*" color tokens: everything below
-// follows giode.SetMode without its own styles changing.
+// The same controls and native frame follow both palette and mode changes.
 type themePage struct {
-	dark   bool
+	themes []giode.Theme
+	index  int
+	next   giode.Element
 	toggle giode.Element
 }
 
 func NewThemePage() *themePage {
-	p := &themePage{}
-	p.toggle = giode.Button("Toggle theme", giode.Styles{
-		Background: "theme.primary", Color: "white", BorderRadius: 8,
-	}).OnClick(func() {
-		p.dark = !p.dark
-		if p.dark {
-			giode.SetMode(giode.ModeDark)
-		} else {
-			giode.SetMode(giode.ModeLight)
-		}
+	p := &themePage{themes: giode.Themes()}
+	p.next = giode.Button("Next theme").OnClick(func() {
+		p.index = (p.index + 1) % len(p.themes)
+		giode.SetTheme(p.themes[p.index])
 	})
+	p.toggle = giode.Button("Light / dark").Variant(giode.VariantOutlined).OnClick(giode.ToggleMode)
 	return p
 }
 
@@ -28,19 +24,17 @@ func (p *themePage) View() giode.Element {
 	return giode.Stack(
 		giode.Styles{
 			Align:        giode.AlignCenter,
-			Justify:      giode.JustifyCenter,
-			Padding:      giode.SymmetricInset(10, 10),
+			Padding:      giode.UniformInset(12),
 			Background:   "theme.surface",
 			BorderWidth:  1,
 			BorderColor:  "theme.border",
-			BorderRadius: 5,
+			BorderRadius: 8,
 			Gap:          10,
-			Width:        160,
+			Width:        180,
 		},
-		giode.Text("Theme", giode.Styles{Color: "theme.text", FontSize: 20}),
-		giode.Text("theme.* tokens follow SetMode", giode.Styles{
-			Color: "theme.secondary", FontSize: 12, TextAlign: giode.TextAlignCenter,
-		}),
+		giode.Text("Theme", giode.Styles{FontSize: 20}),
+		giode.Text(string(p.themes[p.index])+" · "+string(giode.CurrentMode()), giode.Styles{Color: "theme.muted"}),
+		p.next,
 		p.toggle,
 	)
 }

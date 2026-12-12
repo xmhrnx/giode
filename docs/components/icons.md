@@ -3,7 +3,7 @@
 Giode ships **no icon set**. Your app brings the icons it uses — from any set, under the
 license you choose — and only those end up in the binary. Icons are stateless elements:
 size comes from `Width`/`Height` (in dp, default 24; set one for a square icon), color
-from `Color` (default black).
+from `Color`. Unstyled icons inherit the surrounding text or button label color and fall back to `theme.text`.
 
 ## Registering icons by name
 

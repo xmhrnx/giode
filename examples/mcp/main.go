@@ -46,7 +46,7 @@ func main() {
 		}))
 
 	field := giode.Input.Text("What needs doing?", giode.Styles{Color: "#e2e8f0", BorderColor: "#334155"}).Label("New todo")
-	add := giode.Button("Add", giode.Styles{Background: "theme.primary", Color: "white", BorderRadius: 6})
+	add := giode.Button("Add", giode.Styles{BorderRadius: 6})
 	submit := func() {
 		if t := strings.TrimSpace(field.Text()); t != "" {
 			todos.Update(func(l []string) []string { return append(append([]string(nil), l...), t) })

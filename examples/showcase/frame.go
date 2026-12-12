@@ -26,20 +26,16 @@ var (
 		giode.FrameAppearanceSystem: "system", giode.FrameAppearanceLight: "light",
 		giode.FrameAppearanceDark: "dark", giode.FrameAppearanceTheme: "app theme",
 	}
-	frameBars     = []giode.Color{"#0f172a", "theme.primary", "#7c3aed", ""}
+	frameBars     = []giode.Color{"theme.titlebar", "theme.primary", "#7c3aed", ""}
 	frameBackdrop = []giode.FrameBackdrop{giode.FrameBackdropNone, giode.FrameBackdropMica, giode.FrameBackdropAcrylic, giode.FrameBackdropTabbed}
 	backdropNames = []string{"none", "Mica", "Acrylic", "tabbed"}
 	frameCorners  = []giode.FrameCorners{giode.FrameCornersDefault, giode.FrameCornersRound, giode.FrameCornersRoundSmall, giode.FrameCornersSquare}
 	cornerNames   = []string{"default", "round", "small", "square"}
 )
 
-// initialFrame is the showcase's frame at startup: dark with the app's
-// theme, its title bar the gallery's color.
-var initialFrame = giode.NativeFrame{Appearance: giode.FrameAppearanceTheme, TitleBar: frameBars[0]}
-
 func NewFramePage(app *giode.App) *framePage {
 	p := &framePage{app: app, frame: app.NativeFrame()}
-	btn := giode.Styles{Background: "theme.primary", Color: "white", BorderRadius: 8, Width: -1}
+	btn := giode.Styles{Width: -1}
 	cycle := func(i, n int) int { return (i + 1) % n }
 	index := func(n int, eq func(i int) bool) int {
 		for i := range n {
@@ -57,6 +53,7 @@ func NewFramePage(app *giode.App) *framePage {
 	p.titleBar = giode.Button("", btn).OnClick(func() {
 		p.bar = cycle(p.bar, len(frameBars))
 		p.frame.TitleBar = frameBars[p.bar]
+		p.frame.TitleText = []giode.Color{"theme.titletext", "theme.onprimary", "white", ""}[p.bar]
 		p.apply()
 	})
 	p.backdrop = giode.Button("", btn).OnClick(func() {

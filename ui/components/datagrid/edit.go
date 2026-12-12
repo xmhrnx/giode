@@ -12,6 +12,7 @@ import (
 	"gioui.org/op"
 
 	"github.com/xmhrnx/giode/v2/ui/components/input"
+	"github.com/xmhrnx/giode/v2/ui/components/kit"
 	"github.com/xmhrnx/giode/v2/ui/components/menu"
 	"github.com/xmhrnx/giode/v2/ui/elements"
 	"github.com/xmhrnx/giode/v2/ui/styles"
@@ -240,7 +241,7 @@ func (g *DataGrid) layoutEditor(gtx layout.Context) {
 	off.Pop()
 	if g.edit.err != nil {
 		msg := elements.Box(styles.Styles{Background: "theme.danger", Padding: properties.SymmetricInset(8, 4), BorderRadius: 4},
-			elements.Text(g.edit.err.Error(), styles.Styles{Color: "#ffffff", FontSize: 12}))
+			elements.Text(g.edit.err.Error(), styles.Styles{Color: kit.OnFill("theme.danger"), FontSize: 12}))
 		mgtx := gtx
 		mgtx.Constraints = layout.Constraints{Max: image.Pt(max(w, gtx.Dp(200)), gtx.Dp(80))}
 		at := image.Pt(x, y+l.rowH+gtx.Dp(2))

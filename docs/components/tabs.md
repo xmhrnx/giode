@@ -46,5 +46,5 @@ For open documents, with close buttons, unsaved dots and tabs that shrink and sc
 
 | Property | Role |
 | --- | --- |
-| `Color` | Active underline. |
-| `BorderColor` | Active label color. |
+| `Color` | Active underline, default `theme.primary`. |
+| `BorderColor` | Active label color, default `theme.text`. Inactive labels use `theme.muted`. |

@@ -3,15 +3,15 @@
 Stateless animated loading indicator.
 
 ```go
-giode.Spinner(giode.Styles{Width: 24, Height: 24, Color: "#3b82f6"})
+giode.Spinner(giode.Styles{Width: 24, Height: 24})
 ```
 
 ## Styles
 
 | Property | Role |
 | --- | --- |
-| `Color` | Arc color. |
-| `Width` / `Height` | Size; defaults to 32px. |
+| `Color` | Arc color, default `theme.primary`. |
+| `Width` / `Height` | Size; defaults to 32dp. |
 
 The spinner invalidates its own frames while visible; no state is required for the
 animation itself.

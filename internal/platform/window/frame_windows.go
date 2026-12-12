@@ -42,8 +42,7 @@ func ApplyFrame(h platform.Host, f FrameStyle, systemDark bool) {
 	if f.Backdrop != 0 {
 		// The material shows through the client area where the app
 		// leaves it transparent: the frame extends over all of it.
-		margins := [4]int32{-1, -1, -1, -1}
-		procDwmExtendFrameIntoClientArea.Call(hwnd, uintptr(unsafe.Pointer(&margins)))
+		extendFrame(hwnd)
 		MakeTransparent(h)
 	}
 	// DWM_SYSTEMBACKDROP_TYPE: auto, none, Mica, Acrylic, tabbed.
@@ -57,14 +56,19 @@ func ApplyFrame(h platform.Host, f FrameStyle, systemDark bool) {
 
 // PreFrame styles a window's frame before it's first shown (with
 // giode's Gio patches): its appearance, colors and corners, so it
-// appears in them rather than first white. The backdrop needs the view,
-// and comes with ApplyFrame; PreFrame reports whether f had nothing
-// more for it.
+// appears in them rather than first white. It reports whether the
+// view event can skip ApplyFrame.
 func PreFrame(hwnd uintptr, f FrameStyle, systemDark bool) bool {
 	if hwnd == 0 || procDwmSetWindowAttribute.Find() != nil {
 		return false
 	}
 	setFrameColors(hwnd, f, systemDark)
+	if f.Backdrop != 0 {
+		// Prepare the material behind native controls while hidden.
+		// ApplyFrame still needs to enable transparency on the view.
+		extendFrame(hwnd)
+		setAttr(hwnd, dwmwaSystemBackdropType, [...]uint32{0, 2, 3, 4}[f.Backdrop&3])
+	}
 	return f.Backdrop == 0
 }
 

@@ -64,8 +64,11 @@ func (e *editorEl) Layout(gtx layout.Context) layout.Dimensions {
 	// The placeholder is painted first so the editor (caret and
 	// selection) renders on top of it.
 	if e.input.editor.Text() == "" && e.input.placeholder != "" {
-		hintColor := properties.ResolveColor(st.Color)
-		hintColor.A = uint8(float32(hintColor.A) * 0.5)
+		hintColor := properties.ResolveColor("theme.muted")
+		if e.input.st.Color != "" {
+			hintColor = properties.ResolveColor(st.Color)
+			hintColor.A = uint8(float32(hintColor.A) * 0.65)
+		}
 		hint := styles.Styles{Color: properties.CalcColorReverse(hintColor), FontSize: st.FontSize, FontFamily: st.FontFamily, FontWeight: st.FontWeight, FontStyle: st.FontStyle}
 		// The placeholder gets the field's line limit, cut off with an
 		// ellipsis, so a long one can't wrap out of a single-line field.

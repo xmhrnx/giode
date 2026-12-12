@@ -7,8 +7,7 @@ package iconbutton
 type Variant string
 
 const (
-	// VariantContained fills the button with Background (or black if
-	// unset) at all times - the default.
+	// VariantContained fills the button with Background (default theme.primary).
 	VariantContained Variant = "contained"
 	// VariantOutlined is transparent with a visible border, filling
 	// faintly with the border color on hover/press.

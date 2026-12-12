@@ -44,11 +44,11 @@ var (
 )
 
 const (
-	wmNCCalcSize = 0x0083
-	wmNCHitTest  = 0x0084
-	wmActivate   = 0x0006
-	wmDPIChanged = 0x02E0
-	wmSize       = 0x0005
+	wmNCCalcSize   = 0x0083
+	wmNCHitTest    = 0x0084
+	wmActivate     = 0x0006
+	wmDPIChanged   = 0x02E0
+	wmStyleChanged = 0x007D
 
 	htClient      = 1
 	htCaption     = 2
@@ -82,32 +82,6 @@ func windowsBuild() uint32 {
 // caption buttons.
 func UnderTitleBarSupported() bool { return windowsBuild() >= 22621 }
 
-// SetUnderTitleBar has the window's view run under its title bar. The
-// window must already be subclassed (Subclass). It runs on a goroutine
-// of its own, as the frame change sends messages to the window's
-// thread.
-func SetUnderTitleBar(h platform.Host) {
-	hwnd := h.NativeHandle()
-	if hwnd == 0 || !UnderTitleBarSupported() {
-		return
-	}
-	dropMu.Lock()
-	t := dropWindows[hwnd]
-	if t != nil {
-		t.under = true
-	}
-	dropMu.Unlock()
-	if t == nil {
-		h.Logf(platform.Warning, "giode: content under the title bar needs the window subclassed")
-		return
-	}
-	go func() {
-		extendFrame(hwnd)
-		// Recompute the frame, now through WM_NCCALCSIZE above.
-		procSetWindowPos.Call(hwnd, 0, 0, 0, 0, 0, swpFrameFlags)
-	}()
-}
-
 // dpiOf is the window's DPI, 96 at 100% scaling.
 func dpiOf(hwnd uintptr) uintptr {
 	if procGetDpiForWindow.Find() == nil {
@@ -136,9 +110,22 @@ func extendFrame(hwnd uintptr) {
 	procDwmExtendFrameIntoClientArea.Call(hwnd, uintptr(unsafe.Pointer(&margins)))
 }
 
+// A fullscreen popup has no native caption. DWM can still report
+// the previous button bounds during a transition. Don't reserve them
+// or turn application clicks into caption drags until WS_CAPTION returns.
+func hasCaption(hwnd uintptr) bool {
+	const gwlStyle = ^uintptr(15) // GWL_STYLE
+	const wsCaption = 0x00C00000
+	style, _, _ := procGetWindowLongPtrW.Call(hwnd, gwlStyle)
+	return style&wsCaption == wsCaption
+}
+
 // underProc handles the messages of a window whose content runs under
 // its title bar; it reports whether it handled msg.
 func underProc(t *dropTarget, hwnd, msg, wparam, lparam uintptr) (uintptr, bool) {
+	if !hasCaption(hwnd) {
+		return 0, false
+	}
 	// DWM's caption buttons: their hover, presses and hit tests.
 	var res uintptr
 	if r, _, _ := procDwmDefWindowProc.Call(hwnd, msg, wparam, lparam, uintptr(unsafe.Pointer(&res))); r != 0 {
@@ -184,7 +171,7 @@ func underProc(t *dropTarget, hwnd, msg, wparam, lparam uintptr) (uintptr, bool)
 			return htCaption, true
 		}
 		return htClient, true
-	case wmActivate, wmDPIChanged:
+	case wmActivate, wmDPIChanged, wmStyleChanged:
 		extendFrame(hwnd)
 	}
 	return 0, false
@@ -202,7 +189,7 @@ func CaptionButtons(h platform.Host) image.Rectangle {
 	t := dropWindows[hwnd]
 	under := t != nil && t.under
 	dropMu.Unlock()
-	if !under {
+	if !under || !hasCaption(hwnd) {
 		return image.Rectangle{}
 	}
 	var b, win [4]int32
@@ -211,9 +198,22 @@ func CaptionButtons(h platform.Host) image.Rectangle {
 	}
 	// The bounds are relative to the window's rectangle: move them to
 	// the client area's.
-	procGetWindowRect.Call(hwnd, uintptr(unsafe.Pointer(&win)))
+	if b[2] <= b[0] || b[3] <= b[1] {
+		return image.Rectangle{}
+	}
+	if ok, _, _ := procGetWindowRect.Call(hwnd, uintptr(unsafe.Pointer(&win))); ok == 0 {
+		return image.Rectangle{}
+	}
 	var origin [2]int32
-	procClientToScreen.Call(hwnd, uintptr(unsafe.Pointer(&origin)))
+	if ok, _, _ := procClientToScreen.Call(hwnd, uintptr(unsafe.Pointer(&origin))); ok == 0 {
+		return image.Rectangle{}
+	}
 	dx, dy := int(origin[0]-win[0]), int(origin[1]-win[1])
-	return image.Rect(int(b[0])-dx, int(b[1])-dy, int(b[2])-dx, int(b[3])-dy)
+	bounds := image.Rect(int(b[0])-dx, int(b[1])-dy, int(b[2])-dx, int(b[3])-dy)
+	if bounds.Max.Y <= 0 {
+		return image.Rectangle{}
+	}
+	// Include the top resize inset in the transparent strip.
+	bounds.Min.Y = 0
+	return bounds
 }

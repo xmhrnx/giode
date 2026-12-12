@@ -589,3 +589,25 @@ func TestNativeButtonsSystemRoom(t *testing.T) {
 		t.Error("below the bar is the caption")
 	}
 }
+
+func TestNativeButtonsHeight(t *testing.T) {
+	fonts.UseGofont()
+	defer elements.SetCaptionButtons(image.Rectangle{})
+	for _, tc := range []struct {
+		name   string
+		scale  float32
+		height int
+	}{
+		{"normal", 1, 32}, {"fractional", 1.25, 39}, {"maximized", 2, 60},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			elements.SetCaptionButtons(image.Rect(530, 0, 800, tc.height))
+			bar := New(&fakeWindow{focused: true}, "Doc").NativeButtons()
+			elements.BeginFrame()
+			defer elements.EndFrame()
+			if got := bar.Layout(gtxFor(800, 400, tc.scale)).Size.Y; got != tc.height {
+				t.Errorf("bar is %dpx tall, native buttons are %dpx", got, tc.height)
+			}
+		})
+	}
+}

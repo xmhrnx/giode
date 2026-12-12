@@ -14,9 +14,9 @@ import (
 )
 
 var (
-	defaultBorder = "#334155"
-	defaultText   = "#e2e8f0"
-	defaultHover  = "#334155"
+	defaultBorder = "theme.border"
+	defaultText   = "theme.text"
+	defaultHover  = "theme.text/0.08"
 )
 
 // item is one section: a header and its lazily-built content.

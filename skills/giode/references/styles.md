@@ -9,7 +9,7 @@ card := giode.Styles{
 	FlexDirection: "column",
 	Gap:           12,
 	Padding:       giode.UniformInset(16),
-	Background:    "#1e293b",
+	Background:    "theme.surface",
 	BorderRadius:  12,
 	BoxShadow:     giode.BoxShadow{Y: 4, Blur: 12, Color: "#00000060"},
 }
@@ -23,6 +23,83 @@ keeps its physical size on HiDPI screens, in step with font sizes (sp). On a sta
 display 1dp is 1px. Custom elements resolve a `Styles` value to pixels with
 `st.Px(gtx.Metric)`.
 
+## Themes
+
+Giode starts with **Slate** in light mode. A new CLI project sets
+`FollowSystemTheme: true` so the app also follows the device's light or dark setting.
+[Try all eight themes](https://giode.dev/next/#/gallery/themes) with a live checklist.
+
+| Preset | Colors |
+| --- | --- |
+| `giode.ThemeSlate` | Blue on white or navy |
+| `giode.ThemeOcean` | Deep teal or cyan on cool blue |
+| `giode.ThemeForest` | Evergreen or mint on soft greens |
+| `giode.ThemeEmber` | Burnt orange or peach on warm neutrals |
+| `giode.ThemeRose` | Raspberry or pink on blush or plum |
+| `giode.ThemeIris` | Violet or lavender on purple grays |
+| `giode.ThemeSand` | Ochre or gold on cream or brown |
+| `giode.ThemeGraphite` | Charcoal or silver on neutral grays |
+
+```go
+app := giode.New(giode.Config{
+	Title:             "Notes",
+	Theme:             giode.ThemeForest,
+	FollowSystemTheme: true,
+})
+```
+
+To control the mode yourself, leave `FollowSystemTheme` off and call
+`giode.SetMode(giode.ModeDark)` or `giode.ToggleMode()`. The theme is shared by the
+app and its windows. `giode.Themes()` lists the presets in display order.
+`giode.SetTheme(giode.ThemeIris)` replaces both palettes in one update and keeps
+the current mode. An empty `Config.Theme` preserves palettes set before `New`.
+
+### Styling defaults
+
+The window uses `theme.background`. Text, glyphs and icons inherit their parent's
+color and fall back to `theme.text`. Rows center different heights vertically.
+Set `Align: "start"` for top alignment. Choose your own gaps, margins and page
+padding. Buttons center their label and icons, with padding and rounded corners.
+Fields, checkboxes, tabs, progress indicators, overlays and scrollbars follow
+the palette. Explicit styles override the defaults.
+
+```gox tab="GOX"
+save := <button onClick={saveNote}>Save</button>
+cancel := <button variant={giode.VariantOutlined} onClick={cancelEdit}>Cancel</button>
+
+// In the view
+<row style={{Gap: 8}}>{save}{cancel}</row>
+```
+```go tab="Go"
+save := giode.Button("Save").OnClick(saveNote)
+cancel := giode.Button("Cancel").Variant(giode.VariantOutlined).OnClick(cancelEdit)
+
+// In the view
+giode.Row(giode.Styles{Gap: 8}, save, cancel)
+```
+
+### Customize a preset
+
+Install a preset first, then edit a copy for either mode. `SetPalette` replaces
+one palette, including its custom colors. The other mode stays intact.
+Use plain colors in palette fields. A later `SetTheme` resets both palettes.
+
+```go
+giode.SetTheme(giode.ThemeForest)
+dark := giode.ThemeForest.Palette(giode.ModeDark)
+dark.Primary = "#83e4b2"
+dark.OnPrimary = "#08271b"
+dark.TitleBar = "#122d24"
+dark.TitleText = "#effff5"
+dark.FrameBorder = "#386652"
+giode.SetPalette(giode.ModeDark, dark)
+```
+
+The [native frame](window.md#native-frame) uses `theme.titlebar`, `theme.titletext`
+and `theme.frameborder`. Left empty, these follow `Surface`, `Text` and `Border`
+respectively. The OS owns the title bar and buttons. Platform support varies.
+High contrast takes precedence over the standard palette.
+
 ## Colors
 
 Colors are strings in any CSS syntax: hex (`"#fff"`, `"#1e293b"`, `"#00000060"`),
@@ -30,7 +107,7 @@ functional (`"rgb(59 130 246)"`, `"rgba(59, 130, 246, 0.5)"`, `"hsl(217 91% 60%)
 the 148 CSS named colors (`"rebeccapurple"`) or `"transparent"`. Theme tokens
 (`"theme.primary"`, `"theme.surface"`, `"theme.text"`, `"theme.border"`, `"theme.muted"`,
 `"theme.accent"`, `"theme.onprimary"`, `"theme.success"`, `"theme.warning"`,
-`"theme.danger"`, `"theme.info"`, …) follow `SetMode`/`SetPalette`, and take an alpha:
+`"theme.danger"`, `"theme.info"`, …) follow `SetTheme`, `SetMode` and `SetPalette`, and take an alpha:
 `"theme.primary/0.5"` or `"theme.primary/50%"`. Apps name their own colors too, per mode,
 through `Palette.Custom` or `giode.SetThemeColor(giode.ModeDark, "editorGutter", "#313335")`:
 `"theme.editorGutter"` then follows the mode like the built-in tokens (names compare
@@ -103,7 +180,7 @@ Styles compose with `Merge(base, overrides...)` or the method form
 
 | Property | Type | Values | Notes |
 | --- | --- | --- | --- |
-| `Color` | string | any color | Text color; empty resolves to black. |
+| `Color` | string | any color | Text color. An unset color inherits and falls back to `theme.text`. |
 | `FontSize` | sp | — | Default 14sp. |
 | `FontWeight` | string | `"thin"`, `"extralight"`, `"light"`, `"normal"`, `"medium"`, `"semibold"`, `"bold"`, `"extrabold"`, `"black"`, or the CSS numbers `"100"`…`"900"` | Default normal. Register each weight's file with `RegisterFont` (below). |
 | `FontStyle` | string | `"normal"`, `"italic"` | |

@@ -24,10 +24,10 @@ func main() {
 	increment := incrementButton(func() { count++ })
 
 	app := giode.New(giode.Config{
-		Title:      [[printf "%q" .Name]],
-		Resizable:  true,
-		Background: "theme.background",
-		Icon:       icon,
+		Title:             [[printf "%q" .Name]],
+		Resizable:         true,
+		FollowSystemTheme: true,
+		Icon:              icon,
 	})
 
 	// The view: a function returning the UI for the current state.

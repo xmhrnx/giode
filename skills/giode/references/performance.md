@@ -90,7 +90,7 @@ A memo rebuilds when:
   and other uncomparable values);
 - a **State** read inside it changed — tracked automatically, no deps needed;
 - its **constraints** (available size) or the display density changed;
-- the **theme** changed (`SetMode`, `SetPalette`);
+- the **theme** changed (`SetTheme`, `SetMode`, `SetPalette`);
 - a widget inside is **live**: animating (a spinner, a hover transition), focused (a text
   field), being dragged;
 - a widget inside **changed its look in response to input**: the pointer entered a button,

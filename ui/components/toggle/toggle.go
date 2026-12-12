@@ -33,7 +33,7 @@ type Switch struct {
 	on       bool
 	onChange func(on bool)
 	disabled bool
-	// knobOff and knobOn color the knob; white when unset.
+	// knobOff and knobOn color the knob and override the theme defaults.
 	knobOff, knobOn properties.Color
 
 	// pos animates the knob, 0 off to 1 on.
@@ -76,9 +76,8 @@ func New(label string, st ...styles.Styles) *Switch {
 	return s
 }
 
-// KnobColor sets the knob's color when off and when on (white by
-// default), so it stays visible on a light track: a white "on" track
-// in a monochrome theme hides a white knob. It returns s for chaining.
+// KnobColor overrides the knob's off and on colors. The default
+// track uses theme.text when off and theme.onprimary when on.
 func (s *Switch) KnobColor(off, on properties.Color) *Switch {
 	s.knobOff, s.knobOn = off, on
 	return s
@@ -242,10 +241,10 @@ func (s *Switch) track(st styles.Styles) layout.Widget {
 		defer clip.Ellipse(r).Push(gtx.Ops).Pop()
 		off, on := s.knobOff, s.knobOn
 		if off == "" {
-			off = "#ffffff"
+			off = "theme.text"
 		}
 		if on == "" {
-			on = "#ffffff"
+			on = kit.OnFill(st.Background)
 		}
 		paint.Fill(gtx.Ops, properties.CalcColor(properties.LerpColor(off, on, s.pos)))
 		return layout.Dimensions{Size: size}

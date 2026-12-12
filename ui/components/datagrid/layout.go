@@ -499,7 +499,7 @@ func (g *DataGrid) paintStatus(gtx layout.Context, pal palette) {
 	}
 	if err != nil {
 		msg := elements.Box(styles.Styles{Background: "theme.danger", Padding: properties.SymmetricInset(10, 6), BorderRadius: 6},
-			elements.Text(err.Error(), styles.Styles{Color: "#ffffff", FontSize: 12, MaxLines: 2}))
+			elements.Text(err.Error(), styles.Styles{Color: kit.OnFill("theme.danger"), FontSize: 12, MaxLines: 2}))
 		cgtx := gtx
 		cgtx.Constraints = layout.Constraints{Max: image.Pt(l.size.X-gtx.Dp(24), l.size.Y)}
 		rec := op.Record(gtx.Ops)

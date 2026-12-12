@@ -2,7 +2,6 @@ package divider
 
 import (
 	"image"
-	"image/color"
 
 	"gioui.org/layout"
 	"gioui.org/op/clip"
@@ -26,10 +25,7 @@ type DividerElement struct {
 	hoverSt *styles.Styles // set with OnHover
 }
 
-var defaultDividerColor = color.NRGBA{R: 0x33, G: 0x41, B: 0x55, A: 0xff}
-
-// Divider is a thin horizontal line. Its color defaults to a subtle
-// gray and its height to 1px; both can be overridden with styles.
+// Divider is a thin horizontal line. Its color defaults to theme.border and its height to 1px; both can be overridden with styles.
 func Divider(st ...styles.Styles) *DividerElement {
 	var s styles.Styles
 	if len(st) > 0 {
@@ -73,10 +69,10 @@ func (d *DividerElement) layoutSelf(gtx layout.Context) layout.Dimensions {
 	}
 	width := max(gtx.Constraints.Max.X, gtx.Constraints.Min.X)
 	size := image.Pt(width, height)
-	c := properties.CalcColor(st.Color)
-	if c.A == 0 {
-		c = defaultDividerColor
+	if st.Color == "" {
+		st.Color = "theme.border"
 	}
+	c := properties.CalcColor(st.Color)
 	defer clip.Rect{Max: size}.Push(gtx.Ops).Pop()
 	paint.Fill(gtx.Ops, c)
 	d.RegisterArea(gtx, image.Pt(0, 0), size, st.Cursor)

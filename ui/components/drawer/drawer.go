@@ -46,7 +46,7 @@ func (d *Drawer) edge(gtx layout.Context) Side {
 	return d.side
 }
 
-var defaultBackground = "#1e293b"
+var defaultBackground = "theme.surface"
 
 // Drawer is a side panel with a scrim, sliding in over 200ms. It
 // implements elements.Element and can be laid out anywhere in the

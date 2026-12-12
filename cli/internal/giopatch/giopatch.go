@@ -43,7 +43,7 @@ func (p patch) modulePath() string {
 
 // revision changes whenever the patches do, so cached copies made with
 // older patches aren't used.
-const revision = "26"
+const revision = "27"
 
 // androidPacing makes Android render at the display's refresh rate.
 // Gio asks the Choreographer for the next frame only after presenting
@@ -1000,10 +1000,17 @@ const giodeWSPopup = 0x80000000
 	},
 	{
 		file: "app/os_windows.go",
-		old: `	windows.ShowWindow(w.hwnd, showMode)
+		old: `	windows.SetWindowPos(w.hwnd, hwndAfter, x, y, width, height, swpStyle)
+	windows.SetWindowLong(w.hwnd, windows.GWL_STYLE, style)
+	windows.ShowWindow(w.hwnd, showMode)
 }
 `,
-		new: `	windows.ShowWindow(w.hwnd, showMode)
+		new: `	// giode: apply WS_CAPTION before SWP_FRAMECHANGED. On leaving
+	// fullscreen the old order recalculated the frame as a popup,
+	// leaving the restored caption with stale hit-test geometry.
+	windows.SetWindowLong(w.hwnd, windows.GWL_STYLE, style)
+	windows.SetWindowPos(w.hwnd, hwndAfter, x, y, width, height, swpStyle)
+	windows.ShowWindow(w.hwnd, showMode)
 	switch {
 	case cnf.Mode == Fullscreen:
 		// giode: again after ShowWindow, which puts a window that was

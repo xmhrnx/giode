@@ -48,12 +48,12 @@ func (s *selectState) layoutCopy(gtx layout.Context, size image.Point, text stri
 func newCopyAction() *copyAction {
 	c := &copyAction{}
 	c.btn = box.NewPressable(func(p box.PressState) base.Element {
-		bg := "#1f2937"
+		bg := "theme.text"
 		if p.Pressed || p.Hovered {
-			bg = "#374151"
+			bg = "theme.muted"
 		}
 		return box.Box(styles.Styles{Background: bg, BorderRadius: 8, Padding: properties.SymmetricInset(14, 8)},
-			Text(i18n.T("giode.copy"), styles.Styles{Color: "#f9fafb", FontSize: 14}))
+			Text(i18n.T("giode.copy"), styles.Styles{Color: "theme.background", FontSize: 14}))
 	}).Label(i18n.T("giode.copy")).OnClick(func(box.ClickEvent) { c.now = true })
 	return c
 }

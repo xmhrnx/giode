@@ -15,10 +15,9 @@ import (
 )
 
 var (
-	defaultBox     = "#475569"
-	defaultChecked = "#3b82f6"
-	defaultText    = "#e2e8f0"
-	defaultIcon    = "#ffffff"
+	defaultBox     = "theme.muted"
+	defaultChecked = "theme.primary"
+	defaultText    = "theme.text"
 )
 
 const (
@@ -46,7 +45,8 @@ func (c *Checkbox) box() elements.Element {
 		}
 
 		checked := c.bool.Value
-		fill := stOrDefault(c.st.Background, defaultChecked)
+		baseFill := stOrDefault(c.st.Background, defaultChecked)
+		fill := baseFill
 		border := stOrDefault(c.st.BorderColor, defaultBox)
 		switch {
 		case !checked && c.bool.Hovered():
@@ -61,7 +61,7 @@ func (c *Checkbox) box() elements.Element {
 			properties.PaintBorder(gtx.Ops, size, properties.BorderWidth(borderWidth), fill, properties.BorderRadius(radius))
 		}
 		if checked {
-			markColor := properties.Color(defaultIcon)
+			markColor := kit.OnFill(baseFill)
 			if c.outlined {
 				markColor = fill
 			} else {

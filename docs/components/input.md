@@ -189,7 +189,7 @@ notify.SetChecked(true)
 | `Icon(name string, st ...Styles)` | Replaces the check mark with a material icon. |
 | `Outlined(on bool)` | Draws a checked box as an outline with a tick in the fill colour, instead of a solid fill. |
 
-Styles: `Color` (label), `Background` (checked fill; outline and tick when outlined), `BorderColor` (unchecked border).
+Styles: `Color` (label, default `theme.text`), `Background` (checked fill or outline and tick, default `theme.primary`), `BorderColor` (unchecked border, default `theme.muted`).
 
 ## Slider
 
@@ -204,7 +204,7 @@ volume := giode.Input.Slider().
 | `SetValue(v float32)` | Sets the value without invoking OnChange. |
 | `OnChange(fn func(float32))` | Called while dragging. |
 
-Styles: `Color` (fill), `Background` (track), `BorderColor` (thumb).
+Styles: `Color` (fill) and `BorderColor` (thumb) default to `theme.primary`. `Background` (track) defaults to `theme.border`.
 
 ## Select
 

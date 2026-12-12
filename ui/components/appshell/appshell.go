@@ -16,7 +16,7 @@ import (
 	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
-var defaultChrome = "#1e293b"
+var defaultChrome = "theme.surface"
 
 // Slot is a sized AppShell region: Header/Footer are height tall,
 // Navbar/Aside are width wide. Build one with Header, Navbar, Aside

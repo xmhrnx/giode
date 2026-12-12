@@ -103,9 +103,9 @@ import (
 
 func main() {
 	count := 0
-	btn := <button style={{Background: "theme.primary", Color: "theme.onprimary", BorderRadius: 8}} onClick={func() { count++ }}>Add</button>
+	btn := <button onClick={func() { count++ }}>Add</button>
 
-	app := giode.New(giode.Config{Title: "Counter", Size: image.Pt(480, 320), Resizable: true})
+	app := giode.New(giode.Config{Title: "Counter", Size: image.Pt(480, 320), Resizable: true, FollowSystemTheme: true})
 	if err := app.Run(func() giode.Element {
 		return <stack style={{Width: "fill", Height: "fill", Align: "center", Justify: "center", Gap: 12}}>
 			<text style={{FontSize: 20}}>Count: {count}</text>
@@ -128,6 +128,15 @@ func main() {
   to its default and `Merge` keeps the base's; use `giode.NoInset` for an explicit zero.
 - Insets: `giode.UniformInset(n)`, `giode.SymmetricInset(h, v)`, `giode.Inset{Top:, Right:,
   Bottom:, Left:}`; `Start`/`End` follow the reading direction (left/right, swapped right to left).
+- Start with unstyled controls. Rows center children vertically by default. Choose gaps and
+  page padding. Text and icons inherit color and fall back to `theme.text`.
+- Choose `Config{Theme: giode.ThemeOcean, FollowSystemTheme: true}` or call
+  `giode.SetTheme` with a preset from `giode.Themes()`. Presets include Slate (default),
+  Ocean, Forest, Ember, Rose, Iris, Sand and Graphite. Set both palettes before
+  overriding a mode with `giode.SetPalette`. See `references/styles.md`.
+- Keep the default native OS frame for themed windows. Customize `giode.ThemedFrame()`
+  or palette fields `TitleBar`, `TitleText`, `FrameBorder`. Windows fullscreen hides
+  native controls. Maximize to keep them. See `references/window.md`.
 - Colors are CSS strings (`"#1e293b"`, `"rgb(...)"`, named) or theme tokens
   (`"theme.surface"`, `"theme.text"`, `"theme.primary/0.5"`) that follow `giode.SetMode`
   (light/dark) and `giode.SetPalette`. `""` / `"currentColor"` inherit the text color.

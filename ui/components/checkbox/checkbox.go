@@ -68,7 +68,7 @@ func New(label string, st ...styles.Styles) *Checkbox {
 
 // Icon replaces the check mark shown when checked with any icon.Source
 // (a loaded SVG, a registered icon, path data). The styles argument is
-// optional and overrides the icon's Color (default white) and size
+// optional and overrides the icon's Color (contrasting by default) and size
 // (defaults to the box size). Icon(nil) restores the built-in check
 // mark.
 func (c *Checkbox) Icon(src icon.Source, st ...styles.Styles) *Checkbox {

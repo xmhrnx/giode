@@ -17,7 +17,7 @@
 // All constructors are cheap to call every frame: documents are parsed
 // once when loaded and path data is cached. Size comes from
 // styles.Width and styles.Height (default 24dp) and color from
-// styles.Color (default black).
+// styles.Color (inherited or theme.text).
 package icon
 
 import (

@@ -435,9 +435,9 @@ func (d *DocTabs) tooltip(gtx layout.Context) {
 	at := elements.AbsolutePosition()
 	trigger := s.r.Add(at)
 	panel := elements.Box(styles.Styles{
-		Background: "#0f172a", Color: "#f8fafc", Padding: properties.SymmetricInset(10, 6),
+		Background: "theme.text", Color: "theme.background", Padding: properties.SymmetricInset(10, 6),
 		BorderRadius: 6, MaxWidth: 480,
-	}, elements.Text(text, styles.Styles{Color: "#f8fafc", FontSize: 12}))
+	}, elements.Text(text, styles.Styles{Color: "theme.background", FontSize: 12}))
 	elements.RegisterPortalAround(gtx, trigger, gtx.Dp(4), elements.PlaceAuto, func() elements.Element {
 		// The panel hugs the text.
 		return elements.Raw(func(gtx layout.Context) layout.Dimensions {

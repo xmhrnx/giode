@@ -9,9 +9,9 @@ import (
 )
 
 var (
-	defaultActive     = "#3b82f6"
-	defaultText       = "#94a3b8"
-	defaultActiveText = "#f8fafc"
+	defaultActive     = "theme.primary"
+	defaultText       = "theme.muted"
+	defaultActiveText = "theme.text"
 )
 
 // Tab is one tab: its label and the view shown while selected.

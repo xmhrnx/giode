@@ -27,12 +27,12 @@ import "github.com/xmhrnx/giode/v2"
 
 func main() {
 	count := 0
-	button := <button style={{Background: "#3b82f6", BorderRadius: 8}} onClick={func() { count++ }}>Click me</button>
+	button := <button onClick={func() { count++ }}>Click me</button>
 
-	app := giode.New(giode.Config{Title: "Hello", Background: "theme.background"})
+	app := giode.New(giode.Config{Title: "Hello", Theme: giode.ThemeOcean, FollowSystemTheme: true})
 	app.Run(func() giode.Element {
 		return <stack style={{Width: "fill", Height: "fill", Gap: 12, Align: "center", Justify: "center"}}>
-			<text style={{FontSize: 20, Color: "theme.text"}}>Clicked {count} times</text>
+			<text style={{FontSize: 20}}>Clicked {count} times</text>
 			{button}
 		</stack>
 	})
@@ -125,8 +125,9 @@ the full history; [Giode's website](https://giode.dev/#/examples) has screenshot
   frameless windows, Transition, Progress, Spinner, icons and images.
 - **Responsive layouts**: `Responsive` breakpoints in dp, with `giode.Compact()` telling
   any component inside which layout is active.
-- **Theming**: a light/dark `Mode` and a `Palette` of semantic colors; `"theme.*"` color
-  tokens follow `SetMode`/`SetPalette` everywhere, the Android system bars included.
+- [Eight themes](docs/styles.md#themes) include light and dark palettes, styled controls,
+  matching native desktop frames where supported, and Android system bars.
+  [Try the live theme switcher](https://giode.dev/next/#/gallery/themes).
 - **State and routing**: `State[T]`, an observable value safe to use from any goroutine;
   a `Router` with history, links and the Back button.
 - **Window**: size bounds, frameless and draggable windows, fullscreen, start state, icon,

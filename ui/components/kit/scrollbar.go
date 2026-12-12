@@ -1,7 +1,6 @@
 package kit
 
 import (
-	"image/color"
 	"strings"
 	"time"
 
@@ -35,8 +34,8 @@ type Scrollbar struct {
 }
 
 var (
-	defaultScrollTrack = color.NRGBA{R: 0x47, G: 0x55, B: 0x69, A: 0x99}
-	defaultScrollThumb = "#94a3b8cc"
+	defaultScrollTrack = "theme.text/0.08"
+	defaultScrollThumb = "theme.muted/0.8"
 )
 
 // AutoHide timing: how long the bar stays after its last use, and how

@@ -44,8 +44,8 @@ void giodeApplyFrame(uintptr_t view, int dark, int hasBar, double r, double g, d
 				w.backgroundColor = c;
 			}
 		}
-		if (transparentBar && !w.titlebarAppearsTransparent) {
-			w.titlebarAppearsTransparent = YES;
+		if (w.titlebarAppearsTransparent != transparentBar) {
+			w.titlebarAppearsTransparent = transparentBar;
 		}
 		NSWindowTitleVisibility vis = (hideTitle || underTitleBar) ? NSWindowTitleHidden : NSWindowTitleVisible;
 		if (w.titleVisibility != vis) {

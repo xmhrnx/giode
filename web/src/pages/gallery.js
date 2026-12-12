@@ -5,6 +5,8 @@ import autocompleteGo from "../../gallery/autocomplete.go?raw";
 import autocompleteGox from "../../gallery/_gox/autocomplete.gox?raw";
 import datagridGo from "../../gallery/datagrid.go?raw";
 import datagridGox from "../../gallery/_gox/datagrid.gox?raw";
+import themesGo from "../../gallery/themes.go?raw";
+import themesGox from "../../gallery/_gox/themes.gox?raw";
 
 const demos = new Map([
 	["dialog", {
@@ -24,6 +26,12 @@ const demos = new Map([
 		tryIt: "Click a column heading to sort the stops. Use the checkboxes to select rows.",
 		docs: "components/datagrid",
 		go: datagridGo, gox: datagridGox,
+	}],
+	["themes", {
+		name: "Themes",
+		tryIt: "Cycle through eight presets and switch between light and dark. Your checklist stays in place.",
+		docs: "styles#themes",
+		go: themesGo, gox: themesGox,
 	}],
 ]);
 

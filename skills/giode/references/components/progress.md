@@ -3,7 +3,7 @@
 Stateless determinate bar. Build it every frame.
 
 ```go
-giode.Progress(0.35, giode.Styles{Color: "#3b82f6"})
+giode.Progress(0.35)
 ```
 
 | Argument | Description |
@@ -15,9 +15,9 @@ giode.Progress(0.35, giode.Styles{Color: "#3b82f6"})
 
 | Property | Role |
 | --- | --- |
-| `Color` | Fill. |
-| `Background` | Track. |
-| `Height` | Bar height; defaults to 8px. |
+| `Color` | Fill, default `theme.primary`. |
+| `Background` | Track, default `theme.border`. |
+| `Height` | Bar height; defaults to 8dp. |
 
 The bar expands to the available width.
 
@@ -27,7 +27,7 @@ Chain `OnHover` to restyle the bar while the pointer is over it (create it once 
 reuse it, like any element with hover styles):
 
 ```go
-bar := giode.Progress(0.35, giode.Styles{Color: "#3b82f6"}).OnHover(giode.Styles{
+bar := giode.Progress(0.35).OnHover(giode.Styles{
 	Color: "#60a5fa",
 })
 ```

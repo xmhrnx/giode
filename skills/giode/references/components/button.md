@@ -1,17 +1,18 @@
 # Button
 
-Clickable button.
+Buttons center their labels and icons, with 16dp horizontal and 8dp vertical
+padding, an 8dp icon gap and 8dp corner radius. The contained variant uses
+`theme.primary` and `theme.onprimary`. A custom opaque fill gets a contrasting
+label unless you specify `Color`. Explicit styles take precedence.
 
 ```gox tab="GOX"
-btn := <button style={{Background: "#3b82f6", BorderRadius: 8}} onClick={func() { count++ }}>Click me</button>
+btn := <button onClick={func() { count++ }}>Click me</button>
 
 // in the view:
 <stack>{btn}</stack>
 ```
 ```go tab="Go"
-btn := giode.Button("Click me",
-	giode.Styles{Background: "#3b82f6", BorderRadius: 8},
-).OnClick(func() { count++ })
+btn := giode.Button("Click me").OnClick(func() { count++ })
 
 // in the view:
 giode.Stack(giode.Styles{}, btn)
@@ -56,9 +57,9 @@ natural size.
 ## Variants
 
 ```go
-giode.Button("Save", giode.Styles{Background: "#3b82f6", Color: "white"})                              // contained (default)
-giode.Button("Cancel", giode.Styles{BorderColor: "#3b82f6", Color: "#3b82f6"}).Variant(giode.VariantOutlined)
-giode.Button("Skip", giode.Styles{Background: "#3b82f6", Color: "white"}).Variant(giode.VariantGhost)
+giode.Button("Save")
+giode.Button("Cancel").Variant(giode.VariantOutlined)
+giode.Button("Skip").Variant(giode.VariantGhost)
 ```
 
 - `VariantContained` fills with `Background` (or `theme.primary` if unset), or with

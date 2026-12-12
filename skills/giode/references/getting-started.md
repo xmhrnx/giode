@@ -126,20 +126,18 @@ import (
 
 func main() {
 	count := 0
-	btn := <button
-		style={{Background: "#3b82f6", Color: "#ffffff", BorderRadius: 8}}
-		onClick={func() { count++ }}>Click me</button>
+	btn := <button onClick={func() { count++ }}>Click me</button>
 
 	app := giode.New(giode.Config{
-		Title: "Hello",
-		Size: image.Pt(800, 600),
-		Resizable: true,
-		Background: "#0f172a",
+		Title:             "Hello",
+		Size:              image.Pt(800, 600),
+		Resizable:         true,
+		FollowSystemTheme: true,
 	})
 
 	if err := app.Run(func() giode.Element {
-		return <stack style={{Align: "center", Justify: "center", Width: "fill", Height: "fill"}}>
-			<text style={{Color: "#f8fafc"}}>Clicks: {count}</text>
+		return <stack style={{Align: "center", Justify: "center", Gap: 16, Width: "fill", Height: "fill"}}>
+			<text>Clicks: {count}</text>
 			{btn}
 		</stack>
 	}); err != nil {
@@ -159,29 +157,24 @@ import (
 
 func main() {
 	count := 0
-	btn := giode.Button("Click me",
-		giode.Styles{
-			Background:   "#3b82f6",
-			Color:        "#ffffff",
-			BorderRadius: 8,
-		},
-	).OnClick(func() { count++ })
+	btn := giode.Button("Click me").OnClick(func() { count++ })
 
 	app := giode.New(giode.Config{
-		Title:      "Hello",
-		Size:       image.Pt(800, 600),
-		Resizable:  true,
-		Background: "#0f172a",
+		Title:             "Hello",
+		Size:              image.Pt(800, 600),
+		Resizable:         true,
+		FollowSystemTheme: true,
 	})
 
 	if err := app.Run(func() giode.Element {
 		return giode.Stack(giode.Styles{
 			Align:   "center",
 			Justify: "center",
+			Gap:     16,
 			Width:   -1,
 			Height:  -1,
 		},
-			giode.Text(fmt.Sprintf("Clicks: %d", count), giode.Styles{Color: "#f8fafc"}),
+			giode.Text(fmt.Sprintf("Clicks: %d", count)),
 			btn,
 		)
 	}); err != nil {
@@ -192,6 +185,10 @@ func main() {
 
 Everything on screen is an `Element`, built from Go functions and styled with CSS-like
 `Styles`. The view function runs every frame; plain Go variables are your state.
+
+The starter follows the OS light or dark setting. Add `Theme: giode.ThemeForest`
+to `Config` to change the colors of the view, controls and supported native frame.
+See [themes](styles.md#themes) for every preset and how to override individual colors.
 
 ## 6. Build for release
 

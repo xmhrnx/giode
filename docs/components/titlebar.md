@@ -84,7 +84,7 @@ Create it once and lay it out every frame at the top of the window. Don't set
 | `NativeButtons()` | Draws no window buttons, leaving them to the system: for a macOS window with `NativeFrame.ContentUnderTitleBar`, it keeps room for the native traffic lights. See [Native frame](../window.md#native-frame). |
 
 Styles: `Background` (default `theme.surface`), `Color` (title and glyphs, default
-`theme.text`), `Height` (default 36dp, 28dp for the Mac look), `FontSize`, `FontWeight`,
+`theme.text`), `Height` (default 36dp, 28dp for the Mac look, actual caption button height with Windows native buttons), `FontSize`, `FontWeight`,
 `Padding`, and `BorderWidth` + `BorderColor` for a line under the bar.
 
 ## Window state

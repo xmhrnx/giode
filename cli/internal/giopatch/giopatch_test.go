@@ -204,3 +204,45 @@ func TestApply_MismatchSkips(t *testing.T) {
 		t.Errorf("apply to other code: %v, want ErrSkipped", err)
 	}
 }
+
+// Exercise the Windows patch order even when the example module used
+// in TestPrepare cannot fetch optional Gio test dependencies.
+func TestWindowsFrameOrder(t *testing.T) {
+	dir, err := exec.Command("go", "list", "-f", "{{.Dir}}", "gioui.org/app").Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	src, err := os.ReadFile(filepath.Join(strings.TrimSpace(string(dir)), "os_windows.go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	root := t.TempDir()
+	if err := os.Mkdir(filepath.Join(root, "app"), 0755); err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(root, "app", "os_windows.go")
+	if err := os.WriteFile(path, src, 0644); err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range All {
+		if p.file == "app/os_windows.go" {
+			if err := apply(root, []patch{p}); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	b, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := string(b)
+	if !strings.Contains(s, "f(win.w, uintptr(w.hwnd))\n\t\t}\n\t\tw.Configure(options)") {
+		t.Error("frame hook must run before initial configuration shows the window")
+	}
+	style := strings.Index(s, "windows.SetWindowLong(w.hwnd, windows.GWL_STYLE, style)")
+	move := strings.Index(s, "windows.SetWindowPos(w.hwnd, hwndAfter, x, y, width, height, swpStyle)")
+	show := strings.Index(s, "windows.ShowWindow(w.hwnd, showMode)")
+	if style < 0 || move <= style || show <= move {
+		t.Error("caption style must be restored before SWP_FRAMECHANGED and ShowWindow")
+	}
+}

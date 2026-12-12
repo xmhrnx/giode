@@ -69,7 +69,7 @@ func main() {
 func (s *scanner) button(label string, fn func()) giode.Element {
 	b, ok := s.buttons[label]
 	if !ok {
-		b = giode.Button(label, giode.Styles{Background: "theme.primary", Color: "white", BorderRadius: 8}).OnClick(func() { go fn() })
+		b = giode.Button(label).OnClick(func() { go fn() })
 		s.buttons[label] = b
 	}
 	return b

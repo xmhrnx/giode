@@ -32,6 +32,6 @@ is itself clickable still receives the click when the finger lifts.
 
 | Property | Role |
 | --- | --- |
-| `Background` | Panel fill; defaults to a dark slate. |
-| `Color` | Text color; defaults to near-white. |
+| `Background` | Panel fill, default `theme.text`. |
+| `Color` | Text color, default `theme.background`. |
 | `FontSize` | Text size; defaults to 13. |

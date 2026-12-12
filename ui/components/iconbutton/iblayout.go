@@ -46,14 +46,22 @@ func (b *Button) layoutSelf(gtx layout.Context) layout.Dimensions {
 // layoutVisual renders the button face inside the clickable region.
 func (b *Button) layoutVisual(gtx layout.Context) layout.Dimensions {
 	st := styles.Merge(styles.Styles{
-		Padding: properties.UniformInset(8),
-		Justify: properties.JustifyCenter,
-		Align:   properties.AlignCenter,
+		BorderRadius: 8,
+		Padding:      properties.UniformInset(8),
+		Justify:      properties.JustifyCenter,
+		Align:        properties.AlignCenter,
 	}, b.st)
 
 	accent := st.Background
 	if accent == "" {
 		accent = defaultBackground
+	}
+	if st.Color == "" {
+		if b.variant == VariantOutlined || b.variant == VariantGhost {
+			st.Color = accent
+		} else {
+			st.Color = kit.OnFill(accent)
+		}
 	}
 	hovered := b.clickable.Hovered()
 	pressed := b.clickable.Pressed()

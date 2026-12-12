@@ -19,7 +19,6 @@ import (
 	"github.com/xmhrnx/giode/v2/internal/mcpbridge"
 	"github.com/xmhrnx/giode/v2/internal/platform/a11y"
 	"github.com/xmhrnx/giode/v2/internal/platform/filedrag"
-	"github.com/xmhrnx/giode/v2/internal/platform/giopatch"
 	"github.com/xmhrnx/giode/v2/internal/platform/keepawake"
 	"github.com/xmhrnx/giode/v2/internal/textrender"
 	"github.com/xmhrnx/giode/v2/ui/components/menu"
@@ -142,8 +141,14 @@ func New(cfg Config) *App {
 	if cfg.Size == (image.Point{}) {
 		cfg.Size = image.Pt(800, 600)
 	}
-	if properties.CalcColor(cfg.Background).A == 0 {
-		cfg.Background = "#000000"
+	if cfg.Theme != "" {
+		properties.SetTheme(cfg.Theme)
+	}
+	if !cfg.Frameless && cfg.NativeFrame == (NativeFrame{}) {
+		cfg.NativeFrame = ThemedFrame()
+	}
+	if cfg.Background == "" && !cfg.Transparent && cfg.NativeFrame.Backdrop == FrameBackdropNone {
+		cfg.Background = "theme.background"
 	}
 	// Per-axis size bounds combine with the point bounds; the tighter
 	// bound wins.
@@ -252,11 +257,6 @@ func New(cfg Config) *App {
 	}
 	filedrag.InstallExporter(a.host())
 	a.a11y = a11y.Install(a.a11yHost())
-	// Until the first frame, the window shows the app's background
-	// (theme tokens resolved now) rather than the platform's white.
-	if !cfg.Transparent {
-		giopatch.SetBackground(properties.CalcColor(cfg.Background), true)
-	}
 	a.window = new(app.Window)
 	clearUnderTitleBar(a.window, a.underTitleBar())
 	a.SetMaxFPS(cfg.MaxFPS)

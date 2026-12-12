@@ -46,7 +46,7 @@ type dropTarget struct {
 	oldProc uintptr
 	// portal is set for a portal window, which closing and minimizing
 	// to the tray leave alone; under when its content runs under its
-	// title bar (SetUnderTitleBar).
+	// title bar.
 	portal, under bool
 }
 
@@ -57,6 +57,8 @@ type SubclassOptions struct {
 	// Portal subclasses a portal window: the tray's handling of closing
 	// and minimizing is the main window's.
 	Portal bool
+	// UnderTitleBar gives the caption area to the client after subclassing.
+	UnderTitleBar bool
 }
 
 // Subclass replaces the window's procedure, once, to receive dropped
@@ -86,7 +88,8 @@ func Subclass(h platform.Host, view app.ViewEvent, opts SubclassOptions) {
 		h.Logf(platform.Warning, "giode: file drop unavailable: no window procedure")
 		return
 	}
-	dropWindows[hwnd] = &dropTarget{h: h, oldProc: old, portal: opts.Portal}
+	under := opts.UnderTitleBar && UnderTitleBarSupported()
+	dropWindows[hwnd] = &dropTarget{h: h, oldProc: old, portal: opts.Portal, under: under}
 	dropMu.Unlock()
 
 	go func() {
@@ -102,6 +105,13 @@ func Subclass(h platform.Host, view app.ViewEvent, opts SubclassOptions) {
 			dropMu.Unlock()
 			h.Logf(platform.Warning, "giode: file drop unavailable: couldn't subclass the window")
 			return
+		}
+		if under {
+			// Recalculate only after our WM_NCCALCSIZE handler is in
+			// place. Racing it with subclass installation left a mix
+			// of native and extended client coordinates.
+			extendFrame(hwnd)
+			procSetWindowPos.Call(hwnd, 0, 0, 0, 0, 0, swpFrameFlags)
 		}
 		if opts.AcceptFiles {
 			filedrag.AcceptFiles(hwnd)

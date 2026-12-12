@@ -81,12 +81,12 @@ func (p *ProgressElement) bar(st styles.Styles) elements.Element {
 		height = 8
 	}
 	track := st.Background
-	if properties.CalcColor(track).A == 0 {
-		track = properties.CalcColorReverse(defaultTrack)
+	if track == "" {
+		track = "theme.border"
 	}
 	fill := st.Color
-	if properties.CalcColor(fill).A == 0 {
-		fill = properties.CalcColorReverse(defaultFill)
+	if fill == "" {
+		fill = "theme.primary"
 	}
 	v := float64(min(max(p.value, 0), 1))
 	grow := int(math.Round(v * growScale))

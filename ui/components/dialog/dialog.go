@@ -12,7 +12,7 @@ import (
 	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
-var defaultBackground = "#1e293b"
+var defaultBackground = "theme.surface"
 
 // Dialog is a modal dialog with a dimmed scrim. It implements
 // elements.Element, so it can be placed directly in the tree like any

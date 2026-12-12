@@ -18,9 +18,9 @@ import (
 )
 
 var (
-	defaultBackground = "#1e293b"
-	defaultText       = "#e2e8f0"
-	defaultHover      = "#334155"
+	defaultBackground = "theme.background"
+	defaultText       = "theme.text"
+	defaultHover      = "theme.text/0.08"
 )
 
 // AutoComplete is a stateful text field with a filtered suggestion

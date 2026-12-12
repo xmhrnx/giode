@@ -13,7 +13,7 @@ const INSTALL = [
 ];
 
 const FEATURES = [
-	{ icon: "style", title: "Styled like CSS", text: "Padding, gaps, flexbox, borders, radii, shadows, gradients and hover states - 40+ properties on every element, with theme tokens for light and dark.", wide: true, demo: "props" },
+	{ icon: "style", title: "Styled like CSS", text: "Padding, gaps, flexbox, borders, radii, shadows, gradients and hover states - 40+ properties on every element, with eight light and dark themes and matching native window colors.", wide: true, demo: "props" },
 	{ icon: "gpu", title: "Native and fast", text: "Drawn by Gio on the GPU. No webview, no JavaScript, no runtime to ship: a single binary that starts instantly." },
 	{ icon: "platforms", title: "Every screen", text: "Windows, macOS, Linux, Android, iOS and the web from one codebase, with layouts that adapt to the width they get." },
 	{ icon: "components", title: "Components included", text: "Buttons, inputs, menus, dialogs, sheets, tabs, toasts, tree views, virtual and lazy lists, title bars and more - all restylable." },

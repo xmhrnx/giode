@@ -12,8 +12,8 @@ With a label it fills the row, label on the left and switch on the right, as in 
 list; the whole row is tappable. `Checked()`, `SetChecked(v)` (without calling OnChange),
 `Toggle()`, `Disabled(v)`. Styles: `Background` is the track when on (default
 `theme.primary`), `BorderColor` the track when off (default `theme.border`), `Color` and
-`FontSize` the label. `KnobColor(off, on)` colors the knob (white by default), for a light
-"on" track.
+`FontSize` the label. The knob uses `theme.text` when off and `theme.onprimary` on the default active track.
+Use `KnobColor(off, on)` to override both.
 
 ## Segmented
 
@@ -117,7 +117,7 @@ giode.Badge("3").On(giode.Icon("inbox")) // over an icon's top-right corner
 giode.Badge("").On(avatar)             // a dot
 ```
 
-Styles: `Background` (default `theme.danger`), `Color` (default white), `FontSize`. The
+Styles: `Background` (default `theme.danger`), `Color` (defaults to a contrasting foreground), `FontSize`. The
 badge doesn't change its target's size.
 
 ## Avatar
@@ -130,4 +130,4 @@ giode.Avatar("Ada Lovelace").Image(photo)             // the photo, cropped roun
 giode.Avatar("Claude", giode.Styles{Width: 28, Background: "theme.primary"})
 ```
 
-`Width` sets the diameter in dp (default 40). A name always gets the same color.
+`Width` sets the diameter in dp (default 40). A name keeps the same palette slot as the theme changes. Initials use a contrasting color by default.

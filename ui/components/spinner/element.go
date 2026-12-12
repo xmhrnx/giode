@@ -68,10 +68,10 @@ func (s *SpinnerElement) layoutSelf(gtx layout.Context) layout.Dimensions {
 	if float32(size.Y)/2 < radius {
 		radius = float32(size.Y) / 2
 	}
-	c := properties.CalcColor(st.Color)
-	if c.A == 0 {
-		c = defaultColor
+	if st.Color == "" {
+		st.Color = "theme.primary"
 	}
+	c := properties.CalcColor(st.Color)
 
 	off := op.Offset(image.Pt(size.X/2, size.Y/2)).Push(gtx.Ops)
 

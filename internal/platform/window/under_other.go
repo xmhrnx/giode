@@ -13,8 +13,5 @@ import (
 // bar.
 func UnderTitleBarSupported() bool { return false }
 
-// SetUnderTitleBar is Windows'.
-func SetUnderTitleBar(h platform.Host) {}
-
 // CaptionButtons is Windows'.
 func CaptionButtons(h platform.Host) image.Rectangle { return image.Rectangle{} }

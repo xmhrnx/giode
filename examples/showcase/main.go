@@ -28,13 +28,11 @@ func main() {
 		Size:      image.Pt(800, 600),
 		Resizable: true,
 		Frameless: false,
-		// The OS frame, styled to match the gallery: see frame.go.
-		NativeFrame: initialFrame,
-		Draggable:   true,
-		Logger:      log.Default(),
-		LogLevel:    giode.LogLevelDebug,
-		OnStartup:   func() { log.Println("lifecycle: startup") },
-		OnReady:     func() { log.Println("lifecycle: ready (first frame)") },
+		Draggable: true,
+		Logger:    log.Default(),
+		LogLevel:  giode.LogLevelDebug,
+		OnStartup: func() { log.Println("lifecycle: startup") },
+		OnReady:   func() { log.Println("lifecycle: ready (first frame)") },
 		OnShutdown: func() {
 			log.Println("lifecycle: shutdown")
 		},
@@ -75,6 +73,7 @@ func main() {
 	gallery := giode.Scroll(func() giode.Element {
 		return giode.Row(giode.Styles{
 			Width:   -1,
+			Align:   giode.AlignStart,
 			Gap:     20,
 			Padding: giode.SymmetricInset(10, 10),
 		},

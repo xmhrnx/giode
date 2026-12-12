@@ -68,7 +68,7 @@ go io.Copy(term, sshStdout)
 | `FontSize(sp)` | Text size; 13sp by default. |
 | `FontFamily(name)` | A monospace font; Go Mono by default. Characters it lacks come from the fallback fonts. |
 | `Padding(dp)` | Space around the cells; 6dp by default. |
-| `Palette(giode.TerminalPalette{...})` | Foreground, background, cursor, selection and the 16 ANSI colors, as any colors or `theme.*` tokens. By default `terminal.DefaultDarkPalette` or `DefaultLightPalette`, following the app's mode. |
+| `Palette(giode.TerminalPalette{...})` | Foreground, background, cursor, selection and the 16 ANSI colors, as any colors or `theme.*` tokens. The defaults use `theme.text` and `theme.background`, with separate light and dark ANSI colors. |
 | `Label(s)` | The name screen readers announce; "Terminal" by default. |
 | `OnResize`, `OnTitle`, `OnExit`, `OnBell` | Callbacks, run on the UI goroutine. |
 | `Focus()`, `Blur()`, `Focused()` | Keyboard focus; a click focuses it. |

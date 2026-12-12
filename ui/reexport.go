@@ -350,6 +350,9 @@ type Side = drawer.Side
 type Mode = properties.Mode
 type Palette = properties.Palette
 
+// Theme names a built-in pair of light and dark palettes.
+type Theme = properties.Theme
+
 type AppShellConfig = appshell.Config
 type AppShellSlot = appshell.Slot
 
@@ -450,12 +453,20 @@ type Route = router.Route
 
 // --- Elements ------------------------------------------------------------
 
+// Row lays children out horizontally, vertically centered by default.
+// Use AlignStart for a top-aligned row.
+func Row(st Styles, children ...Element) *BoxElement {
+	if st.Align == "" {
+		st.Align = AlignCenter
+	}
+	return elements.Row(st, children...)
+}
+
 var (
 	Box = elements.Box
 	// Keyframes returns a keyframe animation through frames, for
 	// BoxElement.Animation.
 	Keyframes = elements.Keyframes
-	Row       = elements.Row
 	Stack     = elements.Stack
 	// Grid lays children out on a grid; see elements.Grid.
 	Grid = elements.Grid
@@ -956,11 +967,24 @@ var (
 // --- Theming ---------------------------------------------------------------
 
 const (
+	ThemeSlate    = properties.ThemeSlate
+	ThemeOcean    = properties.ThemeOcean
+	ThemeForest   = properties.ThemeForest
+	ThemeEmber    = properties.ThemeEmber
+	ThemeRose     = properties.ThemeRose
+	ThemeIris     = properties.ThemeIris
+	ThemeSand     = properties.ThemeSand
+	ThemeGraphite = properties.ThemeGraphite
+
 	ModeLight = properties.ModeLight
 	ModeDark  = properties.ModeDark
 )
 
 var (
+	// Themes lists the available presets, starting with the default.
+	Themes = properties.Themes
+	// SetTheme replaces both palettes without changing the mode.
+	SetTheme = properties.SetTheme
 	// SetMode switches the active color mode, changing what every
 	// "theme.*" color token (e.g. Styles{Background: "theme.surface"})
 	// resolves to on the next frame.

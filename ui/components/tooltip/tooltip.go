@@ -40,8 +40,8 @@ type Tooltip struct {
 }
 
 var (
-	defaultBackground = "#0f172a"
-	defaultText       = "#f8fafc"
+	defaultBackground = "theme.text"
+	defaultText       = "theme.background"
 )
 
 // Touch timings: how long a finger must rest on the trigger to show

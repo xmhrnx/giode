@@ -3,25 +3,24 @@ package app
 import (
 	"image"
 	"image/color"
+	"runtime"
 
 	"gioui.org/op"
 	"gioui.org/op/clip"
 	"gioui.org/op/paint"
 
-	"github.com/xmhrnx/giode/v2/ui/elements"
-	"runtime"
-
 	"github.com/xmhrnx/giode/v2/internal/platform"
 	"github.com/xmhrnx/giode/v2/internal/platform/window"
+	"github.com/xmhrnx/giode/v2/ui/elements"
 	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
 // NativeFrame styles the operating system's own window frame - its
 // title bar and border - through the platform's API, for an app that
 // keeps the native frame but wants it to match the app. Set it as
-// Config.NativeFrame, or change it with App.SetNativeFrame. The zero
-// value leaves the system's frame as it is, and a setting a platform
-// or its version lacks is left out there:
+// Config.NativeFrame, or change it with App.SetNativeFrame. A zero
+// Config.NativeFrame selects ThemedFrame. Use FrameAppearanceSystem
+// alone to leave the colors to the system. Unsupported fields are ignored.
 //
 //	giode.Config{NativeFrame: giode.NativeFrame{
 //		Appearance: giode.FrameAppearanceTheme, // dark with the app's dark theme
@@ -78,13 +77,15 @@ type NativeFrame struct {
 type FrameAppearance uint8
 
 const (
-	// FrameAppearanceSystem follows the system's light or dark setting.
-	FrameAppearanceSystem FrameAppearance = iota
+	// A partial style with no appearance uses system appearance.
+	frameAppearanceUnset FrameAppearance = iota
 	// FrameAppearanceLight and FrameAppearanceDark force one.
 	FrameAppearanceLight
 	FrameAppearanceDark
 	// FrameAppearanceTheme follows the app's theme mode.
 	FrameAppearanceTheme
+	// FrameAppearanceSystem explicitly requests the system appearance.
+	FrameAppearanceSystem
 )
 
 // FrameBackdrop is a system material behind a window's transparent
@@ -114,6 +115,18 @@ const (
 	FrameCornersRoundSmall
 	FrameCornersSquare
 )
+
+// ThemedFrame colors the operating system's own title bar, text and
+// border from the active palette. It leaves the buttons and layout to
+// the OS. Customize individual fields on the returned value.
+func ThemedFrame() NativeFrame {
+	return NativeFrame{
+		Appearance: FrameAppearanceTheme,
+		TitleBar:   "theme.titlebar",
+		TitleText:  "theme.titletext",
+		Border:     "theme.frameborder",
+	}
+}
 
 // SetNativeFrame changes the native frame's style; see NativeFrame.
 // ContentUnderTitleBar only takes effect when the window is created.
@@ -173,7 +186,7 @@ func (a *App) frameStyle(f NativeFrame, under bool) window.FrameStyle {
 		s.Backdrop = int(FrameBackdropMica)
 	}
 	switch f.Appearance {
-	case FrameAppearanceSystem:
+	case frameAppearanceUnset, FrameAppearanceSystem:
 		// macOS and Linux frames follow the system by themselves;
 		// Windows' stays light unless told.
 		if runtime.GOOS == "windows" {
@@ -226,9 +239,6 @@ func (a *App) updateNativeFrame() {
 // parts of it when it configures the window. It reports whether it
 // applied it.
 func (a *App) applyFrame(h platform.Host, f NativeFrame, under, applied bool, last *window.FrameStyle) bool {
-	if f == (NativeFrame{}) && !under {
-		return false
-	}
 	s := a.frameStyle(f, under)
 	if applied && s == *last && !window.FrameNeedsRefresh {
 		return false

@@ -36,7 +36,7 @@ func (s *Scrollbar) Layout(gtx layout.Context, viewport image.Point, contentH in
 	if sb.Radius <= 0 {
 		radius = barWidth / 2
 	}
-	trackColor := defaultScrollTrack
+	trackColor := properties.CalcColor(defaultScrollTrack)
 	if sb.TrackColor != "" {
 		trackColor = properties.CalcColor(sb.TrackColor)
 	}

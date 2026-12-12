@@ -105,16 +105,16 @@ func (m *editMenu) layoutBar(gtx layout.Context, acts []string, sel image.Rectan
 			btn = elements.NewPressable(func(p elements.PressState) elements.Element {
 				bg := ""
 				if p.Pressed || p.Hovered {
-					bg = "#374151"
+					bg = "theme.muted"
 				}
 				return elements.Box(styles.Styles{Background: properties.Color(bg), BorderRadius: 6, Padding: properties.SymmetricInset(12, 8)},
-					elements.Text(actionLabel(action), styles.Styles{Color: "#f9fafb", FontSize: 14, FontWeight: actionWeight(action)}))
+					elements.Text(actionLabel(action), styles.Styles{Color: "theme.background", FontSize: 14, FontWeight: actionWeight(action)}))
 			}).Label(actionLabel(a)).OnClick(func(elements.ClickEvent) { m.action = action })
 			m.buttons[a] = btn
 		}
 		items = append(items, btn)
 	}
-	bar := elements.Box(styles.Styles{Background: "#1f2937", BorderRadius: 8, Padding: properties.UniformInset(2),
+	bar := elements.Box(styles.Styles{Background: "theme.text", BorderRadius: 8, Padding: properties.UniformInset(2),
 		BoxShadow: properties.BoxShadow{Y: 2, Blur: 8, Color: "#00000040"}}, items...)
 
 	track := elements.TrackChild()

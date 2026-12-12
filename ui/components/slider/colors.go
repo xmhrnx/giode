@@ -8,9 +8,9 @@ import (
 )
 
 var (
-	defaultTrack = "#334155"
-	defaultFill  = "#3b82f6"
-	defaultThumb = "#f8fafc"
+	defaultTrack = "theme.border"
+	defaultFill  = "theme.primary"
+	defaultThumb = "theme.primary"
 )
 
 const (

@@ -14,7 +14,7 @@ import (
 	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
-var defaultEllipsisColor = "#94a3b8"
+var defaultEllipsisColor = "theme.muted"
 
 // Pagination is a stateful row of page-number controls: prev/next and
 // a windowed set of page buttons (first, last, and a few pages around

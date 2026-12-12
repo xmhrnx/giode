@@ -91,3 +91,43 @@ func TestCaptionButtonsHole(t *testing.T) {
 		t.Error("caption hit test: want the bar but its tab and the content")
 	}
 }
+
+func TestThemedWindowDefaults(t *testing.T) {
+	defer properties.SetTheme(properties.ThemeSlate)
+	defer properties.SetMode(properties.CurrentMode())
+	properties.SetMode(properties.ModeLight)
+	a := New(Config{Theme: properties.ThemeOcean})
+	if a.cfg.Background != "theme.background" || a.cfg.Frameless || a.underTitleBar() {
+		t.Fatal("expected a themed opaque window with a standard OS caption")
+	}
+	f := a.NativeFrame()
+	if f != ThemedFrame() {
+		t.Fatalf("frame = %+v", f)
+	}
+	for _, mode := range []properties.Mode{properties.ModeLight, properties.ModeDark} {
+		properties.SetMode(mode)
+		s := a.frameStyle(f, false)
+		p := properties.ThemeOcean.Palette(mode)
+		if s.TitleBar != properties.CalcColor(p.Surface) || s.Text != properties.CalcColor(p.Text) ||
+			s.Border != properties.CalcColor(p.Border) || (s.Dark == 2) != (mode == properties.ModeDark) {
+			t.Errorf("wrong %s native frame %+v", mode, s)
+		}
+	}
+	properties.SetTheme(properties.ThemeForest)
+	if s := a.frameStyle(f, false); s.TitleBar != properties.CalcColor("theme.surface") {
+		t.Fatal("live theme change did not reach the window")
+	}
+}
+
+func TestExplicitWindowStyles(t *testing.T) {
+	system := NativeFrame{Appearance: FrameAppearanceSystem}
+	a := New(Config{NativeFrame: system, Background: "#123456"})
+	if a.NativeFrame() != system || a.cfg.Background != "#123456" {
+		t.Fatal("explicit styles replaced by defaults")
+	}
+	for _, cfg := range []Config{{Transparent: true}, {NativeFrame: NativeFrame{Backdrop: FrameBackdropMica}}} {
+		if New(cfg).cfg.Background != "" {
+			t.Fatal("the default background covered a transparent window or backdrop")
+		}
+	}
+}

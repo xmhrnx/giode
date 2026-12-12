@@ -38,10 +38,13 @@ func CurrentColor() string {
 }
 
 // ResolveColor resolves an element's own color: c when set, otherwise
-// the inherited color, otherwise black.
+// the inherited color, otherwise theme.text.
 func ResolveColor(c string) color.NRGBA {
 	if c == "" || c == "currentColor" {
 		c = CurrentColor()
+	}
+	if c == "" {
+		c = "theme.text"
 	}
 	return properties.ResolveColor(c)
 }

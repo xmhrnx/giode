@@ -78,6 +78,11 @@ func (a *App) Run(view func() elements.Element) error {
 	}
 	a.watchMotion(ctx.Done())
 	a.watchA11yPrefs(ctx.Done())
+	// Startup callbacks and the system theme/contrast watchers may
+	// have changed the palette since New. Resolve it before ShowWindow.
+	if !a.cfg.Transparent {
+		giopatch.SetBackground(properties.CalcColor(a.cfg.Background), true)
+	}
 	if a.mcp != nil {
 		a.mcp.Start(ctx)
 	}

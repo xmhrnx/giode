@@ -13,23 +13,22 @@ import (
 
 // Unstyled buttons follow the theme: a primary fill with on-primary
 // text, or primary text and border for the transparent variants.
-var (
-	defaultBackground = "theme.primary"
-	defaultLabel      = "theme.onprimary"
-)
+const defaultBackground = "theme.primary"
 
 // layoutVisual renders the button face inside the clickable region.
 func (b *Button) layoutVisual(gtx layout.Context) layout.Dimensions {
 	st := styles.Merge(styles.Styles{
-		Padding: properties.SymmetricInset(16, 8),
-		Justify: properties.JustifyCenter,
-		Align:   properties.AlignCenter,
+		BorderRadius: 8,
+		Padding:      properties.SymmetricInset(16, 8),
+		Justify:      properties.JustifyCenter,
+		Align:        properties.AlignCenter,
 	}, b.st)
 
 	accent := st.Background
 	if accent == "" {
 		accent = defaultBackground
 	}
+	fill := accent
 	hovered := b.clickable.Hovered() && !b.inert()
 	pressed := b.clickable.Pressed() && !b.inert()
 	shade := func(c string) string { return c }
@@ -84,9 +83,10 @@ func (b *Button) layoutVisual(gtx layout.Context) layout.Dimensions {
 
 	labelColor := st.Color
 	if labelColor == "" {
-		labelColor = defaultLabel
 		if b.variant == VariantOutlined || b.variant == VariantGhost {
 			labelColor = accent
+		} else {
+			labelColor = kit.OnFill(fill)
 		}
 	}
 	if b.disabled {

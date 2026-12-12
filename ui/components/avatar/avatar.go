@@ -13,6 +13,7 @@ import (
 	"gioui.org/unit"
 
 	"github.com/xmhrnx/giode/v2/ui/components/imageutil"
+	"github.com/xmhrnx/giode/v2/ui/components/kit"
 	"github.com/xmhrnx/giode/v2/ui/elements"
 	"github.com/xmhrnx/giode/v2/ui/styles"
 	"github.com/xmhrnx/giode/v2/ui/styles/properties"
@@ -20,7 +21,8 @@ import (
 
 // palette holds the backgrounds initials are drawn on; a name always
 // picks the same one.
-var palette = []properties.Color{"#ef4444", "#f97316", "#eab308", "#22c55e", "#14b8a6", "#3b82f6", "#6366f1", "#a855f7", "#ec4899", "#64748b"}
+var palette = []properties.Color{"theme.primary", "theme.accent", "theme.secondary", "theme.chart1", "theme.chart2",
+	"theme.chart3", "theme.chart4", "theme.chart5", "theme.chart6", "theme.chart7"}
 
 // Avatar is a circle showing an image, or the initials of a name. It's
 // stateless: build it in the view function every frame.
@@ -35,7 +37,7 @@ type Avatar struct {
 
 // New returns an avatar for name. The styles argument is optional:
 // Width sets the diameter (default 40dp), Background overrides the
-// derived color, Color the initials (default white).
+// derived color, Color the initials (defaults to a contrasting color).
 func New(name string, st ...styles.Styles) *Avatar {
 	a := &Avatar{name: name}
 	if len(st) > 0 {
@@ -105,7 +107,7 @@ func (a *Avatar) layoutSelf(gtx layout.Context) layout.Dimensions {
 	}
 	fg := a.st.Color
 	if fg == "" {
-		fg = "#ffffff"
+		fg = kit.OnFill(bg)
 	}
 	fs := a.st.FontSize
 	if fs == 0 {

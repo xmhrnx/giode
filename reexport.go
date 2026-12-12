@@ -332,6 +332,9 @@ type Mode = ui.Mode
 
 type Palette = ui.Palette
 
+// Theme names a built-in pair of light and dark palettes.
+type Theme = ui.Theme
+
 type AppShellConfig = ui.AppShellConfig
 
 type AppShellSlot = ui.AppShellSlot
@@ -425,12 +428,15 @@ type Router = ui.Router
 
 type Route = ui.Route
 
+// Row lays children out horizontally, vertically centered by default.
+// Use AlignStart for a top-aligned row.
+var Row = ui.Row
+
 var (
 	Box = ui.Box
 	// Keyframes returns a keyframe animation through frames, for
 	// BoxElement.Animation.
 	Keyframes = ui.Keyframes
-	Row       = ui.Row
 	Stack     = ui.Stack
 	// Grid lays children out on a grid; see elements.Grid.
 	Grid = ui.Grid
@@ -860,11 +866,23 @@ var (
 )
 
 const (
-	ModeLight = ui.ModeLight
-	ModeDark  = ui.ModeDark
+	ThemeSlate    = ui.ThemeSlate
+	ThemeOcean    = ui.ThemeOcean
+	ThemeForest   = ui.ThemeForest
+	ThemeEmber    = ui.ThemeEmber
+	ThemeRose     = ui.ThemeRose
+	ThemeIris     = ui.ThemeIris
+	ThemeSand     = ui.ThemeSand
+	ThemeGraphite = ui.ThemeGraphite
+	ModeLight     = ui.ModeLight
+	ModeDark      = ui.ModeDark
 )
 
 var (
+	// Themes lists the available presets, starting with the default.
+	Themes = ui.Themes
+	// SetTheme replaces both palettes without changing the mode.
+	SetTheme = ui.SetTheme
 	// SetMode switches the active color mode, changing what every
 	// "theme.*" color token (e.g. Styles{Background: "theme.surface"})
 	// resolves to on the next frame.
@@ -1816,9 +1834,9 @@ var SystemReducedMotion = app.SystemReducedMotion
 // NativeFrame styles the operating system's own window frame - its
 // title bar and border - through the platform's API, for an app that
 // keeps the native frame but wants it to match the app. Set it as
-// Config.NativeFrame, or change it with App.SetNativeFrame. The zero
-// value leaves the system's frame as it is, and a setting a platform
-// or its version lacks is left out there:
+// Config.NativeFrame, or change it with App.SetNativeFrame. A zero
+// Config.NativeFrame selects ThemedFrame. Use FrameAppearanceSystem
+// alone to leave the colors to the system. Unsupported fields are ignored.
 //
 //	giode.Config{NativeFrame: giode.NativeFrame{
 //		Appearance: giode.FrameAppearanceTheme, // dark with the app's dark theme
@@ -1845,13 +1863,13 @@ type NativeFrame = app.NativeFrame
 type FrameAppearance = app.FrameAppearance
 
 const (
-	// FrameAppearanceSystem follows the system's light or dark setting.
-	FrameAppearanceSystem = app.FrameAppearanceSystem
 	// FrameAppearanceLight and FrameAppearanceDark force one.
 	FrameAppearanceLight = app.FrameAppearanceLight
 	FrameAppearanceDark  = app.FrameAppearanceDark
 	// FrameAppearanceTheme follows the app's theme mode.
 	FrameAppearanceTheme = app.FrameAppearanceTheme
+	// FrameAppearanceSystem explicitly requests the system appearance.
+	FrameAppearanceSystem = app.FrameAppearanceSystem
 )
 
 // FrameBackdrop is a system material behind a window's transparent
@@ -1881,6 +1899,11 @@ const (
 	FrameCornersRoundSmall = app.FrameCornersRoundSmall
 	FrameCornersSquare     = app.FrameCornersSquare
 )
+
+// ThemedFrame colors the operating system's own title bar, text and
+// border from the active palette. It leaves the buttons and layout to
+// the OS. Customize individual fields on the returned value.
+var ThemedFrame = app.ThemedFrame
 
 // PortalFrame selects the frame around a portal window.
 type PortalFrame = app.PortalFrame

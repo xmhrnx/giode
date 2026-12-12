@@ -6,6 +6,8 @@ import (
 
 	"gioui.org/io/event"
 	"gioui.org/io/key"
+
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
 // Config configures the application window. The options cover the
@@ -33,7 +35,11 @@ type Config struct {
 	// Frameless removes the OS window frame (title bar and borders),
 	// for a frame the app draws itself with TitleBar.
 	Frameless bool
-	// NativeFrame styles the OS window frame instead, through the
+	// Theme installs a light/dark preset before creating the window.
+	// Empty keeps the current palettes (initially Slate).
+	Theme properties.Theme
+	// NativeFrame defaults to ThemedFrame. A nonzero style replaces
+	// that default. It styles the OS window frame through the
 	// platform's own API: light or dark, the title bar's colors, a Mica
 	// or vibrancy backdrop, Windows 11's corners, and on macOS content
 	// under the title bar with the native window buttons kept. See
@@ -44,11 +50,9 @@ type Config struct {
 	// windows. To drag by a custom title bar only, leave it off and
 	// use TitleBar, which marks its own area as the drag handle.
 	Draggable bool
-	// Background is the window background color. Theme tokens
-	// ("theme.background") follow SetMode and SetPalette. On Windows,
-	// built with the giode CLI's Gio patches, a new window shows it
-	// (as it is when New runs) until the first frame, rather than
-	// white.
+	// Background defaults to theme.background for opaque windows.
+	// With the CLI's Gio patches on Windows the initial fill resolves
+	// after the system theme and contrast settings, before first show.
 	Background string
 	// StatusBar and NavigationBar color Android's status bar and
 	// navigation bar. Both default to Background and follow theme

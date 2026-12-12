@@ -72,10 +72,14 @@ func (t *TitleBar) layoutSelf(gtx layout.Context) layout.Dimensions {
 	h := gtx.Dp(t.barHeight())
 	// The system's window buttons over the view (Windows, with content
 	// under the title bar): the bar leaves them their place, clear, and
-	// is at least as tall.
+	// matches their actual client-pixel height, including at fractional DPI.
 	sys := t.systemButtons(gtx)
 	if !sys.Empty() {
-		h = max(h, sys.Max.Y)
+		if t.st.Height > 0 {
+			h = max(h, sys.Max.Y)
+		} else {
+			h = sys.Max.Y
+		}
 	}
 	size := image.Pt(gtx.Constraints.Max.X, h)
 	if size.X >= 1e6 {
@@ -90,6 +94,12 @@ func (t *TitleBar) layoutSelf(gtx layout.Context) layout.Dimensions {
 		bg.X = max(0, min(size.X, sys.Min.X))
 	}
 	properties.PaintBackground(gtx.Ops, bg, st.Background, 0)
+	if !sys.Empty() && h > sys.Max.Y {
+		// A taller explicit bar still paints below the native controls.
+		offset := op.Offset(image.Pt(bg.X, sys.Max.Y)).Push(gtx.Ops)
+		properties.PaintBackground(gtx.Ops, image.Pt(size.X-bg.X, h-sys.Max.Y), st.Background, 0)
+		offset.Pop()
+	}
 	if bw := gtx.Dp(unit.Dp(st.BorderWidth)); bw > 0 && st.BorderColor != "" {
 		paint.FillShape(gtx.Ops, properties.CalcColor(st.BorderColor), clip.Rect{Min: image.Pt(0, h-bw), Max: bg}.Op())
 	}

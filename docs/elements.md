@@ -25,11 +25,12 @@ containing block for absolutely positioned children.
 Shorthand containers with the flex direction preset:
 
 ```go
-giode.Row(giode.Styles{Gap: 8, Align: "center"}, a, b, c) // horizontal
+giode.Row(giode.Styles{Gap: 8}, a, b, c) // horizontal
 giode.Stack(giode.Styles{Gap: 8}, a, b, c)                        // vertical
 ```
 
-`Row` sets `FlexDirection` to row, `Stack` to column.
+`Row` centers its children vertically by default. Set `Align: "start"` to align
+their top edges. `Stack` lays children out vertically. Both leave the gap up to you.
 
 ## Grid
 
@@ -278,7 +279,7 @@ with or without `Selectable`.
 
 ## Divider
 
-A thin horizontal line. Color defaults to a subtle gray, height to 1px:
+A thin horizontal line. Color defaults to `theme.border`, height to 1dp:
 
 ```go
 giode.Divider(giode.Styles{Color: "#334155"})

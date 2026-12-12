@@ -45,10 +45,6 @@ func (a *App) platformView(ev app.ViewEvent) {
 		a.iconApplied = true
 	}
 	window.Subclass(a.host(), ev, a.subclassOptions())
-	if a.underTitleBar() && runtime.GOOS == "windows" {
-		// Content under the native title bar (NativeFrame).
-		window.SetUnderTitleBar(a.host())
-	}
 	if runtime.GOOS == "windows" {
 		// The window is already shown, in the default frame: style it
 		// now rather than after the first frame.
@@ -65,8 +61,9 @@ func (a *App) platformView(ev app.ViewEvent) {
 // procedure.
 func (a *App) subclassOptions() window.SubclassOptions {
 	return window.SubclassOptions{
-		AcceptFiles: a.fileDragWanted(),
-		DragEvents:  a.cfg.OnFileDrag != nil || a.cfg.FileDropTargets,
+		UnderTitleBar: a.underTitleBar(),
+		AcceptFiles:   a.fileDragWanted(),
+		DragEvents:    a.cfg.OnFileDrag != nil || a.cfg.FileDropTargets,
 	}
 }
 

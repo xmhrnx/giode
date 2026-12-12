@@ -32,6 +32,9 @@ type Palette struct {
 	Text       Color
 	Border     Color
 
+	// Native frame colors. Empty fields follow Surface, Text and Border.
+	TitleBar, TitleText, FrameBorder Color
+
 	// OnPrimary is the text/icon color drawn on top of Primary.
 	OnPrimary Color
 	// Muted is a de-emphasized text color (captions, placeholders).
@@ -62,34 +65,34 @@ type Palette struct {
 // palettes for each Mode, in effect until SetPalette overrides one.
 var (
 	DefaultLightPalette = Palette{
-		Primary:    "#3b82f6",
-		Secondary:  "#64748b",
+		Primary:    "#1d4ed8",
+		Secondary:  "#526178",
 		Background: "#ffffff",
 		Surface:    "#f1f5f9",
 		Text:       "#0f172a",
 		Border:     "#cbd5e1",
 		OnPrimary:  "#ffffff",
-		Muted:      "#64748b",
-		Accent:     "#8b5cf6",
-		Success:    "#16a34a",
-		Warning:    "#d97706",
-		Danger:     "#dc2626",
-		Info:       "#0284c7",
+		Muted:      "#526178",
+		Accent:     "#6d28d9",
+		Success:    "#12653d",
+		Warning:    "#8c4a03",
+		Danger:     "#b42328",
+		Info:       "#075f8e",
 		Chart:      []Color{"#2563eb", "#f59e0b", "#10b981", "#e11d48", "#8b5cf6", "#0891b2", "#db2777", "#65a30d"},
 	}
 	DefaultDarkPalette = Palette{
-		Primary:    "#3b82f6",
+		Primary:    "#93c5fd",
 		Secondary:  "#94a3b8",
 		Background: "#0f172a",
 		Surface:    "#1e293b",
 		Text:       "#f8fafc",
 		Border:     "#334155",
-		OnPrimary:  "#ffffff",
-		Muted:      "#94a3b8",
+		OnPrimary:  "#0f172a",
+		Muted:      "#a6b7cc",
 		Accent:     "#a78bfa",
 		Success:    "#22c55e",
 		Warning:    "#f59e0b",
-		Danger:     "#ef4444",
+		Danger:     "#ff9292",
 		Info:       "#38bdf8",
 		Chart:      []Color{"#60a5fa", "#fbbf24", "#34d399", "#fb7185", "#a78bfa", "#22d3ee", "#f472b6", "#a3e635"},
 	}
@@ -142,6 +145,7 @@ func ToggleMode() {
 // every "theme.*" color token resolves to while that mode is active.
 // It is safe to call from any goroutine.
 func SetPalette(m Mode, p Palette) {
+	p = p.clone()
 	themeMu.Lock()
 	if m == ModeDark {
 		darkPalette = p
@@ -156,7 +160,7 @@ func SetPalette(m Mode, p Palette) {
 func CurrentPalette() Palette {
 	themeMu.RLock()
 	defer themeMu.RUnlock()
-	return currentPaletteLocked()
+	return currentPaletteLocked().clone()
 }
 
 // ThemeVersion returns a counter that increments on every SetMode or
@@ -275,6 +279,21 @@ func paletteField(p Palette, field string) (Color, bool) {
 	case "text":
 		return p.Text, true
 	case "border":
+		return p.Border, true
+	case "titlebar":
+		if p.TitleBar != "" {
+			return p.TitleBar, true
+		}
+		return p.Surface, true
+	case "titletext":
+		if p.TitleText != "" {
+			return p.TitleText, true
+		}
+		return p.Text, true
+	case "frameborder":
+		if p.FrameBorder != "" {
+			return p.FrameBorder, true
+		}
 		return p.Border, true
 	case "onprimary", "on-primary":
 		return p.OnPrimary, true

@@ -28,8 +28,8 @@ type Button struct {
 }
 
 // New returns a Button laying out icon. The styles argument is
-// optional: Background is the fill, Color the hover/press tint of the
-// transparent variants. The icon carries its own color and size.
+// optional: Background is the fill. Color is inherited by unstyled
+// icons and tints the hover and press of the transparent variants.
 func New(icon elements.Element, st ...styles.Styles) *Button {
 	b := &Button{icon: icon}
 	if len(st) > 0 {

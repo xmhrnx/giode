@@ -38,9 +38,6 @@ func (a *App) windowCreated(w *app.Window, hwnd uintptr) {
 		f := a.nativeFrame
 		a.uiMu.Unlock()
 		under := a.underTitleBar()
-		if f == (NativeFrame{}) && !under {
-			return
-		}
 		s := a.frameStyle(f, under)
 		if window.PreFrame(hwnd, s, a.systemDark.Load()) {
 			// Done: the view event has nothing to add or redraw.
@@ -58,9 +55,6 @@ func (a *App) windowCreated(w *app.Window, hwnd uintptr) {
 			return
 		}
 		f := p.NativeFrame()
-		if f == (NativeFrame{}) && !p.under {
-			return
-		}
 		s := a.frameStyle(f, p.under)
 		if window.PreFrame(hwnd, s, a.systemDark.Load()) {
 			p.frameMu.Lock()

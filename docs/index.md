@@ -36,8 +36,8 @@ and the [FAQ](faq.md) answers the common questions.
 - **Portals** — any component can render above everything else regardless of nesting
   depth via `elements.RegisterPortal` - the mechanism behind Tooltip, Menu's panel and
   Dropdown/AutoComplete's suggestion list.
-- **Theming** — a `Palette` of semantic colors and a light/dark `Mode`; any `"theme.*"`
-  color token (e.g. `Background: "theme.surface"`) follows `SetMode`/`SetPalette`.
+- [Themes](styles.md#themes) include eight light and dark pairs. Controls, content
+  and supported native window colors follow the palette as it changes.
 - **Global state** — `State[T]`, a generic observable value readable/writable from
   anywhere, including a goroutine outside the render loop.
 - **CSS-like styling** — 40+ properties, each defined in its own file, extensible by design.
