@@ -36,8 +36,17 @@ jobs:
           giode fmt -check cli/internal/devtools/_view/window.gox
       - name: Vet
         run: go vet ./...
-      - name: Test
-        run: go test -race ./...
+      - name: Test CLI and GOX compiler
+        shell: bash
+        run: bash .github/scripts/test.sh ./cli/...
+      - name: Test Giode
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          go list ./... | grep -v '^github.com/xmhrnx/giode/v2/cli/' > "$RUNNER_TEMP/framework.txt"
+          packages=()
+          while read -r pkg; do packages+=("$pkg"); done < "$RUNNER_TEMP/framework.txt"
+          bash .github/scripts/test.sh "${packages[@]}"
       - name: Test the support relay
         if: runner.os == 'Linux'
         run: node --test support/worker.test.mjs
