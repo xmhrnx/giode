@@ -23,12 +23,24 @@ Each folder's README says how to install and set it up. They all need the
 [tree-sitter-gox](tree-sitter-gox) is the tree-sitter grammar Zed, Neovim, Helix and Emacs use:
 tree-sitter-go's, with elements where an expression can be.
 
+## Build one extension
+
+Open [Build editor extension](https://github.com/xmhrnx/giode/actions/workflows/build-editor.yml)
+and select **Run workflow**. Choose `zed` (default), `vscode` or `jetbrains`.
+The workflow builds only that package. It runs on demand, requires no marketplace tokens
+and keeps the downloadable artifact for seven days.
+
+| Target | Package in the artifact | Install |
+| --- | --- | --- |
+| `zed` | `giode-zed.tar.gz` | [Prebuilt extension and GOX grammar](zed/README.md#prebuilt-extension) |
+| `vscode` | `giode.vsix` | **Extensions → Install from VSIX** |
+| `jetbrains` | `giode-jetbrains.zip` | **Settings → Plugins → Install Plugin from Disk** |
+
 ## Tests and releases
 
 The Editors workflow (`.github/workflows/editors.yml`) runs by hand, from **Actions | Editors |
-Run workflow**. It tests every editor against the Giode CLI, packages the VS Code extension and
-the JetBrains plugin as artifacts and, with **publish**, puts them on the marketplaces. Its
-**version** input sets their version. Zed's extension is published with a pull request to
+Run workflow**. It runs the editor tests and packages Zed, VS Code and JetBrains as artifacts.
+The **publish** and **version** inputs apply to VS Code and JetBrains only. Zed's extension is published with a pull request to
 zed-industries/extensions (see [zed](zed)); the rest are installed from this repository.
 
 To run the tests here:

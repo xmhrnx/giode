@@ -1,8 +1,8 @@
 name: Editors
 
 # Tests the editor extensions in editors/ against the Giode CLI's language
-# server, packages the VS Code extension and the JetBrains plugin, and, with
-# "publish", puts them on their marketplaces. Run by hand only:
+# server, packages Zed, VS Code and JetBrains, and optionally publishes
+# VS Code and JetBrains to their marketplaces. Run by hand only:
 # Actions > Editors > Run workflow.
 #
 # Publishing uses these secrets:
@@ -153,22 +153,9 @@ jobs:
         run: ./gradlew $GRADLE_ARGS publishPlugin
 
   zed:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    defaults:
-      run:
-        working-directory: editors/zed
-    steps:
-      - uses: actions/checkout@v4
-      - run: rustup target add wasm32-wasip2
-      - name: Build
-        run: cargo build --release --target wasm32-wasip2
-      - name: extension.toml and Cargo.toml agree on the version
-        run: |
-          a=$(sed -n 's/^version = "\(.*\)"/\1/p' extension.toml)
-          b=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml)
-          echo "extension.toml $a, Cargo.toml $b"
-          test "$a" = "$b"
+    uses: ./.github/workflows/build-editor.yml
+    with:
+      editor: zed
 
   others:
     name: Neovim, Emacs, Helix, Sublime Text

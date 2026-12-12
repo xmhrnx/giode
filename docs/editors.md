@@ -51,7 +51,7 @@ editor below to pick up selector-chain highlighting.
 | --- | --- |
 | VS Code, Cursor, VSCodium | Install **Giode** from the Extensions view (Visual Studio Marketplace, or Open VSX). |
 | GoLand, IntelliJ IDEA and the other JetBrains IDEs, 2025.2 or later | Install **Giode** from **Settings \| Plugins \| Marketplace**. |
-| Zed | Clone Giode and choose **Extensions → Install Dev Extension**, then select [`editors/zed`](https://github.com/xmhrnx/giode/tree/main/editors/zed). |
+| Zed | Use the [prebuilt extension](https://github.com/xmhrnx/giode/blob/main/editors/zed/README.md#prebuilt-extension), or clone Giode and choose **Extensions → Install Dev Extension** with [`editors/zed`](https://github.com/xmhrnx/giode/tree/main/editors/zed). |
 | Neovim 0.9 or later | Add [`editors/nvim`](https://github.com/xmhrnx/giode/tree/main/editors/nvim) to the runtime path; with nvim-treesitter, `:TSInstall gox`. |
 | Helix | Add [`editors/helix`](https://github.com/xmhrnx/giode/tree/main/editors/helix)'s `languages.toml` and queries to your configuration, then `hx --grammar fetch && hx --grammar build`. |
 | Sublime Text 4 | Copy [`editors/sublime`](https://github.com/xmhrnx/giode/tree/main/editors/sublime) to `Packages/Gox`, and add its client to the LSP package's settings. |
@@ -59,6 +59,19 @@ editor below to pick up selector-chain highlighting.
 
 Each folder's README in [`editors/`](https://github.com/xmhrnx/giode/tree/main/editors) has the
 details.
+
+## Build an extension
+
+In [Build editor extension](https://github.com/xmhrnx/giode/actions/workflows/build-editor.yml),
+choose **Run workflow** and select one editor. This manual workflow builds a package
+without publishing it. Download the artifact from the run summary within seven days
+and unzip it once.
+
+| Editor | Package | Install |
+| --- | --- | --- |
+| Zed | `giode-zed.tar.gz` | [Unpack the prebuilt extension](https://github.com/xmhrnx/giode/blob/main/editors/zed/README.md#prebuilt-extension) to use Zed without compiling Rust locally. |
+| VS Code | `giode.vsix` | **Extensions → Install from VSIX** |
+| JetBrains | `giode-jetbrains.zip` | **Settings → Plugins → Install Plugin from Disk** |
 
 ## Settings
 

@@ -25,7 +25,28 @@ In Zed's `settings.json`:
 All optional: `binary.path` when `giode` isn't on `PATH`; `gopls` names the gopls to use, or
 `"off"`.
 
-## Trying it
+## Prebuilt extension
+
+Open [Build editor extension](https://github.com/xmhrnx/giode/actions/workflows/build-editor.yml)
+and select **Run workflow → zed**. Download `giode-zed` from the run’s **Artifacts** section
+and unzip it to get `giode-zed.tar.gz`. The archive includes the compiled Rust extension,
+the GOX grammar, the manifest and the language files. No local Rust compiler is needed.
+
+For a manual install, remove any existing Giode dev extension through Zed first so you
+do not write into a symlink to your source checkout. Quit Zed, then extract the archive
+into a new `giode` folder under Zed’s installed extensions directory.
+
+| OS | Default destination |
+| --- | --- |
+| macOS | `~/Library/Application Support/Zed/extensions/installed/giode` |
+| Linux | `~/.local/share/zed/extensions/installed/giode` |
+| Windows | `%LOCALAPPDATA%\Zed\extensions\installed\giode` |
+
+Check that `extension.toml`, `extension.wasm`, `grammars/` and `languages/` are directly
+inside `giode`. Restart Zed and open a `.gox` file. **Install Dev Extension** builds
+from source and is only needed for the development setup below.
+
+## Building from source
 
 Install Rust through rustup. In Zed, choose **Extensions → Install Dev Extension** and
 select `editors/zed`. Current Zed builds the extension for `wasm32-wasip2` and fetches the

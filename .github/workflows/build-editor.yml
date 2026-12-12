@@ -1,0 +1,93 @@
+name: Build editor extension
+run-name: Build Giode for ${{ inputs.editor }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      editor:
+        description: Editor to package
+        type: choice
+        required: true
+        default: zed
+        options:
+          - zed
+          - vscode
+          - jetbrains
+  workflow_call:
+    inputs:
+      editor:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - run: mkdir "$RUNNER_TEMP/packages"
+
+      - name: Package Zed extension and GOX grammar
+        if: inputs.editor == 'zed'
+        working-directory: editors/zed
+        env:
+          # Same packager as zed-industries/extensions, pinned to a Zed commit.
+          ZED_CLI_REV: 9ee3c503a4bbbc6b4a0f8a789acca4871d773223
+        run: |
+          python3 - <<'PY'
+          import tomllib
+          with open("extension.toml", "rb") as manifest, open("Cargo.toml", "rb") as cargo:
+              if tomllib.load(manifest)["version"] != tomllib.load(cargo)["package"]["version"]:
+                  raise SystemExit("extension.toml and Cargo.toml versions differ")
+          PY
+          rustup target add wasm32-wasip2
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/zed-extension" \
+            "https://zed-extension-cli.nyc3.digitaloceanspaces.com/$ZED_CLI_REV/x86_64-unknown-linux-gnu/zed-extension"
+          chmod +x "$RUNNER_TEMP/zed-extension"
+          "$RUNNER_TEMP/zed-extension" --source-dir . \
+            --scratch-dir "$RUNNER_TEMP/scratch" --output-dir "$RUNNER_TEMP/zed"
+          archive="$RUNNER_TEMP/zed/archive.tar.gz"
+          tar -tzf "$archive" | sed 's|^\./||' > "$RUNNER_TEMP/contents"
+          for file in extension.toml extension.wasm grammars/gox.wasm languages/gox/config.toml; do
+            grep -Fx "$file" "$RUNNER_TEMP/contents"
+          done
+          mv "$archive" "$RUNNER_TEMP/packages/giode-zed.tar.gz"
+
+      - uses: actions/setup-node@v6
+        if: inputs.editor == 'vscode'
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Package VS Code extension
+        if: inputs.editor == 'vscode'
+        working-directory: editors/vscode
+        run: |
+          npm ci
+          npm test
+          npm run package -- -o "$RUNNER_TEMP/packages/giode.vsix"
+
+      - uses: actions/setup-java@v5
+        if: inputs.editor == 'jetbrains'
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Package JetBrains plugin
+        if: inputs.editor == 'jetbrains'
+        working-directory: editors/jetbrains
+        run: |
+          ./gradlew --no-daemon buildPlugin
+          cp build/distributions/*.zip "$RUNNER_TEMP/packages/giode-jetbrains.zip"
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: giode-${{ inputs.editor }}
+          path: ${{ runner.temp }}/packages/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
