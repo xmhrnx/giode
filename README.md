@@ -182,6 +182,11 @@ The full documentation is in [`docs/`](docs/index.md), also published as a websi
 - [Extending the library](docs/extending.md), [architecture](docs/architecture.md) and
   [low-level access](docs/low-level.md)
 
+## Continuous integration
+
+[Giode and CLI CI](https://github.com/xmhrnx/giode/actions/workflows/ci.yml) runs on
+pull requests. To test a direct push to `main`, select **Run workflow** in GitHub Actions.
+
 ## Agent skill
 
 [`skills/giode`](skills/giode) is a skill for AI coding agents (Claude Code and others that

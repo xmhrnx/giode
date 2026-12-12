@@ -1,8 +1,6 @@
 name: Giode and CLI CI
 
 on:
-  push:
-    branches: [main]
   pull_request:
   workflow_dispatch:
 
