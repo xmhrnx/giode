@@ -1,11 +1,12 @@
 # AppShell
 
 Full-window application layout: an optional fixed header, navbar, aside and footer
-around a main content area that's automatically offset so it never sits under them.
+around a main content area that automatically leaves room for them. The fixed slots use
+`theme.surface` by default.
 
 ```gox tab="GOX"
 shell := <appShell>
-	<header height={60}><text style={{Color: "white"}}>My App</text></header>
+	<header height={60}><text>My App</text></header>
 	<navbar width={240}>{navLinks}</navbar>
 	<main>{pageContent}</main>
 </appShell>
@@ -14,7 +15,7 @@ app.Run(func() giode.Element { return shell })
 ```
 ```go tab="Go"
 shell := giode.AppShell(giode.AppShellConfig{
-	Header: giode.Header(60, giode.Text("My App", giode.Styles{Color: "white"})),
+	Header: giode.Header(60, giode.Text("My App")),
 	Navbar: giode.Navbar(240, navLinks),
 	Main:   giode.Main(pageContent),
 })

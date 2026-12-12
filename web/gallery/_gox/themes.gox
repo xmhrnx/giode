@@ -10,9 +10,9 @@ func themesView() func() giode.Element {
 	themes := giode.Themes()
 	index := 0
 	next := <button onClick={func() {
-		index = (index + 1) % len(themes)
-		giode.SetTheme(themes[index])
-	}}>Next theme</button>
+		        index = (index + 1) % len(themes)
+		        giode.SetTheme(themes[index])
+	        }}>Next theme</button>
 	mode := <button variant={giode.VariantOutlined} onClick={giode.ToggleMode}>Light / dark</button>
 	review := <input.checkbox>Review the design</input.checkbox>
 	share := <input.checkbox>Share with the team</input.checkbox>
@@ -27,17 +27,17 @@ func themesView() func() giode.Element {
 		}
 		label := fmt.Sprintf("%s · %s", themes[index], giode.CurrentMode())
 		return <stack style={{Padding: 20, Gap: 16, Width: "fill"}}>
-			<row style={{Gap: 10}}>
-				{next}
-				{mode}
-				<text style={{Color: "theme.muted"}}>{label}</text>
-			</row>
-			<stack style={{Background: "theme.surface", Padding: 16, BorderRadius: 12, Width: "fill", Gap: 12}}>
-				<text style={{FontWeight: giode.FontWeightSemiBold}}>Project checklist</text>
-				<progress value={fraction} />
-				{review}
-				{share}
-			</stack>
-		</stack>
+			       <row style={{Gap: 10}}>
+				       {next}
+				       {mode}
+				       <text style={{Color: "theme.muted"}}>{label}</text>
+			       </row>
+			       <stack style={{Background: "theme.surface", Padding: 16, BorderRadius: 12, Width: "fill", Gap: 12}}>
+				       <text style={{FontWeight: giode.FontWeightSemiBold}}>Project checklist</text>
+				       <progress value={fraction} />
+				       {review}
+				       {share}
+			       </stack>
+		       </stack>
 	}
 }
