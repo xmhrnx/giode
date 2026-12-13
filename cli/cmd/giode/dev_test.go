@@ -57,6 +57,20 @@ func main(){
 func view() any {
  return <text>Demo</text>
 }`,
+		"internal/ig/items.go": `package ig
+import "slices"
+type Item struct { Label string }
+type Items []Item
+func Get() Items {
+ s := make(Items, 2, 15)
+ s[0].Label = "one"
+ s[1].Label = "two"
+ clipped := slices.Clip(s)
+ clipped[0].Label = "changed"
+ if cap(clipped) != 2 || s[0].Label != "changed" { panic("bad clip") }
+ return clipped
+}
+`,
 		"model/model.go": `package model
 type Model[T any] struct{}
 func (m *Model[T]) Load(n int){if n>0{m.Load(n-1)}}
@@ -122,6 +136,8 @@ import (
  "embed"
  "io/fs"
  "fmt"
+ sl "slices"
+ records "example.org/demo/internal/ig"
  "github.com/xmhrnx/giode/v2"
  "github.com/BurntSushi/toml"
 )
@@ -133,6 +149,18 @@ func(r *row) Key()any{return r.id}
 func(r *row) Children()[]giode.TreeNode{return nil}
 func(r *row) HasChildren()bool{return false}
 func main(){
+ if cap(sl.Clip(make([]int, 1, 4))) != 1 { panic("native clip") }
+ clip := sl.Clip[records.Items]
+ if clip(nil) != nil { panic("nil clip") }
+ items := sl.Clone(sl.Clip(records.Get()))
+ sl.Reverse(items)
+ if items[0].Label != "two" || !sl.Contains(items, records.Item{Label:"changed"}) { panic("slice helpers") }
+ same := func(a,b records.Item) bool {return a == b}
+ match := func(a records.Item) bool {return a.Label == "changed"}
+ if !sl.Equal(items, items) || !sl.EqualFunc(items, items, same) { panic("equal") }
+ if sl.Index(items, items[1]) != 1 || sl.IndexFunc(items, match) != 1 || !sl.ContainsFunc(items, match) { panic("index") }
+ if sl.CompareFunc(items, items, func(a,b records.Item) int {return len(a.Label)-len(b.Label)}) != 0 {panic("compare")}
+ if cap(sl.Grow(items,10)) < 12 { panic("grow") }
  var count *giode.State[int] = giode.NewState(40)
  done:=make(chan int)
  go func(){

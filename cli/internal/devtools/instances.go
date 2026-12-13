@@ -122,15 +122,15 @@ func (r *Resolver) Rewrite(files fstest.MapFS, linked func(pkg, symbol string) b
 		return err
 	}
 	return p.resolve(r, files, func(i instance) error {
-		if !linked(i.pkg.Path()+"/"+i.pkg.Name(), i.symbol) {
+		if !linked(bindingPath(i.pkg), i.symbol) {
 			return fmt.Errorf("restart giode dev -vm to link %s.%s", i.pkg.Name(), i.specialization(nil))
 		}
 		return nil
 	})
 }
 
-// Replace only the identifier and any explicit type arguments. Preserve
-// aliases, call arguments, profiling directives and the cached original.
+// Rewrite generic references in memory. Preserve call arguments,
+// profiling directives and the cached original.
 func (p *program) resolve(r *Resolver, files fstest.MapFS, add func(instance) error) error {
 	p.native = r.native
 	for _, name := range slices.Sorted(maps.Keys(p.packages)) {
@@ -161,6 +161,8 @@ func (p *program) rewriteFile(files fstest.MapFS, pkg string, tree *ast.File, ad
 	}
 	builtin := false
 	ends := map[token.Pos]token.Pos{}
+	var q types.Qualifier
+	var selector *ast.SelectorExpr
 	var skip token.Pos
 	for n := range ast.Preorder(tree) {
 		if n.Pos() < skip {
@@ -173,6 +175,8 @@ func (p *program) rewriteFile(files fstest.MapFS, pkg string, tree *ast.File, ad
 				builtin = true
 			}
 			edits = append(edits, p.wrapReceivers(pkg, tree, idx)...)
+		case *ast.SelectorExpr:
+			selector = idx
 		case *ast.IndexExpr:
 			ends[idx.X.End()] = idx.End()
 		case *ast.IndexListExpr:
@@ -188,17 +192,39 @@ func (p *program) rewriteFile(files fstest.MapFS, pkg string, tree *ast.File, ad
 			}
 			_, isType := obj.(*types.TypeName)
 			i := instance{pkg: obj.Pkg(), name: idx.Name, isType: isType, args: inst.TypeArgs}
-			key := i.specialization(func(pkg *types.Package) string { return pkg.Path() })
+			skip = idx.End()
+			if end, ok := ends[skip]; ok {
+				skip = end
+			}
+			local := false
+			key := i.specialization(func(t *types.Package) string {
+				local = local || p.packages[t.Path()] != nil
+				return t.Path()
+			})
+			start := idx.Pos()
+			if selector != nil && selector.Sel == idx {
+				start = selector.Pos()
+			}
+			if local && i.pkg.Path() == "slices" {
+				if q == nil {
+					q = fileQualifier(pkg, tree, alias, &edits)
+				}
+				if code := i.interpretedSlice(inst.Type, q, alias); code != "" {
+					edits = append(edits, edit{start, skip, code})
+					continue
+				}
+			}
 			hash := sha256.Sum256([]byte(key))
 			i.symbol = fmt.Sprintf("%s__%x", idx.Name, hash[:8])
 			if err := add(i); err != nil {
 				return err
 			}
-			skip = idx.End()
-			if end, ok := ends[skip]; ok {
-				skip = end
+			if bindingPath(i.pkg) == builtinPath {
+				builtin = true
+				edits = append(edits, edit{start, skip, alias + "." + i.symbol})
+			} else {
+				edits = append(edits, edit{idx.Pos(), skip, i.symbol})
 			}
-			edits = append(edits, edit{idx.Pos(), skip, i.symbol})
 		}
 	}
 	if len(edits) == 0 {

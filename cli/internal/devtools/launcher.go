@@ -72,6 +72,9 @@ func Launcher(ctx context.Context, h Host) ([]string, error) {
 			if len(snapshot.embeds) != 0 {
 				required = "embed.go"
 			}
+			if slices.Contains(imports, "slices") {
+				required = "slices.go"
+			}
 			if _, err := os.Stat(filepath.Join(p.Dir, "cli", "internal", "devtools", required)); os.IsNotExist(err) {
 				return nil, fmt.Errorf("VM requires a newer Giode framework. Run go get %s@main", framework)
 			}
@@ -153,7 +156,7 @@ func (b bindings) alias(pkg *types.Package) string {
 }
 
 func (b bindings) add(pkg *types.Package, name, expr string, typ bool) {
-	key := pkg.Path() + "/" + pkg.Name()
+	key := bindingPath(pkg)
 	if b.packages[key] == nil {
 		b.packages[key] = map[string]string{}
 	}
