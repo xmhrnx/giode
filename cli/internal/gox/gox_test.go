@@ -326,3 +326,44 @@ func TestOverlayLeavesSourcesAlone(t *testing.T) {
 		t.Errorf("view_gox.go = %q", b)
 	}
 }
+
+func TestRejectTagSelectors(t *testing.T) {
+	for _, marked := range []string{
+		"<tile a={a} primary={primary} ps={ps} />|.\n Label(label).OnClick(onClick)",
+		"<button>Go</button>|.OnClick(save)",
+		"((<pkg.Widget />) /* comment */ )|.Field",
+		"<outer content={<inner />|.Label(text)} />",
+		"<row>{<button>Go</button>|.OnHover(hover)}</row>",
+		"<Custom />|.(giode.Element)",
+	} {
+		before, after, _ := strings.Cut("var control = "+marked, "|")
+		src := []byte("package sample\n" + before + after + "\n")
+		check := func(op string, err error) {
+			t.Helper()
+			var ge *Error
+			if !errors.As(err, &ge) || ge.Line != 2 || ge.Col != len(before)+1 || !strings.Contains(ge.Msg, "dot syntax") {
+				t.Errorf("%s %q: expected dot syntax error at 2:%d, got %v", op, marked, len(before)+1, err)
+			}
+		}
+		_, err := Generate("view.gox", src, nil)
+		check("generate", err)
+		_, err = Format("view.gox", src)
+		check("format", err)
+	}
+}
+
+func TestGoSelectorsAroundTags(t *testing.T) {
+	src := []byte(`package sample
+var a = giode.Button("Go").OnClick(save)
+var b = wrap((<button onClick={view.Save}>Go</button>)).Show()
+var c = <row><text>Go</text>. {view.Label()}</row>
+var d = consume(<items />...)
+var e = (<giode.Button label={view.Title} />)
+`)
+	if _, err := Generate("view.gox", src, nil); err != nil {
+		t.Error(err)
+	}
+	if _, err := Format("view.gox", src); err != nil {
+		t.Error(err)
+	}
+}

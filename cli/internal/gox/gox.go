@@ -281,6 +281,10 @@ func (g *gen) goCode(i int, inBraces bool) (string, int, error) {
 	// operand is set after a token that can end an operand: there, <
 	// compares; elsewhere <tag starts an element.
 	operand := false
+	// Only grouping parentheses preserve a tag as the receiver. A call
+	// such as wrap(<button />).Show() selects on the Go result instead.
+	groups := 0
+	afterTag := false
 	for i < len(src) {
 		c := src[i]
 		switch {
@@ -291,6 +295,7 @@ func (g *gen) goCode(i int, inBraces bool) (string, int, error) {
 			}
 			b.Write(src[i : i+j])
 			i += j
+			continue
 		case c == '/' && i+1 < len(src) && src[i+1] == '*':
 			j := bytes.Index(src[i+2:], []byte("*/"))
 			if j < 0 {
@@ -302,6 +307,20 @@ func (g *gen) goCode(i int, inBraces bool) (string, int, error) {
 			}
 			b.Write(src[i:end])
 			i = end
+			continue
+		case c == '(' && !operand:
+			groups++
+			afterTag = false
+			b.WriteByte(c)
+			i++
+			continue
+		case c == ')' && afterTag && groups > 0:
+			groups--
+			b.WriteByte(c)
+			i, operand = i+1, true
+			continue
+		case c == '.' && afterTag && !bytes.HasPrefix(src[i:], []byte("...")):
+			return "", 0, g.errorf(i, "use attributes or a Go call instead of dot syntax after a GOX tag")
 		case c == '"' || c == '\'' || c == '`':
 			j, err := g.quoted(i)
 			if err != nil {
@@ -336,6 +355,8 @@ func (g *gen) goCode(i int, inBraces bool) (string, int, error) {
 				b.WriteString(g.at(end))
 			}
 			i, operand = end, true
+			afterTag = true
+			continue
 		case isIdentStart(rune(c)) || c >= utf8.RuneSelf:
 			j := i
 			for j < len(src) {
@@ -363,13 +384,16 @@ func (g *gen) goCode(i int, inBraces bool) (string, int, error) {
 		case c == '\n':
 			b.WriteByte(c)
 			i, operand = i+1, false
+			continue
 		case c == ' ' || c == '\t' || c == '\r':
 			b.WriteByte(c)
 			i++
+			continue
 		default:
 			b.WriteByte(c)
 			i, operand = i+1, false
 		}
+		groups, afterTag = 0, false
 	}
 	if inBraces {
 		return "", 0, g.errorf(len(src), "missing }")

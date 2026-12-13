@@ -241,7 +241,13 @@ Giode components accept their constructor arguments by name, in any order. For e
 `<pagination total={20}/>` calls `giode.Pagination(20)`. A quoted attribute such
 as `placeholder="Name"` supplies a Go string. Use braces for variables, numbers,
 callbacks, nested elements and other Go expressions. Choose named arguments or
-positional `props` for a constructor call. You can use methods with either form.
+positional `props` for a constructor call. Both forms accept method attributes.
+
+Put settings and handlers on the opening tag, as in
+`<button label={label} onClick={onClick} />`. GOX rejects a dot after a
+self-closing tag or a closing tag, even if you put parentheses around the
+element. To chain methods, write the whole expression in Go, for example
+`giode.Button(label).OnClick(onClick)`.
 
 | Syntax | Meaning |
 | --- | --- |
@@ -370,7 +376,8 @@ supported: wrap the children in a `<stack>` or `<row>`.
 
 ## In the rest of the file
 
-Everything outside an element follows ordinary Go syntax. Markup works in short
+Qualified tag names like `<design.Chip>` and Go expressions like `{view.Title}`
+can contain dots. Markup works in short
 declarations, package variables, composite literals, function arguments, callbacks
 and return expressions. Comparisons such as `n<4`, shifts such as `1<<n`, and
 channel operations such as `<-ch` keep their Go meaning.

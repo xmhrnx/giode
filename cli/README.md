@@ -55,8 +55,10 @@ Keep your `.gox` files in version control. The CLI compiles them automatically d
 `giode dev`, `giode run`, `giode test`, `giode build`, and `giode release`. It uses a
 temporary Go build overlay and leaves your source tree alone.
 
-Tags work anywhere a Go expression is valid in a `.gox` file. Use constructor and method names as tag properties, for example
-`pager := <pagination total={20} onChange={loadPage} />`. Compound controls accept
+Use GOX tags in assignments, arguments and returns. Put settings and handlers
+on the tag, as in `pager := <pagination total={20} onChange={loadPage} />`.
+GOX rejects method chains after tags. For a chain, use a Go constructor such as
+`giode.Pagination(20).OnChange(loadPage)`. Compound controls accept
 nested tags, including `<accordion><item title="Details"><text>Ready</text></item></accordion>`.
 Custom functions, methods and function fields accept named props and children.
 For example,

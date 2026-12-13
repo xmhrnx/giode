@@ -200,9 +200,18 @@ func (s snippet) bounds(n ast.Node) (start, end int) {
 
 func (s snippet) rewrite(n ast.Node) []edit {
 	var edits []edit
+	// If a chain cannot become a single tag, keep its receiver in Go.
+	// Its arguments can still contain independent GOX expressions.
+	receivers := make(map[ast.Expr]bool)
 	ast.Inspect(n, func(node ast.Node) bool {
+		switch x := node.(type) {
+		case *ast.SelectorExpr:
+			receivers[ast.Unparen(x.X)] = true
+		case *ast.TypeAssertExpr:
+			receivers[ast.Unparen(x.X)] = true
+		}
 		call, ok := node.(*ast.CallExpr)
-		if !ok {
+		if !ok || receivers[call] {
 			return true
 		}
 		start, end := s.bounds(call)

@@ -83,6 +83,8 @@ Use GOX for new view code. A tag is a Go expression in a `.gox` file. Use
 handlers with `onClick={handler}` or `onChange={handler}`. Pass named constructor
 arguments (`<Pagination total={20} />`), quoted strings (`placeholder="Email"`),
 and component methods (`disabled`, `lines={1, 3}`, `noTabMenu={}`) as attributes.
+Never append a field or method to a GOX tag, even a parenthesized one.
+Write the whole expression in Go if you need to chain methods.
 Use named props and nested children for custom functions too. Given
 `func Chip(label, theme string) giode.Element`, write
 `<design.Chip theme="theme.success">{design.Tr("End-to-end encrypted")}</design.Chip>`.

@@ -40,7 +40,7 @@ func setterName(call *ast.CallExpr) string {
 }
 
 // peelSettings separates a constructor from its fluent setters. Calls such
-// as Layout can remain outside the resulting tag.
+// as Layout keep the whole receiver chain in Go.
 func (s snippet) peelSettings(call *ast.CallExpr) (*ast.CallExpr, []setting, bool) {
 	constructor := call
 	var settings []setting

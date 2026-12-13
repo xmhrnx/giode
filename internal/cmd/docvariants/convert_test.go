@@ -20,6 +20,11 @@ func TestToGOX(t *testing.T) {
 			wanted: `add := <button onClick={func() { count++ }}>Add</button>`,
 		},
 		{
+			name:   "pressable label and handler stay on the opening tag",
+			input:  `giode.Pressable(draw, style).Label(label).OnClick(handle)`,
+			wanted: `<pressable content={draw} style={style} label={label} onClick={handle} />`,
+		},
+		{
 			name: "stack preserves evaluation and spread",
 			input: "return giode.Stack(style(),\n" +
 				"\tgiode.Text(label, giode.Styles{FontSize: 18}),\n\trows()...,\n)",
@@ -74,7 +79,17 @@ func TestToGOX(t *testing.T) {
 		{
 			name:   "repeat setter remains valid",
 			input:  `add := giode.Button("Add").OnClick(old).OnClick(new)`,
-			wanted: `add := <button onClick={old}>Add</button>.OnClick(new)`,
+			wanted: `add := giode.Button("Add").OnClick(old).OnClick(new)`,
+		},
+		{
+			name:   "method on a parenthesized widget stays Go",
+			input:  `(giode.Button("Go")).Layout(gtx)`,
+			wanted: `(giode.Button("Go")).Layout(gtx)`,
+		},
+		{
+			name:   "keep a field receiver in Go and convert the other argument",
+			input:  `show(giode.Button("Go").Layout, giode.Text("Ready"))`,
+			wanted: `show(giode.Button("Go").Layout, <text>Ready</text>)`,
 		},
 		{
 			name:   "literal and dynamic text keep their values",
