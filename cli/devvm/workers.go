@@ -5,15 +5,16 @@ import (
 	"errors"
 	"fmt"
 	"reflect"
+	"runtime"
 	"sync"
 	"time"
+	"weak"
 
 	"github.com/traefik/yaegi/interp"
 	"github.com/xmhrnx/giode/v2"
 )
 
-// ErrStartup tells the CLI that the host has not opened a window and the
-// project can be retried with the native development builder.
+// ErrStartup marks failures before the host opens a window.
 var ErrStartup = errors.New("cannot start interpreted app")
 
 type uiHost interface {
@@ -63,6 +64,27 @@ func (w *window) sleep(d time.Duration) {
 	}
 }
 
+// AfterFunc's timer retains its interpreted closure until it fires. Stop
+// pending callbacks on reload, without making the app context keep every
+// completed or manually stopped timer alive.
+func afterFunc(ctx context.Context) func(time.Duration, func()) *time.Timer {
+	return func(d time.Duration, fn func()) *time.Timer {
+		timer := time.AfterFunc(d, func() {
+			if ctx.Err() == nil {
+				fn()
+			}
+		})
+		ptr := weak.Make(timer)
+		unlink := context.AfterFunc(ctx, func() {
+			if t := ptr.Value(); t != nil {
+				t.Stop()
+			}
+		})
+		runtime.AddCleanup(timer, func(stop func() bool) { stop() }, unlink)
+		return timer
+	}
+}
+
 func (w *window) attach(host uiHost) {
 	w.mu.Lock()
 	defer w.mu.Unlock()
@@ -93,6 +115,25 @@ func (w *window) Post(fn func()) {
 		return
 	}
 	w.host.Post(run)
+}
+
+// A worker waiting on the UI must also wake up when its app is replaced.
+func (w *window) RunOnUI(ctx context.Context, fn func()) error {
+	done := make(chan struct{})
+	w.Post(func() {
+		if ctx.Err() == nil {
+			fn()
+		}
+		close(done)
+	})
+	select {
+	case <-done:
+		return ctx.Err()
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-w.stopped:
+		return context.Canceled
+	}
 }
 
 func (w *window) Invalidate() {
@@ -126,9 +167,13 @@ func (w *window) start(i *interp.Interpreter, entry string) error {
 		w.ready <- err
 		<-w.stopped
 	}
+	// Native calls can cooperate with reload by taking a context derived
+	// from the interpreted application's root.
+	root := reflect.ValueOf(func() context.Context { return ctx })
 	err := i.Use(interp.Exports{
+		"context/context":         {"Background": root, "TODO": root},
 		"giode.dev/driver/driver": {"Start": reflect.ValueOf(start)},
-		"time/time":               {"Sleep": reflect.ValueOf(w.sleep)},
+		"time/time":               {"Sleep": reflect.ValueOf(w.sleep), "AfterFunc": reflect.ValueOf(afterFunc(ctx))},
 	})
 	if err != nil {
 		cancel()

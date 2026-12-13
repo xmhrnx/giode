@@ -31,6 +31,11 @@ but waits until `fn` has run.
 `State` values (`giode.NewState`) are safe from any goroutine on their own, and redraw when
 set.
 
+In [VM mode](cli/commands.md#background-work), a successful hot reload cancels
+the old app's root context. Pass a context derived from `context.Background()`
+to network requests so they can stop when you save. Queued callbacks from the
+old app are discarded.
+
 ## During a frame: AfterLayout
 
 A handler runs in the middle of laying out the frame. If it changes data the rest of the

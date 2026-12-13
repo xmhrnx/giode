@@ -2,15 +2,12 @@ package main
 
 import (
 	"context"
-	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/xmhrnx/giode/v2/cli/internal/devtools"
 )
 
 // Build and execute both watch modes without needing a display. The project
@@ -116,11 +113,35 @@ func (m *Model[T]) Load(n int){if n>0{m.Load(n-1)}}
 		checkFiles(t)
 	}
 	t.Run("VM host", func(t *testing.T) {
-		// The watcher reads app code after startup. Even a broken GOX
-		// edit must not prevent the native host from building.
-		const view = "cmd/app/view.gox"
-		files[view] = "package main\nfunc unfinished() {"
-		if err := os.WriteFile(filepath.Join(dir, view), []byte(files[view]), 0644); err != nil {
+		// Run real interpreted workers without requiring a display. Exit
+		// deliberately after the worker returns its result.
+		const main = "cmd/app/main.go"
+		files[main] = `package main
+import (
+ "fmt"
+ "github.com/xmhrnx/giode/v2"
+ "github.com/BurntSushi/toml"
+)
+type row struct {id int}
+func(r *row) Key()any{return r.id}
+func(r *row) Children()[]giode.TreeNode{return nil}
+func(r *row) HasChildren()bool{return false}
+func main(){
+ var count *giode.State[int] = giode.NewState(40)
+ done:=make(chan int)
+ go func(){
+  var data map[string]int
+  _,err:=toml.Decode("delta = 2", &data)
+  if err!=nil{panic(err)}
+  count.Update(func(v int)int{return v+data["delta"]})
+  var rows []giode.TreeNode
+  for i:=0;i<2;i++{ rows=append(rows,&row{id:i}) }
+  if rows[0].Key()!=0 || rows[1].Key()!=1 {panic("shared receiver")}
+  done<-max(count.Get(),1)
+ }()
+ fmt.Println("worker result", <-done)
+}`
+		if err := os.WriteFile(filepath.Join(dir, main), []byte(files[main]), 0644); err != nil {
 			t.Fatal(err)
 		}
 		bin, err := buildVM(t.Context(), c, t.TempDir())
@@ -132,9 +153,8 @@ func (m *Model[T]) Load(n int){if n>0{m.Load(n-1)}}
 		cmd := exec.CommandContext(ctx, bin)
 		cmd.Dir = dir
 		out, err := cmd.CombinedOutput()
-		var exit *exec.ExitError
-		if !errors.As(err, &exit) || exit.ExitCode() != devtools.VMFallback {
-			t.Fatalf("host should request native fallback on startup failure: %v, %s", err, out)
+		if err == nil || !strings.Contains(string(out), "worker result 42") || !strings.Contains(string(out), "expected main to call") {
+			t.Fatalf("VM output: %v, %s", err, out)
 		}
 		checkFiles(t)
 	})

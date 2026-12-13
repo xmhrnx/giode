@@ -5,20 +5,19 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"go/ast"
-	"go/parser"
 	"go/token"
+	"go/types"
+	"maps"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/xmhrnx/giode/v2/cli/internal/gox"
 )
 
-// VMFallback is reserved for rejection before a VM window opens. A crash
-// later in the session must never silently restart the app in another mode.
-const VMFallback = 78
+const framework = "github.com/xmhrnx/giode/v2"
 
 // Host identifies the desktop project and the temporary build directory.
 type Host struct {
@@ -29,9 +28,26 @@ type Host struct {
 // Launcher builds the native bindings from the selected framework's exports.
 // The CLI itself stays independent of Gio and its platform dependencies.
 func Launcher(ctx context.Context, h Host) ([]string, error) {
-	const root = "github.com/xmhrnx/giode/v2"
-	args := append([]string{"list", "-json=Dir,Name,ImportPath,GoFiles"}, h.Flags...)
-	args = append(args, root, root+"/ui/styles/properties")
+	tags := strings.FieldsFunc(h.Tags, func(r rune) bool { return r == ',' || r == ' ' })
+	entry := h.Entry
+	if !filepath.IsAbs(entry) {
+		entry = filepath.Join(h.Dir, entry)
+	}
+	src, err := NewSource(entry, tags)
+	if err != nil {
+		return nil, err
+	}
+	input, err := src.Scan()
+	if err != nil {
+		return nil, err
+	}
+	prog, err := parseProgram(input)
+	if err != nil {
+		return nil, err
+	}
+	args := append([]string{"list", "-deps", "-export", "-json=Dir,ImportPath,Standard,Export"}, h.Flags...)
+	imports := prog.imports()
+	args = append(args, imports...)
 	cmd := exec.CommandContext(ctx, "go", args...)
 	cmd.Dir = h.Dir
 	cmd.Stderr = os.Stderr
@@ -40,57 +56,71 @@ func Launcher(ctx context.Context, h Host) ([]string, error) {
 		return nil, fmt.Errorf("list native Giode packages: %w", err)
 	}
 	dec := json.NewDecoder(bytes.NewReader(data))
-	var b bytes.Buffer
-	b.WriteString(`package main
-import (
- "errors"
- "log"
- "os"
- "reflect"
- "github.com/xmhrnx/giode/v2"
- "github.com/xmhrnx/giode/v2/cli/devvm"
- "github.com/xmhrnx/giode/v2/ui/styles/properties"
-)
-func main() {
- symbols := map[string]map[string]reflect.Value{
-`)
+	exports := map[string]string{}
+	standard := map[string]bool{}
 	for dec.More() {
-		var p pkg
+		var p struct {
+			Dir, ImportPath, Export string
+			Standard                bool
+		}
 		if err := dec.Decode(&p); err != nil {
 			return nil, err
 		}
-		fmt.Fprintf(&b, "%q: {\n", p.ImportPath+"/"+p.Name)
-		if p.ImportPath == root {
-			if _, err := os.Stat(filepath.Join(p.Dir, "cli", "devvm", "workers.go")); os.IsNotExist(err) {
-				return nil, fmt.Errorf("VM requires a newer Giode framework. Run go get %s@main", root)
+		if p.ImportPath == framework {
+			if _, err := os.Stat(filepath.Join(p.Dir, "cli", "internal", "devtools", "instances.go")); os.IsNotExist(err) {
+				return nil, fmt.Errorf("VM requires a newer Giode framework. Run go get %s@main", framework)
 			}
 		}
-		for _, file := range p.GoFiles {
-			tree, err := parser.ParseFile(token.NewFileSet(), filepath.Join(p.Dir, file), nil, parser.SkipObjectResolution)
-			if err != nil {
-				return nil, err
+		exports[p.ImportPath] = p.Export
+		standard[p.ImportPath] = p.Standard
+	}
+	resolver := NewResolver(exports)
+	native := bindings{aliases: map[string]string{}, packages: map[string]map[string]string{}}
+	for _, name := range imports {
+		if standard[name] {
+			continue
+		}
+		pkg, err := resolver.native.Import(name)
+		if err != nil {
+			return nil, err
+		}
+		native.bind(pkg)
+	}
+	if err := prog.resolve(resolver, input, func(i instance) error {
+		var local string
+		expr := i.specialization(func(pkg *types.Package) string {
+			if prog.packages[pkg.Path()] != nil {
+				local = pkg.Path()
 			}
-			bind(&b, p.Name, tree)
+			return native.alias(pkg)
+		})
+		if local != "" {
+			return fmt.Errorf("cannot bind %s.%s with interpreted type from %s", i.pkg.Name(), i.name, local)
+		}
+		native.add(i.pkg, i.symbol, expr, i.isType)
+		return nil
+	}); err != nil {
+		return nil, err
+	}
+	var b bytes.Buffer
+	b.WriteString(`package main
+import (
+ "log"
+ "reflect"
+ "github.com/xmhrnx/giode/v2/cli/devvm"
+`)
+	for _, name := range slices.Sorted(maps.Keys(native.aliases)) {
+		fmt.Fprintf(&b, "%s %q\n", native.aliases[name], name)
+	}
+	fmt.Fprintf(&b, ")\nfunc main(){\nsymbols:=map[string]map[string]reflect.Value{\n")
+	for _, pkg := range slices.Sorted(maps.Keys(native.packages)) {
+		fmt.Fprintf(&b, "%q:{\n", pkg)
+		for _, symbol := range slices.Sorted(maps.Keys(native.packages[pkg])) {
+			fmt.Fprintf(&b, "%q:reflect.ValueOf(%s),\n", symbol, native.packages[pkg][symbol])
 		}
 		b.WriteString("},\n")
 	}
-	tags := strings.FieldsFunc(h.Tags, func(r rune) bool { return r == ',' || r == ' ' })
-	fmt.Fprintf(
-		&b,
-		`}
- if err := devvm.Run(%q, %#v, symbols); err != nil {
-  if errors.Is(err, devvm.ErrStartup) {
-   log.Print(err)
-   os.Exit(%d)
-  }
-  log.Fatal(err)
- }
-}
-`,
-		h.Entry,
-		tags,
-		VMFallback,
-	)
+	fmt.Fprintf(&b, "}\nif err:=devvm.Run(%q,%#v,symbols,%#v);err!=nil {log.Fatal(err)}\n}\n", h.Entry, tags, exports)
 	view, err := gox.Generate("window.gox", window, nil)
 	if err != nil {
 		return nil, err
@@ -103,36 +133,65 @@ func main() {
 	return files, os.WriteFile(files[1], view, 0600)
 }
 
-func bind(b *bytes.Buffer, pkg string, file *ast.File) {
-	add := func(name *ast.Ident, typ bool) {
-		if !name.IsExported() {
-			return
-		}
-		expr := pkg + "." + name.Name
-		if typ {
-			expr = "(*" + expr + ")(nil)"
-		}
-		fmt.Fprintf(b, "%q:reflect.ValueOf(%s),\n", name.Name, expr)
+type bindings struct {
+	aliases  map[string]string
+	packages map[string]map[string]string
+}
+
+func (b bindings) alias(pkg *types.Package) string {
+	if name := b.aliases[pkg.Path()]; name != "" && name != "_" {
+		return name
 	}
-	for _, decl := range file.Decls {
-		switch d := decl.(type) {
-		case *ast.FuncDecl:
-			if d.Recv == nil && d.Type.TypeParams == nil {
-				add(d.Name, false)
+	name := fmt.Sprintf("pkg%d", len(b.aliases))
+	b.aliases[pkg.Path()] = name
+	return name
+}
+
+func (b bindings) add(pkg *types.Package, name, expr string, typ bool) {
+	key := pkg.Path() + "/" + pkg.Name()
+	if b.packages[key] == nil {
+		b.packages[key] = map[string]string{}
+	}
+	expr = b.alias(pkg) + "." + expr
+	if typ {
+		expr = "(*" + expr + ")(nil)"
+	}
+	b.packages[key][name] = expr
+}
+
+func (b bindings) bind(pkg *types.Package) {
+	for _, name := range pkg.Scope().Names() {
+		if !token.IsExported(name) {
+			continue
+		}
+		obj := pkg.Scope().Lookup(name)
+		switch t := obj.Type().(type) {
+		case *types.Signature:
+			if t.TypeParams().Len() != 0 {
+				continue
 			}
-		case *ast.GenDecl:
-			for _, spec := range d.Specs {
-				switch s := spec.(type) {
-				case *ast.TypeSpec:
-					if s.TypeParams == nil {
-						add(s.Name, true)
-					}
-				case *ast.ValueSpec:
-					for _, n := range s.Names {
-						add(n, false)
-					}
-				}
+		case *types.Named:
+			if t.TypeParams().Len() != t.TypeArgs().Len() {
+				continue
+			}
+		case *types.Alias:
+			if t.TypeParams().Len() != t.TypeArgs().Len() {
+				continue
+			}
+		case *types.Interface:
+			if !t.IsMethodSet() {
+				continue
 			}
 		}
+		_, isType := obj.(*types.TypeName)
+		if isType {
+			if it, ok := obj.Type().Underlying().(*types.Interface); ok && !it.IsMethodSet() {
+				continue
+			}
+		}
+		b.add(pkg, name, name, isType)
+	}
+	if b.aliases[pkg.Path()] == "" {
+		b.aliases[pkg.Path()] = "_"
 	}
 }

@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -20,17 +19,6 @@ func runVM(dir string, args []string) error {
 	if err != nil {
 		return err
 	}
-	err = launchVM(c, args)
-	if !errors.Is(err, errNativeDev) {
-		return err
-	}
-	fmt.Fprintln(os.Stderr, "giode dev -vm: switching to native giode dev (rebuild and restart on save)")
-	return watchDesktop(dir, args, true, false)
-}
-
-var errNativeDev = errors.New("native development required")
-
-func launchVM(c *config.Config, args []string) error {
 	tmp, err := os.MkdirTemp("", "giode-vm-")
 	if err != nil {
 		return err
@@ -44,8 +32,7 @@ func launchVM(c *config.Config, args []string) error {
 		return nil
 	}
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "giode dev -vm:", err)
-		return errNativeDev
+		return err
 	}
 	fmt.Printf("Watching %s (VM)\n", c.Dir)
 	cmd := exec.CommandContext(ctx, bin, args...)
@@ -55,10 +42,6 @@ func launchVM(c *config.Config, args []string) error {
 	err = cmd.Run()
 	if ctx.Err() != nil {
 		return nil
-	}
-	var exit *exec.ExitError
-	if errors.As(err, &exit) && exit.ExitCode() == devtools.VMFallback {
-		return errNativeDev
 	}
 	return err
 }

@@ -13,6 +13,7 @@ import (
 	"github.com/traefik/yaegi/interp"
 	"github.com/traefik/yaegi/stdlib"
 	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/cli/internal/devtools"
 	"github.com/xmhrnx/giode/v2/devtools/profile"
 	"github.com/xmhrnx/giode/v2/ui/elements"
 )
@@ -20,9 +21,10 @@ import (
 const giodePath = "github.com/xmhrnx/giode/v2"
 
 type machine struct {
-	symbols interp.Exports
-	tags    []string
-	entry   string
+	symbols  interp.Exports
+	tags     []string
+	entry    string
+	resolver *devtools.Resolver
 }
 
 func (m machine) load(files fstest.MapFS) (next *window, err error) {
@@ -31,6 +33,11 @@ func (m machine) load(files fstest.MapFS) (next *window, err error) {
 			next, err = nil, fmt.Errorf("starting app: %v", p)
 		}
 	}()
+	if m.resolver != nil {
+		if err := m.resolver.Rewrite(files, func(pkg, symbol string) bool { return m.symbols[pkg][symbol].IsValid() }); err != nil {
+			return nil, err
+		}
+	}
 	i := interp.New(interp.Options{
 		GoPath:               ".",
 		BuildTags:            m.tags,
@@ -40,7 +47,7 @@ func (m machine) load(files fstest.MapFS) (next *window, err error) {
 	if err := i.Use(stdlib.Symbols); err != nil {
 		return nil, err
 	}
-	if err := i.Use(m.symbols); err != nil {
+	if err := i.Use(sessionSymbols(m.symbols)); err != nil {
 		return nil, err
 	}
 	w := new(window)
@@ -52,8 +59,10 @@ func (m machine) load(files fstest.MapFS) (next *window, err error) {
 			}),
 			"App": reflect.ValueOf((*window)(nil)),
 		},
-		giodePath + "/devtools/profile/profile": {"Enter": reflect.ValueOf(profile.Enter)},
-		"embed/embed":                           {"FS": reflect.ValueOf((*embed.FS)(nil))},
+		giodePath + "/ui/components/treeview/treeview": {"_Node": reflect.ValueOf((*treeNode)(nil))},
+		"giode.dev/builtin/builtin":                    builtins,
+		giodePath + "/devtools/profile/profile":        {"Enter": reflect.ValueOf(profile.Enter)},
+		"embed/embed":                                  {"FS": reflect.ValueOf((*embed.FS)(nil))},
 	})
 	if err != nil {
 		return nil, err
@@ -86,13 +95,16 @@ func (w *window) firstView() (root giode.Element, err error) {
 // Run starts a native window once. Reloads execute on the UI thread between
 // frames, so callbacks cannot race a swap. Waiting for each swap bounds the
 // queue even when edits arrive faster than the interpreter can compile.
-func Run(entry string, tags []string, symbols interp.Exports) error {
-	src, err := newSource(entry, tags)
+func Run(entry string, tags []string, symbols interp.Exports, exports map[string]string) error {
+	src, err := devtools.NewSource(entry, tags)
 	if err != nil {
 		return fmt.Errorf("%w: %w", ErrStartup, err)
 	}
-	m := machine{entry: src.entry, tags: tags, symbols: symbols}
-	files, err := src.scan()
+	m := machine{entry: src.Entry, tags: tags, symbols: symbols}
+	if exports != nil {
+		m.resolver = devtools.NewResolver(exports)
+	}
+	files, err := src.Scan()
 	if err != nil {
 		return fmt.Errorf("%w: %w", ErrStartup, err)
 	}
@@ -119,7 +131,7 @@ func Run(entry string, tags []string, symbols interp.Exports) error {
 	}()
 	go func() {
 		for {
-			files := src.wait(ctx)
+			files := src.Wait(ctx)
 			if files == nil {
 				return
 			}

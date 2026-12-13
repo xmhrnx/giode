@@ -6,7 +6,7 @@ import "testing"
 // submission. Each iteration evaluates the app and builds its first tree.
 func BenchmarkStarterReload(b *testing.B) {
 	src := starter(b)
-	files, err := src.scan()
+	files, err := src.Scan()
 	if err != nil {
 		b.Fatal(err)
 	}

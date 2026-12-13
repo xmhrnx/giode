@@ -100,41 +100,50 @@ generated Go into the project and `giode build` keeps using the native Go compil
 
 #### Background work
 
-The VM supports `go` statements. Use `app.Post` to change values the view reads
-on the UI thread. For example, after creating `app` and before calling `app.Run`,
-start a timer and display `count` in the view.
+Use `go` statements as usual. A worker can update a `giode.State` directly.
+For example, put this in `main` and display `count.Get()` in the view.
 
 ```go
-count := 0
+count := giode.NewState(0)
 go func() {
-    for {
-        time.Sleep(time.Second)
-        app.Post(func() { count++ })
+    ticker := time.NewTicker(time.Second)
+    defer ticker.Stop()
+    for range ticker.C {
+        count.Update(func(n int) int { return n + 1 })
     }
 }()
 ```
 
-Each successful reload cancels the previous interpreter's loops, channel waits
-and `time.Sleep` calls. The old app's queued posts are discarded. A failed edit
-leaves the current workers running. The VM also supports `app.Invalidate()`.
-Native calls already in progress can continue until they return. Use plain
-`giode dev` for long-running native work or resources that need explicit shutdown.
+For ordinary variables, use `app.Post(fn)` to apply the result on the UI
+goroutine. Use `app.RunOnUI(ctx, fn)` from a worker when it needs to wait for
+the update. Both can queue work before the first frame. See [Threading](../threading.md).
 
-#### When the CLI switches to native mode
+A successful reload retires the old app. It interrupts interpreted loops,
+channel waits and `time.Sleep`, discards queued UI calls and cancels pending
+`time.AfterFunc` callbacks. A failed edit leaves the current workers running.
+Inside the VM, `context.Background()` and `context.TODO()` are tied to the
+current app. Pass a derived context to requests and other native operations
+that support cancellation. Native work that ignores cancellation can continue
+until it returns.
 
-This version supports a single `giode.New(...).Run(view)` window, the starter's
-single-file `//go:embed` icon, non-generic Giode functions and the Go standard
-library packages available in Yaegi. Restart the command after changing assets,
-module dependencies, build settings or native window configuration other than
-the title.
+#### What the host loads
 
-If the host fails to build or the VM cannot start the project, the CLI prints
-the reason and switches to native `giode dev` for the session. This includes
-unsupported imports, generic helpers such as `NewState`, and startup code that
-doesn't reach `app.Run` within ten seconds. Native mode rebuilds and restarts
-the app on save. Initialization may run twice during the switch. To retry the
-VM, restart `giode dev -vm`. Errors during later callbacks or layout can still
-terminate the host. Check the app with `giode test ./...` before shipping.
+At startup the CLI links the project's imported Go dependencies and uses Go's
+type checker to find concrete uses of generic helpers such as `giode.NewState(0)`,
+`*giode.State[int]` and `giode.Keyed`. Edits to the worker, UI and local packages
+reload in memory. Adding a new external package or a new combination of type
+arguments to a native helper can require restarting `giode dev -vm`.
+
+The VM supports one `giode.New(...).Run(view)` window and the starter's
+single-file `//go:embed` icon. Restart after changing assets, build settings,
+dependencies or native window configuration other than the title. Native
+generics that need types defined by the interpreted app, some Go interfaces
+and some standard library APIs are still unsupported.
+
+VM startup errors stop the command and print the cause. The CLI never switches
+to the rebuild loop on its own. Startup must reach `app.Run` within ten seconds.
+Errors in later callbacks or layout can still terminate the host.
+Run `giode test ./...` before shipping.
 
 If you see `goroutines require native giode dev`, update **both** the CLI
 and the project's framework dependency from the project directory.

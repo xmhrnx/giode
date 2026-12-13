@@ -1,4 +1,4 @@
-package devvm
+package devtools
 
 import (
 	"bytes"
@@ -19,15 +19,16 @@ import (
 	"testing/fstest"
 	"time"
 
-	"github.com/xmhrnx/giode/v2/cli/internal/devtools"
 	"github.com/xmhrnx/giode/v2/cli/internal/gox"
 	"golang.org/x/mod/modfile"
 )
 
-type source struct {
-	root, module, entry string
-	build               build.Context
-	cache               map[string]*sourceFile
+// Source follows the files and imports of a VM application.
+type Source struct {
+	root, module string
+	Entry        string
+	build        build.Context
+	cache        map[string]*sourceFile
 }
 
 type sourceFile struct {
@@ -37,7 +38,7 @@ type sourceFile struct {
 	imports  []string
 }
 
-func newSource(dir string, tags []string) (*source, error) {
+func NewSource(dir string, tags []string) (*Source, error) {
 	dir, err := filepath.Abs(dir)
 	if err != nil {
 		return nil, err
@@ -55,7 +56,7 @@ func newSource(dir string, tags []string) (*source, error) {
 			}
 			ctx := build.Default
 			ctx.BuildTags = tags
-			return &source{root: root, module: module, entry: path.Join(module, filepath.ToSlash(rel)), build: ctx}, nil
+			return &Source{root: root, module: module, Entry: path.Join(module, filepath.ToSlash(rel)), build: ctx}, nil
 		}
 		if !os.IsNotExist(err) || root == filepath.Dir(root) {
 			return nil, err
@@ -65,7 +66,7 @@ func newSource(dir string, tags []string) (*source, error) {
 
 const pollInterval = 75 * time.Millisecond
 
-func (s *source) wait(ctx context.Context) fstest.MapFS {
+func (s *Source) Wait(ctx context.Context) fstest.MapFS {
 	var last string
 	for {
 		select {
@@ -73,7 +74,7 @@ func (s *source) wait(ctx context.Context) fstest.MapFS {
 			return nil
 		case <-time.After(pollInterval):
 		}
-		files, err := s.scan()
+		files, err := s.Scan()
 		if err == nil && files != nil {
 			return files
 		}
@@ -86,9 +87,9 @@ func (s *source) wait(ctx context.Context) fstest.MapFS {
 
 // Follow only imports inside this module. Unchanged translated files are
 // shared between snapshots. Deleted files and unreachable packages fall out.
-func (s *source) scan() (fstest.MapFS, error) {
+func (s *Source) Scan() (fstest.MapFS, error) {
 	seen := map[string]bool{}
-	queue := []string{s.entry}
+	queue := []string{s.Entry}
 	next := map[string]*sourceFile{}
 	for len(queue) > 0 {
 		pkg := queue[0]
@@ -156,7 +157,7 @@ func sourceName(e os.DirEntry) string {
 	return name
 }
 
-func (s *source) translate(file, virtual string) (*sourceFile, error) {
+func (s *Source) translate(file, virtual string) (*sourceFile, error) {
 	src, err := os.ReadFile(file)
 	if err != nil {
 		return nil, err
@@ -181,6 +182,9 @@ func (s *source) translate(file, virtual string) (*sourceFile, error) {
 	f := &sourceFile{imports: []string{}}
 	for _, spec := range tree.Imports {
 		p, _ := strconv.Unquote(spec.Path.Value)
+		if s.module == framework && (p == framework || strings.HasPrefix(p, framework+"/ui/") || p == framework+"/ui" || p == framework+"/devtools/profile") {
+			continue
+		}
 		if p == s.module || strings.HasPrefix(p, s.module+"/") {
 			if !filepath.IsLocal(filepath.FromSlash(p)) || path.Clean(p) != p {
 				return nil, fmt.Errorf("invalid import %q", p)
@@ -192,7 +196,7 @@ func (s *source) translate(file, virtual string) (*sourceFile, error) {
 	if err != nil {
 		return nil, err
 	}
-	code, err := devtools.Instrument(s.root, file, tree.Name.Name, src)
+	code, err := Instrument(s.root, file, tree.Name.Name, src)
 	if err != nil {
 		return nil, err
 	}
