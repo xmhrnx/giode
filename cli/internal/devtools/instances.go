@@ -44,6 +44,7 @@ type program struct {
 	checked            map[string]*types.Package
 	native             types.Importer
 	needsLocalBindings bool
+	needsSliceClear    bool
 	info               types.Info
 }
 
@@ -283,7 +284,7 @@ func (p *program) rewriteFile(files fstest.MapFS, pkg string, tree *ast.File, ad
 // of the host's set of compiled types. All others use the native binding.
 func (p *program) interpreted(i instance, t types.Type, q types.Qualifier, prefix string) string {
 	if i.pkg.Path() == "slices" {
-		if code := i.interpretedSlice(t, q, prefix); code != "" {
+		if code := p.interpretedSlice(i, t, q, prefix); code != "" {
 			return code
 		}
 	}

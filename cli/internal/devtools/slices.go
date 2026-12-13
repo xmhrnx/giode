@@ -23,10 +23,12 @@ func bindingPath(pkg *types.Package) string {
 // Call Yaegi's bundled Go implementations with fully specified type
 // arguments. A typed wrapper also supports function values and avoids
 // Yaegi reusing a result slot in expressions like !Equal(...) || !Equal(...).
-func (i instance) interpretedSlice(t types.Type, q types.Qualifier, prefix string) string {
+func (p *program) interpretedSlice(i instance, t types.Type, q types.Qualifier, prefix string) string {
 	switch i.name {
 	case "Clip", "Clone", "Equal", "EqualFunc", "CompareFunc", "Index", "IndexFunc",
 		"Contains", "ContainsFunc", "Grow", "Reverse":
+	case "Delete", "DeleteFunc", "Compact", "CompactFunc":
+		p.needsSliceClear = true
 	default:
 		// Other functions need builtins or source absent from Yaegi.
 		return ""

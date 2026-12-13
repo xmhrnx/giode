@@ -10,7 +10,6 @@ import (
 	"reflect"
 
 	"github.com/traefik/yaegi/interp"
-	"github.com/traefik/yaegi/stdlib"
 	"github.com/xmhrnx/giode/v2"
 	"github.com/xmhrnx/giode/v2/cli/internal/devtools"
 	"github.com/xmhrnx/giode/v2/devtools/profile"
@@ -48,11 +47,7 @@ func (m machine) load(snapshot *devtools.Snapshot) (next *window, err error) {
 		SourcecodeFilesystem: files,
 		Env:                  os.Environ(), Args: os.Args,
 	})
-	// Yaegi ships both generic source and an empty binary package for
-	// slices. The latter shadows the source when imported under an alias.
-	stdlibSymbols := maps.Clone(stdlib.Symbols)
-	delete(stdlibSymbols, "slices/slices")
-	if err := i.Use(stdlibSymbols); err != nil {
+	if err := useStdlib(i); err != nil {
 		return nil, err
 	}
 	if err := i.Use(sessionSymbols(m.symbols)); err != nil {

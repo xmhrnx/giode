@@ -93,8 +93,12 @@ func Launcher(ctx context.Context, h Host) ([]string, error) {
 	}); err != nil {
 		return nil, err
 	}
+	dir := filepath.Join(frameworkDir, "cli", "internal", "devtools")
 	required := "instances.go"
 	switch {
+	case prog.needsSliceClear:
+		dir = filepath.Join(frameworkDir, "cli", "devvm")
+		required = "stdlib.go"
 	case prog.needsLocalBindings, slices.Contains(imports, "maps"), slices.Contains(imports, "cmp"):
 		required = "native_types.go"
 	case slices.Contains(imports, "slices"):
@@ -102,7 +106,7 @@ func Launcher(ctx context.Context, h Host) ([]string, error) {
 	case len(snapshot.embeds) != 0:
 		required = "embed.go"
 	}
-	if _, err := os.Stat(filepath.Join(frameworkDir, "cli", "internal", "devtools", required)); os.IsNotExist(err) {
+	if _, err := os.Stat(filepath.Join(dir, required)); os.IsNotExist(err) {
 		return nil, fmt.Errorf("VM requires a newer Giode framework. Run go get %s@main", framework)
 	}
 	var b bytes.Buffer
