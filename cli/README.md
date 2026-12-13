@@ -880,8 +880,9 @@ asset changes reload the view without rebuilding the host.
 
 You can use [app-defined types with generics](../docs/cli/commands.md#what-the-host-loads)
 such as `sync.OnceValue`, `sync.OnceValues`, `slices.Clip`, `maps.Clone` and
-`giode.NewState`. Each reload resets cached initializers. If the VM rejects
-`embed.FS` or reports `cannot bind sync.OnceValue with interpreted type`,
+`giode.NewState`. Each reload resets cached initializers. The VM can also
+filter slices of recursive types with `slices.DeleteFunc`. If the VM rejects
+`embed.FS` or cannot bind `slices.DeleteFunc` or `sync.OnceValue`,
 [check which CLI and framework are running](../docs/cli/commands.md#troubleshooting-vm-versions).
 
 `giode ci` pins the CLI that generated the workflow and prints its version in CI.
