@@ -33,6 +33,20 @@ npm run preview   # serves dist/
 | `public/` | The favicon and the examples' icons and screenshots. |
 | `snippets/` | Go and GOX source for the home page and Go source for the recipes. Matching section comments in both home programs identify each sample. |
 
+## Website privacy
+
+The footer links to [the website privacy notice](../docs/privacy.md) at
+`#/docs/privacy`. Keep it current when changing analytics, external services or
+browser storage. Cloudflare Pages manages Web Analytics. The site saves the
+theme only when a visitor selects one.
+
+The site serves variable WOFF2 fonts from `public/fonts/`. The regular styles,
+Unicode ranges and licenses come from `@fontsource-variable/inter@5.3.2` and
+`@fontsource-variable/jetbrains-mono@5.3.1`. When updating them, copy the
+`*-wght-normal.woff2` files and both OFL notices. Use each package's
+`wght.css` with local paths and the family names `Inter` and `JetBrains Mono`.
+Browsers load only the subsets needed for the page.
+
 ## Writing code examples
 
 A fenced `go` example on the website opens in GOX. Readers can switch to Go or
@@ -64,7 +78,9 @@ The [release workflow](../.github/workflows/release.yml) deploys both sites afte
 it publishes the CLI archives. To update Next between releases, select **Deploy docs
 to giode.dev → Run workflow** in GitHub Actions. Branch and tag pushes do not deploy.
 The [deployment workflow](../.github/workflows/deploy-site.yml) builds each checkout with its own
-docs, navigation, examples and assets. The `apps` release collects application
+docs, navigation, examples and assets. Staging uses the current privacy notice
+for both versions and replaces Google Fonts links in older releases with local
+files. The `apps` release collects application
 downloads and does not supply a documentation version. Both sites ship together
 because Cloudflare Pages replaces the previous deployment with each upload.
 

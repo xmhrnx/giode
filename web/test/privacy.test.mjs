@@ -1,0 +1,45 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { test } from "node:test";
+
+const root = resolve(import.meta.dirname, "../..");
+const read = (file) => readFileSync(file, "utf8");
+
+test("older releases and Next publish the current notice and self-hosted fonts", (t) => {
+	const dir = mkdtempSync(join(tmpdir(), "giode-site-"));
+	t.after(() => rmSync(dir, { recursive: true, force: true }));
+	const release = join(dir, "release");
+	const next = join(dir, "main");
+	const site = join(dir, "site");
+	for (const build of [release, next]) mkdirSync(join(build, "docs"), { recursive: true });
+
+	writeFileSync(join(release, "index.html"), `<head>
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+		<link href="https://fonts.googleapis.com/css2?family=Inter" rel="stylesheet">
+		</head><header></header><footer class="footer"><a href="#/docs/contributing">Contributing</a></footer>`);
+	writeFileSync(join(release, "docs/privacy.md"), "Old notice");
+	cpSync(join(root, "web/index.html"), join(next, "index.html"));
+	cpSync(join(root, "web/public/fonts"), join(next, "fonts"), { recursive: true });
+	const notice = read(join(root, "docs/privacy.md"));
+	writeFileSync(join(next, "docs/privacy.md"), notice);
+	execFileSync(process.execPath, [join(root, ".github/scripts/stage-site.mjs"), release, next, "v2.0.20-alpha.1", site]);
+
+	for (const build of [site, join(site, "next")]) {
+		const html = read(join(build, "index.html"));
+		assert.doesNotMatch(html, /fonts\.(googleapis|gstatic)\.com/);
+		assert.match(html, /<footer[^>]*>[\s\S]*href="#\/docs\/privacy">Privacy<\/a>[\s\S]*<\/footer>/);
+		assert.equal(read(join(build, "docs/privacy.md")), notice);
+		assert.match(html, /href="\.?\/fonts\/fonts.css"/);
+		const css = read(join(build, "fonts/fonts.css"));
+		assert.match(css, /font-family: 'Inter'/);
+		assert.match(css, /font-family: 'JetBrains Mono'/);
+		assert.doesNotMatch(css, /https?:/);
+		for (const [, path] of css.matchAll(/url\(([^)]+)\)/g)) {
+			const font = readFileSync(join(build, "fonts", path));
+			assert.equal(font.toString("ascii", 0, 4), "wOF2", path);
+		}
+	}
+});

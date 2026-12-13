@@ -95,6 +95,7 @@ export const NAV = [
 		title: "Project",
 		items: [
 			{ path: "contributing", label: "Contributing" },
+			{ path: "privacy", label: "Privacy" },
 		],
 	},
 ];

@@ -739,7 +739,6 @@ ul.checks li::before {
 .footer-cols h4 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--faint); margin-bottom: 12px; }
 .footer-cols a { display: block; color: var(--muted); font-size: 14px; margin: 6px 0; }
 .footer-cols a:hover { color: var(--text); }
-body[data-page="docs"] .footer { display: none; }
 
 /* --- Small screens ------------------------------------------------------------- */
 

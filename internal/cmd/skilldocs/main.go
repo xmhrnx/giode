@@ -1,5 +1,5 @@
 // Command skilldocs copies the documentation (docs/, without the
-// contributor-only pages) into the agent skill's references folder,
+// project-only pages) into the agent skill's references folder,
 // skills/giode/references, so the skill carries the docs wherever it's
 // installed. Run it through go generate in the repository root.
 package main
@@ -13,7 +13,7 @@ import (
 )
 
 // skipped are docs pages that don't help building apps.
-var skipped = map[string]bool{"README.md": true, "contributing.md": true, "architecture.md": true}
+var skipped = map[string]bool{"README.md": true, "contributing.md": true, "architecture.md": true, "privacy.md": true}
 
 func main() {
 	if err := sync("docs", filepath.Join("skills", "giode", "references")); err != nil {

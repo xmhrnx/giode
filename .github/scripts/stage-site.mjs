@@ -16,7 +16,24 @@ for (const [build, destination, channel, other, href] of [
 	await mkdir(destination);
 	await cp(build, destination, { recursive: true });
 	const index = join(destination, "index.html");
-	const html = await readFile(index, "utf8");
+	let html = await readFile(index, "utf8");
+	// The notice describes the deployed site, even when the framework tag
+	// predates the notice or still requests fonts from Google.
+	if (destination === output) {
+		await cp(join(nextBuild, "docs/privacy.md"), join(destination, "docs/privacy.md"));
+		if (html.includes("fonts.googleapis.com")) {
+			await cp(join(nextBuild, "fonts"), join(destination, "fonts"), { recursive: true });
+			html = html.replace(/<link\b[^>]*https:\/\/fonts\.(?:googleapis|gstatic)\.com[^>]*>\s*/g, "")
+				.replace("</head>", '<link rel="stylesheet" href="./fonts/fonts.css">\n</head>');
+		}
+		if (!html.includes('href="#/docs/privacy"')) {
+			html = html.replace('<footer class="footer">', '<footer class="footer" style="display:block">')
+				.replace('Contributing</a>', 'Contributing</a><a href="#/docs/privacy">Privacy</a>');
+		}
+	}
+	if (!html.includes('href="#/docs/privacy"') || /fonts\.(?:googleapis|gstatic)\.com/.test(html)) {
+		throw new Error(`Missing Privacy link or external Google Fonts in ${index}`);
+	}
 	if (!html.includes("</header>")) throw new Error(`Missing site header in ${index}`);
 	const nav = template.replace("{{channel}}", channel).replace("{{other}}", other).replace("{{href}}", href);
 	await writeFile(index, html.replace("</header>", () => "</header>\n" + nav));
