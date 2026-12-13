@@ -23,6 +23,7 @@ const devUsage = `giode dev [-vm] [-C directory] [-- app arguments]
 Watch a desktop project and open its inspector and profiler in a second window.
 Record Go and GOX function calls, methods, closures and frame times in Profiler.
 Use -vm for experimental in-process hot reload with fresh application state.
+If VM startup fails, native watch mode builds and restarts the app on save.
 After a build error the running app stays open until the next successful build.`
 
 func cmdDev(args []string) error {

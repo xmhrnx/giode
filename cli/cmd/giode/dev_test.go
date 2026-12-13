@@ -1,11 +1,16 @@
 package main
 
 import (
+	"context"
+	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
+
+	"github.com/xmhrnx/giode/v2/cli/internal/devtools"
 )
 
 // Build and execute both watch modes without needing a display. The project
@@ -118,8 +123,18 @@ func (m *Model[T]) Load(n int){if n>0{m.Load(n-1)}}
 		if err := os.WriteFile(filepath.Join(dir, view), []byte(files[view]), 0644); err != nil {
 			t.Fatal(err)
 		}
-		if _, err := buildVM(t.Context(), c, t.TempDir()); err != nil {
+		bin, err := buildVM(t.Context(), c, t.TempDir())
+		if err != nil {
 			t.Fatal(err)
+		}
+		ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
+		defer cancel()
+		cmd := exec.CommandContext(ctx, bin)
+		cmd.Dir = dir
+		out, err := cmd.CombinedOutput()
+		var exit *exec.ExitError
+		if !errors.As(err, &exit) || exit.ExitCode() != devtools.VMFallback {
+			t.Fatalf("host should request native fallback on startup failure: %v, %s", err, out)
 		}
 		checkFiles(t)
 	})

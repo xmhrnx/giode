@@ -2,6 +2,7 @@ package devvm
 
 import (
 	"bytes"
+	"context"
 	"fmt"
 	"go/ast"
 	"go/build"
@@ -64,12 +65,14 @@ func newSource(dir string, tags []string) (*source, error) {
 
 const pollInterval = 75 * time.Millisecond
 
-func (s *source) wait() fstest.MapFS {
+func (s *source) wait(ctx context.Context) fstest.MapFS {
 	var last string
-	if s.cache != nil {
-		time.Sleep(pollInterval)
-	}
 	for {
+		select {
+		case <-ctx.Done():
+			return nil
+		case <-time.After(pollInterval):
+		}
 		files, err := s.scan()
 		if err == nil && files != nil {
 			return files
@@ -78,7 +81,6 @@ func (s *source) wait() fstest.MapFS {
 			fmt.Fprintln(os.Stderr, "giode dev -vm:", err)
 			last = err.Error()
 		}
-		time.Sleep(pollInterval)
 	}
 }
 
@@ -184,11 +186,6 @@ func (s *source) translate(file, virtual string) (*sourceFile, error) {
 				return nil, fmt.Errorf("invalid import %q", p)
 			}
 			f.imports = append(f.imports, p)
-		}
-	}
-	for n := range ast.Preorder(tree) {
-		if _, ok := n.(*ast.GoStmt); ok {
-			return nil, fmt.Errorf("%s: goroutines require native giode dev", fs.Position(n.Pos()))
 		}
 	}
 	src, err = embedFiles(file, src, fs, tree)

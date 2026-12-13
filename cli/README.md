@@ -868,8 +868,9 @@ just the app window. Failed builds leave the running app open.
 
 For the starter and other small desktop apps, try [experimental hot reload](../docs/cli/commands.md#experimental-hot-reload)
 with `giode dev -vm`. Saving Go or GOX replaces the running view and resets application
-state while keeping the native app and DevTools windows open. Use plain `giode dev`
-for full Go compatibility.
+state while keeping the native app and DevTools windows open. Goroutines can update
+the view with `app.Post`. If the VM cannot start the project, the CLI reports the
+reason and switches to native rebuilds for that session.
 
 `giode ci` pins the CLI that generated the workflow and prints its version in CI.
 Use `giode ci --cli-version VERSION -f` to choose a release or full commit SHA.

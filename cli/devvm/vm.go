@@ -19,18 +19,6 @@ import (
 
 const giodePath = "github.com/xmhrnx/giode/v2"
 
-// A window records the application's request to start its event loop.
-// Only the host owns a real App and calls its blocking Run method.
-type window struct {
-	cfg  giode.Config
-	view func() giode.Element
-}
-
-func (w *window) Run(view func() giode.Element) error {
-	w.view = view
-	return nil
-}
-
 type machine struct {
 	symbols interp.Exports
 	tags    []string
@@ -70,10 +58,11 @@ func (m machine) load(files fstest.MapFS) (next *window, err error) {
 	if err != nil {
 		return nil, err
 	}
-	if _, err := i.EvalPath(m.entry); err != nil {
+	if err := w.start(i, m.entry); err != nil {
 		return nil, err
 	}
 	if w.view == nil {
+		w.stop()
 		return nil, fmt.Errorf("expected main to call giode.New(...).Run(view)")
 	}
 	return w, nil
@@ -100,26 +89,41 @@ func (w *window) firstView() (root giode.Element, err error) {
 func Run(entry string, tags []string, symbols interp.Exports) error {
 	src, err := newSource(entry, tags)
 	if err != nil {
-		return err
+		return fmt.Errorf("%w: %w", ErrStartup, err)
 	}
 	m := machine{entry: src.entry, tags: tags, symbols: symbols}
-	var active, pending *window
+	files, err := src.scan()
+	if err != nil {
+		return fmt.Errorf("%w: %w", ErrStartup, err)
+	}
+	pending, err := m.load(files)
+	if err != nil {
+		return fmt.Errorf("%w: %w", ErrStartup, err)
+	}
+	var active *window
 	load := func(files fstest.MapFS) {
 		next, err := m.load(files)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "giode dev -vm:", err)
 			return
 		}
+		pending.stop()
 		pending = next
 	}
-	for pending == nil {
-		load(src.wait())
-	}
 	app := giode.New(pending.cfg)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer func() {
+		cancel()
+		pending.stop()
+		active.stop()
+	}()
 	go func() {
 		for {
-			files := src.wait()
-			if err := app.RunOnUI(context.Background(), func() { load(files) }); err != nil {
+			files := src.wait(ctx)
+			if files == nil {
+				return
+			}
+			if err := app.RunOnUI(ctx, func() { load(files) }); err != nil {
 				return
 			}
 		}
@@ -133,10 +137,13 @@ func Run(entry string, tags []string, symbols interp.Exports) error {
 				if next.cfg.Title != app.Title() {
 					app.SetTitle(next.cfg.Title)
 				}
+				active.stop()
 				elements.ResetSemanticIDs()
+				next.attach(app)
 				active = next
 				return root
 			}
+			next.stop()
 			fmt.Fprintln(os.Stderr, "giode dev -vm:", err)
 		}
 		if active == nil {

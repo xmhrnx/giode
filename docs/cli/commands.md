@@ -87,9 +87,9 @@ giode dev -vm
 
 In the starter, click **Count** a few times, edit the label in `view.gox` and save.
 The label updates in the same window and the counter resets. Try changing the starting
-count in `main.go` too. The DevTools window stays open. If a file fails to parse, the
-interpreter rejects the code, or the replacement view panics on its first call, the
-terminal shows the error. Fix it and save again. The last working view stays available.
+count in `main.go` too. The DevTools window stays open. Once the app is running,
+the terminal reports errors in edited files, including a panic on the replacement
+view's first call. Fix it and save again. The last working view stays available.
 
 The CLI builds a native desktop host once per session. [Yaegi](https://github.com/traefik/yaegi)
 runs the application code. Giode handles layout, rendering and input natively.
@@ -98,21 +98,49 @@ Each edit starts a fresh interpreter for the application. It reruns initializati
 and `main`, including any side effects. Only run trusted projects. The VM writes no
 generated Go into the project and `giode build` keeps using the native Go compiler.
 
-This first version targets a single `giode.New(...).Run(view)` window, plain Go state
-and synchronous callbacks. It supports the starter's single-file `//go:embed` icon,
-the root Giode API's non-generic functions and the Go standard library packages
-available in Yaegi. Restart the command after changing assets, module dependencies,
-build settings or native window configuration other than the title.
+#### Background work
 
-Use plain `giode dev` for goroutines, background work, generic Giode helpers such as
-`NewState`, third-party dependencies or other native app methods. The VM rejects
-`go` statements because a reload cannot safely stop arbitrary background work.
-A blocking call can freeze the window, and errors during later callbacks or layout
-can still terminate the host. Check the app with `giode test ./...` before shipping.
+The VM supports `go` statements. Use `app.Post` to change values the view reads
+on the UI thread. For example, after creating `app` and before calling `app.Run`,
+start a timer and display `count` in the view.
 
-If an older CLI or project lacks VM support, update both from the project directory.
+```go
+count := 0
+go func() {
+    for {
+        time.Sleep(time.Second)
+        app.Post(func() { count++ })
+    }
+}()
+```
+
+Each successful reload cancels the previous interpreter's loops, channel waits
+and `time.Sleep` calls. The old app's queued posts are discarded. A failed edit
+leaves the current workers running. The VM also supports `app.Invalidate()`.
+Native calls already in progress can continue until they return. Use plain
+`giode dev` for long-running native work or resources that need explicit shutdown.
+
+#### When the CLI switches to native mode
+
+This version supports a single `giode.New(...).Run(view)` window, the starter's
+single-file `//go:embed` icon, non-generic Giode functions and the Go standard
+library packages available in Yaegi. Restart the command after changing assets,
+module dependencies, build settings or native window configuration other than
+the title.
+
+If the host fails to build or the VM cannot start the project, the CLI prints
+the reason and switches to native `giode dev` for the session. This includes
+unsupported imports, generic helpers such as `NewState`, and startup code that
+doesn't reach `app.Run` within ten seconds. Native mode rebuilds and restarts
+the app on save. Initialization may run twice during the switch. To retry the
+VM, restart `giode dev -vm`. Errors during later callbacks or layout can still
+terminate the host. Check the app with `giode test ./...` before shipping.
+
+If you see `goroutines require native giode dev`, update **both** the CLI
+and the project's framework dependency from the project directory.
 
 ```sh
 go install github.com/xmhrnx/giode/v2/cli/cmd/giode@main
 go get github.com/xmhrnx/giode/v2@main
+giode dev -vm
 ```

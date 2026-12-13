@@ -16,6 +16,10 @@ import (
 	"github.com/xmhrnx/giode/v2/cli/internal/gox"
 )
 
+// VMFallback is reserved for rejection before a VM window opens. A crash
+// later in the session must never silently restart the app in another mode.
+const VMFallback = 78
+
 // Host identifies the desktop project and the temporary build directory.
 type Host struct {
 	Dir, Entry, Temp, Tags string
@@ -39,7 +43,9 @@ func Launcher(ctx context.Context, h Host) ([]string, error) {
 	var b bytes.Buffer
 	b.WriteString(`package main
 import (
+ "errors"
  "log"
+ "os"
  "reflect"
  "github.com/xmhrnx/giode/v2"
  "github.com/xmhrnx/giode/v2/cli/devvm"
@@ -55,7 +61,7 @@ func main() {
 		}
 		fmt.Fprintf(&b, "%q: {\n", p.ImportPath+"/"+p.Name)
 		if p.ImportPath == root {
-			if _, err := os.Stat(filepath.Join(p.Dir, "cli", "devvm")); os.IsNotExist(err) {
+			if _, err := os.Stat(filepath.Join(p.Dir, "cli", "devvm", "workers.go")); os.IsNotExist(err) {
 				return nil, fmt.Errorf("VM requires a newer Giode framework. Run go get %s@main", root)
 			}
 		}
@@ -69,8 +75,22 @@ func main() {
 		b.WriteString("},\n")
 	}
 	tags := strings.FieldsFunc(h.Tags, func(r rune) bool { return r == ',' || r == ' ' })
-	fmt.Fprintf(&b, "}\nif err:=devvm.Run(%q,%#v,symbols);err!=nil { log.Fatal(err) }\n}\n",
-		h.Entry, tags)
+	fmt.Fprintf(
+		&b,
+		`}
+ if err := devvm.Run(%q, %#v, symbols); err != nil {
+  if errors.Is(err, devvm.ErrStartup) {
+   log.Print(err)
+   os.Exit(%d)
+  }
+  log.Fatal(err)
+ }
+}
+`,
+		h.Entry,
+		tags,
+		VMFallback,
+	)
 	view, err := gox.Generate("window.gox", window, nil)
 	if err != nil {
 		return nil, err

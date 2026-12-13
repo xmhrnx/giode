@@ -20,5 +20,6 @@ func BenchmarkStarterReload(b *testing.B) {
 		if w.view() == nil {
 			b.Fatal("missing view")
 		}
+		w.stop()
 	}
 }

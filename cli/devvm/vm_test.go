@@ -69,6 +69,7 @@ func TestStarter(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	defer w.stop()
 	if w.cfg.Title != "Demo" || len(w.cfg.Icon) == 0 || w.view() == nil {
 		t.Fatal("starter did not initialize")
 	}
@@ -117,6 +118,7 @@ func Label(n int) giode.Element {return <text>Hello {n}</text>}`
 	if err != nil {
 		t.Fatal(err)
 	}
+	defer active.stop()
 	check := func(w *window, want string) {
 		t.Helper()
 		got := w.view().(interface{ InlineText() string }).InlineText()
@@ -154,6 +156,7 @@ func Label(n int) giode.Element {return <text>Hello {n}</text>}`
 	if err != nil {
 		t.Fatal(err)
 	}
+	defer next.stop()
 	check(next, "Welcome 1")
 	if _, err := os.Stat(filepath.Join(root, "model", "label_gox.go")); !os.IsNotExist(err) {
 		t.Fatal("unexpected sidecar")
@@ -168,7 +171,6 @@ func TestUnsupportedWork(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, body := range []string{
-		"func main() { go println(42) }",
 		"//go:embed file\nvar ()",
 		"//go:embed ../file\nvar file []byte",
 	} {
