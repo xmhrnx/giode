@@ -150,7 +150,7 @@ func Label(n int) giode.Element {return <text>Hello {n}</text>}`
 		t.Fatal(err)
 	}
 	key := "src/example.org/demo/cmd/demo/main.go"
-	if first[key] == nil || first[key] != fixed[key] {
+	if first.Files[key] == nil || first.Files[key] != fixed.Files[key] {
 		t.Fatal("unchanged file was retranslated")
 	}
 	next, err := m.load(fixed)

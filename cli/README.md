@@ -874,5 +874,9 @@ the previous app's context and discard its queued UI work. Adding a new external
 dependency or native generic specialization can require restarting the command.
 VM startup errors stop the command without switching to native rebuilds.
 
+The VM also watches [embedded assets](../docs/cli/commands.md#embedded-assets).
+Use `//go:embed` with `embed.FS`, `string` or `[]byte` in Go or GOX. Matching
+asset changes reload the view without rebuilding the host.
+
 `giode ci` pins the CLI that generated the workflow and prints its version in CI.
 Use `giode ci --cli-version VERSION -f` to choose a release or full commit SHA.

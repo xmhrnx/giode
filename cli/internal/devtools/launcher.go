@@ -37,10 +37,11 @@ func Launcher(ctx context.Context, h Host) ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	input, err := src.Scan()
+	snapshot, err := src.Scan()
 	if err != nil {
 		return nil, err
 	}
+	input := snapshot.Files
 	prog, err := parseProgram(input)
 	if err != nil {
 		return nil, err
@@ -67,7 +68,11 @@ func Launcher(ctx context.Context, h Host) ([]string, error) {
 			return nil, err
 		}
 		if p.ImportPath == framework {
-			if _, err := os.Stat(filepath.Join(p.Dir, "cli", "internal", "devtools", "instances.go")); os.IsNotExist(err) {
+			required := "instances.go"
+			if len(snapshot.embeds) != 0 {
+				required = "embed.go"
+			}
+			if _, err := os.Stat(filepath.Join(p.Dir, "cli", "internal", "devtools", required)); os.IsNotExist(err) {
 				return nil, fmt.Errorf("VM requires a newer Giode framework. Run go get %s@main", framework)
 			}
 		}

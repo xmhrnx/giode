@@ -4,11 +4,10 @@ package devvm
 
 import (
 	"context"
-	"embed"
 	"fmt"
+	"maps"
 	"os"
 	"reflect"
-	"testing/fstest"
 
 	"github.com/traefik/yaegi/interp"
 	"github.com/traefik/yaegi/stdlib"
@@ -27,16 +26,21 @@ type machine struct {
 	resolver *devtools.Resolver
 }
 
-func (m machine) load(files fstest.MapFS) (next *window, err error) {
+func (m machine) load(snapshot *devtools.Snapshot) (next *window, err error) {
 	defer func() {
 		if p := recover(); p != nil {
 			next, err = nil, fmt.Errorf("starting app: %v", p)
 		}
 	}()
+	files := maps.Clone(snapshot.Files)
 	if m.resolver != nil {
 		if err := m.resolver.Rewrite(files, func(pkg, symbol string) bool { return m.symbols[pkg][symbol].IsValid() }); err != nil {
 			return nil, err
 		}
+	}
+	assets, err := snapshot.BindEmbeds(files)
+	if err != nil {
+		return nil, err
 	}
 	i := interp.New(interp.Options{
 		GoPath:               ".",
@@ -62,7 +66,8 @@ func (m machine) load(files fstest.MapFS) (next *window, err error) {
 		giodePath + "/ui/components/treeview/treeview": {"_Node": reflect.ValueOf((*treeNode)(nil))},
 		"giode.dev/builtin/builtin":                    builtins,
 		giodePath + "/devtools/profile/profile":        {"Enter": reflect.ValueOf(profile.Enter)},
-		"embed/embed":                                  {"FS": reflect.ValueOf((*embed.FS)(nil))},
+		"giode.dev/assets/assets":                      assets,
+		"embed/embed":                                  {"FS": reflect.ValueOf((*devtools.EmbeddedFS)(nil))},
 	})
 	if err != nil {
 		return nil, err
@@ -113,7 +118,7 @@ func Run(entry string, tags []string, symbols interp.Exports, exports map[string
 		return fmt.Errorf("%w: %w", ErrStartup, err)
 	}
 	var active *window
-	load := func(files fstest.MapFS) {
+	load := func(files *devtools.Snapshot) {
 		next, err := m.load(files)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "giode dev -vm:", err)

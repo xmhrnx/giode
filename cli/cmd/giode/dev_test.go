@@ -32,9 +32,10 @@ func TestDevProfile(t *testing.T) {
 	files := map[string]string{
 		"go.mod": strings.Replace(string(mod), "module "+giodeModule, "module example.org/demo", 1) +
 			"\nrequire " + giodeModule + " v2.0.0\nreplace " + giodeModule + " => \"" + filepath.ToSlash(root) + "\"\n",
-		"go.sum":                    string(sum),
-		"giode.toml":                "[app]\nname='Demo'\nid='org.giode.demo'\nversion='0.1.0'\npackage='cmd/app'\ngio_patches=false\n",
-		"cmd/app/giode_devtools.go": "package main\nvar app = 1\n",
+		"go.sum":                     string(sum),
+		"giode.toml":                 "[app]\nname='Demo'\nid='org.giode.demo'\nversion='0.1.0'\npackage='cmd/app'\ngio_patches=false\n",
+		"cmd/app/settings/data.toml": "delta = 2",
+		"cmd/app/giode_devtools.go":  "package main\nvar app = 1\n",
 		"cmd/app/main.go": `package main
 import (
  "fmt"
@@ -118,10 +119,15 @@ func (m *Model[T]) Load(n int){if n>0{m.Load(n-1)}}
 		const main = "cmd/app/main.go"
 		files[main] = `package main
 import (
+ "embed"
+ "io/fs"
  "fmt"
  "github.com/xmhrnx/giode/v2"
  "github.com/BurntSushi/toml"
 )
+//go:embed settings/*.toml
+var settings embed.FS
+
 type row struct {id int}
 func(r *row) Key()any{return r.id}
 func(r *row) Children()[]giode.TreeNode{return nil}
@@ -131,7 +137,9 @@ func main(){
  done:=make(chan int)
  go func(){
   var data map[string]int
-  _,err:=toml.Decode("delta = 2", &data)
+  raw,err:=fs.ReadFile(settings,"settings/data.toml")
+  if err!=nil{panic(err)}
+  _,err=toml.Decode(string(raw), &data)
   if err!=nil{panic(err)}
   count.Update(func(v int)int{return v+data["delta"]})
   var rows []giode.TreeNode

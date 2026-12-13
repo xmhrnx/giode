@@ -126,6 +126,35 @@ current app. Pass a derived context to requests and other native operations
 that support cancellation. Native work that ignores cancellation can continue
 until it returns.
 
+#### Embedded assets
+
+Go and GOX files can use `//go:embed` with `embed.FS`, `string` or `[]byte`.
+For example, with an `icons` folder next to the source file, import `"embed"`
+and register the SVGs before the first view.
+
+```go
+//go:embed icons/*.svg
+var icons embed.FS
+
+func init() {
+    if err := giode.RegisterIconsFS(icons, "icons"); err != nil {
+        panic(err)
+    }
+}
+```
+
+Patterns are relative to the declaring package. You can list several patterns,
+quote paths with spaces, or embed a directory recursively. A directory pattern
+skips names starting with `.` or `_` unless you use `all:`, as in
+`//go:embed all:assets`. Each pattern must match. A `string` or `[]byte`
+declaration must select one file.
+
+Editing, adding or deleting a matching file reloads the app with fresh state.
+If a pattern stops matching, the last working view stays open until you fix it.
+The VM provides a read-only snapshot with `Open`, `ReadFile` and `ReadDir`.
+Use `fs.FS` when passing it to compiled dependencies. A compiled parameter
+requiring the concrete standard-library `embed.FS` cannot accept the VM snapshot.
+
 #### What the host loads
 
 At startup the CLI links the project's imported Go dependencies and uses Go's
@@ -134,9 +163,9 @@ type checker to find concrete uses of generic helpers such as `giode.NewState(0)
 reload in memory. Adding a new external package or a new combination of type
 arguments to a native helper can require restarting `giode dev -vm`.
 
-The VM supports one `giode.New(...).Run(view)` window and the starter's
-single-file `//go:embed` icon. Restart after changing assets, build settings,
-dependencies or native window configuration other than the title. Native
+The VM supports one `giode.New(...).Run(view)` window. Restart after changing
+build settings, dependencies or native window configuration such as the window
+icon. The title can change during a reload. Native
 generics that need types defined by the interpreted app, some Go interfaces
 and some standard library APIs are still unsupported.
 
@@ -145,8 +174,9 @@ to the rebuild loop on its own. Startup must reach `app.Run` within ten seconds.
 Errors in later callbacks or layout can still terminate the host.
 Run `giode test ./...` before shipping.
 
-If you see `goroutines require native giode dev`, update **both** the CLI
-and the project's framework dependency from the project directory.
+If you see `embed embed.FS requires native giode dev` or
+`goroutines require native giode dev`, update **both** the CLI and the
+project's framework dependency from the project directory.
 
 ```sh
 go install github.com/xmhrnx/giode/v2/cli/cmd/giode@main

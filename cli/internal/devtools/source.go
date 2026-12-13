@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"context"
 	"fmt"
-	"go/ast"
 	"go/build"
 	"go/parser"
 	"go/token"
@@ -13,7 +12,6 @@ import (
 	"os"
 	"path"
 	"path/filepath"
-	"slices"
 	"strconv"
 	"strings"
 	"testing/fstest"
@@ -31,11 +29,18 @@ type Source struct {
 	cache        map[string]*sourceFile
 }
 
+// Snapshot keeps each set of assets together with the code that declared it.
+type Snapshot struct {
+	Files  fstest.MapFS
+	embeds map[string][]embedSpec
+}
+
 type sourceFile struct {
 	modified time.Time
 	size     int64
 	code     *fstest.MapFile
 	imports  []string
+	embeds   []embedSpec
 }
 
 func NewSource(dir string, tags []string) (*Source, error) {
@@ -66,7 +71,7 @@ func NewSource(dir string, tags []string) (*Source, error) {
 
 const pollInterval = 75 * time.Millisecond
 
-func (s *Source) Wait(ctx context.Context) fstest.MapFS {
+func (s *Source) Wait(ctx context.Context) *Snapshot {
 	var last string
 	for {
 		select {
@@ -87,7 +92,7 @@ func (s *Source) Wait(ctx context.Context) fstest.MapFS {
 
 // Follow only imports inside this module. Unchanged translated files are
 // shared between snapshots. Deleted files and unreachable packages fall out.
-func (s *Source) Scan() (fstest.MapFS, error) {
+func (s *Source) Scan() (*Snapshot, error) {
 	seen := map[string]bool{}
 	queue := []string{s.Entry}
 	next := map[string]*sourceFile{}
@@ -126,6 +131,12 @@ func (s *Source) Scan() (fstest.MapFS, error) {
 				}
 				f.modified, f.size = info.ModTime(), info.Size()
 			}
+			if len(f.embeds) != 0 {
+				f, err = f.refreshEmbeds(dir)
+				if err != nil {
+					return nil, fmt.Errorf("%s: %w", file, err)
+				}
+			}
 			next[key] = f
 			queue = append(queue, f.imports...)
 		}
@@ -134,13 +145,16 @@ func (s *Source) Scan() (fstest.MapFS, error) {
 		return nil, nil
 	}
 	s.cache = next
-	files := fstest.MapFS{}
+	snapshot := &Snapshot{Files: fstest.MapFS{}, embeds: map[string][]embedSpec{}}
 	for name, f := range next {
 		if f.code != nil {
-			files[name] = f.code
+			snapshot.Files[name] = f.code
+		}
+		if len(f.embeds) != 0 {
+			snapshot.embeds[name] = f.embeds
 		}
 	}
-	return files, nil
+	return snapshot, nil
 }
 
 func sourceName(e os.DirEntry) string {
@@ -192,7 +206,7 @@ func (s *Source) translate(file, virtual string) (*sourceFile, error) {
 			f.imports = append(f.imports, p)
 		}
 	}
-	src, err = embedFiles(file, src, fs, tree)
+	f.embeds, err = parseEmbeds(tree)
 	if err != nil {
 		return nil, err
 	}
@@ -205,39 +219,4 @@ func (s *Source) translate(file, virtual string) (*sourceFile, error) {
 	}
 	f.code = &fstest.MapFile{Data: code}
 	return f, nil
-}
-
-// Support the starter's single-file //go:embed declarations in memory.
-func embedFiles(file string, src []byte, fs *token.FileSet, tree *ast.File) ([]byte, error) {
-	for _, decl := range slices.Backward(tree.Decls) {
-		d, ok := decl.(*ast.GenDecl)
-		if !ok || d.Doc == nil || d.Tok != token.VAR {
-			continue
-		}
-		for _, c := range d.Doc.List {
-			arg, ok := strings.CutPrefix(c.Text, "//go:embed ")
-			if !ok {
-				continue
-			}
-			if len(d.Specs) != 1 || !filepath.IsLocal(arg) {
-				return nil, fmt.Errorf("unsupported embed directive %s", c.Text)
-			}
-			spec := d.Specs[0].(*ast.ValueSpec)
-			if len(spec.Names) != 1 || spec.Type == nil || len(spec.Values) != 0 {
-				return nil, fmt.Errorf("unsupported embed directive %s", c.Text)
-			}
-			offset := func(pos token.Pos) int { return fs.PositionFor(pos, false).Offset }
-			typ := string(src[offset(spec.Type.Pos()):offset(spec.Type.End())])
-			if typ != "string" && typ != "[]byte" {
-				return nil, fmt.Errorf("embed %s requires native giode dev", typ)
-			}
-			data, err := os.ReadFile(filepath.Join(filepath.Dir(file), arg))
-			if err != nil {
-				return nil, err
-			}
-			end := offset(spec.End())
-			src = slices.Insert(src, end, []byte(" = "+typ+"("+strconv.Quote(string(data))+")")...)
-		}
-	}
-	return src, nil
 }
