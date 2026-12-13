@@ -877,9 +877,11 @@ VM startup errors stop the command without switching to native rebuilds.
 The VM also watches [embedded assets](../docs/cli/commands.md#embedded-assets).
 Use `//go:embed` with `embed.FS`, `string` or `[]byte` in Go or GOX. Matching
 asset changes reload the view without rebuilding the host.
-The VM also supports [common `slices` functions](../docs/cli/commands.md#what-the-host-loads)
-such as `slices.Clip` and `slices.Clone` with types defined in your app.
-If the VM rejects `embed.FS` or cannot bind `slices.Clip`,
+
+You can use [app-defined types with generics](../docs/cli/commands.md#what-the-host-loads)
+such as `sync.OnceValue`, `sync.OnceValues`, `slices.Clip`, `maps.Clone` and
+`giode.NewState`. Each reload resets cached initializers. If the VM rejects
+`embed.FS` or reports `cannot bind sync.OnceValue with interpreted type`,
 [check which CLI and framework are running](../docs/cli/commands.md#troubleshooting-vm-versions).
 
 `giode ci` pins the CLI that generated the workflow and prints its version in CI.

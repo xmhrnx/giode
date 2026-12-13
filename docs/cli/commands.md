@@ -163,20 +163,31 @@ type checker to find concrete uses of generic helpers such as `giode.NewState(0)
 reload in memory. Adding a new external package or a new combination of type
 arguments to a native helper can require restarting `giode dev -vm`.
 
-You can call `slices.Clip(items)` on a slice of app-defined values, including
-types from an `internal` package. The VM runs the call in memory and keeps the
-original backing array. Editing the item type reloads the app in the same host.
-The following `slices` functions support app-defined types in the VM.
+You can use app-defined types in generic functions and types from dependencies.
+For example, `giode.NewState(item)`, `maps.Clone(byID)` and
+`slices.SortFunc(items, compare)` can all use an `Item` struct from an
+`internal` package. The host uses the underlying Go types that the VM creates
+for your data. Changing the fields of a struct passed to a compiled helper
+can require restarting the command. The VM reports unresolved bindings
+together with their source locations.
 
-- `Clip`, `Clone`, `Grow`, `Reverse`
-- `Contains`, `ContainsFunc`, `Index`, `IndexFunc`
-- `Equal`, `EqualFunc`, `CompareFunc`
+Some calls stay entirely within the running session. You can edit the type
+used by these calls without rebuilding the host, provided no compiled helper
+also needs the new type.
+
+- `sync.OnceValue` and `sync.OnceValues` initialize on first use. Concurrent
+  callers share the result. A panic is replayed on later calls. Reloading
+  starts a fresh session with a new initializer.
+- `slices.Clip`, `Clone`, `Grow`, `Reverse`, `Contains`, `ContainsFunc`, `Index`,
+  `IndexFunc`, `Equal`, `EqualFunc` and `CompareFunc` run in the VM when
+  their arguments use app-defined types.
 
 The VM supports one `giode.New(...).Run(view)` window. Restart after changing
 build settings, dependencies or native window configuration such as the window
-icon. The title can change during a reload. Native
-generics that need types defined by the interpreted app, some Go interfaces
-and some standard library APIs are still unsupported.
+icon. The title can change during a reload. Compiled helpers cannot represent
+every app type. Recursive structs, interfaces with methods, and constraints
+that require methods defined by the app can still fail. Some standard
+library APIs are also unsupported.
 
 VM startup errors stop the command and print the cause. The CLI never switches
 to the rebuild loop on its own. Startup must reach `app.Run` within ten seconds.
@@ -185,8 +196,9 @@ Run `giode test ./...` before shipping.
 
 #### Troubleshooting VM versions
 
-If you see `cannot bind slices.Clip with interpreted type` or
-`embed embed.FS requires native giode dev`, check both versions in the app
+If you see `cannot bind sync.OnceValue with interpreted type`,
+`cannot bind slices.Clip with interpreted type` or `embed embed.FS requires
+native giode dev`, check both versions in the app
 directory. The CLI reads the app before building the VM host. The host uses
 the framework selected by the project.
 
@@ -196,20 +208,20 @@ go list -m github.com/xmhrnx/giode/v2
 ```
 
 For older projects, stop the dev session and run these commands to use the
-same revision with support for both `slices.Clip` and `embed.FS` in the VM.
+same revision with support for generic app types and `embed.FS` in the VM.
 Running the CLI directly also works if a second CLI is
 earlier on your `PATH` or a Go proxy returns an older revision for `@main`.
 
 ```sh
-go get github.com/xmhrnx/giode/v2@8dbcd210fb78
-go run github.com/xmhrnx/giode/v2/cli/cmd/giode@8dbcd210fb78 dev -vm
+go get github.com/xmhrnx/giode/v2@9039d8684087
+go run github.com/xmhrnx/giode/v2/cli/cmd/giode@9039d8684087 dev -vm
 ```
 
 If the project already uses a newer version, use that revision for the CLI.
 If `go list -m` shows a local replacement (`=>`), check that checkout too.
 
 To install the same CLI for regular use, run
-`go install github.com/xmhrnx/giode/v2/cli/cmd/giode@8dbcd210fb78`.
+`go install github.com/xmhrnx/giode/v2/cli/cmd/giode@9039d8684087`.
 If `giode dev -vm` still reports the error, check which executable your shell selects with `type -a giode` on macOS
 or Linux, or `Get-Command giode -All` in PowerShell. Put Go's install directory
 (`go env GOBIN`, or the `bin` folder under `go env GOPATH` when empty) first on
