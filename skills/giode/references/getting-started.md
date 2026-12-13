@@ -105,7 +105,6 @@ for the platforms you picked, a placeholder icon and a README. Skip the question
 ```sh
 cd notes
 giode dev              # desktop app with watch mode and DevTools
-giode dev -vm          # experimental hot reload with fresh app state
 giode test ./...       # test the starter
 giode run android      # on a connected phone or emulator: builds, installs, launches, shows the log
 giode run ios-sim      # in the iOS simulator (macOS)

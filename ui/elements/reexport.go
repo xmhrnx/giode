@@ -187,7 +187,6 @@ var (
 var (
 	BeginSemantics     = base.BeginSemantics
 	EndSemantics       = base.EndSemantics
-	ResetSemanticIDs   = base.ResetSemanticIDs
 	SemanticsEnabled   = base.SemanticsEnabled
 	RecordSemantic     = base.RecordSemantic
 	PushSemanticScroll = base.PushSemanticScroll

@@ -73,7 +73,7 @@ A single struct parameter exposes its exported fields as props.
 | `giode build` (no target) | Builds for this computer's platform: `macos`, `windows` or `linux`, the same as `giode build desktop`. |
 | `giode init` | Adds `giode.toml` to an existing Go module. |
 | `giode build <target>...` | Builds into `dist/<platform>`. Targets: `android` (APK), `aab` (Play bundle), `ios` (IPA), `ios-sim`, `macos` (universal), `dmg`, `mas` (Mac App Store package), `windows`, `windows-installer` (setup program), `msix`, `winget`, `linux`, `deb`, `rpm`, `appimage`, `flatpak`, `snap`, `flathub` (a Flathub submission built from source), `web`, `desktop` (this computer) and `all` (every target this computer has the tools and settings for, within `app.platforms`; it lists what it skips and why). `-release` signs with your certificates. Each step shows live as it runs, with a summary at the end. |
-| `giode dev [-vm] [-C directory]` | Watches the desktop project and opens Elements and Profiler in a separate window. Use `-vm` for experimental hot reload. |
+| `giode dev [-C directory]` | Watches the desktop project and opens Elements and Profiler in a separate window. |
 | `giode test [-C directory] [Go test flags and packages]` | Runs Go tests with GOX translated through a temporary overlay. |
 | `giode run [target]` | Builds for a target and runs it: `desktop` (default: `go build`, then the program), `linux`, `windows` (Wine off Windows), `windows-installer`, `macos`, `android` (builds the device's architecture, installs, launches, follows the log), `ios` (a connected iPhone or iPad: builds, signs with `ios.profile`, installs and launches with the app's output, through Xcode 15's `devicectl`; `-device` picks one by name or UDID), `ios-sim`, `web` (serves `dist/web`). `-mcp` starts giode's MCP server so an AI agent can drive the app. |
 | `giode fmt [-w or -check] [file.gox or dir ...]` | Formats GOX. Prints the result by default. Use `-w` to rewrite files or `-check` to check formatting without rewriting. |
@@ -870,25 +870,6 @@ instruments Go and GOX functions, methods and closures in the main module.
 See [profiling](../docs/cli/commands.md#desktop-development) for scope and overhead.
 `giode run --watch` uses the same build and restart loop with
 just the app window. Failed builds leave the running app open.
-
-For desktop apps, try [experimental hot reload](../docs/cli/commands.md#experimental-hot-reload)
-with `giode dev -vm`. Saving Go or GOX replaces the running view and resets application
-state while keeping the native app and DevTools windows open. Goroutines can update
-`giode.State` directly or use `app.Post` and `app.RunOnUI`. Successful reloads cancel
-the previous app's context and discard its queued UI work. Adding a new external
-dependency or native generic specialization can require restarting the command.
-VM startup errors stop the command without switching to native rebuilds.
-
-The VM also watches [embedded assets](../docs/cli/commands.md#embedded-assets).
-Use `//go:embed` with `embed.FS`, `string` or `[]byte` in Go or GOX. Matching
-asset changes reload the view without rebuilding the host.
-
-You can use [app-defined types with generics](../docs/cli/commands.md#what-the-host-loads)
-such as `sync.OnceValue`, `sync.OnceValues`, `slices.Clip`, `maps.Clone` and
-`giode.NewState`. Each reload resets cached initializers. The VM can also
-filter slices of recursive types with `slices.DeleteFunc`. If the VM rejects
-`embed.FS` or cannot bind `slices.DeleteFunc` or `sync.OnceValue`,
-[check which CLI and framework are running](../docs/cli/commands.md#troubleshooting-vm-versions).
 
 `giode ci` pins the CLI that generated the workflow and prints its version in CI.
 Use `giode ci --cli-version VERSION -f` to choose a release or full commit SHA.

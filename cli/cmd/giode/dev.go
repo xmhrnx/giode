@@ -18,23 +18,17 @@ import (
 	"github.com/xmhrnx/giode/v2/cli/internal/devtools"
 )
 
-const devUsage = `giode dev [-vm] [-C directory] [-- app arguments]
+const devUsage = `giode dev [-C directory] [-- app arguments]
 
 Watch a desktop project and open its inspector and profiler in a second window.
 Record Go and GOX function calls, methods, closures and frame times in Profiler.
-Use -vm for experimental in-process hot reload with fresh application state.
-VM startup errors are reported without switching to native watch mode.
 After a build error the running app stays open until the next successful build.`
 
 func cmdDev(args []string) error {
 	fs := flags("dev", devUsage)
-	vm := fs.Bool("vm", false, "interpret Go and GOX in a persistent native window")
 	dir := fs.String("C", ".", "project directory")
 	if err := fs.Parse(args); err != nil {
 		return err
-	}
-	if *vm {
-		return runVM(*dir, fs.Args())
 	}
 	return watchDesktop(*dir, fs.Args(), true, false)
 }
