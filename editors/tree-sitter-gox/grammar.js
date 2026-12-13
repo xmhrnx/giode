@@ -12,8 +12,28 @@ const go = require('tree-sitter-go/grammar');
 module.exports = grammar(go, {
   name: 'gox',
 
+  // Keep Go's existing type/expression ambiguities on its own expressions.
+  conflicts: ($, original) => original.map(group =>
+    group.map(sym => sym.name === '_expression' ? $._go_expression : sym),
+  ),
+
   rules: {
-    _expression: ($, original) => choice(original, $.element),
+    // A selector can follow a Go call that takes an element as an argument.
+    // Parenthesizing the element itself still leaves it a GOX expression.
+    _expression: $ => choice($._go_expression, $._element_expression),
+    _element_expression: $ => choice(
+      $.element,
+      alias($._grouped_element, $.parenthesized_expression),
+    ),
+    _grouped_element: $ => seq('(', $._element_expression, ')'),
+    parenthesized_expression: $ => seq('(', $._go_expression, ')'),
+    _go_expression: $ => go.grammar.rules._expression,
+    selector_expression: ($, original) => prec(original.value, seq(
+      field('operand', $._go_expression), '.', field('field', $._field_identifier),
+    )),
+    type_assertion_expression: ($, original) => prec(original.value, seq(
+      field('operand', $._go_expression), '.', '(', field('type', $._type), ')',
+    )),
 
     // <stack style={{Gap: 8}}>...</stack>, or <divider/>.
     element: $ => choice(

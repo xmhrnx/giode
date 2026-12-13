@@ -3343,119 +3343,12 @@
       "type": "CHOICE",
       "members": [
         {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "unary_expression"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "binary_expression"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "selector_expression"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "index_expression"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "slice_expression"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "call_expression"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "type_assertion_expression"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "type_conversion_expression"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "type_instantiation_expression"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "identifier"
-            },
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "CHOICE",
-                "members": [
-                  {
-                    "type": "STRING",
-                    "value": "new"
-                  },
-                  {
-                    "type": "STRING",
-                    "value": "make"
-                  }
-                ]
-              },
-              "named": true,
-              "value": "identifier"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "composite_literal"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "func_literal"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "_string_literal"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "int_literal"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "float_literal"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "imaginary_literal"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "rune_literal"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "nil"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "true"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "false"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "iota"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "parenthesized_expression"
-            }
-          ]
+          "type": "SYMBOL",
+          "name": "_go_expression"
         },
         {
           "type": "SYMBOL",
-          "name": "element"
+          "name": "_element_expression"
         }
       ]
     },
@@ -3468,7 +3361,7 @@
         },
         {
           "type": "SYMBOL",
-          "name": "_expression"
+          "name": "_go_expression"
         },
         {
           "type": "STRING",
@@ -3724,7 +3617,7 @@
             "name": "operand",
             "content": {
               "type": "SYMBOL",
-              "name": "_expression"
+              "name": "_go_expression"
             }
           },
           {
@@ -3906,7 +3799,7 @@
             "name": "operand",
             "content": {
               "type": "SYMBOL",
-              "name": "_expression"
+              "name": "_go_expression"
             }
           },
           {
@@ -7009,6 +6902,152 @@
         ]
       }
     },
+    "_element_expression": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "element"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_grouped_element"
+          },
+          "named": true,
+          "value": "parenthesized_expression"
+        }
+      ]
+    },
+    "_grouped_element": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "("
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_element_expression"
+        },
+        {
+          "type": "STRING",
+          "value": ")"
+        }
+      ]
+    },
+    "_go_expression": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "unary_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "binary_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "selector_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "index_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "slice_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "call_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "type_assertion_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "type_conversion_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "type_instantiation_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "identifier"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "STRING",
+                "value": "new"
+              },
+              {
+                "type": "STRING",
+                "value": "make"
+              }
+            ]
+          },
+          "named": true,
+          "value": "identifier"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "composite_literal"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "func_literal"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_string_literal"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "int_literal"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "float_literal"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "imaginary_literal"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "rune_literal"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "nil"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "true"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "false"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "iota"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "parenthesized_expression"
+        }
+      ]
+    },
     "element": {
       "type": "CHOICE",
       "members": [
@@ -7342,16 +7381,16 @@
   "conflicts": [
     [
       "_simple_type",
-      "_expression"
+      "_go_expression"
     ],
     [
       "_simple_type",
       "generic_type",
-      "_expression"
+      "_go_expression"
     ],
     [
       "qualified_type",
-      "_expression"
+      "_go_expression"
     ],
     [
       "generic_type",
@@ -7364,17 +7403,17 @@
     [
       "type_parameter_declaration",
       "_simple_type",
-      "_expression"
+      "_go_expression"
     ],
     [
       "type_parameter_declaration",
-      "_expression"
+      "_go_expression"
     ],
     [
       "type_parameter_declaration",
       "_simple_type",
       "generic_type",
-      "_expression"
+      "_go_expression"
     ]
   ],
   "precedences": [],

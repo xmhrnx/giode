@@ -360,3 +360,64 @@ var faq = <Accordion singleOpen><item title="Account"><text>Details</text></item
           (end_tag
             (tag_name
               (identifier))))))))
+
+================================================================================
+Method chain after a tag
+:error
+================================================================================
+
+package p
+var x = <button />.
+    OnClick(save)
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Selector after a parenthesized tag
+:error
+================================================================================
+
+package p
+var x = (<ui.Button>Go</ui.Button>).Label
+
+--------------------------------------------------------------------------------
+
+(ERROR)
+
+================================================================================
+Selector on a Go function result with a grouped tag argument
+================================================================================
+
+package p
+var item = wrap((<ui.Button onClick={view.Save} />)).Show()
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (package_clause
+    (package_identifier))
+  (var_declaration
+    (var_spec
+      (identifier)
+      (expression_list
+        (call_expression
+          (selector_expression
+            (call_expression
+              (identifier)
+              (argument_list
+                (parenthesized_expression
+                  (element
+                    (self_closing_tag
+                      (tag_name
+                        (identifier)
+                        (identifier))
+                      (attribute
+                        (identifier)
+                        (attribute_value
+                          (selector_expression
+                            (identifier)
+                            (field_identifier)))))))))
+            (field_identifier))
+          (argument_list))))))
