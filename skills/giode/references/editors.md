@@ -8,7 +8,7 @@ Giode CLI's language server, `giode lsp`, which gives every editor the same feat
   `"start"`, `"center"` and the rest, each with its doc. The values come from the style schema of
   the Giode version the project uses, so they match it after an upgrade.
 - **Formatting.** Use your editor’s Format Document command with an updated `giode lsp`. The same formatter is available as `giode fmt` on the command line.
-- **Tags and attributes.** Completion and docs for element names and their attributes. For custom components, the language server suggests named parameters and exported props fields from local and imported Go and GOX declarations.
+- **Tags and attributes.** Completion and docs for element names and their attributes. For custom components, the language server suggests named parameters and exported struct fields for functions, receiver methods and function fields in Go and GOX.
 - **GOX diagnostics.** The editor flags misspelled style fields and values, mismatched
   closing tags and unclosed elements as you type. Go type errors, including undefined
   component functions, come from gopls.
@@ -41,7 +41,7 @@ actions := []giode.Element{
 ```
 
 Elements can also appear inside arguments and attributes, for example
-`<v.Pane props={wrap(<Text>Ready</Text>)}/>`. After updating the Neovim,
+`<v.Pane content={wrap(<Text>Ready</Text>)} />`. After updating the Neovim,
 Helix or Emacs extension, rebuild its GOX parser with the command for your
 editor below to pick up selector-chain highlighting.
 

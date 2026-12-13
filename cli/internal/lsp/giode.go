@@ -414,7 +414,7 @@ func attributeDocs(d *document, parent, tag string, cursor int) map[string]strin
 		return docs
 	}
 	if c, ok := gox.LookupConstructor(tag); ok {
-		if c.Text != "" || c.Child != "" {
+		if c.Text != "" || c.Child != "" || c.Variadic != "" {
 			docs["children"] = "The content of `<" + tag + ">`."
 		}
 		styled := c.StyleIndex >= 0 || slices.Contains(c.Fluent, "Style") || slices.Contains(c.Fluent, "Styles")

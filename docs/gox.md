@@ -122,8 +122,10 @@ children, and they're built only when `cond` is true. On its own, as in
 
 ## Custom components
 
-Use a Go function as a component. GOX matches attributes to its parameter names,
-then passes the values in declaration order. For example, given
+A tag can call a Go function, a method, a function stored in a field or a
+function passed into the view. GOX looks up the callable in the scope of the
+tag. It matches attributes to parameter names and passes values in declaration
+order. For example, given
 `func Chip(label, theme string) giode.Element` in package `design`, the body
 supplies the label and the `theme` prop supplies the color.
 
@@ -147,6 +149,21 @@ Chip := design.Chip
 chip := Chip("End-to-end encrypted", "theme.success")
 ```
 
+The same rules apply to method tags and nested fields. For example, a
+`Section` method can take a title and a function that builds its content.
+GOX wraps the child in a function so the method decides when to build it.
+
+```gox tab="GOX"
+section := <palette.Section title="Access">
+	           <widgets.Caption theme="theme.success">Encrypted</widgets.Caption>
+           </palette.Section>
+```
+```go tab="Go"
+section := palette.Section("Access", func() giode.Element {
+	return widgets.Caption("Encrypted", "theme.success")
+})
+```
+
 The body and the `children` prop supply the same input. Choose one.
 For example, `<Chip theme="theme.success" children={label} />` and
 `<Chip theme="theme.success">{label}</Chip>` both pass `label`.
@@ -154,19 +171,24 @@ An empty label is an empty string. Include the translation expression to
 display translated text.
 
 - A parameter named `children` or `child` takes the body. Otherwise GOX looks for
-  a single remaining `giode.Element` parameter, then a single remaining string.
-  When several parameters could take the same value, name them explicitly.
+  a single remaining element or view parameter, then a single remaining string.
+  A Go expression can also fill the only remaining parameter of another type.
+  For two or more element parameters, pass one child per parameter in
+  declaration order. Name the props explicitly to resolve other ambiguities.
 - A string receives literal text, a Go string expression or text with interpolated
   expressions. A `giode.Element` receives one element. Use `[]giode.Element` or
-  `...giode.Element` for multiple children, including `{...rows}`.
+  `...giode.Element` for multiple children, including `{...rows}`. A
+  `func() giode.Element` receives a function that builds the child on demand.
+- Built-in containers accept a nested tag or a slice through `children`, for
+  example `<stack children={<text>Ready</text>} />` or `<table children={rows} />`.
 - Named parameters take precedence over methods. For example, `onClick={save}`
   supplies an `onClick func()` parameter if present. Otherwise GOX calls
   `OnClick(save)` on the result.
 
-For optional props, use a single struct declared in the component's package.
-GOX recognizes a parameter named `props`, a type ending in `Props`, or a struct
-with a `Child` or `Children` field. It fills exported fields and leaves omitted
-fields at their Go zero values. You can also take a pointer to the struct.
+For optional props, take a single struct or pointer to a struct. The type and
+parameter can have any name. GOX fills exported fields and leaves omitted
+fields at their Go zero values. To pass an existing struct to `Card(p Options)`,
+write `<Card p={options} />` or `<Card props={options} />`.
 
 ```gox tab="GOX"
 type CardProps struct {
@@ -206,9 +228,12 @@ var card = Card(CardProps{
 })
 ```
 
-Tag names and closing tags are case-insensitive. Use the Go spelling for
-nested selectors and to disambiguate declarations that differ only in case.
-For methods and calls without a visible function declaration, you can still use
+Tag names, including selectors and closing tags, are case-insensitive. Use the
+Go spelling to distinguish declarations that differ only in case. A custom
+`Button` can be used alongside `<giode.Button>` for the framework control.
+
+Named props need a Go signature with parameter names or exported struct fields.
+When the declaration is unavailable or its arguments are unnamed, use
 positional `props={...}`, followed by `style` and children.
 
 ## Attributes

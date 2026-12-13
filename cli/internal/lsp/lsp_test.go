@@ -466,6 +466,7 @@ func Chip(label, theme string) string { return label }
 		src   string
 		props []string
 	}{
+		{"package demo\ntype v struct{}\nfunc (v) Header(children string, color string) any {return nil}\nfunc render(screen v) { return <row><screen.Header |", []string{"color", "children"}},
 		{"package demo\nfunc Chip(label, theme string) string { return label }\nvar c = <Chip |", []string{"theme", "label", "children"}},
 		{"package demo\nimport \"demo/design\"\nfunc f(){Chip := design.Chip; _ = <Chip |", []string{"theme", "label", "children"}},
 		{"package demo\nimport ui \"demo/design\"\nvar c = <ui.Card |", []string{"title", "onClick", "children"}},

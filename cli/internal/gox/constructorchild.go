@@ -5,12 +5,17 @@ import "strings"
 // Some children describe values passed to a constructor, such as breakpoints.
 // Keep these in the child list so interpolated values retain their position.
 func (g *gen) constructorChild(parent, kid *node) (string, bool, error) {
-	if strings.EqualFold(kid.tag, "tab") {
-		return g.tabArg(parent, kid)
-	}
 	spec, _, ok := g.catalogTag(parent.tag, parent.at)
 	if !ok {
 		return "", false, nil
+	}
+	if _, contextual := findChild(spec.Name, kid.tag); contextual {
+		if err := g.childProp(kid, true); err != nil {
+			return "", true, err
+		}
+	}
+	if strings.EqualFold(kid.tag, "tab") {
+		return g.tabArg(parent, kid)
 	}
 	child := strings.ToLower(kid.tag)
 	if spec.Name == "AppShell" {

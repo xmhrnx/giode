@@ -167,14 +167,15 @@ func check(name string, src []byte, schema *Schema, resolve bool, sourceName str
 		return nil, nil, err
 	}
 	if resolve && len(g.components) > 0 {
-		resolved, err := g.resolveComponents(b)
+		resolved, err := g.resolveComponents()
 		if err != nil {
 			return nil, nil, err
 		}
 		if len(resolved) > 0 {
 			// The resolved call can use plain strings instead of Giode elements.
 			// Recompute imports from the final translation.
-			g = newGen(name, src, schema, sourceName)
+			g.problems = nil
+			g.usedFmt, g.usedProps, g.usedGiode = false, false, false
 			g.resolved = resolved
 			body, _, err = g.goCode(0, false)
 			if err != nil {
@@ -187,7 +188,7 @@ func check(name string, src []byte, schema *Schema, resolve bool, sourceName str
 }
 
 func newGen(name string, src []byte, schema *Schema, sourceName string) *gen {
-	g := &gen{components: make(map[string]int), name: sourceName, path: name, src: src, schema: schema}
+	g := &gen{components: make(map[int]string), name: sourceName, path: name, src: src, schema: schema}
 	g.lines = []int{0}
 	for i, c := range src {
 		if c == '\n' {
@@ -219,8 +220,8 @@ type gen struct {
 	catalog    *catalogScope
 	probe      *tagProbe
 	formatter  *sourceFormatter
-	components map[string]int
-	resolved   map[string]component
+	components map[int]string
+	resolved   map[int]component
 	name, path string
 	src        []byte
 	lines      []int
@@ -409,6 +410,7 @@ type node struct {
 	syntax     *formatElement
 	at         int
 	tag        string
+	intrinsic  bool
 	props      *part
 	style      *part
 	cond       *part
@@ -484,7 +486,7 @@ func (g *gen) parse(i int) (*node, int, error) {
 			g.probe.refs[n.syntax] = n.at
 		}
 	}
-	if lower := strings.ToLower(tag); lower == "visible" || intrinsics[lower].fn != "" {
+	if lower := strings.ToLower(tag); lower == "visible" {
 		tag = lower
 	}
 	n.tag, i = tag, j
@@ -502,6 +504,8 @@ func (g *gen) parse(i int) (*node, int, error) {
 			if i+1 < len(src) && src[i+1] == '>' {
 				if n.syntax != nil {
 					n.syntax.selfClosing = true
+				} else if err := g.childProp(n, false); err != nil {
+					return nil, 0, err
 				}
 				return n, i + 2, nil
 			}
@@ -563,6 +567,10 @@ func (g *gen) parse(i int) (*node, int, error) {
 	// Children, up to </tag>.
 	for {
 		if i >= len(src) {
+			if g.probe != nil {
+				// Editor completion can stop inside an unfinished parent.
+				return n, i, nil
+			}
 			return nil, 0, g.errorf(n.at, "<%s> isn't closed: expected </%s>", tag, tag)
 		}
 		switch c := src[i]; {
@@ -577,6 +585,8 @@ func (g *gen) parse(i int) (*node, int, error) {
 			}
 			if n.syntax != nil {
 				n.syntax.closeTag = name
+			} else if err := g.childProp(n, false); err != nil {
+				return nil, 0, err
 			}
 			return n, j + 1, nil
 		case c == '<':
@@ -654,6 +664,36 @@ func (g *gen) parse(i int) (*node, int, error) {
 			i = j
 		}
 	}
+}
+
+// A literal or nested tag supplied as children is the same body as one
+// between the tags. Preserve Go expressions for parameters that take slices.
+func (g *gen) childProp(n *node, contextual bool) error {
+	for i, attr := range n.methods {
+		if !strings.EqualFold(attr.name, "children") {
+			continue
+		}
+		p := attr.part
+		if len(n.children) != 0 || len(n.childCalls) != 0 || len(n.fields) != 0 {
+			return g.errorf(p.at, "<%s> already has children", n.tag)
+		}
+		if p.shorthand || isEmptyGo(p.code) {
+			return g.errorf(p.at, "children needs a value on <%s>", n.tag)
+		}
+		if lit, err := strconv.Unquote(strings.TrimSpace(p.code)); err == nil {
+			p.kind, p.code = textPart, lit
+		} else if start := g.space(p.at); start < len(g.src) && g.src[start] == '<' {
+			p.kind = elemPart
+		} else if c, _, ok := g.catalogTag(n.tag, n.at); contextual || ok && (c.Child != "" || c.Text != "") {
+			p.kind = exprPart
+		} else {
+			continue
+		}
+		n.children = []part{p}
+		n.methods = append(n.methods[:i], n.methods[i+1:]...)
+		break
+	}
+	return nil
 }
 
 // attributeValue reads quoted strings and braced Go arguments. Style properties also
@@ -827,7 +867,8 @@ func (g *gen) configured(n *node, ctor string) (string, error) {
 	if len(n.methods) > 0 {
 		spec, qualifier, known := g.catalogTag(n.tag, n.at)
 		if !known {
-			spec, known = g.localMethods(n.tag, n.at)
+			spec = g.resolved[n.at].methods
+			known = spec.Result != ""
 		}
 		variable := "gox_component"
 		for bytes.Contains(g.src, []byte(variable)) {
@@ -868,6 +909,9 @@ func (g *gen) configured(n *node, ctor string) (string, error) {
 				return "", g.errorf(m.part.at, "cannot determine the receiver type for %s on <%s>", method, n.tag)
 			}
 			result := spec.Result
+			if strings.Contains(result, giodeName+".") {
+				g.usedGiode = true
+			}
 			prefix := ""
 			if strings.HasPrefix(result, "*") {
 				prefix = "*"
@@ -895,8 +939,8 @@ func (g *gen) emit(n *node) (string, error) {
 		}
 		return g.configured(n, call)
 	}
-	in, ok := intrinsics[n.tag]
-	if !ok {
+	in := intrinsics[strings.ToLower(n.tag)]
+	if !n.intrinsic {
 		if sig := g.componentSignature(n); sig != nil {
 			if call, bound, err := g.componentCall(n, sig); bound || err != nil {
 				return call, err
@@ -1209,7 +1253,7 @@ func (g *gen) reuseFrameworkImport(out *bytes.Buffer) bool {
 	if alias == giodeName {
 		return true
 	}
-	for ref := range g.components {
+	for _, ref := range g.components {
 		prefix, _, qualified := strings.Cut(ref, ".")
 		if qualified && strings.EqualFold(prefix, alias) {
 			return false

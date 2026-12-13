@@ -58,9 +58,11 @@ temporary Go build overlay and leaves your source tree alone.
 Tags work anywhere a Go expression is valid in a `.gox` file. Use constructor and method names as tag properties, for example
 `pager := <pagination total={20} onChange={loadPage} />`. Compound controls accept
 nested tags, including `<accordion><item title="Details"><text>Ready</text></item></accordion>`.
-Custom components accept named parameters and children. For example,
+Custom functions, methods and function fields accept named props and children.
+For example,
 `<design.Chip theme="theme.success">Secure</design.Chip>` calls
 `design.Chip("Secure", "theme.success")` for a function with parameters `label, theme string`.
+A single struct parameter exposes its exported fields as props.
 [GOX syntax and examples](https://github.com/xmhrnx/giode/blob/main/docs/gox.md)
 
 ## Commands

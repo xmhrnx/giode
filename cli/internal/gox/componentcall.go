@@ -2,123 +2,127 @@ package gox
 
 import (
 	"go/ast"
+	"go/types"
 	"strings"
 )
 
 type component struct {
 	name      string
 	signature *componentSignature
+	methods   Constructor
 }
 
 type componentSignature struct {
 	propsType string // empty for a function with individual parameters
 	params    []componentParam
+	argument  string // original parameter when a whole struct is supplied
 }
 
 type componentParam struct {
-	name, kind      string
-	slice, variadic bool
+	name, kind, elem string
+	view             bool
+	slice, variadic  bool
 }
 
-// Keep the identifier at the call site when a function was bound locally,
-// e.g. Chip := design.Chip. Only use the original name to find its signature.
 func (g *gen) componentSignature(n *node) *componentSignature {
-	shadowed := g.shadowed(n.at)
-	if !strings.Contains(n.tag, ".") {
-		switch value := g.catalog.bindings[n.at].(type) {
-		case *ast.SelectorExpr:
-			if pkg, ok := value.X.(*ast.Ident); ok && pkg.Obj == nil {
-				ref := pkg.Name + "." + value.Sel.Name
-				g.components[ref] = n.at + 1
-				return g.resolved[ref].signature
-			}
-		case *ast.FuncLit:
-			if shadowed {
-				return identifiers{n.tag: value.Type}.signature(n.tag, "")
-			}
-		case *ast.FuncType:
-			return identifiers{n.tag: value}.signature(n.tag, "")
-		}
-	}
-	if shadowed {
-		return nil
-	}
-	g.components[n.tag] = n.at + 1
-	c := g.resolved[n.tag]
+	g.shadowed(n.at) // record the source scope of this specific call
+	g.components[n.at] = n.tag
+	c := g.resolved[n.at]
 	if c.name != "" {
 		n.tag = c.name
 	}
 	return c.signature
 }
 
-// A custom component can take individual parameters or one named props
-// struct. Read declarations in the same pass that resolves tag spelling.
-func (ids identifiers) signature(name, prefix string) *componentSignature {
-	fn, ok := ids[name].(*ast.FuncType)
-	if !ok || fn.Params == nil || fn.Params.NumFields() == 0 {
+func (ct *componentTypes) qualifier(pkg *types.Package) string {
+	if alias := ct.aliases[pkg]; alias != "." {
+		return alias
+	}
+	return ""
+}
+
+// Parameter names and field names define the props. A struct argument may
+// also be passed intact, using the parameter name or positional props.
+func (ct *componentTypes) signature(fn *types.Signature) *componentSignature {
+	params := fn.Params()
+	if params.Len() == 0 {
 		return nil
 	}
 	sig := new(componentSignature)
-	fields := fn.Params.List
-	if fn.Params.NumFields() == 1 {
-		typ := localType(fields[0].Type)
-		base := strings.TrimPrefix(typ, "*")
-		st, ok := ids[base].(*ast.StructType)
-		if ok && (prefix == "" || ast.IsExported(base)) && isPropsStruct(fields[0], base, st) {
-			sig.propsType = prefix + base
-			if typ != base {
-				sig.propsType = "&" + sig.propsType
-			}
-			fields = st.Fields.List
+	if params.Len() == 1 {
+		arg := params.At(0)
+		typ := arg.Type()
+		address := ""
+		if ptr, ok := typ.(*types.Pointer); ok {
+			typ, address = ptr.Elem(), "&"
 		}
-	}
-	for _, f := range fields {
-		param := componentParam{}
-		typ := f.Type
-		switch t := typ.(type) {
-		case *ast.Ellipsis:
-			param.variadic, typ = true, t.Elt
-		case *ast.ArrayType:
-			if t.Len == nil {
-				param.slice, typ = true, t.Elt
-			}
-		}
-		switch t := typ.(type) {
-		case *ast.Ident:
-			param.kind = t.Name
-		case *ast.SelectorExpr:
-			param.kind = t.Sel.Name
-		}
-		if len(f.Names) == 0 && sig.propsType == "" {
-			return nil // No parameter names to bind.
-		}
-		for _, id := range f.Names {
-			if id.Name == "_" && sig.propsType == "" {
+		if st, ok := typ.Underlying().(*types.Struct); ok {
+			if named, ok := typ.(*types.Named); ok && ct.qualifier(named.Obj().Pkg()) != "" && !named.Obj().Exported() {
 				return nil
 			}
-			if sig.propsType != "" && !id.IsExported() {
-				continue
+			sig.propsType = address + types.TypeString(typ, ct.qualifier)
+			sig.argument = arg.Name()
+			for field := range st.Fields() {
+				if field.Exported() {
+					sig.params = append(sig.params, ct.param(field, false))
+				}
 			}
-			param.name = id.Name
-			sig.params = append(sig.params, param)
+			return sig
 		}
+	}
+	for i := 0; i < params.Len(); i++ {
+		v := params.At(i)
+		if v.Name() == "" || v.Name() == "_" {
+			return nil
+		}
+		sig.params = append(sig.params, ct.param(v, fn.Variadic() && i == params.Len()-1))
 	}
 	return sig
 }
 
-// Do not reinterpret ordinary single model arguments as props structs.
-func isPropsStruct(param *ast.Field, name string, st *ast.StructType) bool {
-	if strings.HasSuffix(name, "Props") || len(param.Names) == 1 && param.Names[0].Name == "props" {
-		return true
-	}
-	for _, field := range st.Fields.List {
-		for _, id := range field.Names {
-			if id.Name == "Children" || id.Name == "Child" {
-				return true
-			}
+func (ct *componentTypes) param(v *types.Var, variadic bool) componentParam {
+	p := componentParam{name: v.Name(), variadic: variadic}
+	typ := v.Type()
+	expr := ct.fields[v.Pos()]
+	if slice, ok := typ.Underlying().(*types.Slice); ok {
+		typ, p.slice = slice.Elem(), !variadic
+		switch t := expr.(type) {
+		case *ast.ArrayType:
+			expr = t.Elt
+		case *ast.Ellipsis:
+			expr = t.Elt
 		}
 	}
-	return false
+	if fn, ok := typ.Underlying().(*types.Signature); ok && fn.Params().Len() == 0 && fn.Results().Len() == 1 {
+		typ = fn.Results().At(0).Type()
+		if ft, ok := expr.(*ast.FuncType); ok && ft.Results != nil {
+			expr = ft.Results.List[0].Type
+		}
+		p.view = true
+	}
+	p.elem = types.TypeString(typ, ct.qualifier)
+	switch t := types.Unalias(typ).(type) {
+	case *types.Named:
+		p.kind = t.Obj().Name()
+	case *types.Basic:
+		p.kind = t.Name()
+	}
+	if typ == types.Typ[types.Invalid] {
+		switch t := expr.(type) {
+		case *ast.Ident:
+			p.kind = t.Name
+		case *ast.SelectorExpr:
+			p.kind = t.Sel.Name
+		}
+	}
+	if typ == types.Typ[types.Invalid] && (p.kind == "Element" || p.kind == "Styles") {
+		p.elem = giodeName + "." + p.kind
+	}
+	if p.view && p.kind != "Element" {
+		p.kind = "" // e.g. a callback returning a string is not a label
+		p.view = false
+	}
+	return p
 }
 
 func (s *componentSignature) parameter(name string) int {
@@ -161,7 +165,19 @@ func (s *componentSignature) childIndex(values []string) int {
 			return index
 		}
 	}
-	return -1
+	// A single remaining required parameter can also accept a typed
+	// expression, such as a number, model or another component's result.
+	index := -1
+	for i, p := range s.params {
+		if values[i] != "" || p.kind == "Styles" {
+			continue
+		}
+		if index >= 0 {
+			return -1
+		}
+		index = i
+	}
+	return index
 }
 
 func (p componentParam) emptyChild() bool {
@@ -173,6 +189,14 @@ func (p componentParam) emptyChild() bool {
 }
 
 func (g *gen) componentCall(n *node, sig *componentSignature) (string, bool, error) {
+	if sig.propsType != "" && sig.argument != "" && sig.parameter(sig.argument) < 0 {
+		for _, attr := range n.methods {
+			if strings.EqualFold(attr.name, sig.argument) {
+				sig = &componentSignature{params: []componentParam{{name: sig.argument}}}
+				break
+			}
+		}
+	}
 	values := make([]string, len(sig.params))
 	methods := n.methods[:0]
 	var children *part
@@ -232,8 +256,20 @@ func (g *gen) componentCall(n *node, sig *componentSignature) (string, bool, err
 		if slot < 0 || len(n.children) > 0 {
 			return "", true, g.errorf(children.at, "unexpected or duplicate children on <%s>", n.tag)
 		}
-		if err := bind(slot, *children); err != nil {
+		if sig.params[slot].view {
+			n.children = []part{*children}
+		} else if err := bind(slot, *children); err != nil {
 			return "", true, err
+		}
+	}
+	if slot < 0 && len(n.children) > 1 {
+		filled, err := g.componentSlots(n, sig, values)
+		if err != nil {
+			return "", true, err
+		}
+		if filled {
+			n.children = nil
+			bound = true
 		}
 	}
 	if len(n.children) > 0 {
@@ -272,6 +308,29 @@ func (g *gen) componentCall(n *node, sig *componentSignature) (string, bool, err
 	return call, true, err
 }
 
+// Components with multiple element slots (e.g. left and right panes)
+// take one child per remaining slot in declaration order.
+func (g *gen) componentSlots(n *node, sig *componentSignature, values []string) (bool, error) {
+	var slots []int
+	for i, p := range sig.params {
+		if values[i] == "" && p.kind == "Element" && !p.slice && !p.variadic {
+			slots = append(slots, i)
+		}
+	}
+	if len(slots) != len(n.children) {
+		return false, nil
+	}
+	for i, slot := range slots {
+		child := &node{tag: n.tag, at: n.at, children: n.children[i : i+1]}
+		code, err := g.componentChildren(child, sig.params[slot])
+		if err != nil {
+			return false, err
+		}
+		values[slot] = code
+	}
+	return true, nil
+}
+
 func (g *gen) componentArgs(n *node, sig *componentSignature, values []string, slot int) (string, error) {
 	var args []string
 	for i, p := range sig.params {
@@ -301,6 +360,9 @@ func (g *gen) componentArgs(n *node, sig *componentSignature, values []string, s
 	}
 	body := strings.Join(args, ", ")
 	if sig.propsType != "" {
+		if strings.Contains(sig.propsType, giodeName+".") {
+			g.usedGiode = true
+		}
 		body = sig.propsType + "{" + body + "}"
 	}
 	return body, nil
@@ -313,10 +375,7 @@ func (g *gen) componentChildren(n *node, p componentParam) (string, error) {
 		}
 		return g.text(n)
 	}
-	elem := giodeName + ".Element"
-	if p.kind == "string" || p.kind == "any" {
-		elem = p.kind
-	}
+	elem := p.elem
 	kids, err := g.typedKids(n, elem)
 	if err != nil {
 		return "", err
@@ -335,6 +394,9 @@ func (g *gen) componentChildren(n *node, p componentParam) (string, error) {
 		return "[]" + elem + "{" + code + "}", nil
 	case len(kids) != 1 || strings.HasSuffix(code, "..."):
 		return "", g.errorf(n.at+1, "<%s> takes one child for %s", n.tag, p.name)
+	case p.view:
+		g.usedGiode = true
+		return "func() " + giodeName + ".Element { return " + code + " }", nil
 	default:
 		return code, nil
 	}

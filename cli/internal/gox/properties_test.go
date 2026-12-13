@@ -27,6 +27,14 @@ func TestDeclarativeProperties(t *testing.T) {
  `,
 		"design/chip.gox": `package design
 import "github.com/xmhrnx/giode/v2"
+type Options struct { Heading string; Emphasis bool }
+type Palette struct{}
+type Control struct { Label string; Press func() }
+func (*Palette) Button(label string) *Control { return &Control{Label: label} }
+func (c *Control) OnClick(press func()) { c.Press = press }
+func New() *Palette { return &Palette{} }
+func (*Palette) Header(o Options) Options { return o }
+func (*Palette) Section(title string, body func() giode.Element) func() giode.Element { return body }
 func Tr(s string) string { return "translated " + s }
 func Chip(label, theme string) string { return label + ":" + theme }
 type CardProps struct { Title string; Children []giode.Element; OnClick func() }
@@ -41,6 +49,30 @@ import (
  design "sample/design"
  "github.com/xmhrnx/giode/v2"
 )
+type widgets struct { Render func(label string, disabled bool) string }
+func TestMethodProps(t *testing.T) {
+ palette := design.New()
+ clicked := 0
+ button := <palette.Button onClick={func(){clicked++}}>Open</palette.Button>
+ button.Press()
+ if clicked != 1 || button.Label != "Open" { t.Fatal(button, clicked) }
+ h := <palette.Header emphasis>News</palette.Header>
+ if h.Heading != "News" || !h.Emphasis { t.Fatal(h) }
+ h2 := <palette.Header o={h} />
+ if h != h2 { t.Fatal(h2) }
+ sections := 0
+ draw := func() giode.Element { sections++; return <text>Read</text> }
+ body := <palette.Section title="News">{draw()}</palette.Section>
+ if sections != 0 || body() == nil || sections != 1 {t.Fatal(sections)}
+ w := widgets{Render: func(s string, b bool) string { if b {return "disabled "+s}; return s }}
+ if s := <w.Render disabled>More</w.Render>; s != "disabled More" { t.Fatal(s) }
+ Render := w.Render
+ if s := <Render disabled={false} children="Open" />; s != "Open" { t.Fatal(s) }
+ {
+  Render := func(level int, text string) string { if level == 2 {return text}; return "" }
+  if s := <Render level={2}>Second scope</Render>; s != "Second scope" { t.Fatal(s) }
+ }
+}
 func TestCustomProps(t *testing.T) {
  calls := 0
  var rows = []giode.Element{<text>Second</text>}

@@ -87,3 +87,71 @@ func view(Chip func() string) string { return <Chip/> }
 		t.Fatalf("%s: %v", got, err)
 	}
 }
+
+func TestComponentDeclarations(t *testing.T) {
+	for _, tc := range []struct {
+		name, declarations, want string
+	}{
+		{"receiver", `
+type screen struct{}
+func (*screen) Banner(theme, children string) string { return children }
+func (s *screen) view() string { return <s.bANNER theme="green">Secure</s.Banner> }`,
+			`s.Banner("green", "Secure")`},
+		{"interface", `
+type renderer interface { Title(text string, size int) string }
+func view(r renderer) string { return <r.Title size={3}>News</r.Title> }`,
+			`r.Title("News", 3)`},
+		{"nested fields", `
+type panel struct { Render func(label string, count int) string }
+type app struct { Menu panel }
+func view(a app) string { return <a.menu.reNDer count={4}>Files</a.Menu.Render> }`,
+			`a.Menu.Render("Files", 4)`},
+		{"alias", `
+func Caption(children, color string) string { return children }
+func view() string { A := Caption; B := A; return <B color="red">Hi</B> }`,
+			`B("Hi", "red")`},
+		{"named callback", `
+type Template func(label string, selected bool) string
+func view(tpl Template) string { return <tpl selected>Profile</tpl> }`,
+			`tpl("Profile", true)`},
+		{"named struct", `
+type Options struct { Heading string; Size int }
+func Hero(o Options) string { return o.Heading }
+var a = <Hero size={3}>News</Hero>`, `Hero(Options{Heading: "News", Size: 3})`},
+		{"whole struct", `
+type User struct { Name string }
+func Profile(user User) string { return user.Name }
+var a = <Profile user={current}/>`, `Profile(current)`},
+		{"button override", `
+func Button(caption string, priority int) string { return caption }
+var a = <bUtToN priority={3}>News</button>`, `Button("News", 3)`},
+		{"typed collection", `
+type Action struct{}
+func Actions(children []Action) any { return children }
+var a = <Actions>{first}{last}</Actions>`, `Actions([]Action{first, last})`},
+		{"lazy child", `
+func Lazy(title string, content func() giode.Element) any { return nil }
+var a = <Lazy title="News"><text>Read</text></Lazy>`,
+			`Lazy("News", func() gox_giode.Element { return gox_giode.Text("Read") })`},
+		{"multiple slots", `
+func Columns(left giode.Element, gap int, right func() giode.Element) any {return nil}
+var a = <Columns gap={4}>{first}{last}</Columns>`,
+			`Columns(first, 4, func() gox_giode.Element { return last })`},
+		{"number", `
+func Counter(value int, active bool) any { return value }
+var a = <Counter active>{12}</Counter>`, `Counter(12, true)`},
+		{"contextual child", `var a = <Accordion><item title="Files" children={body}/></Accordion>`,
+			`.Item("Files", func() gox_giode.Element { return body })`},
+		{"literal list child", `var a = <stack children={<text>Read</text>}/>`,
+			`gox_giode.Stack(gox_giode.Styles{}, gox_giode.Text("Read"))`},
+		{"container", `var a = <Table children={rows}/>`, `gox_giode.Table(gox_giode.Styles{}, rows...)`},
+		{"builder", `var a = <Accordion><item title="Files" children={<text>Read</text>}/></Accordion>`,
+			`.Item("Files", func() gox_giode.Element { return gox_giode.Text("Read") })`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := compactChildCalls(t, tc.declarations); !strings.Contains(got, tc.want) {
+				t.Fatalf("expected %s in %s", tc.want, got)
+			}
+		})
+	}
+}
