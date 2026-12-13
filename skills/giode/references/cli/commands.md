@@ -163,6 +163,15 @@ type checker to find concrete uses of generic helpers such as `giode.NewState(0)
 reload in memory. Adding a new external package or a new combination of type
 arguments to a native helper can require restarting `giode dev -vm`.
 
+You can call `slices.Clip(items)` on a slice of app-defined values, including
+types from an `internal` package. The VM runs the call in memory and keeps the
+original backing array. Editing the item type reloads the app in the same host.
+The following `slices` functions support app-defined types in the VM.
+
+- `Clip`, `Clone`, `Grow`, `Reverse`
+- `Contains`, `ContainsFunc`, `Index`, `IndexFunc`
+- `Equal`, `EqualFunc`, `CompareFunc`
+
 The VM supports one `giode.New(...).Run(view)` window. Restart after changing
 build settings, dependencies or native window configuration such as the window
 icon. The title can change during a reload. Native
@@ -176,30 +185,31 @@ Run `giode test ./...` before shipping.
 
 #### Troubleshooting VM versions
 
-`embed embed.FS requires native giode dev` comes from an older source reader.
-The CLI reads the app before building the VM host. The host also uses the
-framework selected by the project. Check both versions in the app directory.
+If you see `cannot bind slices.Clip with interpreted type` or
+`embed embed.FS requires native giode dev`, check both versions in the app
+directory. The CLI reads the app before building the VM host. The host uses
+the framework selected by the project.
 
 ```sh
 giode version
 go list -m github.com/xmhrnx/giode/v2
 ```
 
-For projects on `v2.0.20-alpha.1` or earlier, the following commands select
-the first revision with VM support for `embed.FS` and run its CLI directly.
-Stop any existing dev session first. This also works if a second CLI is
+For older projects, stop the dev session and run these commands to use the
+same revision with support for both `slices.Clip` and `embed.FS` in the VM.
+Running the CLI directly also works if a second CLI is
 earlier on your `PATH` or a Go proxy returns an older revision for `@main`.
 
 ```sh
-go get github.com/xmhrnx/giode/v2@4200d57bab1d
-go run github.com/xmhrnx/giode/v2/cli/cmd/giode@4200d57bab1d dev -vm
+go get github.com/xmhrnx/giode/v2@8dbcd210fb78
+go run github.com/xmhrnx/giode/v2/cli/cmd/giode@8dbcd210fb78 dev -vm
 ```
 
 If the project already uses a newer version, use that revision for the CLI.
 If `go list -m` shows a local replacement (`=>`), check that checkout too.
 
 To install the same CLI for regular use, run
-`go install github.com/xmhrnx/giode/v2/cli/cmd/giode@4200d57bab1d`.
+`go install github.com/xmhrnx/giode/v2/cli/cmd/giode@8dbcd210fb78`.
 If `giode dev -vm` still reports the error, check which executable your shell selects with `type -a giode` on macOS
 or Linux, or `Get-Command giode -All` in PowerShell. Put Go's install directory
 (`go env GOBIN`, or the `bin` folder under `go env GOPATH` when empty) first on

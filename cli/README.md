@@ -877,7 +877,10 @@ VM startup errors stop the command without switching to native rebuilds.
 The VM also watches [embedded assets](../docs/cli/commands.md#embedded-assets).
 Use `//go:embed` with `embed.FS`, `string` or `[]byte` in Go or GOX. Matching
 asset changes reload the view without rebuilding the host.
-If the VM still rejects `embed.FS`, [check which CLI and framework are running](../docs/cli/commands.md#troubleshooting-vm-versions).
+The VM also supports [common `slices` functions](../docs/cli/commands.md#what-the-host-loads)
+such as `slices.Clip` and `slices.Clone` with types defined in your app.
+If the VM rejects `embed.FS` or cannot bind `slices.Clip`,
+[check which CLI and framework are running](../docs/cli/commands.md#troubleshooting-vm-versions).
 
 `giode ci` pins the CLI that generated the workflow and prints its version in CI.
 Use `giode ci --cli-version VERSION -f` to choose a release or full commit SHA.
