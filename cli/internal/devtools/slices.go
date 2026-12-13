@@ -10,11 +10,11 @@ import (
 
 const builtinPath = "giode.dev/builtin/builtin"
 
-// Yaegi loads slices as Go source. Registering native functions under the
-// same import path hides the source package (or vice versa). Keep both
-// available when an app uses e.g. Clip on []int and on []model.Item.
+// Yaegi loads slices, maps and cmp as Go source. Use a separate import
+// path for native functions so neither package shadows the other.
 func bindingPath(pkg *types.Package) string {
-	if pkg.Path() == "slices" {
+	switch pkg.Path() {
+	case "slices", "maps", "cmp":
 		return builtinPath
 	}
 	return pkg.Path() + "/" + pkg.Name()
@@ -32,16 +32,28 @@ func (i instance) interpretedSlice(t types.Type, q types.Qualifier, prefix strin
 		return ""
 	}
 
-	sig := t.(*types.Signature)
-	var params, args []string
-	for param := range sig.Params().Variables() {
-		arg := prefix + strconv.Itoa(len(args))
-		args = append(args, arg)
-		params = append(params, arg+" "+types.TypeString(param.Type(), q))
-	}
 	call := i.specialization(q)
 	if name := q(i.pkg); name != "" {
 		call = name + "." + call
+	}
+	return typedCall(t.(*types.Signature), q, prefix, call)
+}
+
+// Restore the app's declared result type. Without it, e.g. cmp.Or(x, y)
+// can return an anonymous struct with no interpreted methods.
+func typedCall(sig *types.Signature, q types.Qualifier, prefix, call string) string {
+	var params, args []string
+	for param := range sig.Params().Variables() {
+		arg := prefix + strconv.Itoa(len(args))
+		typ := types.TypeString(param.Type(), q)
+		if sig.Variadic() && len(args) == sig.Params().Len()-1 {
+			typ = "..." + types.TypeString(param.Type().(*types.Slice).Elem(), q)
+			params = append(params, arg+" "+typ)
+			args = append(args, arg+"...")
+		} else {
+			params = append(params, arg+" "+typ)
+			args = append(args, arg)
+		}
 	}
 	var result string
 	if sig.Results().Len() != 0 {

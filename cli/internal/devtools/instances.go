@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"cmp"
 	"crypto/sha256"
+	"errors"
 	"fmt"
 	"go/ast"
 	"go/importer"
@@ -38,11 +39,12 @@ func NewResolver(exports map[string]string) *Resolver {
 }
 
 type program struct {
-	fs       *token.FileSet
-	packages map[string][]*ast.File
-	checked  map[string]*types.Package
-	native   types.Importer
-	info     types.Info
+	fs                 *token.FileSet
+	packages           map[string][]*ast.File
+	checked            map[string]*types.Package
+	native             types.Importer
+	needsLocalBindings bool
+	info               types.Info
 }
 
 func parseProgram(files fstest.MapFS) (*program, error) {
@@ -105,12 +107,12 @@ type instance struct {
 	pkg          *types.Package
 	name, symbol string
 	isType       bool
-	args         *types.TypeList
+	args         []types.Type
 }
 
 func (i instance) specialization(q types.Qualifier) string {
 	var args []string
-	for t := range i.args.Types() {
+	for _, t := range i.args {
 		args = append(args, types.TypeString(t, q))
 	}
 	return i.name + "[" + strings.Join(args, ",") + "]"
@@ -133,17 +135,19 @@ func (r *Resolver) Rewrite(files fstest.MapFS, linked func(pkg, symbol string) b
 // profiling directives and the cached original.
 func (p *program) resolve(r *Resolver, files fstest.MapFS, add func(instance) error) error {
 	p.native = r.native
-	for _, name := range slices.Sorted(maps.Keys(p.packages)) {
+	names := slices.Sorted(maps.Keys(p.packages))
+	for _, name := range names {
 		_, _ = p.Import(name)
 	}
-	for name, trees := range p.packages {
-		for _, tree := range trees {
+	var failures []error
+	for _, name := range names {
+		for _, tree := range p.packages[name] {
 			if err := p.rewriteFile(files, name, tree, add); err != nil {
-				return err
+				failures = append(failures, err)
 			}
 		}
 	}
-	return nil
+	return errors.Join(failures...)
 }
 
 type edit struct {
@@ -155,6 +159,7 @@ func (p *program) rewriteFile(files fstest.MapFS, pkg string, tree *ast.File, ad
 	tf := p.fs.File(tree.Pos())
 	src := *files[tf.Name()]
 	var edits []edit
+	var failures []error
 	alias := "__giodeBuiltin"
 	for bytes.Contains(src.Data, []byte(alias)) {
 		alias += "_"
@@ -163,12 +168,21 @@ func (p *program) rewriteFile(files fstest.MapFS, pkg string, tree *ast.File, ad
 	ends := map[token.Pos]token.Pos{}
 	var q types.Qualifier
 	var selector *ast.SelectorExpr
-	var skip token.Pos
+	var skip, loopEnd token.Pos
 	for n := range ast.Preorder(tree) {
 		if n.Pos() < skip {
 			continue
 		}
 		switch idx := n.(type) {
+		case *ast.ForStmt, *ast.RangeStmt:
+			loopEnd = max(loopEnd, n.End())
+		case *ast.GoStmt:
+			// Yaegi restores a closure's slot when the goroutine finishes.
+			// Launching the same literal in a loop can reuse the slot while
+			// the previous goroutine is returning. Allocate it in a fresh frame.
+			if _, ok := idx.Call.Fun.(*ast.FuncLit); ok && idx.Pos() < loopEnd {
+				edits = append(edits, edit{idx.Pos(), idx.Pos(), "func(){ "}, edit{idx.End(), idx.End(), " }()"})
+			}
 		case *ast.CallExpr:
 			if name := p.orderedCall(idx); name != "" {
 				edits = append(edits, edit{idx.Fun.Pos(), idx.Fun.End(), alias + "." + name})
@@ -191,7 +205,7 @@ func (p *program) rewriteFile(files fstest.MapFS, pkg string, tree *ast.File, ad
 				continue
 			}
 			_, isType := obj.(*types.TypeName)
-			i := instance{pkg: obj.Pkg(), name: idx.Name, isType: isType, args: inst.TypeArgs}
+			i := instance{pkg: obj.Pkg(), name: idx.Name, isType: isType, args: slices.Collect(inst.TypeArgs.Types())}
 			skip = idx.End()
 			if end, ok := ends[skip]; ok {
 				skip = end
@@ -205,27 +219,44 @@ func (p *program) rewriteFile(files fstest.MapFS, pkg string, tree *ast.File, ad
 			if selector != nil && selector.Sel == idx {
 				start = selector.Pos()
 			}
-			if local && i.pkg.Path() == "slices" {
+			if local {
 				if q == nil {
 					q = fileQualifier(pkg, tree, alias, &edits)
 				}
-				if code := i.interpretedSlice(inst.Type, q, alias); code != "" {
+				if code := p.interpreted(i, inst.Type, q, alias); code != "" {
 					edits = append(edits, edit{start, skip, code})
 					continue
 				}
+				if err := p.bindLocalTypes(&i, obj.Type()); err != nil {
+					failures = append(failures, fmt.Errorf("%s: cannot bind %s.%s: %w", p.fs.Position(idx.Pos()), i.pkg.Name(), i.name, err))
+					continue
+				}
+				key = i.specialization(func(t *types.Package) string { return t.Path() })
 			}
 			hash := sha256.Sum256([]byte(key))
 			i.symbol = fmt.Sprintf("%s__%x", idx.Name, hash[:8])
 			if err := add(i); err != nil {
-				return err
+				failures = append(failures, fmt.Errorf("%s: %w", p.fs.Position(idx.Pos()), err))
+				continue
 			}
+			restoreType := local && returnsArgument(inst)
+			code := i.symbol
 			if bindingPath(i.pkg) == builtinPath {
 				builtin = true
-				edits = append(edits, edit{start, skip, alias + "." + i.symbol})
+				code = alias + "." + code
+			} else if restoreType {
+				code = string(src.Data[tf.Offset(start):tf.Offset(idx.Pos())]) + code
 			} else {
-				edits = append(edits, edit{idx.Pos(), skip, i.symbol})
+				start = idx.Pos()
 			}
+			if restoreType {
+				code = typedCall(inst.Type.(*types.Signature), q, alias, code)
+			}
+			edits = append(edits, edit{start, skip, code})
 		}
+	}
+	if len(failures) > 0 {
+		return errors.Join(failures...)
 	}
 	if len(edits) == 0 {
 		return nil
@@ -246,6 +277,34 @@ func (p *program) rewriteFile(files fstest.MapFS, pkg string, tree *ast.File, ad
 	src.Data = out.Bytes()
 	files[tf.Name()] = &src
 	return nil
+}
+
+// Keep the operations supported directly by the interpreter independent
+// of the host's set of compiled types. All others use the native binding.
+func (p *program) interpreted(i instance, t types.Type, q types.Qualifier, prefix string) string {
+	if i.pkg.Path() == "slices" {
+		if code := i.interpretedSlice(t, q, prefix); code != "" {
+			return code
+		}
+	}
+	p.needsLocalBindings = true
+	if i.pkg.Path() == "sync" {
+		return i.interpretedOnce(q, prefix)
+	}
+	return ""
+}
+
+func returnsArgument(inst types.Instance) bool {
+	sig, ok := inst.Type.(*types.Signature)
+	if !ok || sig.Results().Len() != 1 {
+		return false
+	}
+	for t := range inst.TypeArgs.Types() {
+		if types.Identical(sig.Results().At(0).Type(), t) {
+			return true
+		}
+	}
+	return false
 }
 
 // Yaegi can reuse the receiver slot of a native interface adapter on

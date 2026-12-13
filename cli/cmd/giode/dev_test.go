@@ -59,7 +59,10 @@ func view() any {
 }`,
 		"internal/ig/items.go": `package ig
 import "slices"
-type Item struct { Label string }
+import "sync"
+type Item struct { Label string; id int }
+var Load = sync.OnceValue(func() *Item { return &Item{Label:"cached",id:42} })
+func (i *Item) ID() int {return i.id}
 type Items []Item
 func Get() Items {
  s := make(Items, 2, 15)
@@ -137,6 +140,9 @@ import (
  "io/fs"
  "fmt"
  sl "slices"
+ "maps"
+ "cmp"
+ "sync"
  records "example.org/demo/internal/ig"
  "github.com/xmhrnx/giode/v2"
  "github.com/BurntSushi/toml"
@@ -161,7 +167,17 @@ func main(){
  if sl.Index(items, items[1]) != 1 || sl.IndexFunc(items, match) != 1 || !sl.ContainsFunc(items, match) { panic("index") }
  if sl.CompareFunc(items, items, func(a,b records.Item) int {return len(a.Label)-len(b.Label)}) != 0 {panic("compare")}
  if cap(sl.Grow(items,10)) < 12 { panic("grow") }
- var count *giode.State[int] = giode.NewState(40)
+ item := records.Load()
+ if item != records.Load() || item.ID()!=42 {panic("once")}
+ var state *giode.State[*records.Item] = giode.NewState(item)
+ cloned := maps.Clone(map[string]*records.Item{"a":state.Get()})
+ sorted := []*records.Item{cloned["a"], &records.Item{}}
+ sl.SortFunc(sorted,func(a,b *records.Item)int{return a.ID()-b.ID()})
+ sorted=sl.Delete(sorted,0,1)
+ chosen := cmp.Or(sorted[0],item)
+ if chosen!=item || chosen.ID()!=42 {panic("native app types")}
+ native := sync.OnceValue(func() int{return 40})
+ var count *giode.State[int] = giode.NewState(native())
  done:=make(chan int)
  go func(){
   var data map[string]int

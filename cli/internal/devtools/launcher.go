@@ -59,6 +59,7 @@ func Launcher(ctx context.Context, h Host) ([]string, error) {
 	dec := json.NewDecoder(bytes.NewReader(data))
 	exports := map[string]string{}
 	standard := map[string]bool{}
+	var frameworkDir string
 	for dec.More() {
 		var p struct {
 			Dir, ImportPath, Export string
@@ -68,16 +69,7 @@ func Launcher(ctx context.Context, h Host) ([]string, error) {
 			return nil, err
 		}
 		if p.ImportPath == framework {
-			required := "instances.go"
-			if len(snapshot.embeds) != 0 {
-				required = "embed.go"
-			}
-			if slices.Contains(imports, "slices") {
-				required = "slices.go"
-			}
-			if _, err := os.Stat(filepath.Join(p.Dir, "cli", "internal", "devtools", required)); os.IsNotExist(err) {
-				return nil, fmt.Errorf("VM requires a newer Giode framework. Run go get %s@main", framework)
-			}
+			frameworkDir = p.Dir
 		}
 		exports[p.ImportPath] = p.Export
 		standard[p.ImportPath] = p.Standard
@@ -95,20 +87,23 @@ func Launcher(ctx context.Context, h Host) ([]string, error) {
 		native.bind(pkg)
 	}
 	if err := prog.resolve(resolver, input, func(i instance) error {
-		var local string
-		expr := i.specialization(func(pkg *types.Package) string {
-			if prog.packages[pkg.Path()] != nil {
-				local = pkg.Path()
-			}
-			return native.alias(pkg)
-		})
-		if local != "" {
-			return fmt.Errorf("cannot bind %s.%s with interpreted type from %s", i.pkg.Name(), i.name, local)
-		}
+		expr := i.specialization(native.alias)
 		native.add(i.pkg, i.symbol, expr, i.isType)
 		return nil
 	}); err != nil {
 		return nil, err
+	}
+	required := "instances.go"
+	switch {
+	case prog.needsLocalBindings, slices.Contains(imports, "maps"), slices.Contains(imports, "cmp"):
+		required = "native_types.go"
+	case slices.Contains(imports, "slices"):
+		required = "slices.go"
+	case len(snapshot.embeds) != 0:
+		required = "embed.go"
+	}
+	if _, err := os.Stat(filepath.Join(frameworkDir, "cli", "internal", "devtools", required)); os.IsNotExist(err) {
+		return nil, fmt.Errorf("VM requires a newer Giode framework. Run go get %s@main", framework)
 	}
 	var b bytes.Buffer
 	b.WriteString(`package main
