@@ -6,7 +6,7 @@
 | `giode build` (no target) | Builds for this computer's platform: `macos`, `windows` or `linux`, the same as `giode build desktop`. |
 | `giode init` | Adds `giode.toml` to an existing Go module. |
 | `giode build <target>...` | Builds into `dist/<platform>`. Targets: `android` (APK), `aab` (Play bundle), `ios` (IPA), `ios-sim`, `macos` (universal), `dmg`, `mas` (Mac App Store package), `windows`, `windows-installer` (setup program), `msix`, `winget`, `linux`, `deb`, `rpm`, `appimage`, `flatpak`, `snap`, `flathub` (a Flathub submission built from source), `web`, `desktop` (this computer) and `all` (every target this computer has the tools and settings for, within `app.platforms`; it lists what it skips and why). `-release` signs with your certificates. Each step shows live as it runs, with a summary at the end. |
-| `giode dev [-C directory]` | Watches the desktop project and opens Elements and Profiler in a separate window. |
+| `giode dev [-vm] [-C directory]` | Watches the desktop project and opens Elements and Profiler in a separate window. Use `-vm` for experimental hot reload. |
 | `giode test [-C directory] [Go test flags and packages]` | Runs Go tests with GOX translated through a temporary overlay. |
 | `giode run [target]` | Builds for a target and runs it: `desktop` (default: `go build`, then the program), `linux`, `windows` (Wine off Windows), `windows-installer`, `macos`, `android` (builds the device's architecture, installs, launches, follows the log), `ios` (a connected iPhone or iPad: builds, signs with `ios.profile`, installs and launches with the app's output, through Xcode 15's `devicectl`; `-device` picks one by name or UDID), `ios-sim`, `web` (serves `dist/web`). `-mcp` starts giode's MCP server so an AI agent can drive the app. |
 | `giode fmt [-w or -check] [file.gox or dir ...]` | Formats GOX. Prints the result by default. Use `-w` to rewrite files or `-check` to check formatting without rewriting. |
@@ -76,3 +76,43 @@ window through a temporary build overlay. Starting a new recording clears the pr
 Edits rebuild the app in the background. A compile error leaves the running window open.
 A successful build restarts the app with fresh state. Use `giode run --watch` for the
 same reload behavior with just the app window.
+
+### Experimental hot reload
+
+Run this in a desktop project created with the latest Giode CLI and framework.
+
+```sh
+giode dev -vm
+```
+
+In the starter, click **Count** a few times, edit the label in `view.gox` and save.
+The label updates in the same window and the counter resets. Try changing the starting
+count in `main.go` too. The DevTools window stays open. If a file fails to parse, the
+interpreter rejects the code, or the replacement view panics on its first call, the
+terminal shows the error. Fix it and save again. The last working view stays available.
+
+The CLI builds a native desktop host once per session. [Yaegi](https://github.com/traefik/yaegi)
+runs the application code. Giode handles layout, rendering and input natively.
+The watcher follows imports in the main module and caches translated files in memory.
+Each edit starts a fresh interpreter for the application. It reruns initialization
+and `main`, including any side effects. Only run trusted projects. The VM writes no
+generated Go into the project and `giode build` keeps using the native Go compiler.
+
+This first version targets a single `giode.New(...).Run(view)` window, plain Go state
+and synchronous callbacks. It supports the starter's single-file `//go:embed` icon,
+the root Giode API's non-generic functions and the Go standard library packages
+available in Yaegi. Restart the command after changing assets, module dependencies,
+build settings or native window configuration other than the title.
+
+Use plain `giode dev` for goroutines, background work, generic Giode helpers such as
+`NewState`, third-party dependencies or other native app methods. The VM rejects
+`go` statements because a reload cannot safely stop arbitrary background work.
+A blocking call can freeze the window, and errors during later callbacks or layout
+can still terminate the host. Check the app with `giode test ./...` before shipping.
+
+If an older CLI or project lacks VM support, update both from the project directory.
+
+```sh
+go install github.com/xmhrnx/giode/v2/cli/cmd/giode@main
+go get github.com/xmhrnx/giode/v2@main
+```

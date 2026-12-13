@@ -23,3 +23,12 @@ func semanticID(kind SemanticKind, target any) string {
 	}
 	return id
 }
+
+// ResetSemanticIDs releases the old tree's targets when replacing an entire
+// application. Keep sequence numbers increasing so stale actions cannot
+// accidentally address controls in the replacement.
+func ResetSemanticIDs() {
+	semanticMu.Lock()
+	clear(semanticIDs)
+	semanticMu.Unlock()
+}

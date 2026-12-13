@@ -75,6 +75,19 @@ func (m *Model[T]) Load(n int){if n>0{m.Load(n-1)}}
 	if err != nil {
 		t.Fatal(err)
 	}
+	checkFiles := func(t *testing.T) {
+		t.Helper()
+		after, err := projectFiles(dir)
+		if err != nil || len(after) != len(files) {
+			t.Fatalf("project changed: %v %v", after, err)
+		}
+		for name, want := range files {
+			got, err := os.ReadFile(filepath.Join(dir, name))
+			if err != nil || string(got) != want {
+				t.Fatalf("changed %s: %v", name, err)
+			}
+		}
+	}
 	for _, inspect := range []bool{true, false} {
 		bin := filepath.Join(t.TempDir(), "demo.exe")
 		if err := buildWatched(t.Context(), c, bin, inspect); err != nil {
@@ -95,17 +108,21 @@ func (m *Model[T]) Load(n int){if n>0{m.Load(n-1)}}
 				}
 			}
 		}
-		after, err := projectFiles(dir)
-		if err != nil || len(after) != len(files) {
-			t.Fatalf("project changed: %v %v", after, err)
-		}
-		for name, want := range files {
-			got, err := os.ReadFile(filepath.Join(dir, name))
-			if err != nil || string(got) != want {
-				t.Fatalf("changed %s: %v", name, err)
-			}
-		}
+		checkFiles(t)
 	}
+	t.Run("VM host", func(t *testing.T) {
+		// The watcher reads app code after startup. Even a broken GOX
+		// edit must not prevent the native host from building.
+		const view = "cmd/app/view.gox"
+		files[view] = "package main\nfunc unfinished() {"
+		if err := os.WriteFile(filepath.Join(dir, view), []byte(files[view]), 0644); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := buildVM(t.Context(), c, t.TempDir()); err != nil {
+			t.Fatal(err)
+		}
+		checkFiles(t)
+	})
 }
 
 func TestReleaseWithAsset(t *testing.T) {

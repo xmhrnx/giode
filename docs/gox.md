@@ -53,6 +53,7 @@ Keep `view.gox` alongside the other source files in its Go package. From the pro
 
 ```sh
 giode dev                 # launch with watch mode and DevTools
+giode dev -vm             # experimental in-memory reload for small desktop apps
 giode run                 # build and launch the app on this computer
 giode test -race ./...    # test Go and GOX, with the race detector
 giode build               # build the desktop package
