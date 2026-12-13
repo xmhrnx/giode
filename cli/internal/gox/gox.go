@@ -17,7 +17,7 @@
 // Elements take constructor and method attributes and children: text,
 // {Go expressions} (which may hold elements in turn), {...slices} and
 // elements. Built-in tags and closing tags are case-insensitive. Other tags
-// call Go components with props, style and children, each only when given.
+// bind named props and children to Go parameters or a props struct.
 // Build overlays keep translated Go outside the source tree.
 package gox
 
@@ -167,18 +167,19 @@ func check(name string, src []byte, schema *Schema, resolve bool, sourceName str
 		return nil, nil, err
 	}
 	if resolve && len(g.components) > 0 {
-		names, err := g.resolveComponents(b)
+		resolved, err := g.resolveComponents(b)
 		if err != nil {
 			return nil, nil, err
 		}
-		if len(names) > 0 {
-			g.names = names
-			g.problems = nil
+		if len(resolved) > 0 {
+			// The resolved call can use plain strings instead of Giode elements.
+			// Recompute imports from the final translation.
+			g = newGen(name, src, schema, sourceName)
+			g.resolved = resolved
 			body, _, err = g.goCode(0, false)
 			if err != nil {
 				return nil, nil, err
 			}
-			// The same imports and positions apply to the resolved component calls.
 			return g.format(body)
 		}
 	}
@@ -219,7 +220,7 @@ type gen struct {
 	probe      *tagProbe
 	formatter  *sourceFormatter
 	components map[string]int
-	names      map[string]string
+	resolved   map[string]component
 	name, path string
 	src        []byte
 	lines      []int
@@ -896,12 +897,12 @@ func (g *gen) emit(n *node) (string, error) {
 	}
 	in, ok := intrinsics[n.tag]
 	if !ok {
-		// A Go function: props, style, children.
-		if g.names == nil {
-			g.components[n.tag] = n.at + 1
-		} else if name := g.names[n.tag]; name != "" {
-			n.tag = name
+		if sig := g.componentSignature(n); sig != nil {
+			if call, bound, err := g.componentCall(n, sig); bound || err != nil {
+				return call, err
+			}
 		}
+		// Positional props and calls without a visible declaration.
 		var args []string
 		if n.props != nil {
 			args = append(args, g.expr(*n.props))

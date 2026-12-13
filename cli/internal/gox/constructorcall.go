@@ -19,6 +19,7 @@ type catalogScope struct {
 	giode            string
 	locals           map[string]bool
 	shadowed         map[int]bool
+	bindings         map[int]ast.Expr
 	loaded, siblings bool
 	namespaces       map[string]bool
 	results          map[string]string
@@ -44,12 +45,7 @@ func (g *gen) catalogTag(tag string, at int) (Constructor, string, bool) {
 		return Constructor{}, "", false
 	}
 	if intrinsics[strings.ToLower(tag)].fn == "" {
-		scope := g.catalogImports()
-		if !scope.loaded {
-			scope.loaded = true
-			scope.readLocals(g.path, g.src, true)
-		}
-		if scope.shadowed[at] || (qualifier == giodeName && g.localComponent(prefix, qualified)) {
+		if g.shadowed(at) || (qualifier == giodeName && g.localComponent(prefix, qualified)) {
 			return Constructor{}, "", false
 		}
 	}
@@ -85,6 +81,15 @@ func (g *gen) catalogImports() *catalogScope {
 		}
 	}
 	return scope
+}
+
+func (g *gen) shadowed(at int) bool {
+	scope := g.catalogImports()
+	if !scope.loaded {
+		scope.loaded = true
+		scope.readLocals(g.path, g.src, true)
+	}
+	return scope.shadowed[at]
 }
 
 func (g *gen) localComponent(name string, namespace bool) bool {
@@ -143,7 +148,8 @@ func (s *catalogScope) readLocals(file string, src []byte, current bool) {
 		return
 	}
 	if probe != nil {
-		probe.collect(f, s.shadowed)
+		s.bindings = make(map[int]ast.Expr)
+		probe.collect(f)
 	}
 	for _, decl := range f.Decls {
 		switch d := decl.(type) {
@@ -203,11 +209,7 @@ func (g *gen) localMethods(tag string, at int) (Constructor, bool) {
 		return Constructor{}, false
 	}
 	scope := g.catalogImports()
-	if !scope.loaded {
-		scope.loaded = true
-		scope.readLocals(g.path, g.src, true)
-	}
-	if scope.shadowed[at] || !g.localComponent(tag, false) {
+	if g.shadowed(at) || !g.localComponent(tag, false) {
 		return Constructor{}, false
 	}
 	result := scope.results[tag]
@@ -253,7 +255,7 @@ func (p *tagProbe) call(el *formatElement) string {
 	return p.prefix + strconv.Itoa(p.refs[el]) + "(" + strings.Join(args, ",") + ")"
 }
 
-func (p *tagProbe) collect(f *ast.File, shadowed map[int]bool) {
+func (p *tagProbe) collect(f *ast.File) {
 	ast.Inspect(f, func(n ast.Node) bool {
 		call, ok := n.(*ast.CallExpr)
 		if !ok || len(call.Args) == 0 {
@@ -269,11 +271,24 @@ func (p *tagProbe) collect(f *ast.File, shadowed map[int]bool) {
 		}
 		// Package-level names are handled by localComponent across files.
 		// In particular, "var menu = <menu/>" can construct its initializer.
+		at, err := strconv.Atoi(strings.TrimPrefix(id.Name, p.prefix))
+		if err != nil {
+			return true
+		}
 		if f.Scope.Lookup(ref.Name) != ref.Obj {
-			at, err := strconv.Atoi(strings.TrimPrefix(id.Name, p.prefix))
-			if err == nil {
-				shadowed[at] = true
+			p.aliases.shadowed[at] = true
+		}
+		switch d := ref.Obj.Decl.(type) {
+		case *ast.AssignStmt:
+			if len(d.Rhs) == 1 && len(d.Lhs) == 1 {
+				p.aliases.bindings[at] = d.Rhs[0]
 			}
+		case *ast.ValueSpec:
+			if len(d.Values) == 1 && len(d.Names) == 1 {
+				p.aliases.bindings[at] = d.Values[0]
+			}
+		case *ast.Field:
+			p.aliases.bindings[at] = d.Type
 		}
 		return true
 	})
@@ -357,6 +372,14 @@ func (c Constructor) parameter(name string) string {
 	for _, param := range c.Params {
 		if strings.EqualFold(name, param) {
 			return param
+		}
+	}
+	if strings.EqualFold(name, "children") {
+		if c.Text != "" {
+			return c.Text
+		}
+		if c.Child != "" {
+			return c.Child
 		}
 	}
 	if strings.EqualFold(name, c.Variadic) {

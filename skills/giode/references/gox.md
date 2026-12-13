@@ -120,23 +120,96 @@ children, and they're built only when `cond` is true. On its own, as in
 `return <visible if={ok}>...</visible>`, it takes exactly one element and gives
 `giode.Box(giode.Styles{Display: "none"})` when hidden, since a view must return an element.
 
-A custom tag can call a Go constructor or a method. For example, `<Card>` calls a
-function in the current package and `<giode.Input.Text>` calls the text field constructor.
-The compiler matches built-in names and Go declarations without case. Use the Go spelling
-for nested field or method selectors and to disambiguate names that differ only in case.
-Closing tags can use any capitalization. For a custom constructor, positional `props`
-come first, followed by `style` and children when supplied.
+## Custom components
+
+Use a Go function as a component. GOX matches attributes to its parameter names,
+then passes the values in declaration order. For example, given
+`func Chip(label, theme string) giode.Element` in package `design`, the body
+supplies the label and the `theme` prop supplies the color.
 
 ```gox tab="GOX"
-card := <Card props={"Totals"} style={{Gap: 8}}>
-	<text>12 tasks</text>
-	{...rows}
-</Card>
+chip := <design.Chip theme="theme.success">{design.Tr("End-to-end encrypted")}</design.Chip>
 ```
 ```go tab="Go"
-children := append([]giode.Element{giode.Text("12 tasks")}, rows...)
-card := Card("Totals", giode.Styles{Gap: 8}, children...)
+chip := design.Chip(design.Tr("End-to-end encrypted"), "theme.success")
 ```
+
+For a component in the current package, write `<Chip>` directly. To use that
+spelling for an imported function, bind it in the current scope. This also
+distinguishes your component from Giode's built-in `Chip`.
+
+```gox tab="GOX"
+Chip := design.Chip
+chip := <Chip theme="theme.success">End-to-end encrypted</Chip>
+```
+```go tab="Go"
+Chip := design.Chip
+chip := Chip("End-to-end encrypted", "theme.success")
+```
+
+The body and the `children` prop supply the same input. Choose one.
+For example, `<Chip theme="theme.success" children={label} />` and
+`<Chip theme="theme.success">{label}</Chip>` both pass `label`.
+An empty label is an empty string. Include the translation expression to
+display translated text.
+
+- A parameter named `children` or `child` takes the body. Otherwise GOX looks for
+  a single remaining `giode.Element` parameter, then a single remaining string.
+  When several parameters could take the same value, name them explicitly.
+- A string receives literal text, a Go string expression or text with interpolated
+  expressions. A `giode.Element` receives one element. Use `[]giode.Element` or
+  `...giode.Element` for multiple children, including `{...rows}`.
+- Named parameters take precedence over methods. For example, `onClick={save}`
+  supplies an `onClick func()` parameter if present. Otherwise GOX calls
+  `OnClick(save)` on the result.
+
+For optional props, use a single struct declared in the component's package.
+GOX recognizes a parameter named `props`, a type ending in `Props`, or a struct
+with a `Child` or `Children` field. It fills exported fields and leaves omitted
+fields at their Go zero values. You can also take a pointer to the struct.
+
+```gox tab="GOX"
+type CardProps struct {
+	Title    string
+	Children []giode.Element
+}
+
+func Card(p CardProps) giode.Element {
+	return <stack>
+		       <text>{p.Title}</text>
+		       {...p.Children}
+	       </stack>
+}
+
+var card = <Card title="Totals">
+	           <text>12 tasks</text>
+	           <button>Open</button>
+           </Card>
+```
+```go tab="Go"
+type CardProps struct {
+	Title    string
+	Children []giode.Element
+}
+
+func Card(p CardProps) giode.Element {
+	children := append([]giode.Element{giode.Text(p.Title)}, p.Children...)
+	return giode.Stack(giode.Styles{}, children...)
+}
+
+var card = Card(CardProps{
+	Title: "Totals",
+	Children: []giode.Element{
+		giode.Text("12 tasks"),
+		giode.Button("Open"),
+	},
+})
+```
+
+Tag names and closing tags are case-insensitive. Use the Go spelling for
+nested selectors and to disambiguate declarations that differ only in case.
+For methods and calls without a visible function declaration, you can still use
+positional `props={...}`, followed by `style` and children.
 
 ## Attributes
 
@@ -149,8 +222,8 @@ positional `props` for a constructor call. You can use methods with either form.
 | Syntax | Meaning |
 | --- | --- |
 | `style={cardStyle}` or `style={{Gap: 8}}` | A `giode.Styles` value or inline style fields. Style-valued methods also accept this syntax, for example `onHover={{Color: "blue"}}`. |
-| `props={title, count}` | Positional constructor arguments. Useful for custom Go constructors. |
-| `onClick={save}` | Calls `OnClick(save)` on the constructed component. `OnClick={save}` also works. |
+| `props={title, count}` | Positional constructor arguments in Go order. |
+| `onClick={save}` | Passes a matching prop or calls `OnClick(save)` on the constructed component. `OnClick={save}` also works. |
 | `disabled` or `disabled={true}` | Calls `Disabled(true)`. The bare spelling supplies a single boolean argument. |
 | `lines={2, 4}` | Calls `Lines(2, 4)` on a text input. Commas separate method arguments. |
 | `noTabMenu={}` | Calls `NoTabMenu()` on document tabs. Empty braces supply zero arguments. |

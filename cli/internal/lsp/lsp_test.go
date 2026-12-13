@@ -444,3 +444,49 @@ func TestDocumentFormatting(t *testing.T) {
 		t.Fatalf("editor formatting wrote to disk: %v", err)
 	}
 }
+
+func TestComponentPropCompletions(t *testing.T) {
+	s := new(Server)
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte("module demo\n\ngo 1.22\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Mkdir(filepath.Join(dir, "design"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	const design = `package design
+type CardProps struct { Title string; Children []giode.Element; OnClick func() }
+func Card(props CardProps) any { return <text>{props.Title}</text> }
+func Chip(label, theme string) string { return label }
+`
+	if err := os.WriteFile(filepath.Join(dir, "design", "card.gox"), []byte(design), 0600); err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		src   string
+		props []string
+	}{
+		{"package demo\nfunc Chip(label, theme string) string { return label }\nvar c = <Chip |", []string{"theme", "label", "children"}},
+		{"package demo\nimport \"demo/design\"\nfunc f(){Chip := design.Chip; _ = <Chip |", []string{"theme", "label", "children"}},
+		{"package demo\nimport ui \"demo/design\"\nvar c = <ui.Card |", []string{"title", "onClick", "children"}},
+	} {
+		src, off := at(tc.src)
+		d := &document{path: filepath.Join(dir, "main.gox"), text: newText(src)}
+		list, ok := s.completions(d, off)
+		if !ok {
+			t.Fatal("no completion")
+		}
+		got := map[string]bool{}
+		for _, item := range list.Items {
+			got[item.Label] = true
+		}
+		for _, prop := range tc.props {
+			if !got[prop] {
+				t.Errorf("missing %s in %v", prop, got)
+			}
+		}
+		if got["onRemove"] {
+			t.Errorf("framework Chip shadows local declaration: %v", got)
+		}
+	}
+}

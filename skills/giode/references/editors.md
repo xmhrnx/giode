@@ -8,7 +8,7 @@ Giode CLI's language server, `giode lsp`, which gives every editor the same feat
   `"start"`, `"center"` and the rest, each with its doc. The values come from the style schema of
   the Giode version the project uses, so they match it after an upgrade.
 - **Formatting.** Use your editor’s Format Document command with an updated `giode lsp`. The same formatter is available as `giode fmt` on the command line.
-- **Tags and attributes.** Completion and docs for element names and their attributes.
+- **Tags and attributes.** Completion and docs for element names and their attributes. For custom components, the language server suggests named parameters and exported props fields from local and imported Go and GOX declarations.
 - **GOX diagnostics.** The editor flags misspelled style fields and values, mismatched
   closing tags and unclosed elements as you type. Go type errors, including undefined
   component functions, come from gopls.
@@ -30,7 +30,7 @@ can use the same completion and navigation as the surrounding Go code.
 ```gox tab="GOX"
 actions := []giode.Element{
 	<Button onClick={func() { save() }}>Save</Button>,
-	<giode.Input.Text props={"Email"}/>,
+	<giode.Input.Text placeholder="Email" />,
 }
 ```
 ```go tab="Go"

@@ -83,6 +83,10 @@ Use GOX for new view code. A tag is a Go expression in a `.gox` file. Use
 handlers with `onClick={handler}` or `onChange={handler}`. Pass named constructor
 arguments (`<Pagination total={20} />`), quoted strings (`placeholder="Email"`),
 and component methods (`disabled`, `lines={1, 3}`, `noTabMenu={}`) as attributes.
+Use named props and nested children for custom functions too. Given
+`func Chip(label, theme string) giode.Element`, write
+`<design.Chip theme="theme.success">{design.Tr("End-to-end encrypted")}</design.Chip>`.
+A single props struct can receive exported fields, including `Children []giode.Element`.
 Use scoped children for builder APIs, such as `<Accordion><item title="Help"><text>Details</text></item></Accordion>`.
 Create stateful controls once.
 For desktop profiling, run `giode dev` with a matching CLI and framework. Record an

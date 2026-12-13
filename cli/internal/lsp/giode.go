@@ -393,7 +393,7 @@ func lowerInitial(name string) string {
 
 // attributeDocs uses the same constructor and child catalogs as the compiler.
 // Applications can also pass methods declared on their own Go components.
-func attributeDocs(parent, tag string) map[string]string {
+func attributeDocs(d *document, parent, tag string, cursor int) map[string]string {
 	for _, child := range gox.ChildTags(parent) {
 		if strings.EqualFold(child.Name, tag) {
 			docs := map[string]string{}
@@ -407,7 +407,16 @@ func attributeDocs(parent, tag string) map[string]string {
 		return map[string]string{"if": attrDocs["if"]}
 	}
 	docs := map[string]string{"style": attrDocs["style"], "props": attrDocs["props"]}
+	if params := gox.ComponentParameters(d.path, []byte(d.text.s), tag, cursor); len(params) != 0 {
+		for _, name := range params {
+			docs[lowerInitial(name)] = "The `" + name + "` prop of `<" + tag + ">`."
+		}
+		return docs
+	}
 	if c, ok := gox.LookupConstructor(tag); ok {
+		if c.Text != "" || c.Child != "" {
+			docs["children"] = "The content of `<" + tag + ">`."
+		}
 		styled := c.StyleIndex >= 0 || slices.Contains(c.Fluent, "Style") || slices.Contains(c.Fluent, "Styles")
 		if !styled {
 			delete(docs, "style")
@@ -432,7 +441,7 @@ func attributeDocs(parent, tag string) map[string]string {
 
 func (s *Server) attrCompletions(d *document, parent, tag string, start, off int) *completionList {
 	rng := lspRange{Start: d.text.position(start), End: d.text.position(off)}
-	docs := attributeDocs(parent, tag)
+	docs := attributeDocs(d, parent, tag, start)
 	list := &completionList{Items: []completionItem{}}
 	for _, n := range slices.Sorted(maps.Keys(docs)) {
 		item := completionItem{
@@ -509,7 +518,7 @@ func (s *Server) hoverAt(d *document, off int) (*hover, bool) {
 		return nil, false
 	}
 	if tag, parent, ok := attrAt(src, start); ok && word != "" {
-		docs := attributeDocs(parent, tag)
+		docs := attributeDocs(d, parent, tag, start)
 		if doc := docs[lowerInitial(word)]; doc != "" {
 			return &hover{Contents: *markdown(doc), Range: rng}, true
 		}

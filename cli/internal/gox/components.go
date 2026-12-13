@@ -21,10 +21,10 @@ import (
 // without case, after parsing the translated file so imports and declarations
 // following JSX are visible.
 
-type identifiers map[string]bool
+type identifiers map[string]ast.Expr
 
 func (ids identifiers) lookup(tag string) (string, error) {
-	if ids[tag] {
+	if _, ok := ids[tag]; ok {
 		return tag, nil
 	}
 	found := ""
@@ -48,49 +48,65 @@ func (ids identifiers) addFile(f *ast.File) {
 		switch d := decl.(type) {
 		case *ast.FuncDecl:
 			if d.Recv == nil {
-				ids[d.Name.Name] = true
+				ids[d.Name.Name] = d.Type
 			}
 		case *ast.GenDecl:
 			for _, spec := range d.Specs {
 				switch s := spec.(type) {
 				case *ast.ValueSpec:
-					for _, n := range s.Names {
-						ids[n.Name] = true
+					for i, n := range s.Names {
+						ids[n.Name] = s.Type
+						if i < len(s.Values) {
+							if fn, ok := s.Values[i].(*ast.FuncLit); ok {
+								ids[n.Name] = fn.Type
+							}
+						}
 					}
 				case *ast.TypeSpec:
-					ids[s.Name.Name] = true
+					ids[s.Name.Name] = s.Type
 				}
 			}
 		}
 	}
 }
 
-func packageIdentifiers(dir, pkg, skip string, schema *Schema) identifiers {
+// Mask the view bodies without compiling them. This also makes declarations
+// after a tag available to the language server while editing a .gox file.
+func componentFile(path string, src []byte) *ast.File {
+	g := newGen(path, src, nil, path)
+	g.formatter = &sourceFormatter{prefix: "__gox_tag_", elements: make(map[string]*formatElement)}
+	if code, _, err := g.goCode(0, false); err == nil {
+		src = []byte(code)
+	}
+	f, _ := parser.ParseFile(token.NewFileSet(), path, src, parser.SkipObjectResolution|parser.AllErrors)
+	return f
+}
+
+func packageIdentifiers(dir, pkg, skip string) identifiers {
 	ids := identifiers{}
 	files, _ := os.ReadDir(dir)
 	for _, file := range files {
 		name := file.Name()
+		if strings.Contains(name, "_test.") && !strings.Contains(skip, "_test.") {
+			continue
+		}
 		if file.IsDir() || name == skip || strings.HasPrefix(name, ".") || strings.HasPrefix(name, "_") {
 			continue
 		}
 		path := filepath.Join(dir, name)
-		var src any
+		var f *ast.File
 		switch filepath.Ext(name) {
 		case ".go":
+			f, _ = parser.ParseFile(token.NewFileSet(), path, nil, parser.SkipObjectResolution)
 		case Ext:
 			raw, err := os.ReadFile(path)
 			if err != nil {
 				continue
 			}
-			out, _, err := check(path, raw, schema, false, name)
-			if err != nil {
-				continue
-			}
-			src = out
+			f = componentFile(path, raw)
 		default:
 			continue
 		}
-		f, _ := parser.ParseFile(token.NewFileSet(), path, src, parser.SkipObjectResolution)
 		if f != nil && f.Name != nil && f.Name.Name == pkg {
 			ids.addFile(f)
 		}
@@ -136,14 +152,18 @@ func localViewPackage(dir, importPath string) (string, string) {
 	}
 }
 
-func (g *gen) resolveComponents(translated []byte) (map[string]string, error) {
-	path, schema, refs := g.path, g.schema, g.components
-	f, err := parser.ParseFile(token.NewFileSet(), path, translated, parser.SkipObjectResolution)
+func (g *gen) resolveComponents(translated []byte) (map[string]component, error) {
+	f, err := parser.ParseFile(token.NewFileSet(), g.path, translated, parser.SkipObjectResolution)
 	if err != nil {
 		return nil, err
 	}
+	return g.resolveFile(f)
+}
+
+func (g *gen) resolveFile(f *ast.File) (map[string]component, error) {
+	path, refs := g.path, g.components
 	dir := filepath.Dir(path)
-	local := packageIdentifiers(dir, f.Name.Name, filepath.Base(path), schema)
+	local := packageIdentifiers(dir, f.Name.Name, filepath.Base(path))
 	local.addFile(f)
 	aliases := identifiers{}
 	imported := map[string]identifiers{}
@@ -190,17 +210,18 @@ func (g *gen) resolveComponents(translated []byte) (map[string]string, error) {
 				for ref := range refs {
 					prefix, _, ok := strings.Cut(ref, ".")
 					if ok && strings.EqualFold(prefix, alias) {
-						aliases[alias] = true
-						imported[alias] = packageIdentifiers(pkg.Dir, pkg.Name, "", schema)
+						aliases[alias] = nil
+						imported[alias] = packageIdentifiers(pkg.Dir, pkg.Name, "")
 						break
 					}
 				}
 			}
 		}
 	}
-	resolved := map[string]string{}
+	resolved := map[string]component{}
 	for tag, offset := range refs {
-		var name string
+		var c component
+		var err error
 		if prefix, member, ok := strings.Cut(tag, "."); ok {
 			alias, e := aliases.lookup(prefix)
 			err = e
@@ -208,20 +229,73 @@ func (g *gen) resolveComponents(translated []byte) (map[string]string, error) {
 				head, rest, qualified := strings.Cut(member, ".")
 				var actual string
 				actual, err = imported[alias].lookup(head)
-				name = alias + "." + actual
+				c.name = alias + "." + actual
 				if qualified {
-					name += "." + rest
+					c.name += "." + rest
+				} else {
+					c.signature = imported[alias].signature(actual, alias+".")
 				}
 			}
 		} else {
-			name, err = local.lookup(tag)
+			c.name, err = local.lookup(tag)
+			c.signature = local.signature(c.name, "")
 		}
 		if err != nil {
 			return nil, g.errorf(offset, "%v", err)
 		}
-		if name != tag {
-			resolved[tag] = name
+		if c.name != tag || c.signature != nil {
+			resolved[tag] = c
 		}
 	}
 	return resolved, nil
+}
+
+// ComponentParameters lists the named props of a custom tag for editors.
+// The current buffer can be incomplete, so use the parsed declarations even
+// when the body containing the cursor has syntax errors.
+func ComponentParameters(path string, src []byte, tag string, cursor int) []string {
+	if path == "" || intrinsics[strings.ToLower(tag)].fn != "" {
+		return nil
+	}
+	f := componentFile(path, src)
+	if f == nil || f.Name == nil || f.Name.Name == "" {
+		return nil
+	}
+	g := newGen(path, src, nil, path)
+	if head, _, qualified := strings.Cut(tag, "."); qualified && strings.EqualFold(head, g.catalogImports().giode) {
+		return nil
+	}
+	// Close the tag being edited so the lexical probe can see bindings
+	// such as Chip := design.Chip even before the user types the props.
+	at := bytes.LastIndex(src[:cursor], []byte("<"+tag))
+	if at < 0 {
+		return nil
+	}
+	end := at + 1 + len(tag)
+	g.src = append(src[:end:end], '/', '>')
+	n := &node{tag: tag, at: at}
+	sig := g.componentSignature(n)
+	if len(g.components) != 0 {
+		var err error
+		g.resolved, err = g.resolveFile(f)
+		if err != nil {
+			return nil
+		}
+		sig = g.componentSignature(n)
+	}
+	if sig == nil {
+		return nil
+	}
+	var names []string
+	children := false
+	for _, p := range sig.params {
+		names = append(names, p.name)
+		if p.kind == "Element" || p.kind == "string" || strings.EqualFold(p.name, "child") {
+			children = true
+		}
+	}
+	if children && sig.parameter("children") < 0 {
+		names = append(names, "children")
+	}
+	return names
 }

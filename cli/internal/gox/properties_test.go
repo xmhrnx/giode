@@ -25,6 +25,38 @@ func TestDeclarativeProperties(t *testing.T) {
  func(a *AccordionElement) SetExpanded(i int,b bool){a.Open[i]=b}
  func(a *AccordionElement) SingleOpen(b bool)*AccordionElement{a.Single=b;return a}
  `,
+		"design/chip.gox": `package design
+import "github.com/xmhrnx/giode/v2"
+func Tr(s string) string { return "translated " + s }
+func Chip(label, theme string) string { return label + ":" + theme }
+type CardProps struct { Title string; Children []giode.Element; OnClick func() }
+func Card(props CardProps) CardProps { return props }
+func Row(title string, st giode.Styles, children ...giode.Element) giode.Element {
+	return <stack style={st}>{...children}</stack>
+}
+`,
+		"design_test.gox": `package sample
+import (
+ "testing"
+ design "sample/design"
+ "github.com/xmhrnx/giode/v2"
+)
+func TestCustomProps(t *testing.T) {
+ calls := 0
+ var rows = []giode.Element{<text>Second</text>}
+ chip := <dEsIgN.cHiP theme="theme.success">{design.Tr("End-to-end encrypted")}</design.chip>
+ if chip != "translated End-to-end encrypted:theme.success" { t.Fatal(chip) }
+ Chip := design.Chip
+ short := <Chip theme="theme.success">{design.Tr("End-to-end encrypted")}</Chip>
+ if short != chip { t.Fatal(short) }
+ card := <design.Card onClick={func(){ calls++ }} title={chip}>
+    <design.Row style={{Gap: 8}} title="Example"><text>First</text></design.Row>
+    {...rows}
+ </design.Card>
+ card.OnClick()
+ if calls != 1 || len(card.Children) != 2 || card.Title != chip { t.Fatal(calls,card) }
+}
+`,
 		"bare.gox": `package sample
  import app "github.com/xmhrnx/giode/v2"
  var bare = <pagination total={2} />
