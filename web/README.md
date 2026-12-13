@@ -57,11 +57,13 @@ archives named for a system).
 ## Deploy to giode.dev
 
 The [release site](https://giode.dev/) uses the most recently published Giode framework
-release, including alpha releases. [Next](https://giode.dev/next/) follows `main`.
+release, including alpha releases. [Next](https://giode.dev/next/) shows `main` as of the last deployment.
 The version link on each site opens the same URL hash on the other version.
 
-The [deployment workflow](../.github/workflows/deploy-site.yml) runs on pushes to
-`main`, published releases and manual runs. It builds each checkout with its own
+The [release workflow](../.github/workflows/release.yml) deploys both sites after
+it publishes the CLI archives. To update Next between releases, select **Deploy docs
+to giode.dev → Run workflow** in GitHub Actions. Branch and tag pushes do not deploy.
+The [deployment workflow](../.github/workflows/deploy-site.yml) builds each checkout with its own
 docs, navigation, examples and assets. The `apps` release collects application
 downloads and does not supply a documentation version. Both sites ship together
 because Cloudflare Pages replaces the previous deployment with each upload.

@@ -2,6 +2,7 @@ name: Giode and CLI CI
 
 on:
   pull_request:
+    types: [opened, reopened]
   workflow_dispatch:
 
 permissions:

@@ -184,8 +184,13 @@ The full documentation is in [`docs/`](docs/index.md), also published as a websi
 
 ## Continuous integration
 
-[Giode and CLI CI](https://github.com/xmhrnx/giode/actions/workflows/ci.yml) runs on
-pull requests. To test a direct push to `main`, select **Run workflow** in GitHub Actions.
+[Giode and CLI CI](https://github.com/xmhrnx/giode/actions/workflows/ci.yml) runs when
+a pull request opens or reopens. Branch and tag pushes start no workflows, including
+updates to open pull requests. To test a later commit, select **Run workflow** in GitHub Actions.
+
+Publishing a GitHub release for a `v2.*` tag starts [Release Giode and CLI](.github/workflows/release.yml).
+It tests the project, uploads the CLI archives and [deploys the docs](web/README.md#deploy-to-giode-dev).
+You can also run the release workflow manually with an existing tag.
 
 ## Agent skill
 
