@@ -174,12 +174,34 @@ to the rebuild loop on its own. Startup must reach `app.Run` within ten seconds.
 Errors in later callbacks or layout can still terminate the host.
 Run `giode test ./...` before shipping.
 
-If you see `embed embed.FS requires native giode dev` or
-`goroutines require native giode dev`, update **both** the CLI and the
-project's framework dependency from the project directory.
+#### Troubleshooting VM versions
+
+`embed embed.FS requires native giode dev` comes from an older source reader.
+The CLI reads the app before building the VM host. The host also uses the
+framework selected by the project. Check both versions in the app directory.
 
 ```sh
-go install github.com/xmhrnx/giode/v2/cli/cmd/giode@main
-go get github.com/xmhrnx/giode/v2@main
-giode dev -vm
+giode version
+go list -m github.com/xmhrnx/giode/v2
 ```
+
+For projects on `v2.0.20-alpha.1` or earlier, the following commands select
+the first revision with VM support for `embed.FS` and run its CLI directly.
+Stop any existing dev session first. This also works if a second CLI is
+earlier on your `PATH` or a Go proxy returns an older revision for `@main`.
+
+```sh
+go get github.com/xmhrnx/giode/v2@4200d57bab1d
+go run github.com/xmhrnx/giode/v2/cli/cmd/giode@4200d57bab1d dev -vm
+```
+
+If the project already uses a newer version, use that revision for the CLI.
+If `go list -m` shows a local replacement (`=>`), check that checkout too.
+
+To install the same CLI for regular use, run
+`go install github.com/xmhrnx/giode/v2/cli/cmd/giode@4200d57bab1d`.
+If `giode dev -vm` still reports the error, check which executable your shell selects with `type -a giode` on macOS
+or Linux, or `Get-Command giode -All` in PowerShell. Put Go's install directory
+(`go env GOBIN`, or the `bin` folder under `go env GOPATH` when empty) first on
+`PATH` and restart the terminal. The same checks apply to the older
+`goroutines require native giode dev` error.
