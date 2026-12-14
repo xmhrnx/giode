@@ -28,7 +28,7 @@ and the [FAQ](faq.md) answers the common questions.
   styling.
 - **Components** — Button (contained/outlined/ghost variants), IconButton, Progress,
   Spinner, Tabs, Drawer, Dialog, Scroll (with intersection-observer-style
-  `OnReachBottom`/`Visible`), VirtualList, TreeView, Toaster, TitleBar, Transition,
+  `OnReachBottom`/`Visible`), VirtualList, [LazyGrid](components/lazygrid.md), TreeView, Toaster, TitleBar, Transition,
   Pressable, Title, Image, Tooltip, Accordion, Pagination, AppShell (Header/Navbar/Aside/
   Footer/Main/Section), a Menu with a right-click trigger, a widget-anchored dropdown
   trigger and hover-nested submenus, and the form controls grouped under `Input`: Text,

@@ -5,6 +5,8 @@
 package virtuallist
 
 import (
+	"image"
+
 	"gioui.org/io/event"
 	"gioui.org/io/key"
 	"gioui.org/io/pointer"
@@ -14,7 +16,7 @@ import (
 
 // handleKeys processes focus and navigation keys.
 func (l *List) handleKeys(gtx layout.Context) {
-	page := max(1, l.viewportH/max(1, l.itemPx)-1)
+	page := max(1, l.viewportH/l.stride-1) * l.columns
 	if l.wantFocus {
 		l.wantFocus = false
 		gtx.Execute(key.FocusCmd{Tag: l})
@@ -29,6 +31,12 @@ func (l *List) handleKeys(gtx layout.Context) {
 		key.Filter{Focus: l, Name: key.NameEnd},
 		key.Filter{Focus: l, Name: key.NameReturn},
 		key.Filter{Focus: l, Name: key.NameEnter},
+	}
+	if l.minCellWidth > 0 {
+		filters = append(filters,
+			key.Filter{Focus: l, Name: key.NameLeftArrow},
+			key.Filter{Focus: l, Name: key.NameRightArrow},
+		)
 	}
 	for _, n := range l.extraKeys {
 		filters = append(filters, key.Filter{Focus: l, Name: n})
@@ -52,14 +60,23 @@ func (l *List) handleKeys(gtx layout.Context) {
 			cur := max(0, l.focusIdx)
 			// Keyboard moves stay within the current rows.
 			clampN := func(i int) int { return max(0, min(l.n-1, i)) }
+			if l.minCellWidth > 0 && (e.Name == key.NameLeftArrow || e.Name == key.NameRightArrow) {
+				delta := 1
+				if (e.Name == key.NameLeftArrow) != l.rtl {
+					delta = -1
+				}
+				l.SetFocusedIndex(clampN(cur + delta))
+				kit.RequestFrame(gtx)
+				continue
+			}
 			switch e.Name {
 			case key.NameUpArrow:
-				l.SetFocusedIndex(clampN(cur - 1))
+				l.SetFocusedIndex(clampN(cur - l.columns))
 			case key.NameDownArrow:
 				if l.focusIdx < 0 {
 					l.SetFocusedIndex(0)
 				} else {
-					l.SetFocusedIndex(clampN(cur + 1))
+					l.SetFocusedIndex(clampN(cur + l.columns))
 				}
 			case key.NamePageUp:
 				l.SetFocusedIndex(clampN(cur - page))
@@ -93,7 +110,8 @@ func (l *List) handleKeys(gtx layout.Context) {
 			}
 			gtx.Execute(key.FocusCmd{Tag: l})
 			if l.itemPx > 0 && !l.noClickRow {
-				if i := int((pe.Position.Y + l.offset) / float32(l.itemPx)); i >= 0 && i < l.n {
+				p := image.Pt(int(pe.Position.X), int(pe.Position.Y))
+				if i := l.itemAt(p, gtx.Constraints.Max.X); i >= 0 {
 					l.SetFocusedIndex(i)
 				}
 			}

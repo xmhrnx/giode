@@ -172,6 +172,12 @@ A frame that comes sooner than 1/MaxFPS after the last waits out the difference 
 it's laid out, and is then shown at the next refresh: on a 60 Hz display 30 gives 30 fps,
 but 50 gives 30 too.
 
+## Large galleries
+
+[LazyGrid](components/lazygrid.md) calculates the column count from the available
+width and builds only the visible cells by default. A resize can change which
+items share a row, so cache each thumbnail by its stable ID.
+
 ## Long lists: LazyList
 
 [LazyList](components/lazylist.md) builds and lays out only the rows near the viewport,

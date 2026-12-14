@@ -12,11 +12,11 @@ import (
 	"gioui.org/op"
 
 	"github.com/xmhrnx/giode/v2/ui/styles"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
-// render draws a 200x8 bar at value v and returns the fill's extent
-// along its middle row: the pixels in the fill colour.
-func render(t *testing.T, v float32, rtl bool) (first, last int) {
+func screenshot(t *testing.T, bar *ProgressElement, rtl bool) *image.RGBA {
+	t.Helper()
 	if runtime.GOOS == "linux" && os.Getenv("EGL_PLATFORM") == "" {
 		t.Setenv("EGL_PLATFORM", "surfaceless")
 	}
@@ -30,7 +30,7 @@ func render(t *testing.T, v float32, rtl bool) (first, last int) {
 	if rtl {
 		gtx.Locale = system.Locale{Direction: system.RTL}
 	}
-	Progress(v, styles.Styles{Color: "#ff0000", Background: "#0000ff"}).Layout(gtx)
+	bar.Layout(gtx)
 	if err := win.Frame(&ops); err != nil {
 		t.Fatal(err)
 	}
@@ -38,6 +38,13 @@ func render(t *testing.T, v float32, rtl bool) (first, last int) {
 	if err := win.Screenshot(img); err != nil {
 		t.Fatal(err)
 	}
+	return img
+}
+
+// render draws a 200x8 bar at value v and returns the fill's extent
+// along its middle row: the pixels in the fill colour.
+func render(t *testing.T, v float32, rtl bool) (first, last int) {
+	img := screenshot(t, Progress(v, styles.Styles{Color: "#ff0000", Background: "#0000ff"}), rtl)
 	first, last = -1, -1
 	for x := range 200 {
 		c := img.RGBAAt(x, 4)
@@ -63,5 +70,26 @@ func TestProgressFill(t *testing.T) {
 	}
 	if f, l := render(t, 1, false); f > 1 || l < 198 {
 		t.Errorf("full: fill %d..%d", f, l)
+	}
+}
+
+func TestGradientFill(t *testing.T) {
+	st := styles.Styles{
+		Color: "#ffffff", Background: "#0000ff",
+		BackgroundGradient: properties.Linear(90, "#ff0000", "#00ff00"),
+	}
+	for _, rtl := range []bool{false, true} {
+		img := screenshot(t, Progress(0.5, st), rtl)
+		start, track := 0, 150
+		if rtl {
+			start, track = 100, 50
+		}
+		left, right := img.RGBAAt(start+5, 4), img.RGBAAt(start+94, 4)
+		if left.R < 200 || left.G >= left.R || right.G < 200 || right.R >= right.G {
+			t.Errorf("rtl=%t: gradient endpoints %v, %v", rtl, left, right)
+		}
+		if c := img.RGBAAt(track, 4); c.B < 240 || c.R > 10 || c.G > 10 {
+			t.Errorf("rtl=%t: gradient leaked onto track: %v", rtl, c)
+		}
 	}
 }

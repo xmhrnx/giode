@@ -1,7 +1,8 @@
 # VirtualList
 
 A vertical list of equal-height rows that only builds the rows in or near the viewport, so a
-list of a million items costs the same per frame as one of twenty.
+list of a million items costs the same per frame as one of twenty. For a responsive gallery with several items per row, use
+[LazyGrid](lazygrid.md).
 
 ```gox tab="GOX"
 list := <virtualList

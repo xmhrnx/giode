@@ -549,7 +549,7 @@ func TestNativeButtons(t *testing.T) {
 }
 
 // With the system's buttons over the view (Windows, content under the
-// title bar), the bar leaves them their place, is at least as tall,
+// title bar), the bar leaves them their place, matches their height,
 // and marks itself as the caption but for its elements.
 func TestNativeButtonsSystemRoom(t *testing.T) {
 	fonts.UseGofont()
@@ -597,12 +597,17 @@ func TestNativeButtonsHeight(t *testing.T) {
 		name   string
 		scale  float32
 		height int
+		style  styles.Styles
 	}{
-		{"normal", 1, 32}, {"fractional", 1.25, 39}, {"maximized", 2, 60},
+		{"normal", 1, 32, styles.Styles{}},
+		{"fractional", 1.25, 39, styles.Styles{}},
+		{"maximized", 2, 60, styles.Styles{}},
+		{"taller style", 1.25, 39, styles.Styles{Height: 48}},
+		{"shorter style", 2, 60, styles.Styles{Height: 24}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			elements.SetCaptionButtons(image.Rect(530, 0, 800, tc.height))
-			bar := New(&fakeWindow{focused: true}, "Doc").NativeButtons()
+			bar := New(&fakeWindow{focused: true}, "Doc", tc.style).NativeButtons()
 			elements.BeginFrame()
 			defer elements.EndFrame()
 			if got := bar.Layout(gtxFor(800, 400, tc.scale)).Size.Y; got != tc.height {

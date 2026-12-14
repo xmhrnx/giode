@@ -13,8 +13,8 @@ import (
 	"github.com/xmhrnx/giode/v2/ui/styles"
 )
 
-// List is a vertical list of equal-height rows that only builds the
-// rows in or near the viewport:
+// List builds the rows in or near the viewport. New puts one item on
+// each row. NewGrid fits as many cells across as the viewport allows.
 //
 //	list := giode.VirtualList(func() int { return len(model.rows) }, 32,
 //		func(i int) giode.Element { return row(model.rows[i]) })
@@ -27,9 +27,9 @@ import (
 // PageUp/PageDown and Home/End move the focused index, keeping it in
 // view.
 //
-// Rows get exactly the item height and the list's width. Per-row
-// state (a Pressable, a field) should be looked up by the item's key
-// with Keyed, since rows are built only while visible.
+// Each item receives exact constraints for its row or cell. Look up
+// stateful controls by item key with Keyed so they keep their state
+// when they leave the viewport.
 type List struct {
 	// vclip is its viewport, for drop targets in its rows.
 	vclip elements.VisibleClip
@@ -41,6 +41,10 @@ type List struct {
 	item     func(i int) elements.Element
 	st       styles.Styles
 	overscan int
+
+	minCellWidth                 unit.Dp
+	columns, gap, rowGap, stride int
+	rtl                          bool
 
 	offset    float32 // px
 	scroll    gesture.Scroll
@@ -86,8 +90,7 @@ func New(count func() int, itemHeight int, item func(i int) elements.Element, st
 }
 
 // Overscan sets how many rows beyond the viewport are built on each
-// side (default 3), so fast scrolling doesn't reveal empty space. It
-// returns l for chaining.
+// side. New defaults to three rows and NewGrid to zero.
 func (l *List) Overscan(n int) *List {
 	l.overscan = max(0, n)
 	return l
@@ -143,18 +146,18 @@ func (l *List) ScrollToIndex(i int, align Align) {
 	l.pendingIdx, l.pendingAlign, l.hasPending = i, align, true
 }
 
-// VisibleRange returns the first and last row at least partly in the
-// viewport as of the last frame; last < first when no row is.
+// VisibleRange returns the first and last item at least partly in the
+// viewport as of the last frame; last < first for an empty viewport.
 func (l *List) VisibleRange() (first, last int) {
 	return l.first, l.last
 }
 
-// FocusedIndex returns the focused row, or -1.
+// FocusedIndex returns the focused item, or -1.
 func (l *List) FocusedIndex() int {
 	return l.focusIdx
 }
 
-// SetFocusedIndex focuses row i and scrolls it into view; -1 clears
+// SetFocusedIndex focuses item i and scrolls it into view; -1 clears
 // the focus. An index past the end is clamped at the next layout,
 // once the row count is current.
 func (l *List) SetFocusedIndex(i int) {

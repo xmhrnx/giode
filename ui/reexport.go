@@ -1123,6 +1123,16 @@ const (
 
 // --- Virtual list ---------------------------------------------------------------
 
+// LazyGrid lays out as many columns of minCellWidth dp as fit and builds
+// only the visible cells. Gap separates cells. Call CellHeight for a fixed
+// height instead of square cells.
+//
+//	grid := giode.LazyGrid(count, 160, thumbnail, giode.Styles{Gap: 8})
+var LazyGrid = virtuallist.NewGrid
+
+// LazyGridElement is the scrollable grid returned by LazyGrid.
+type LazyGridElement = virtuallist.List
+
 // VirtualList is a vertical list of equal-height rows (height in dp)
 // that only builds the rows in or near the viewport:
 //

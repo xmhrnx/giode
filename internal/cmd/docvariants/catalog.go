@@ -79,6 +79,7 @@ var namedSignatures = map[string]string{
 	"Input.Text":         "text:placeholder style?",
 	"Input.Time":         "style?",
 	"KeyboardInput":      "child:content",
+	"LazyGrid":           "count minCellWidth item style?",
 	"LazyList":           "count key item style?",
 	"LicensesView":       "data style?",
 	"Link":               "text:text url style?",

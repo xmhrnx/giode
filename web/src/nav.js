@@ -67,6 +67,7 @@ export const NAV = [
 			{ path: "components/controls", label: "Switch, Segmented, Chip, Badge, Avatar" },
 			{ path: "components/tabs", label: "Tabs" },
 			{ path: "components/scroll", label: "Scroll" },
+			{ path: "components/lazygrid", label: "LazyGrid" },
 			{ path: "components/lazylist", label: "LazyList" },
 			{ path: "components/virtuallist", label: "VirtualList" },
 			{ path: "components/treeview", label: "TreeView" },

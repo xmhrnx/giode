@@ -60,6 +60,7 @@ The clipboard, safe area, theme and window state stay on the App: `app.SetClipbo
 | `OnShareReceived` (share target) | `app.share_target` | share extension, `app.share_target` | – | – | – | – |
 | `files.SaveToDownloads` | Download (Android 10+) | Documents, in Files | Downloads | Downloads | XDG Downloads | – |
 | `files.OpenDownloads` / `open.Folder` | ✓ / – | Files app | Finder | Explorer | `xdg-open` | – |
+| `open.Reveal` | – | – | select in Finder | select in Explorer | select item or open folder | – |
 | `open.With` | `ACTION_VIEW` | "Open in…" menu | default app | default app | OpenURI portal or `xdg-open` | – |
 | `multicast` package | Wi-Fi multicast lock | not needed | not needed | not needed | not needed | – |
 
@@ -356,13 +357,29 @@ folder, which the Files app shows under On My iPhone when Info.plist has
 giode.toml, both `true`). Desktops use the user's Downloads folder.
 
 `OpenDownloads(ctx, folder)` shows that folder: the Downloads app on Android, the Files app
-on iOS, Finder, Explorer or the file manager on desktops. `OpenFolder(ctx, path)` opens any
+on iOS, Finder, Explorer or the file manager on desktops. `open.Folder(ctx, app, path)` opens any
 folder on desktops and iOS (inside the app's sandbox); Android has no way to open a folder
 and returns `ErrNotSupported`.
 
+## Selecting a file in its folder
+
+Use `open.Reveal` from `github.com/xmhrnx/giode/v2/system/open` for a “Show in folder”
+action. Pass the path of the file itself.
+
+```go
+if err := open.Reveal(ctx, app, received.Path); err != nil {
+	toast.Show(err.Error())
+}
+```
+
+Explorer and Finder select the item. Linux and BSD request selection through
+`FileManager1.ShowItems` and open the containing folder if that fails.
+Android, iOS and web return `giode.ErrNotSupported`. Use `share.Share` when
+you want the platform's sharing dialog.
+
 ## Opening a file in another app
 
-`OpenWith(ctx, path)` opens a file in the app the system picks for its type, as tapping it
+`open.With(ctx, app, path)` opens a file in the app the system picks for its type, as tapping it
 in a file manager would, rather than through the share sheet:
 
 ```go
@@ -684,8 +701,8 @@ Mac App Store builds (`giode build mas`) run in the App Sandbox, with the entitl
 - A folder from `files.PickFolder` keeps a security-scoped bookmark in the app's container, and
   giode reopens it at every start, so a download folder chosen once keeps working. This
   needs `files.user-selected.read-write`, which adds the bookmark entitlement.
-- `open.URL`, `open.Folder`, `open.With` and `share.Share` (which shows the file in Finder on desktops) go
-  through NSWorkspace rather than running `open`.
+- `open.URL`, `open.Folder`, `open.With` and `open.Reveal` use NSWorkspace.
+  `open.Reveal` selects the item in Finder.
   `files.SaveToDownloads` writes through the container's link to the user's Downloads, which
   needs `files.downloads.read-write`.
 - The single-instance lock lives in the container's temporary folder. A second launch

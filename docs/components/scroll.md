@@ -100,7 +100,8 @@ view, and "reached bottom" is a one-off trigger, not a per-frame read.
 | `ScrollBar` | Scrollbar customization: `Width`, `TrackColor`, `ThumbColor`, `Radius`, `MinThumbLength`, `Inset`, `AutoHide`, and `Hidden`, `HiddenMaxWidth`, `HiddenOn` (below). |
 
 Interactive children inside the content keep receiving events. For very long lists use
-[VirtualList](virtuallist.md) or [LazyList](lazylist.md).
+[VirtualList](virtuallist.md) or [LazyList](lazylist.md). For galleries with responsive
+columns, use [LazyGrid](lazygrid.md).
 
 ## A quieter scrollbar
 
@@ -121,7 +122,7 @@ stays a second after, and fades out over 300ms, as macOS, Windows 11 and browser
 ## Hiding the scrollbar
 
 A hidden scrollbar isn't drawn; the content still scrolls with the wheel, touch, the
-keyboard and `ScrollBy`. The same fields work on `Scroll`, `VirtualList`, `LazyList` and
+keyboard and `ScrollBy`. The same fields work on `Scroll`, `VirtualList`, `LazyGrid`, `LazyList` and
 `TreeView`.
 
 ```go

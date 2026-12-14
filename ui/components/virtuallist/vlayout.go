@@ -6,7 +6,6 @@ package virtuallist
 
 import (
 	"image"
-	"math"
 
 	"gioui.org/gesture"
 	"gioui.org/io/event"
@@ -43,7 +42,7 @@ func (l *List) layoutSelf(gtx layout.Context) layout.Dimensions {
 	}
 	gtx.Constraints = layout.Exact(viewport)
 	l.viewportH = viewport.Y
-	l.itemPx = max(1, gtx.Dp(l.itemH))
+	l.sizeCells(gtx)
 	l.n = 0
 	if l.count != nil {
 		l.n = max(0, l.count())
@@ -88,36 +87,27 @@ func (l *List) layoutSelf(gtx layout.Context) layout.Dimensions {
 		kit.MarkLive()
 	}
 
-	// Visible rows.
-	l.first, l.last = 0, -1
-	if l.n > 0 {
-		l.first = int(l.offset) / l.itemPx
-		l.last = min(l.n-1, int(math.Ceil(float64(l.offset+float32(viewport.Y))/float64(l.itemPx)))-1)
+	l.first, l.last = l.visibleItems(viewport.X)
+	extra := l.overscan * l.columns
+	from, to := max(0, l.first-extra), min(l.n-1, l.last+extra)
+	if viewport.X <= 0 || viewport.Y <= 0 {
+		to = -1
 	}
-	from := max(0, l.first-l.overscan)
-	to := min(l.n-1, l.last+l.overscan)
 	focusColor := l.st.BorderColor
 	if focusColor == "" {
 		focusColor = defaultFocus
 	}
-	rowSize := image.Pt(viewport.X, l.itemPx)
 	popSem := elements.PushSemanticScroll(l)
 	popClip := elements.PushVisibleClip(&l.vclip)
 	l.vclip.Size = viewport
 	for i := from; i <= to; i++ {
-		y := i*l.itemPx - int(l.offset)
-		off := op.Offset(image.Pt(0, y)).Push(gtx.Ops)
-		pop := elements.PushOffset(image.Pt(0, y))
+		cell := l.cell(i, viewport.X)
+		off := op.Offset(cell.Min).Push(gtx.Ops)
+		pop := elements.PushOffset(cell.Min)
 		if l.focused && i == l.focusIdx {
-			paint.FillShape(gtx.Ops, properties.CalcColor(focusColor), clip.Rect{Max: rowSize}.Op())
+			paint.FillShape(gtx.Ops, properties.CalcColor(focusColor), clip.Rect{Max: cell.Size()}.Op())
 		}
-		rgtx := gtx
-		rgtx.Constraints = layout.Exact(rowSize)
-		if l.item != nil {
-			if el := l.item(i); el != nil {
-				el.Layout(rgtx)
-			}
-		}
+		l.layoutItem(gtx, i, cell.Size())
 		pop()
 		off.Pop()
 	}
@@ -133,8 +123,24 @@ func (l *List) layoutSelf(gtx layout.Context) layout.Dimensions {
 	}
 	l.wasAtEnd = atEnd
 
-	l.bar.Layout(gtx, viewport, l.n*l.itemPx, &l.offset, l.st.ScrollBar)
+	l.bar.Layout(gtx, viewport, l.contentHeight(), &l.offset, l.st.ScrollBar)
 	kit.NoteFocusable(l)
 	elements.RecordSemantic(gtx, elements.SemanticNode{Kind: elements.SemanticScroll, Target: l}, viewport)
 	return layout.Dimensions{Size: viewport}
+}
+
+func (l *List) layoutItem(gtx layout.Context, i int, size image.Point) {
+	if l.item == nil {
+		return
+	}
+	el := l.item(i)
+	if el == nil {
+		return
+	}
+	gtx.Constraints = layout.Exact(size)
+	if l.minCellWidth > 0 {
+		// A thumbnail that paints past its bounds must not overlap adjacent cells.
+		defer clip.Rect{Max: size}.Push(gtx.Ops).Pop()
+	}
+	el.Layout(gtx)
 }

@@ -2,6 +2,8 @@ package open
 
 import (
 	"context"
+	"errors"
+	"os"
 	"path/filepath"
 	"testing"
 
@@ -30,5 +32,21 @@ func TestURLSchemes(t *testing.T) {
 		if err := URL(context.Background(), a, u); err == nil {
 			t.Errorf("opened %s", u)
 		}
+	}
+}
+
+func TestRevealChecksPathAndCancellation(t *testing.T) {
+	a := app.New(app.Config{})
+	if err := Reveal(t.Context(), a, ""); !errors.Is(err, os.ErrInvalid) {
+		t.Fatalf("empty path: %v", err)
+	}
+	dir := t.TempDir()
+	if err := Reveal(t.Context(), a, filepath.Join(dir, "missing")); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("missing path: %v", err)
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	if err := Reveal(ctx, a, dir); !errors.Is(err, context.Canceled) {
+		t.Fatalf("canceled: %v", err)
 	}
 }

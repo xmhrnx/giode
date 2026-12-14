@@ -537,9 +537,10 @@ buttons of its own. It's read when the window is created.
   native frame: it resizes from every edge, the top one included, and a maximized window's
   content isn't cut off. The bar leaves the buttons' place clear (the system draws them
   where the window is transparent, over its backdrop: Mica, unless `Backdrop` says
-  otherwise) and is at least as tall as they are, and its empty parts are the window's
-  caption: they drag the window, snap it, double-click to maximize and open the system menu
-  with a right-click. Its tabs, menus and buttons stay the app's. Older Windows keeps the
+  otherwise). The native buttons set the bar height, overriding `Styles.Height`.
+  Windows handles the controls in both restored and maximized windows. Drag empty
+  space to move or snap the window, double-click to maximize or restore it, and
+  right-click for the system menu. Its tabs, menus and buttons stay the app's. Older Windows keeps the
   title bar.
 - **Linux:** window managers don't drop their title bar for an app, so the window keeps it,
   and the `TitleBar` is a toolbar under it.

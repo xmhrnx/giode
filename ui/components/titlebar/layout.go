@@ -73,13 +73,10 @@ func (t *TitleBar) layoutSelf(gtx layout.Context) layout.Dimensions {
 	// The system's window buttons over the view (Windows, with content
 	// under the title bar): the bar leaves them their place, clear, and
 	// matches their actual client-pixel height, including at fractional DPI.
-	sys := t.systemButtons(gtx)
+	sys := t.systemButtons()
 	if !sys.Empty() {
-		if t.st.Height > 0 {
-			h = max(h, sys.Max.Y)
-		} else {
-			h = sys.Max.Y
-		}
+		// The OS controls cannot be resized by a style on the title bar.
+		h = sys.Max.Y
 	}
 	size := image.Pt(gtx.Constraints.Max.X, h)
 	if size.X >= 1e6 {
@@ -94,12 +91,6 @@ func (t *TitleBar) layoutSelf(gtx layout.Context) layout.Dimensions {
 		bg.X = max(0, min(size.X, sys.Min.X))
 	}
 	properties.PaintBackground(gtx.Ops, bg, st.Background, 0)
-	if !sys.Empty() && h > sys.Max.Y {
-		// A taller explicit bar still paints below the native controls.
-		offset := op.Offset(image.Pt(bg.X, sys.Max.Y)).Push(gtx.Ops)
-		properties.PaintBackground(gtx.Ops, image.Pt(size.X-bg.X, h-sys.Max.Y), st.Background, 0)
-		offset.Pop()
-	}
 	if bw := gtx.Dp(unit.Dp(st.BorderWidth)); bw > 0 && st.BorderColor != "" {
 		paint.FillShape(gtx.Ops, properties.CalcColor(st.BorderColor), clip.Rect{Min: image.Pt(0, h-bw), Max: bg}.Op())
 	}
@@ -369,7 +360,7 @@ func noDrag(el elements.Element) elements.Element {
 
 // systemButtons is where the system draws the window buttons over the
 // bar, in its pixels, with NativeButtons; empty otherwise.
-func (t *TitleBar) systemButtons(gtx layout.Context) image.Rectangle {
+func (t *TitleBar) systemButtons() image.Rectangle {
 	if !t.native {
 		return image.Rectangle{}
 	}
@@ -379,7 +370,11 @@ func (t *TitleBar) systemButtons(gtx layout.Context) image.Rectangle {
 	}
 	// From the window's coordinates to the bar's, which usually sits at
 	// the window's top left.
-	return r.Sub(elements.AbsolutePosition())
+	r = r.Sub(elements.AbsolutePosition())
+	if r.Max.Y <= 0 {
+		return image.Rectangle{}
+	}
+	return r
 }
 
 // --- Windows-style buttons ---------------------------------------------------

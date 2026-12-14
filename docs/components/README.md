@@ -21,6 +21,7 @@ stateless elements. Try Dialog, AutoComplete and DataGrid in the [live component
 | Menu | [menu.md](menu.md) | items, open |
 | Tooltip | [tooltip.md](tooltip.md) | hover |
 | TreeView | [treeview.md](treeview.md) | selection, expansion |
+| LazyGrid | [lazygrid.md](lazygrid.md) | column count, visible range, focused index |
 | VirtualList | [virtuallist.md](virtuallist.md) | visible range, focused index |
 | LazyList | [lazylist.md](lazylist.md) | anchor row, measured heights |
 | Toaster | [toaster.md](toaster.md) | toasts showing |

@@ -12,6 +12,10 @@ import (
 func TestConstructorProperties(t *testing.T) {
 	tests := []struct{ expression, call string }{
 		{`<pAgInAtIoN onChange={changed} total={20}/>`, `gox_giode.Pagination(20).OnChange(changed)`},
+		{
+			`<lazyGrid count={count} minCellWidth={120} item={tile} style={{Gap: 8}} cellHeight={96} onReachEnd={more}/>`,
+			`gox_giode.LazyGrid(count, 120, tile, gox_giode.Styles{Gap: 8}).CellHeight(96).OnReachEnd(more)`,
+		},
 		{`<accordion/>`, `gox_giode.Accordion()`},
 		{`<input label="Search" placeholder="City"/>`, `gox_giode.Input.Text("City").Label("Search")`},
 		{`<autoComplete options={cities} placeholder="City"/>`, `gox_giode.Input.AutoComplete("City", cities)`},

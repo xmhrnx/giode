@@ -48,6 +48,7 @@ type dropTarget struct {
 	// to the tray leave alone; under when its content runs under its
 	// title bar.
 	portal, under bool
+	maximized     bool // accessed only by the window thread
 }
 
 // SubclassOptions says which drops the window takes: WM_DROPFILES, and

@@ -167,12 +167,21 @@ func main() {
 `Button`, `IconButton`, `CopyButton`, `Input.Text/Checkbox/Slider/Select/Switch/Segmented/
 AutoComplete`, `Chip`, `Badge`, `Avatar`, `Tabs`, `Accordion`, `Pagination`, `Progress`,
 `Spinner`, `Tooltip`, `Menu` (context menus, menu bars, submenus), `Dialog`, `Sheet`,
-`Drawer`, `Toaster`, `TitleBar` (frameless windows), `Scroll`, `VirtualList`, `LazyList`,
+`Drawer`, `Toaster`, `TitleBar`, `Scroll`, `VirtualList`, `LazyList`, `LazyGrid`,
 `TreeView`, `Swipeable`, `Transition`, `AppShell`, `Image`, `Icon` (Material, SVG,
 IconVG), `Markdown`, `RichText`, `Table`, `Canvas`. Constructors and options are in
 `references/components/`.
 
+For large galleries, create `<lazyGrid count={count} minCellWidth={160} item={tile} style={{Gap: 8}} />`
+once. Cells default to squares. Set `cellHeight` for a fixed row height.
+For a gradient progress fill, set `Styles.BackgroundGradient` to `giode.Linear(...)`.
+With `ContentUnderTitleBar`, use `<titleBar window={app} title="Photos" nativeButtons={} />`.
+On Windows the native buttons determine the integrated bar height.
+
 ## Platform features (on `*giode.App` unless noted)
+
+Use `open.Reveal(ctx, app, path)` to select a file in Explorer or Finder,
+`open.With` for the default app, and `share.Share` for sharing.
 
 File dialogs `files.Open`/`files.OpenMany`/`files.Save`/`files.Pick` (`PickedFile.Path` on desktops),
 `files.PickFolder`, `files.PickPhoto`, `files.PickPhotos` (several, upright JPEGs), `files.PickMedia` (photos and videos as original files, the Photos picker on iOS), taking a photo (`takephoto.Take`) and saving to the gallery (`gallery.Save`) and dictation (`dictate.Start`) in opt-in packages so only apps using them carry the camera, photo library and microphone code,

@@ -68,8 +68,8 @@ func With(ctx context.Context, a *app.App, path string) error {
 // Folder opens the folder at path in the file manager: Explorer,
 // Finder or the desktop's file manager; on iOS the Files app, for
 // folders inside the app's Documents. Android returns
-// giode.ErrNotSupported: use files.OpenDownloads. To point at one file
-// inside its folder, share it with package system/share instead.
+// giode.ErrNotSupported: use files.OpenDownloads. To select an item inside its
+// folder on desktops, use Reveal.
 func Folder(ctx context.Context, a *app.App, path string) error {
 	st, err := os.Stat(path)
 	if err != nil {
@@ -79,4 +79,25 @@ func Folder(ctx context.Context, a *app.App, path string) error {
 		return &os.PathError{Op: "open folder", Path: path, Err: os.ErrInvalid}
 	}
 	return shell.OpenFolder(ctx, apphost.Of(a), path)
+}
+
+// Reveal selects path in Explorer, Finder or a desktop file manager.
+// On Linux and BSD it opens the containing folder if the file manager
+// cannot select items. Mobile and web return giode.ErrNotSupported.
+// It never opens the file or a share dialog.
+func Reveal(ctx context.Context, _ *app.App, path string) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	if path == "" {
+		return &os.PathError{Op: "reveal", Path: path, Err: os.ErrInvalid}
+	}
+	abs, err := filepath.Abs(path)
+	if err != nil {
+		return err
+	}
+	if _, err := os.Stat(abs); err != nil {
+		return err
+	}
+	return shell.Reveal(abs)
 }

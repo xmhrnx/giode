@@ -116,6 +116,7 @@ var Constructors = []Constructor{
 	constructor("Input.Text", "text:placeholder style?", "*InputElement", "Autocorrect Autofill Invalid Keyboard Label Lines MaxLength Multiline OnBlur OnChange OnFocus OnKeys OnPaste Password Placeholder ReadOnly Required SpellCheck SpellLanguage Styles Submit SubmitOn", "AnchorContext Blur ChangeText Context Focus InsertText Redo SelectAll SetCaret SetSelection SetText SubmitText Undo"),
 	constructor("Input.Time", "style?", "*TimePickerElement", "Label Locale OnChange Step", "Clear SetValue"),
 	constructor("KeyboardInput", "child:content", "*KeyboardInputElement", "Autocorrect Caret Content Keyboard Label OnBlur OnFocus OnKey OnText", "Blur Focus"),
+	constructor("LazyGrid", "count minCellWidth item style?", "*LazyGridElement", "CellHeight ClickFocusesRow OnActivate OnFocusChange OnKey OnReachEnd Overscan", "AnchorContext Context Focus ScrollBy ScrollToIndex SetFocusedIndex"),
 	constructor("LazyList", "count key item style?", "*LazyListElement", "Anchor OnReachEnd OnReachTop StickyHeaders Version", "AnchorContext Context Invalidate ScrollBy ScrollToBottom ScrollToKey"),
 	constructor("LicensesView", "data style?", "*LicensesElement", "", ""),
 	constructor("Link", "text:text url style?", "RichTextSpan", "WithText", ""),

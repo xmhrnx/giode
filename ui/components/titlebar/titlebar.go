@@ -144,7 +144,7 @@ func (t *TitleBar) Variant(v Variant) *TitleBar {
 // the bar draws none of its own. On macOS it keeps room at its start
 // for the traffic lights, lined up at its default height. On Windows it
 // keeps the system buttons' place at its end clear (the system draws
-// them where the view is transparent), is at least as tall as they are,
+// them where the view is transparent), matches their height even with Height set,
 // and its empty parts are the window's caption: they drag the window,
 // double-click to maximize and open the system menu. Elsewhere the
 // native frame keeps its own title bar, and the bar is a toolbar under

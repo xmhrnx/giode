@@ -44,11 +44,13 @@ var (
 )
 
 const (
-	wmNCCalcSize   = 0x0083
-	wmNCHitTest    = 0x0084
-	wmActivate     = 0x0006
-	wmDPIChanged   = 0x02E0
-	wmStyleChanged = 0x007D
+	wmSize              = 0x0005
+	wmGetTitleBarInfoEx = 0x033F
+	wmNCCalcSize        = 0x0083
+	wmNCHitTest         = 0x0084
+	wmActivate          = 0x0006
+	wmDPIChanged        = 0x02E0
+	wmStyleChanged      = 0x007D
 
 	htClient      = 1
 	htCaption     = 2
@@ -57,6 +59,7 @@ const (
 	htTopRight    = 14
 	smCxFrame     = 32
 	smCyFrame     = 33
+	smCyCaption   = 4
 	smCxPadded    = 92
 	swpFrameFlags = 0x0001 | 0x0002 | 0x0004 | 0x0010 | 0x0020 // NOSIZE NOMOVE NOZORDER NOACTIVATE FRAMECHANGED
 
@@ -126,9 +129,20 @@ func underProc(t *dropTarget, hwnd, msg, wparam, lparam uintptr) (uintptr, bool)
 	if !hasCaption(hwnd) {
 		return 0, false
 	}
-	// DWM's caption buttons: their hover, presses and hit tests.
+	// Maximize and restore change the client origin relative to DWM.
+	// Refresh once per transition, including a restore without activation.
+	const sizeRestored, sizeMaximized = 0, 2
+	if msg == wmSize && (wparam == sizeRestored || wparam == sizeMaximized) {
+		maximized := wparam == sizeMaximized
+		if maximized != t.maximized {
+			t.maximized = maximized
+			extendFrame(hwnd)
+		}
+	}
+	// Keep Windows in charge of the buttons, including snap layouts.
 	var res uintptr
-	if r, _, _ := procDwmDefWindowProc.Call(hwnd, msg, wparam, lparam, uintptr(unsafe.Pointer(&res))); r != 0 {
+	handled, _, _ := procDwmDefWindowProc.Call(hwnd, msg, wparam, lparam, uintptr(unsafe.Pointer(&res)))
+	if handled != 0 && (msg != wmNCHitTest || isCaptionButton(res)) {
 		return res, true
 	}
 	switch msg {
@@ -148,13 +162,32 @@ func underProc(t *dropTarget, hwnd, msg, wparam, lparam uintptr) (uintptr, bool)
 		}
 		return 0, true
 	case wmNCHitTest:
-		r, _, _ := procCallWindowProcW.Call(t.oldProc, hwnd, msg, wparam, lparam)
-		if r != htClient {
-			return r, true
+		if handled == 0 {
+			res, _, _ = procCallWindowProcW.Call(t.oldProc, hwnd, msg, wparam, lparam)
+			if isCaptionButton(res) {
+				return res, true
+			}
 		}
 		p := [2]int32{int32(int16(lparam)), int32(int16(lparam >> 16))}
-		procScreenToClient.Call(hwnd, uintptr(unsafe.Pointer(&p)))
-		if zoomed, _, _ := procIsZoomed.Call(hwnd); zoomed == 0 && p[1] < frameY(hwnd) {
+		screenX := int(p[0])
+		if ok, _, _ := procScreenToClient.Call(hwnd, uintptr(unsafe.Pointer(&p))); ok == 0 {
+			return res, true
+		}
+		point := image.Pt(int(p[0]), int(p[1]))
+		border := frameY(hwnd)
+		// DWM can report HTCLIENT or HTCAPTION over the buttons after a
+		// maximize. Check the same client strip we left transparent before
+		// letting the resize edge or the app's drag region claim it.
+		if p[1] >= 0 && p[1] < 2*border+metric(hwnd, smCyCaption) && point.In(captionBounds(hwnd)) {
+			if hit := nativeButtonAt(hwnd, screenX); hit != 0 {
+				return hit, true
+			}
+			return htClient, true
+		}
+		if res != htClient {
+			return res, true
+		}
+		if zoomed, _, _ := procIsZoomed.Call(hwnd); zoomed == 0 && p[1] < border {
 			// The top resize edge, which the client area now covers.
 			var rc [4]int32
 			procGetClientRect.Call(hwnd, uintptr(unsafe.Pointer(&rc)))
@@ -167,7 +200,7 @@ func underProc(t *dropTarget, hwnd, msg, wparam, lparam uintptr) (uintptr, bool)
 			}
 			return htTop, true
 		}
-		if Hooks.CaptionAt != nil && Hooks.CaptionAt(hwnd, image.Pt(int(p[0]), int(p[1]))) {
+		if Hooks.CaptionAt != nil && Hooks.CaptionAt(hwnd, point) {
 			return htCaption, true
 		}
 		return htClient, true
@@ -192,6 +225,12 @@ func CaptionButtons(h platform.Host) image.Rectangle {
 	if !under || !hasCaption(hwnd) {
 		return image.Rectangle{}
 	}
+	return captionBounds(hwnd)
+}
+
+// captionBounds is shared by paint and hit testing. Never reuse the
+// previous frame's origin across maximize, restore or a monitor change.
+func captionBounds(hwnd uintptr) image.Rectangle {
 	var b, win [4]int32
 	if r, _, _ := procDwmGetWindowAttribute.Call(hwnd, dwmwaCaptionButtonBounds, uintptr(unsafe.Pointer(&b)), unsafe.Sizeof(b)); r != 0 {
 		return image.Rectangle{}
@@ -208,12 +247,16 @@ func CaptionButtons(h platform.Host) image.Rectangle {
 	if ok, _, _ := procClientToScreen.Call(hwnd, uintptr(unsafe.Pointer(&origin))); ok == 0 {
 		return image.Rectangle{}
 	}
-	dx, dy := int(origin[0]-win[0]), int(origin[1]-win[1])
-	bounds := image.Rect(int(b[0])-dx, int(b[1])-dy, int(b[2])-dx, int(b[3])-dy)
-	if bounds.Max.Y <= 0 {
-		return image.Rectangle{}
-	}
-	// Include the top resize inset in the transparent strip.
-	bounds.Min.Y = 0
-	return bounds
+	offset := image.Pt(int(origin[0]-win[0]), int(origin[1]-win[1]))
+	return clientCaptionBounds(image.Rect(int(b[0]), int(b[1]), int(b[2]), int(b[3])), offset)
+}
+
+// nativeButtonAt runs on the window thread. Use the system's individual
+// screen-space rectangles for X, since the buttons need not be equally
+// wide. DWM's client strip already established the visible Y range.
+func nativeButtonAt(hwnd uintptr, screenX int) uintptr {
+	var info titleBarInfoEx
+	info.size = uint32(unsafe.Sizeof(info))
+	procDefWindowProcW.Call(hwnd, wmGetTitleBarInfoEx, 0, uintptr(unsafe.Pointer(&info)))
+	return info.hit(screenX)
 }

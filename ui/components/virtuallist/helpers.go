@@ -5,7 +5,7 @@
 package virtuallist
 
 func (l *List) maxOffset() float32 {
-	return float32(max(0, l.n*l.itemPx-l.viewportH))
+	return float32(max(0, l.contentHeight()-l.viewportH))
 }
 
 func (l *List) clamp(v float32) float32 {
@@ -19,7 +19,7 @@ func (l *List) resolveScroll() {
 	}
 	l.hasPending = false
 	i := max(0, min(l.n-1, l.pendingIdx))
-	top := float32(i * l.itemPx)
+	top := float32(i / l.columns * l.stride)
 	bottom := top + float32(l.itemPx)
 	vh := float32(l.viewportH)
 	switch l.pendingAlign {

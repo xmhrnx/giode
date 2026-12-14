@@ -2,9 +2,8 @@ package progress
 
 import (
 	"image"
-	"strconv"
-
 	"math"
+	"strconv"
 
 	"gioui.org/layout"
 
@@ -99,7 +98,11 @@ func (p *ProgressElement) bar(st styles.Styles) elements.Element {
 		Overflow:     properties.OverflowHidden,
 	},
 		elements.Row(styles.Styles{Width: -1, Height: -1, Wrap: properties.WrapNoWrap},
-			elements.Box(styles.Styles{Height: -1, FlexGrow: properties.FlexGrow(grow), Background: fill, BorderRadius: radius}),
+			elements.Box(styles.Styles{
+				Height: -1, FlexGrow: properties.FlexGrow(grow),
+				Background: fill, BackgroundGradient: st.BackgroundGradient,
+				BorderRadius: radius,
+			}),
 			elements.Box(styles.Styles{Height: -1, FlexGrow: properties.FlexGrow(growScale - grow)}),
 		),
 	)
