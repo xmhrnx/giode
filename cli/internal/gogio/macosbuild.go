@@ -6,6 +6,7 @@ package gogio
 
 import (
 	"bytes"
+	"encoding/binary"
 	"errors"
 	"fmt"
 	"os"
@@ -17,7 +18,10 @@ import (
 )
 
 func buildMac(tmpDir string, bi *buildInfo) error {
-	builder := &macBuilder{TempDir: tmpDir}
+	if bi.macSDK != nil && (bi.key != "" || bi.notaryAppleID != "") {
+		return errors.New("macOS signing and notarization require a Mac")
+	}
+	builder := &macBuilder{TempDir: tmpDir, cross: bi.macSDK != nil}
 	builder.DestDir = *destPath
 	if builder.DestDir == "" {
 		builder.DestDir = bi.pkgPath
@@ -58,10 +62,15 @@ func buildMac(tmpDir string, bi *buildInfo) error {
 			}
 			slices = append(slices, filepath.Join(d, "Contents", "MacOS", name))
 		}
-		if _, err := runCmd(exec.Command("ditto", filepath.Join(builder.TempDir, name+"_"+bi.archs[0]+".app"), tmpDest)); err != nil {
+		if err := builder.copyApp(filepath.Join(builder.TempDir, name+"_"+bi.archs[0]+".app"), tmpDest); err != nil {
 			return err
 		}
-		lipo := exec.Command("lipo", append([]string{"-create", "-output", filepath.Join(tmpDest, "Contents", "MacOS", name)}, slices...)...)
+		tool := "lipo"
+		if bi.macSDK != nil {
+			tool = filepath.Join(bi.macSDK.Bin, "lipo")
+		}
+		args := []string{"-create", "-output", filepath.Join(tmpDest, "Contents", "MacOS", name)}
+		lipo := exec.Command(tool, append(args, slices...)...)
 		if _, err := runCmd(lipo); err != nil {
 			return err
 		}
@@ -92,21 +101,28 @@ func buildMac(tmpDir string, bi *buildInfo) error {
 		}
 	}
 
-	os.RemoveAll(builder.DestDir)
-	if _, err := runCmd(exec.Command("ditto", tmpDest, builder.DestDir)); err != nil {
+	if err := os.RemoveAll(builder.DestDir); err != nil {
 		return err
 	}
-
-	return nil
+	return builder.copyApp(tmpDest, builder.DestDir)
 }
 
 type macBuilder struct {
+	cross   bool
 	TempDir string
 	DestDir string
 
 	Icons        []byte
 	Manifest     []byte
 	Entitlements []byte
+}
+
+func (b *macBuilder) copyApp(src, dst string) error {
+	if b.cross {
+		return os.CopyFS(dst, os.DirFS(src))
+	}
+	_, err := runCmd(exec.Command("ditto", src, dst))
+	return err
 }
 
 func (b *macBuilder) setIcon(path string) (err error) {
@@ -137,6 +153,10 @@ func (b *macBuilder) setIcon(path string) (err error) {
 		return err
 	}
 
+	if b.cross {
+		b.Icons, err = pngIconSet(out)
+		return err
+	}
 	cmd := exec.Command("iconutil",
 		"-c", "icns", out,
 		"-o", filepath.Join(b.TempDir, "icon.icns"))
@@ -146,6 +166,29 @@ func (b *macBuilder) setIcon(path string) (err error) {
 
 	b.Icons, err = os.ReadFile(filepath.Join(b.TempDir, "icon.icns"))
 	return err
+}
+
+// pngIconSet wraps the PNG variants in the ICNS container. Each chunk's
+// big-endian size includes its four-character type and the size itself.
+func pngIconSet(dir string) ([]byte, error) {
+	data := []byte("icns\x00\x00\x00\x00")
+	for _, icon := range []struct{ kind, file string }{
+		{"icp4", "16x16"}, {"ic11", "16x16@2x"},
+		{"icp5", "32x32"}, {"ic12", "32x32@2x"},
+		{"icp6", "64x64"}, {"ic07", "128x128"}, {"ic13", "128x128@2x"},
+		{"ic08", "256x256"}, {"ic14", "256x256@2x"},
+		{"ic09", "512x512"}, {"ic10", "512x512@2x"},
+	} {
+		png, err := os.ReadFile(filepath.Join(dir, "icon_"+icon.file+".png"))
+		if err != nil {
+			return nil, err
+		}
+		data = append(data, icon.kind...)
+		data = binary.BigEndian.AppendUint32(data, uint32(len(png)+8))
+		data = append(data, png...)
+	}
+	binary.BigEndian.PutUint32(data[4:8], uint32(len(data)))
+	return data, nil
 }
 
 // minMacOSVersion is the oldest macOS Go supports, the default of
@@ -259,8 +302,19 @@ func (b *macBuilder) buildProgram(buildInfo *buildInfo, binDest string, name str
 		}
 	}
 
+	ldflags := buildInfo.ldflags
+	var env []string
+	if buildInfo.macSDK != nil {
+		// Go's Darwin DWARF postprocessing invokes Apple's dsymutil and strip.
+		ldflags = "-w " + ldflags
+		var err error
+		env, err = buildInfo.macSDK.Env(arch, macMinOS(buildInfo))
+		if err != nil {
+			return err
+		}
+	}
 	cmd := goCommand("build",
-		"-ldflags="+buildInfo.ldflags,
+		"-ldflags="+ldflags,
 		"-tags="+buildInfo.tags,
 		"-o", filepath.Join(binDest, "/Contents/MacOS/"+name),
 		buildInfo.pkgPath,
@@ -274,6 +328,7 @@ func (b *macBuilder) buildProgram(buildInfo *buildInfo, binDest string, name str
 		// names, not only on the build machine's.
 		fmt.Sprintf("MACOSX_DEPLOYMENT_TARGET=%d.0", macMinOS(buildInfo)),
 	)
+	cmd.Env = append(cmd.Env, env...)
 	_, err := runCmd(cmd)
 	return err
 }

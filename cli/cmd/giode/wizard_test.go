@@ -55,7 +55,10 @@ func TestPlatformItems(t *testing.T) {
 		if it.Checked != (id == "linux") {
 			t.Errorf("%s checked = %v on Linux", id, it.Checked)
 		}
-		if (id == "macos" || id == "ios") && !strings.Contains(it.Hint, "not this computer") {
+		if id == "macos" && (!strings.Contains(it.Hint, "xtool") || strings.Contains(it.Hint, "not this computer")) {
+			t.Errorf("macOS cross-build hint %q", it.Hint)
+		}
+		if id == "ios" && !strings.Contains(it.Hint, "not this computer") {
 			t.Errorf("%s hint %q", id, it.Hint)
 		}
 	}

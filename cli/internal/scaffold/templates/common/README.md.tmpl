@@ -22,6 +22,8 @@ giode build                     # every platform in giode.toml this computer can
 giode build windows-installer   # dist/windows/[[.Binary]]-<version>-setup.exe
 [[- end]]
 [[- if has "macos"]]
+giode doctor install macos      # Xcode on Mac, xtool with your Xcode.xip on Linux/WSL 2
+giode build macos               # universal .app, unsigned on Linux/WSL 2
 giode build dmg                 # dist/macos/[[.Name]]-<version>.dmg (macOS)
 [[- end]]
 [[- if has "linux"]]

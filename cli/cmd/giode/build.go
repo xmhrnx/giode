@@ -24,6 +24,7 @@ import (
 	"github.com/xmhrnx/giode/v2/cli/internal/progress"
 	"github.com/xmhrnx/giode/v2/cli/internal/pwa"
 	"github.com/xmhrnx/giode/v2/cli/internal/sign"
+	"github.com/xmhrnx/giode/v2/cli/internal/xtool"
 	"golang.org/x/mod/modfile"
 )
 
@@ -37,7 +38,8 @@ no target it builds for this computer's platform, like desktop:
 	aab       an Android App Bundle for Google Play (dist/android/<App>.aab)
 	ios       an IPA for devices, signed with ios.profile (macOS only)
 	ios-sim   an app for the iOS simulator (macOS only)
-	macos     a universal (Apple silicon and Intel) macOS app bundle (macOS only)
+	macos     a universal (Apple silicon and Intel) macOS app bundle
+	          (unsigned on Linux/WSL with xtool 2, releases on macOS)
 	dmg       the app in a disk image with a link to Applications (macOS only)
 	mas       the app for the Mac App Store: signed through its profile, in
 	          the sandbox (macos.store), in a signed .pkg for Transporter
@@ -132,7 +134,7 @@ func cmdBuild(args []string) error {
 	if o.output != "" && len(targets) > 1 {
 		return errors.New("-o works with one target only")
 	}
-	targets, skipped := expandTargets(c, targets)
+	targets, skipped := expandTargets(c, targets, o.release)
 	if len(targets) == 0 {
 		return errors.New("nothing to build on this computer: " + strings.Join(skipped, "; "))
 	}
@@ -214,13 +216,13 @@ func hostTarget() string {
 // expandTargets resolves aliases, desktop and all. all is every target
 // this computer can build for the app's platforms (app.platforms, all
 // of them when empty); the targets it leaves out come back with why.
-func expandTargets(c *config.Config, ts []string) (out, skipped []string) {
+func expandTargets(c *config.Config, ts []string, release bool) (out, skipped []string) {
 	for _, t := range ts {
 		switch t = canonical(t); t {
 		case "desktop":
 			out = append(out, hostTarget())
 		case "all":
-			all, why := buildableTargets(c)
+			all, why := buildableTargets(c, release)
 			out = append(out, all...)
 			skipped = append(skipped, groupSkipped(why)...)
 		default:
@@ -277,7 +279,7 @@ func targetPlatform(t string) string {
 
 // buildableTargets are the targets this computer has the tools for,
 // and the reasons for the ones it hasn't.
-func buildableTargets(c *config.Config) (targets, skipped []string) {
+func buildableTargets(c *config.Config, release bool) (targets, skipped []string) {
 	has := func(tool string) bool { _, err := exec.LookPath(tool); return err == nil }
 	add := func(t string, ok bool, why string) {
 		if len(c.App.Platforms) > 0 && !contains(c.App.Platforms, targetPlatform(t)) {
@@ -295,7 +297,12 @@ func buildableTargets(c *config.Config) (targets, skipped []string) {
 	add("aab", android, "no Android SDK; see giode doctor")
 	add("ios-sim", darwin, "needs macOS")
 	add("ios", darwin && c.IOS.Profile != "", map[bool]string{true: "set ios.profile to sign device builds", false: "needs macOS"}[darwin])
-	add("macos", darwin, "needs macOS")
+	if linux && !release {
+		_, err := xtool.Find()
+		add("macos", err == nil, "needs xtool 2 and the macOS SDK; run giode doctor install macos")
+	} else {
+		add("macos", darwin, "needs macOS")
+	}
 	add("dmg", darwin, "needs macOS")
 	add("windows", true, "")
 	nsis := has("makensis")
@@ -669,7 +676,17 @@ func gogioOptions(c *config.Config, target string, o buildOpts) (gogio.Options, 
 		}
 	case "macos", "mas-app":
 		if runtime.GOOS != "darwin" {
-			return g, errors.New("macOS app bundles need macOS")
+			if target == "mas-app" || o.release {
+				return g, errors.New("macOS releases, signing and notarization require a Mac with Xcode")
+			}
+			if runtime.GOOS == "windows" {
+				return g, errors.New(xtool.WSL)
+			}
+			sdk, err := xtool.Find()
+			if err != nil {
+				return g, fmt.Errorf("macOS cross-build: %w (run giode doctor install macos on Linux or WSL 2)", err)
+			}
+			g.MacSDK = sdk
 		}
 		g.Target = "macos"
 		g.MinSDK = c.MacOS.MinOS

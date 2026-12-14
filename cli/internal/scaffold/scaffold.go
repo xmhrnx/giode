@@ -55,7 +55,7 @@ type Platform struct {
 // Platforms are the platforms giode builds for.
 var Platforms = []Platform{
 	{ID: "windows", Name: "Windows", Needs: "builds anywhere; NSIS for the setup program"},
-	{ID: "macos", Name: "macOS", BuildsOn: []string{"darwin"}, Needs: "builds on a Mac with Xcode"},
+	{ID: "macos", Name: "macOS", BuildsOn: []string{"darwin", "linux"}, Needs: "Xcode on Mac or xtool on Linux/WSL for unsigned apps"},
 	{ID: "linux", Name: "Linux", BuildsOn: []string{"linux"}, Needs: "builds on Linux"},
 	{ID: "android", Name: "Android", Needs: "needs the Android SDK and NDK"},
 	{ID: "ios", Name: "iOS", BuildsOn: []string{"darwin"}, Needs: "builds on a Mac with Xcode"},

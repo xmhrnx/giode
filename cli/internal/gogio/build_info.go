@@ -13,11 +13,14 @@ import (
 	"strings"
 	"unicode"
 	"unicode/utf8"
+
+	"github.com/xmhrnx/giode/v2/cli/internal/xtool"
 )
 
 type buildInfo struct {
-	appID string
-	archs []string
+	macSDK *xtool.SDK
+	appID  string
+	archs  []string
 	// simulator is set for builds for the iOS simulator.
 	simulator      bool
 	ldflags        string
@@ -175,11 +178,19 @@ type packageMetadata struct {
 }
 
 func getPkgMetadata(pkgPath string) (*packageMetadata, error) {
-	pkgImportPath, err := runCmd(goCommand("list", "-tags", *extraTags, "-f", "{{.ImportPath}}", pkgPath))
+	list := func(format string) (string, error) {
+		cmd := goCommand("list", "-tags", *extraTags, "-f", format, pkgPath)
+		// Include main packages guarded by Darwin or cgo build constraints.
+		if *target == "macos" && runtime.GOOS != "darwin" {
+			cmd.Env = append(os.Environ(), "GOOS=darwin", "GOARCH="+getArchs()[0], "CGO_ENABLED=1")
+		}
+		return runCmd(cmd)
+	}
+	pkgImportPath, err := list("{{.ImportPath}}")
 	if err != nil {
 		return nil, err
 	}
-	pkgDir, err := runCmd(goCommand("list", "-tags", *extraTags, "-f", "{{.Dir}}", pkgPath))
+	pkgDir, err := list("{{.Dir}}")
 	if err != nil {
 		return nil, err
 	}

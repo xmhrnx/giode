@@ -18,10 +18,9 @@ const doctorUsage = `
 Usage: giode doctor
        giode doctor install <target>... [-y]
 
-Checks the tools each target needs and says how to install what's
-missing: Go for every target; the Android SDK, build tools, platform,
-NDK and a JDK for Android; Xcode for iOS and macOS; the Wayland, X11
-and Vulkan development libraries for Linux.
+Checks the tools for each target and explains how to install them.
+Apple targets use Xcode on a Mac. Linux and WSL 2 can build unsigned
+macOS apps with xtool 2.
 
 giode doctor install sets up what's missing for the targets named,
 asking before each download or install:
@@ -38,11 +37,12 @@ asking before each download or install:
   windows   NSIS and osslsigncode, for Windows installers and signing
             (winget, Homebrew, apt or dnf). Windows apps themselves
             build with Go alone.
-  macos     Xcode's setup: the command-line tools, selecting Xcode and
-            accepting its license. Xcode itself comes from the App
-            Store.
-  ios       As macos, plus the iOS simulator runtime.
-  all       Every target this computer can build.
+  macos     On a Mac, set up Xcode from the App Store. On Linux or
+            Windows via WSL 2, install Clang and xtool 2 for unsigned
+            apps. Supply your Xcode.xip via GIODE_XCODE or the prompt.
+  ios       Xcode and the iOS simulator runtime on a Mac.
+  all       Host targets. Linux includes macos when GIODE_XCODE or
+            GIODE_XTOOL_SDK is set.
 
   giode doctor install android
   giode doctor install android linux -y
@@ -52,6 +52,7 @@ asking before each download or install:
 type check struct {
 	area, name string
 	ok         bool
+	optional   bool
 	detail     string
 	fix        string
 }
@@ -80,7 +81,9 @@ func cmdDoctor(args []string) error {
 	case "darwin":
 		checks = append(checks, checkXcode()...)
 	case "linux":
-		checks = append(checks, checkLinuxLibs())
+		checks = append(checks, checkLinuxLibs(), checkXtool())
+	case "windows":
+		checks = append(checks, checkXtool())
 	}
 	area, missing := "", 0
 	for _, c := range checks {
@@ -89,7 +92,9 @@ func cmdDoctor(args []string) error {
 			fmt.Printf("\n%s\n", area)
 		}
 		mark := "✓"
-		if !c.ok {
+		if !c.ok && c.optional {
+			mark = "·"
+		} else if !c.ok {
 			mark = "✗"
 			missing++
 		}

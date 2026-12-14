@@ -58,8 +58,10 @@ giode doctor
 ```
 
 It lists what's installed and, for each platform, what's missing with the command to
-install it. Android needs the Android SDK, NDK and a JDK; iOS and macOS builds need a Mac
-with Xcode. `giode doctor install` sets a platform up, asking before each download:
+install it. Android needs the Android SDK, NDK and a JDK. iOS and macOS releases
+need a Mac with Xcode. For unsigned macOS apps on Linux or Windows via WSL 2,
+see [xtool setup](cli/index.md#build-a-macos-app-on-linux-or-windows).
+`giode doctor install` asks before each download.
 
 ```sh
 giode doctor install android   # a JDK, the Android SDK and NDK - no Android Studio needed
@@ -80,7 +82,7 @@ with **Space**, continue with **Enter**:
 ? Which platforms is the app for?
   ↑/↓ move · space check · a all · enter continue
   [ ] Windows  builds anywhere; NSIS for the setup program
-  [x] macOS  builds on a Mac with Xcode
+  [x] macOS  Xcode on Mac or xtool on Linux/WSL for unsigned apps
   [ ] Linux  builds on Linux
 ❯ [x] Android  needs the Android SDK and NDK
   [ ] iOS  builds on a Mac with Xcode

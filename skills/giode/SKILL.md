@@ -302,6 +302,13 @@ scripts in the Giode CLI README).
 | `giode bump`, `giode manifest`, `giode devices`, `giode licenses`, `giode links` | Version bumps, manifest and Info.plist preview, connected devices, open-source notices, app-link files |
 | `giode upgrade`, `giode clean`, `giode version` | Update the CLI, remove build caches, print the version |
 
+For unsigned macOS apps from Linux or Windows via WSL 2, use the Linux CLI
+inside Linux. Run `giode doctor install macos` with the user's Xcode archive
+(`GIODE_XCODE` for unattended setup) and then `giode build macos`.
+Giode uses xtool 2 beta. `GIODE_XTOOL_SDK` can select an existing absolute
+`darwin.xtoolsdk` path. Keep iOS, signing, notarization, DMGs and store
+packages on macOS.
+
 `giode.toml` holds `[app]` (name, id, version, build, icon, platforms, tags, ldflags),
 `[android]` (permissions, keystore, `icon_foreground`/`icon_background`/`icon_monochrome`,
 `java` sources, `application_attributes`, dependencies), `[ios]`, `[macos]`, `[windows]`,

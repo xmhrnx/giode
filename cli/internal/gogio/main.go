@@ -21,6 +21,7 @@ import (
 	"golang.org/x/sync/errgroup"
 
 	"github.com/xmhrnx/giode/v2/cli/internal/progress"
+	"github.com/xmhrnx/giode/v2/cli/internal/xtool"
 )
 
 // The build settings, set by Build from its Options. They're package
@@ -110,6 +111,8 @@ type Options struct {
 	// MacBundle, when set, runs on a macOS app bundle after it's built
 	// and before it's signed: bundling libraries into it.
 	MacBundle func(app string) error
+	// MacSDK selects the Linux/WSL toolchain for unsigned macOS bundles.
+	MacSDK *xtool.SDK
 	// Env is added to the environment of the go build of Windows
 	// programs: CGO_ENABLED and CC for cgo apps.
 	Env []string
@@ -214,6 +217,7 @@ func Build(pkg string, o Options) error {
 	if err != nil {
 		return err
 	}
+	bi.macSDK = o.MacSDK
 	return build(bi)
 }
 

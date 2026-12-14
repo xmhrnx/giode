@@ -68,6 +68,9 @@ func cmdInstall(targets []string, yes bool) error {
 			switch runtime.GOOS {
 			case "linux":
 				add("linux")
+				if os.Getenv("GIODE_XCODE") != "" || os.Getenv("GIODE_XTOOL_SDK") != "" {
+					add("macos")
+				}
 			case "darwin":
 				add("macos")
 				add("ios")
@@ -77,7 +80,7 @@ func cmdInstall(targets []string, yes bool) error {
 		}
 	}
 	// iOS needs everything macOS does.
-	if slices.Contains(want, "ios") {
+	if runtime.GOOS == "darwin" && slices.Contains(want, "ios") {
 		want = slices.DeleteFunc(want, func(t string) bool { return t == "macos" })
 	}
 	t, _ := terminal()
@@ -598,7 +601,10 @@ func hasTool(name string) bool {
 // apple sets up Xcode, and with ios the iOS simulator runtime.
 func (in *toolSetup) apple(ios bool) error {
 	if runtime.GOOS != "darwin" {
-		return errors.New("iOS and macOS apps are built on a Mac with Xcode")
+		if ios {
+			return errors.New("iOS builds need macOS and Xcode")
+		}
+		return in.installXtool()
 	}
 	if _, err := output("xcodebuild", "-version"); err != nil {
 		const xcode = "/Applications/Xcode.app"

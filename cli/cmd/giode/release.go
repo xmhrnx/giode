@@ -156,7 +156,7 @@ func cmdRelease(args []string) error {
 		return err
 	}
 	f := feed{Version: c.App.Version, Notes: strings.TrimSpace(*notes), Date: time.Now().UTC().Format(time.RFC3339), Assets: map[string]asset{}}
-	ts, _ := expandTargets(c, targets)
+	ts, _ := expandTargets(c, targets, true)
 	for _, t := range ts {
 		fmt.Printf("Building %s…\n", t)
 		start := time.Now()

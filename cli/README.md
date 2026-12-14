@@ -81,8 +81,8 @@ A single struct parameter exposes its exported fields as props.
 | `giode fmt [-w or -check] [file.gox or dir ...]` | Formats GOX. Prints the result by default. Use `-w` to rewrite files or `-check` to check formatting without rewriting. |
 | `giode lsp` | The language server for `.gox` files, which Giode's [editor extensions](https://github.com/xmhrnx/giode/blob/main/docs/editors.md) run: document formatting, completion and docs for tags, attributes and `style={{...}}` values from the project's style schema, GOX syntax and style diagnostics, and Go completion, hover, definitions and errors through gopls. Views stay in memory while editing. `--gopls` names the gopls to use, or `off`; `--log file` records every message. |
 | `giode devices` | Lists Android devices, booted iOS simulators, and the iPhones and iPads paired with this Mac. |
-| `giode doctor` | Checks Go, the Android SDK, build tools, platform, NDK and JDK, Xcode, and Gio's Linux libraries, with install commands for what's missing. |
-| `giode doctor install <target>...` | Sets up what's missing for `android` (a Temurin JDK when none is installed, the SDK command-line tools, then platform tools, build tools, platform and NDK through the Android CLI's `android sdk install`, in `ANDROID_HOME` or Android Studio's SDK folder, with no Android Studio needed), `linux` (Gio's libraries with apt, dnf, pacman, zypper or apk), `windows` (NSIS and osslsigncode for installers), `macos` and `ios` (Xcode's command-line tools, selection and license; the iOS simulator runtime), or `all`. It asks before each download or install; `-y` doesn't. |
+| `giode doctor` | Checks Go, the Android SDK, build tools, platform, NDK and JDK, Xcode, xtool on Linux/WSL, and Gio's Linux libraries, with install commands for what's missing. |
+| `giode doctor install <target>...` | Sets up what's missing for `android` (a Temurin JDK when none is installed, the SDK command-line tools, then platform tools, build tools, platform and NDK through the Android CLI's `android sdk install`, in `ANDROID_HOME` or Android Studio's SDK folder, with no Android Studio needed), `linux` (Gio's libraries with apt, dnf, pacman, zypper or apk), `windows` (NSIS and osslsigncode for installers), `macos` (Xcode setup on Mac or Clang and xtool 2 on Linux/WSL with your Xcode archive) and `ios` (Xcode and the simulator runtime on Mac), or `all`. It asks before each download or install; `-y` doesn't. |
 | `giode keystore` | Creates an Android release keystore and points `giode.toml` at it. |
 | `giode cert` | Creates a self-signed Windows code signing certificate for testing and points `giode.toml` at it. |
 | `giode sign <file>...` | Signs Windows executables and installers with the configured certificate. |
@@ -112,7 +112,8 @@ the app starts.
 | Target | Builds on | Needs |
 | --- | --- | --- |
 | `android`, `aab` | Linux, macOS, Windows | Android SDK with build tools, a platform and the NDK; a JDK |
-| `ios`, `ios-sim`, `macos`, `dmg` | macOS | Xcode; for `ios`, a provisioning profile |
+| `macos` | macOS, Linux, Windows via WSL 2 | Xcode on Mac or xtool 2 with your Xcode archive on Linux/WSL for unsigned apps |
+| `ios`, `ios-sim`, `dmg` | macOS | Xcode; for `ios`, a provisioning profile |
 | `mas` | macOS | Xcode; the Mac App Store profile, and the Apple Distribution and Mac installer certificates in the keychain |
 | `windows` | Linux, macOS, Windows | nothing extra for pure-Go apps (Gio doesn't need cgo on Windows); a cgo app needs a MinGW-w64 compiler and pkg-config for Windows: `windows.cc` |
 | `msix`, `winget` | Linux, macOS, Windows | nothing extra for `msix` (giode writes it); `winget` builds the setup program, so NSIS |
@@ -126,7 +127,45 @@ the app starts.
 | `web` | anywhere | nothing extra |
 
 `giode doctor` checks all of these, and `giode doctor install <target>` installs them, except
-Xcode, which comes from the App Store, and appimagetool, flatpak-builder and snapcraft.
+Xcode, which comes from Apple, and appimagetool, flatpak-builder and snapcraft.
+
+### Build a macOS app on Linux or Windows
+
+Experimental support uses [xtool 2 beta](https://github.com/xtool-org/xtool/pull/449)
+on x86-64 or ARM64 Linux. On Windows, install Go and the **Linux** Giode CLI
+inside [WSL 2](https://learn.microsoft.com/windows/wsl/install) and run the
+commands there. Keep the SDK on the Linux filesystem.
+
+1. Download a compatible `Xcode.xip` from [Apple](https://developer.apple.com/download/all/?q=Xcode)
+   with your Apple account. Review Apple's SDK terms for your environment. The
+   [xtool beta guide](https://github.com/xtool-org/xtool/blob/2.0.0-beta.2/Documentation/xtool.docc/Installation-Linux.md)
+   uses Xcode 27.1. Giode never downloads or redistributes Xcode.
+2. Run `giode doctor install macos` and enter the path to your archive or
+   extracted `Xcode.app`. For an unattended install, provide the path directly.
+
+```sh
+GIODE_XCODE="$HOME/Downloads/Xcode_27.1.xip" giode doctor install macos -y
+giode build macos
+```
+
+For a file in Windows Downloads, use a WSL path such as
+`/mnt/c/Users/Alex/Downloads/Xcode_27.1.xip`. The installer checks for Clang,
+verifies SHA-256 checksums for xtool and its tools, prepares a private SDK
+under `$XDG_DATA_HOME/giode/xtool` (default `~/.local/share/giode/xtool`),
+and checks that Objective-C links for both architectures. Allow several GB
+of free disk space for extraction.
+
+Giode also recognizes xtool 2's `~/.config/xtool/darwin.xtoolsdk`. Set
+`GIODE_XTOOL_SDK` to the absolute path of a different `darwin.xtoolsdk`
+to use it directly. On Linux, `doctor install all` includes this optional
+setup when `GIODE_XCODE` or `GIODE_XTOOL_SDK` is set.
+
+The result is an unsigned `dist/macos/<App>.app` for Apple silicon and Intel.
+Use `-arch arm64` or `-arch amd64` for one architecture. Go compiles the app
+with cgo and xtool's linker. Cross-builds omit DWARF debug information.
+Use a Mac for running the app, bundling third-party dylibs, `-release`,
+Developer ID signing, notarization, DMGs, Mac App Store packages and iOS.
+Gatekeeper may block downloaded unsigned apps.
 
 ## giode.toml
 

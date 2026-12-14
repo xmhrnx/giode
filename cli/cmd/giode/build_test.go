@@ -228,7 +228,7 @@ func TestMoveGiodeModFile(t *testing.T) {
 
 func TestBuildableTargets(t *testing.T) {
 	c := &config.Config{App: config.App{Platforms: []string{"web", "windows"}}}
-	targets, skipped := buildableTargets(c)
+	targets, skipped := buildableTargets(c, false)
 	for _, tg := range targets {
 		if p := targetPlatform(tg); p != "web" && p != "windows" {
 			t.Errorf("%s isn't for app.platforms", tg)
@@ -244,7 +244,7 @@ func TestBuildableTargets(t *testing.T) {
 	if len(got) != 2 || got[0] != "android, aab: no SDK" || got[1] != "ios: needs macOS" {
 		t.Errorf("groupSkipped = %v", got)
 	}
-	ts, _ := expandTargets(c, []string{"web", "all", "wasm"})
+	ts, _ := expandTargets(c, []string{"web", "all", "wasm"}, false)
 	if ts[0] != "web" || strings.Count(strings.Join(ts, ","), "web") != 1 {
 		t.Errorf("expandTargets = %v", ts)
 	}
