@@ -13,7 +13,32 @@
 
 	"vars": {
 		// Each app's support.Options.App, and the repository its reports go to.
-		"APPS": { "sonora": "xmhrnx/sonora", "easysend": "xmhrnx/easysend" },
+		"APPS": {
+      "DesignTool": "xmhrnx/DesignTool",
+      "GoDownload": "xmhrnx/GoDownload",
+      "GoPDF": "xmhrnx/GoPDF",
+      "Mssg": "xmhrnx/Mssg",
+      "ProfileManager": "xmhrnx/ProfileManager",
+      "anyfile": "xmhrnx/anyfile",
+      "coffer": "xmhrnx/coffer",
+      "crucible": "xmhrnx/crucible",
+      "doclens": "xmhrnx/doclens",
+      "easysend": "xmhrnx/easysend",
+      "gedanken": "xmhrnx/gedanken",
+      "gocode": "xmhrnx/gocode",
+      "goencode": "xmhrnx/goencode",
+      "goplay": "xmhrnx/goplay",
+      "middlelan": "xmhrnx/middlelan",
+      "noisefree": "xmhrnx/noisefree",
+      "orchard": "xmhrnx/orchard",
+      "pocket-agent": "xmhrnx/pocket-agent",
+      "reliquary": "xmhrnx/reliquary",
+      "remanance": "xmhrnx/remanance",
+      "serverus": "xmhrnx/serverus",
+      "silicondb": "xmhrnx/silicondb",
+      "sonora": "xmhrnx/sonora",
+      "touchup": "xmhrnx/touchup"
+    },
 		"LABELS": "user report",
 		"PER_HOUR": "5",
 		"PER_DAY": "20"
