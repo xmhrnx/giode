@@ -244,7 +244,7 @@ var movedGiodePaths = map[string]string{
 	"update": "system/update", "crash": "system/crash", "settings": "system/settings",
 	"host": "app/host",
 	"auth": "services/auth", "push": "services/push", "store": "services/store",
-	"review": "services/review", "support": "services/support", "rtc": "services/rtc",
+	"review": "services/review", "rtc": "services/rtc",
 	"mcp": "services/mcp",
 }
 

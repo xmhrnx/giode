@@ -18,12 +18,10 @@ git clone https://github.com/xmhrnx/giode
 cd giode
 go install ./cli/cmd/giode
 go test ./...
-npm --prefix support test
 ```
 
-The framework and CLI share the root `go.mod`. The command is in `cli/cmd/giode`,
-its compiler and packaging tools in `cli/internal`, and the Cloudflare Worker in
-`support/`. The Go client stays in `services/support`.
+The framework and CLI share the root `go.mod`. The command lives in `cli/cmd/giode`
+and its compiler and packaging tools live in `cli/internal`.
 
 Run `giode dev -C examples/gox` to try the checked-out framework with your installed
 CLI. Reinstall the CLI after editing its embedded DevTools view in

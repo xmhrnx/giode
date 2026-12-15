@@ -76,5 +76,5 @@ Apache 2.0, for the library and the CLI. Gio is MIT or Unlicense.
 
 ## Where do I report bugs or ask questions?
 
-Use [Giode issues](https://github.com/xmhrnx/giode/issues) for the framework, CLI
-and support relay. See [Contributing](contributing.md) for pull requests.
+Use [Giode issues](https://github.com/xmhrnx/giode/issues) for the framework and CLI.
+See [Contributing](contributing.md) for pull requests.

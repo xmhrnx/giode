@@ -23,7 +23,7 @@ argument (`*giode.App`, the same type as `*app.App`):
 | `github.com/xmhrnx/giode/v2/system/elevate` | administrator rights |
 | `github.com/xmhrnx/giode/v2/system/...` | `background`, `biometric`, `printing`, `spellcheck`, `telecom`, `multicast`, `android`, `pty`, `update`, `crash` |
 | `github.com/xmhrnx/giode/v2/media/...` | `sound`, `audio`, `camera`, `video`, `gallery`, `takephoto`, `screencap`, `ocr`, `dictate`, and `media` itself (players) |
-| `github.com/xmhrnx/giode/v2/services/...` | `auth`, `passkey`, `push`, `store`, `review`, `support`, `rtc`, `mcp` |
+| `github.com/xmhrnx/giode/v2/services/...` | `auth`, `passkey`, `push`, `store`, `review`, `rtc`, `mcp` |
 
 The clipboard, safe area, theme and window state stay on the App: `app.SetClipboard`,
 `app.ReadClipboardImage`, `giode.SafeArea()`, `Config.FollowSystemTheme`.
@@ -826,8 +826,7 @@ paid. The Apple side uses StoreKit's original API, which Objective-C can call.
 
 `store.BillingRequired()` reports whether the app came from a store that requires its own
 payments (the App Store, the Mac App Store, Google Play), where tips and digital goods
-must go through `Buy`. [Reports and donations](support.md) uses it to offer tips there
-and a donation link elsewhere.
+must go through `Buy`.
 
 ## Rating prompt
 

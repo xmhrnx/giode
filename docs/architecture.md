@@ -25,7 +25,7 @@ media/
     Playback (package media itself), sound, audio, camera, video, gallery,
     takephoto, screencap, ocr, dictate
 services/
-    auth, passkey, push, store, review, support, rtc, mcp
+    auth, passkey, push, store, review, rtc, mcp
 internal/
     Platform code shared by the packages above (internal/platform/...), the
     bridge they reach the App through (apphost), generators (cmd/)

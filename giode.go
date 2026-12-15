@@ -17,7 +17,7 @@
 //	system/    the operating system: clipboard, files, sharing,
 //	           notifications, printing, biometrics, background work, ...
 //	media/     audio, video, camera, the photo library, screen capture, OCR
-//	services/  sign-in, push, in-app purchases, reviews, support, calls, MCP
+//	services/  sign-in, push, in-app purchases, reviews, calls, MCP
 //
 // A custom host (a GLFW window, see docs/low-level.md) imports ui
 // instead, to get the same names without App and Gio's window layer.

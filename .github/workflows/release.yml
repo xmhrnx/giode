@@ -32,10 +32,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y gcc pkg-config libwayland-dev libx11-dev libx11-xcb-dev libxkbcommon-x11-dev \
             libgles2-mesa-dev libegl1-mesa-dev libffi-dev libxcursor-dev libxfixes-dev libvulkan-dev
-      - name: Test framework, CLI and support
-        run: |
-          go test ./...
-          node --test support/worker.test.mjs
+      - name: Test framework and CLI
+        run: go test ./...
       - name: Build
         run: |
           # Files left in the checkout by one target make Go mark the next

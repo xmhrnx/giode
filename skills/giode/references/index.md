@@ -56,7 +56,6 @@ and the [FAQ](faq.md) answers the common questions.
 - [Window configuration](window.md)
 - [Mobile (Android)](mobile.md)
 - [Platform services](platform.md)
-- [Reports and donations](support.md)
 - [Elements](elements.md)
 - [Style properties](styles.md)
 - [Views in .gox files](gox.md)
@@ -86,7 +85,7 @@ their own:
 | `ui/state`, `ui/router`, `ui/fonts`, `ui/i18n` | State, navigation, fonts, translations |
 | `system/*` | Files, sharing, links, notifications, haptics, power, secure storage, settings, ... (see [Platform services](platform.md)) |
 | `media/*` | Playback, sound, audio, camera, video, the photo library, screen capture, OCR, dictation |
-| `services/*` | Sign-in, passkeys, push, in-app purchases, reviews, support, calls, MCP |
+| `services/*` | Sign-in, passkeys, push, in-app purchases, reviews, calls, MCP |
 
 ## About this documentation
 
