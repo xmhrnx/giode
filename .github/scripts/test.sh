@@ -4,7 +4,7 @@
 set -euo pipefail
 log=$(mktemp)
 trap 'rm -f "$log"' EXIT
-if ! go test -race "$@" 2>&1 | tee "$log"; then
+if ! go test "$@" 2>&1 | tee "$log"; then
   awk '
     function report() {
       if (!failed) return

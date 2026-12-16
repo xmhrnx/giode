@@ -3,12 +3,10 @@
 package open
 
 import (
-	"bufio"
 	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
-	"strings"
 	"testing"
 
 	"github.com/godbus/dbus/v5"
@@ -22,23 +20,24 @@ func (m *fileManager) ShowItems(items []string, startupID string) *dbus.Error {
 }
 
 func TestRevealSelectsFile(t *testing.T) {
-	if _, err := exec.LookPath("dbus-daemon"); err != nil {
-		t.Skip("no dbus-daemon")
+	// app.New in another test can already have cached dbus.SessionBus.
+	// Start a fresh process so Reveal and the fake file manager both use
+	// the private bus, even when the runner has an active desktop session.
+	const child = "GIODE_TEST_REVEAL_CHILD"
+	if os.Getenv(child) != "1" {
+		if _, err := exec.LookPath("dbus-run-session"); err != nil {
+			t.Skip("no dbus-run-session")
+		}
+		cmd := exec.CommandContext(t.Context(), "dbus-run-session", "--", os.Args[0], "-test.run=^"+t.Name()+"$")
+		cmd.Env = append(os.Environ(), child+"=1")
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("private D-Bus session: %v\n%s", err, out)
+		}
+		return
 	}
-	cmd := exec.Command("dbus-daemon", "--session", "--nofork", "--print-address=1")
-	out, err := cmd.StdoutPipe()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := cmd.Start(); err != nil {
-		t.Fatal(err)
-	}
-	defer func() { cmd.Process.Kill(); cmd.Wait() }()
-	addr, err := bufio.NewReader(out).ReadString('\n')
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Setenv("DBUS_SESSION_BUS_ADDRESS", strings.TrimSpace(addr))
+
+	// A fallback to xdg-open must fail without launching a desktop app.
+	t.Setenv("PATH", t.TempDir())
 	conn, err := dbus.ConnectSessionBus()
 	if err != nil {
 		t.Fatal(err)
@@ -49,8 +48,8 @@ func TestRevealSelectsFile(t *testing.T) {
 	if err := conn.Export(manager, "/org/freedesktop/FileManager1", name); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := conn.RequestName(name, dbus.NameFlagDoNotQueue); err != nil {
-		t.Fatal(err)
+	if reply, err := conn.RequestName(name, dbus.NameFlagDoNotQueue); err != nil || reply != dbus.RequestNameReplyPrimaryOwner {
+		t.Fatalf("request %s: reply %v, error %v", name, reply, err)
 	}
 	dir := t.TempDir()
 	t.Chdir(dir)

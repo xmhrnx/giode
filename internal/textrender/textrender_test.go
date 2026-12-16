@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"gioui.org/font"
+	"gioui.org/font/gofont"
 	"gioui.org/gpu/headless"
 	"gioui.org/layout"
 	"gioui.org/op"
@@ -181,9 +182,15 @@ func TestLayout_Cached(t *testing.T) {
 	}
 }
 
+// The reference layouts include a zero-width truncator in their line
+// metrics. A system fallback for that glyph can change the baseline and
+// height of every wrapped line, even when the visible glyphs match.
+func richComparisonShaper() *text.Shaper {
+	return text.NewShaper(text.NoSystemFonts(), text.WithCollection(gofont.Collection()))
+}
+
 func TestLayoutRich_MatchesStyledtext(t *testing.T) {
-	fonts.UseGofont()
-	sh := fonts.Shaper()
+	sh := richComparisonShaper()
 	spans := []Span{
 		{Size: 15, Content: "Run "},
 		{Size: 14, Font: font.Font{Typeface: "Go Mono"}, Content: "go test ./..."},
@@ -210,11 +217,8 @@ func TestLayoutRich_MatchesStyledtext(t *testing.T) {
 			continue
 		}
 		for i, s := range l.Segments {
-			// A wrapped line's trailing space doesn't count toward its
-			// width, and its height is that of its own glyphs - not of
-			// styledtext's truncator, which may come from another face
-			// and so be a few pixels taller, depending on the system's
-			// fonts.
+			// Wrapped lines exclude trailing spaces from their width.
+			// styledtext counts the truncator, which can add height.
 			if dx, dy := want[i].Max.X-s.Size.X, want[i].Max.Y-s.Size.Y; dx < 0 || dx > 6 || dy < 0 || dy > 3 {
 				t.Errorf("width %d segment %d: size %v, want %v", w, i, s.Size, want[i].Max)
 			}
@@ -290,8 +294,7 @@ func clearRuns() {
 // The layout that shapes each span once places every segment where the
 // line-by-line layout did.
 func TestLayoutRich_MatchesLineByLine(t *testing.T) {
-	fonts.UseGofont()
-	sh := fonts.Shaper()
+	sh := richComparisonShaper()
 	long := strings.Repeat("Streaming tokens arrive one at a time and the paragraph grows. ", 12)
 	cases := map[string][]Span{
 		"one long span": {{Size: 15, Content: long}},
@@ -329,14 +332,9 @@ func TestLayoutRich_MatchesLineByLine(t *testing.T) {
 				}
 				for i := range got.Segments {
 					g, s := got.Segments[i], want.Segments[i]
-					// As in TestLayoutRich_MatchesStyledtext: a wrapped
-					// line's trailing spaces, centered with the line or
-					// not, and the truncator's height, which the line-by-
-					// line layout counted: a few pixels per line, more
-					// where the system's fonts give the truncator (and so
-					// the line) a taller face, as on macOS and Windows. A
-					// line starting with letters from another face may
-					// sit a pixel lower or higher.
+					// Allow for trailing spaces and the reference layout's
+					// truncator as in TestLayoutRich_MatchesStyledtext.
+					// A different first face can shift the baseline by a pixel.
 					dx, dy := s.Size.X-g.Size.X, s.Size.Y-g.Size.Y
 					ox := s.Offset.X - g.Offset.X
 					if p.Alignment == text.Middle || name == "rtl and mixed" || name == "spaces" {
