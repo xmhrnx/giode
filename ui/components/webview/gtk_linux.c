@@ -7,6 +7,10 @@
 
 extern void giodeGTKJob(uintptr_t);
 extern void giodeGTKEvent(uint64_t, int, const char *);
+extern void giodeGTKScriptResult(uintptr_t, const char *, const char *);
+
+typedef struct { unsigned domain; int code; char *message; } GError;
+typedef void (*AsyncReady)(void *, void *, void *);
 
 // WebKitGTK 4.1 and its GTK 3 dependencies share the same loader handle.
 #define SYMBOLS(X) \
@@ -35,7 +39,14 @@ extern void giodeGTKEvent(uint64_t, int, const char *);
  X(void, webkit_web_view_go_back, void *) \
  X(void, webkit_web_view_go_forward, void *) \
  X(void, webkit_web_view_reload, void *) \
- X(void, webkit_web_view_stop_loading, void *)
+ X(void, webkit_web_view_stop_loading, void *) \
+ X(void, webkit_web_view_evaluate_javascript, void *, const char *, long, const char *, const char *, void *, AsyncReady, void *) \
+ X(void *, webkit_web_view_evaluate_javascript_finish, void *, void *, GError **) \
+ X(int, jsc_value_is_string, void *) \
+ X(char *, jsc_value_to_string, void *) \
+ X(void, g_object_unref, void *) \
+ X(void, g_error_free, GError *) \
+ X(void, g_free, void *)
 
 #define DECLARE(ret,name,...) static ret (*name)(__VA_ARGS__);
 SYMBOLS(DECLARE)
@@ -68,7 +79,6 @@ static void changed(void *web, int state, Browser *v) {
 		giodeGTKEvent(v->token, state == 3, webkit_web_view_get_uri(web));
 }
 
-typedef struct { unsigned domain; int code; char *message; } GError;
 static int failed(void *web, int state, const char *uri, GError *err, Browser *v) {
 	v->failed = 1;
 	giodeGTKEvent(v->token, 2, err->message);
@@ -127,4 +137,19 @@ void giode_web_close(Browser *v) {
 	g_signal_handlers_disconnect_matched(v->web, 1u << 4, 0, 0, NULL, NULL, v);
 	gtk_widget_destroy(v->window);
 	free(v);
+}
+
+static void script_result(void *web, void *result, void *token) {
+	GError *err = NULL;
+	void *value = webkit_web_view_evaluate_javascript_finish(web, result, &err);
+	char *text = value && jsc_value_is_string(value) ? jsc_value_to_string(value) : NULL;
+	const char *failure = err ? err->message : (text ? NULL : "JavaScript must return a string");
+	giodeGTKScriptResult((uintptr_t)token, text, failure);
+	if (text) g_free(text);
+	if (value) g_object_unref(value);
+	if (err) g_error_free(err);
+}
+
+void giode_web_eval(Browser *v, const char *script, uintptr_t reply) {
+	webkit_web_view_evaluate_javascript(v->web, script, -1, NULL, NULL, NULL, script_result, (void *)reply);
 }

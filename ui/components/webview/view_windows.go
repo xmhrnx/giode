@@ -3,6 +3,8 @@
 package webview
 
 import (
+	"encoding/json"
+	"errors"
 	"fmt"
 	"image"
 	"os"
@@ -41,7 +43,24 @@ type navigationEnd interface {
 	end(*wv.ICoreWebView2NavigationCompletedEventArgs)
 }
 
+type scriptReply func(string, error)
+
 func init() {
+	combridge.RegisterVTable[combridge.IUnknown, scriptReply]("{49511172-CC67-4BCA-9923-137112F4C4CC}",
+		func(this, hr uintptr, result *uint16) uintptr {
+			done := combridge.Resolve[scriptReply](this)
+			if int32(hr) < 0 {
+				done("", fmt.Errorf("webview: ExecuteScript failed (%#x)", uint32(hr)))
+				return 0
+			}
+			var value *string
+			if err := json.Unmarshal([]byte(windows.UTF16PtrToString(result)), &value); err != nil || value == nil {
+				done("", errors.New("webview: JavaScript must return a string"))
+			} else {
+				done(*value, nil)
+			}
+			return 0
+		})
 	combridge.RegisterVTable[combridge.IUnknown, controllerReady]("{6C4819F3-C9B7-4260-8127-C9F5BDE7F68C}",
 		func(this, hr uintptr, c *wv.ICoreWebView2Controller) uintptr {
 			combridge.Resolve[controllerReady](this).ready(hr, c)
@@ -255,4 +274,26 @@ func (v *edgeView) close() {
 		}
 		windows.CoUninitialize()
 	})
+}
+
+func (v *edgeView) evaluate(script string, done func(string, error)) error {
+	var err error
+	v.host.RunOnWindow(func() {
+		if v.closed || v.browser == nil {
+			err = ErrDetached
+			return
+		}
+		source, conversionErr := windows.UTF16PtrFromString(script)
+		if conversionErr != nil {
+			err = conversionErr
+			return
+		}
+		reply := combridge.New[scriptReply](done)
+		defer reply.Close()
+		hr, _, _ := v.browser.Vtbl.ExecuteScript.Call(uintptr(unsafe.Pointer(v.browser)), uintptr(unsafe.Pointer(source)), reply.Ref())
+		if int32(hr) < 0 {
+			err = fmt.Errorf("webview: submit ExecuteScript (%#x)", uint32(hr))
+		}
+	})
+	return err
 }

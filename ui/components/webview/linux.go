@@ -13,6 +13,7 @@ void *giode_web_create(unsigned long parent, uint64_t token);
 void giode_web_place(void *view, int x, int y, int width, int height);
 void giode_web_command(void *view, int op, char *value);
 void giode_web_close(void *view);
+void giode_web_eval(void *view, const char *script, uintptr_t reply);
 */
 import "C"
 
@@ -116,4 +117,29 @@ func (v *gtkView) close() {
 			v.ptr = nil
 		}
 	})
+}
+
+func (v *gtkView) evaluate(script string, done func(string, error)) error {
+	onGTK(func() {
+		if v.ptr == nil {
+			done("", ErrDetached)
+			return
+		}
+		str := C.CString(script)
+		defer C.free(unsafe.Pointer(str))
+		C.giode_web_eval(v.ptr, str, C.uintptr_t(cgo.NewHandle(done)))
+	})
+	return nil
+}
+
+//export giodeGTKScriptResult
+func giodeGTKScriptResult(token C.uintptr_t, text, failure *C.char) {
+	handle := cgo.Handle(token)
+	defer handle.Delete()
+	done := handle.Value().(func(string, error))
+	if failure != nil {
+		done("", errors.New(C.GoString(failure)))
+		return
+	}
+	done(C.GoString(text), nil)
 }

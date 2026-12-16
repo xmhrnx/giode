@@ -11,12 +11,14 @@ void *giodeWKNew(uintptr_t, uint64_t);
 void giodeWKPlace(void *, double, double, double, double);
 void giodeWKCommand(void *, int, const char *);
 void giodeWKClose(void *);
+void giodeWKEval(void *, const char *, uintptr_t);
 */
 import "C"
 
 import (
 	"errors"
 	"image"
+	"runtime/cgo"
 	"unsafe"
 
 	"github.com/xmhrnx/giode/v2/internal/platform"
@@ -66,4 +68,23 @@ func giodeWKEvent(id C.uint64_t, kind C.int, text *C.char) {
 		e.err = errors.New(e.url)
 	}
 	notify(uint64(id), e)
+}
+
+func (v *wkView) evaluate(script string, done func(string, error)) error {
+	str := C.CString(script)
+	defer C.free(unsafe.Pointer(str))
+	v.host.RunOnWindow(func() { C.giodeWKEval(v.ptr, str, C.uintptr_t(cgo.NewHandle(done))) })
+	return nil
+}
+
+//export giodeWKScriptResult
+func giodeWKScriptResult(token C.uintptr_t, text, failure *C.char) {
+	handle := cgo.Handle(token)
+	defer handle.Delete()
+	done := handle.Value().(func(string, error))
+	if failure != nil {
+		done("", errors.New(C.GoString(failure)))
+		return
+	}
+	done(C.GoString(text), nil)
 }

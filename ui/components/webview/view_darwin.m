@@ -71,3 +71,15 @@ void giodeWKClose(void *ptr) {
     [web stopLoading];
     [web removeFromSuperview];
 }
+
+void giodeWKEval(void *ptr, const char *script, uintptr_t reply) {
+    GiodeBrowser *web = (__bridge GiodeBrowser *)ptr;
+    [web evaluateJavaScript:[NSString stringWithUTF8String:script] completionHandler:^(id result, NSError *error) {
+        if (error)
+            giodeWKScriptResult(reply, NULL, (char *)error.localizedDescription.UTF8String);
+        else if ([result isKindOfClass:[NSString class]])
+            giodeWKScriptResult(reply, (char *)[result UTF8String], NULL);
+        else
+            giodeWKScriptResult(reply, NULL, "JavaScript must return a string");
+    }];
+}
