@@ -23,10 +23,7 @@ type gioBuild struct {
 
 // goArgs returns the -modfile and -tags flags for go build or go run.
 func (b gioBuild) goArgs() []string {
-	var a []string
-	if b.modfile != "" {
-		a = append(a, "-modfile="+b.modfile)
-	}
+	a := giopatch.ModuleFlags(b.modfile, runtime.GOOS)
 	if b.tags != "" {
 		a = append(a, "-tags", b.tags)
 	}

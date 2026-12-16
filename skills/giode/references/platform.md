@@ -76,8 +76,9 @@ err := open.URL(ctx, app, "https://gioui.org")
 Opens the link in the app that handles it. Only `http`, `https`, `mailto`, `tel` and `sms`
 links are opened, so a link in untrusted content (a model's reply) can't reach local files
 or scripts. `RichText` and `Markdown` links open through it unless they have their own
-`OnLink`. An in-app browser (Custom Tabs, `SFSafariViewController`) isn't available:
-Custom Tabs needs an AndroidX library gogio doesn't bundle.
+`OnLink`. To keep a page inside your layout, use the optional
+[WebView](components/webview.md). For sign-in, use [auth](auth.md), which
+opens the platform's authentication session or browser.
 
 ## Safe area and keyboard
 

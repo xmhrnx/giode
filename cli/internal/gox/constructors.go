@@ -166,6 +166,7 @@ var Constructors = []Constructor{
 	constructor("Transition", "child:child kind duration easing", "*TransitionElement", "Appear Child Duration Easing Hidden Kind OnDone", "AnchorContext Context Hide SetVisible Show Toggle"),
 	constructor("TreeView", "roots draw style?", "*TreeViewElement", "OnActivate OnCollapse OnExpand OnSelect", "AnchorContext Context Expand Focus Reveal Select Toggle"),
 	constructor("VirtualList", "count itemHeight item style?", "*VirtualListElement", "ClickFocusesRow OnActivate OnFocusChange OnKey OnReachEnd Overscan", "AnchorContext Context Focus ScrollBy ScrollToIndex SetFocusedIndex"),
+	constructor("WebView", "style?", "*View", "URL HTML Key Controller OnLoad OnNavigate OnError", ""),
 	constructor("WindowDragArea", "child:content", "Element", "", ""),
 	constructor("Zoomable", "view:content", "*ZoomElement", "DoubleTapScale Limits OnChange WheelZoom", "AnchorContext Context Reset SetScale ZoomIn ZoomOut"),
 }

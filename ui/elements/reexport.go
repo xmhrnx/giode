@@ -160,8 +160,11 @@ var (
 	PaintSticky = base.PaintSticky
 	// PushVisibleClip makes a scrolling container's viewport the
 	// visible area of its content (drop targets use it).
-	PushVisibleClip = base.PushVisibleClip
-	Measure         = base.Measure
+	PushVisibleClip    = base.PushVisibleClip
+	CurrentVisibleClip = base.CurrentVisibleClip
+	// IsUnbounded reports whether a maximum layout constraint has no limit.
+	IsUnbounded = base.IsUnbounded
+	Measure     = base.Measure
 	// Measuring reports a Measure pass: state a layout keeps between
 	// frames (a scroll offset) must not change during one.
 	Measuring = base.Measuring

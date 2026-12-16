@@ -45,7 +45,7 @@ func Card(title, body string) giode.Element {
 
 ```go
 giode.Stack(giode.Styles{Gap: 12},
-	Card("Fast", "Native GPU rendering, no webview."),
+	Card("Fast", "Widgets drawn directly on the GPU."),
 	Card("Portable", "One codebase for six platforms."),
 )
 ```

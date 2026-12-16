@@ -2,8 +2,8 @@
 
 Giode is a UI library built on [Gio](https://gioui.org) that brings retained-mode ease to
 immediate-mode UI. Interfaces are described with composable functions, styled with CSS-like
-properties and wired up with plain Go callbacks — no webview, full performance, and raw Gio
-stays reachable everywhere.
+properties and wired up with plain Go callbacks. Gio renders the interface on the GPU.
+Use the optional [WebView](components/webview.md) to embed a page in part of the window.
 
 > Giode is in **alpha**: it's used in real apps, but the API will change before 1.0.
 

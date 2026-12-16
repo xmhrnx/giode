@@ -90,6 +90,7 @@ func TestCatalogCompletions(t *testing.T) {
 		omit string
 	}{
 		{"return <PaG|", []string{"Pagination"}, ""},
+		{"return <WeBView |", []string{"url", "html", "controller", "onLoad", "onNavigate", "onError", "key", "style"}, "children"},
 		{"return <pagination |", []string{"total", "onChange", "setCurrent"}, "title"},
 		{"return <Accordion><it|", []string{"item"}, ""},
 		{`return <Accordion><item title="A > B" |`, []string{"content"}, "style"},

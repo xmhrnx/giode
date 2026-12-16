@@ -16,7 +16,7 @@ import (
 type catalogScope struct {
 	pkg              string
 	imports          map[string]string
-	giode            string
+	giode, webview   string
 	locals           map[string]bool
 	shadowed         map[int]bool
 	file             *ast.File
@@ -105,6 +105,9 @@ func (g *gen) catalogImports() *catalogScope {
 			name = imp.Name.Name
 		}
 		scope.imports[strings.ToLower(name)] = p
+		if p == webviewPath && name != "." && name != "_" {
+			scope.webview = name
+		}
 		if p == giodePath && name != "." && name != "_" {
 			scope.giode = name
 		}
@@ -305,10 +308,18 @@ func (g *gen) catalogCall(n *node) (string, bool, error) {
 		n.intrinsic = true
 		return "", false, nil
 	}
-	if pkg == giodeName {
+	if pkg == giodeName && c.Name != "WebView" {
 		g.usedGiode = true
 	}
 	fn := pkg + "." + c.Name
+	if c.Name == "WebView" {
+		// Keep platform browser bindings out of the root package.
+		alias := g.catalogImports().webview
+		if alias == "" {
+			alias, g.usedWebView = webviewName, true
+		}
+		fn = alias + ".New"
+	}
 	var styled string
 	if n.style != nil && c.StyleIndex < 0 {
 		setter := "Style"

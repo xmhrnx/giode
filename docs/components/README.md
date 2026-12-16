@@ -32,6 +32,7 @@ stateless elements. Try Dialog, AutoComplete and DataGrid in the [live component
 | Transition | [transition.md](transition.md) | visibility, progress |
 | Progress | [progress.md](progress.md) | stateless |
 | Spinner | [spinner.md](spinner.md) | stateless, animated |
+| WebView (optional) | [webview.md](webview.md) | native page and navigation history |
 | Image | [image.md](image.md) | stateless |
 | Icons | [icons.md](icons.md) | stateless |
 | Title | [title.md](title.md) | stateless |

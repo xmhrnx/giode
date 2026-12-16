@@ -24,9 +24,9 @@ every Giode element is a Gio widget.
 
 ## How does it compare to Fyne, Wails or a webview?
 
-- **Wails, Tauri and Electron** render HTML in a webview. Giode draws natively on the GPU:
-  no browser engine, a small binary, and the same rendering on every platform, phones
-  included.
+- **Wails, Tauri and Electron** render HTML in a webview. Giode draws its widgets
+  directly on the GPU. Apps can embed web content with the optional
+  [WebView](components/webview.md).
 - **Fyne** also draws its own widgets, with its own fixed look. Giode is unopinionated
   about look and structure: every element takes styles, and components are plain Go.
 

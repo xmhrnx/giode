@@ -5,7 +5,7 @@ description: Build, debug and ship cross-platform Go apps with the Giode UI libr
 
 # Giode
 
-Giode is a Go UI library on top of [Gio](https://gioui.org): no webview, GPU-rendered,
+Giode is a Go UI library on top of [Gio](https://gioui.org): GPU-rendered,
 one codebase for Windows, macOS, Linux, Android, iOS and the web. UIs are composed from Go
 functions returning `giode.Element`s, styled with CSS-like `giode.Styles`. The Giode CLI
 (`github.com/xmhrnx/giode/v2/cli/cmd/giode`) creates, builds, runs, signs and packages
@@ -22,6 +22,7 @@ in this conversation; the API is alpha and changes. Map:
 | Box/Row/Stack/Text/Table/Canvas/Responsive | `references/elements.md` |
 | Every style property, colors, themes, `Mix` | `references/styles.md` |
 | A component (Button, Dialog, Select, Menu, ...) | `references/components/<name>.md`; form controls in `input.md` and `controls.md` |
+| Embedded browser, WebView2, WKWebView, HTML previews | `references/components/webview.md` |
 | Window options, title bar, tray, file dialogs | `references/window.md`, `references/components/titlebar.md` |
 | Pickers, notifications, secure storage, elevation, i18n, RTL, push, purchases | `references/platform.md` |
 | Android/iOS specifics, Java bridge | `references/mobile.md` |
@@ -53,6 +54,13 @@ in this conversation; the API is alpha and changes. Map:
 - **The view function runs every frame.** `app.Run(func() giode.Element { ... })` rebuilds
   the element tree from plain Go state each frame. Plain variables are state; there's no
   virtual DOM or diffing.
+- **Embed web content** with `<webview url={address} style={{Width: "fill", FlexGrow: 1}} />`
+  or `html={trustedDocument}`. GOX imports the package on demand. Go uses
+  `webview.New` from `github.com/xmhrnx/giode/v2/ui/components/webview`.
+  Keep a `webview.Controller` outside the view and pass `controller={&browser}`
+  for navigation. Give reordered views stable keys. Use `onError` for missing
+  runtimes and native Wayland. See `references/components/webview.md` for
+  platform setup, overlay behavior and iframe restrictions. Keep OAuth in `auth`.
 - **Stateless elements are built every frame; stateful components are created once.**
   `giode.Box`, `Row`, `Stack`, `Text` are cheap values. Components that hold input or
   animation state (`giode.Button`, `giode.Input.Text`, `giode.Dialog`, `giode.Menu`,

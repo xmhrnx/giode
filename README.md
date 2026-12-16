@@ -10,7 +10,8 @@
 **Giode is CSS-style styling and ready-made components for [Gio](https://gioui.org), Go's GPU-drawn UI toolkit.**
 Lay out with flex, gap and padding, then style with radius, gradients, shadows and themes,
 all as plain Go structs. You get one native binary for Windows, macOS, Linux, Android, iOS
-and the web, with no webview and no JavaScript. Raw Gio stays one call away.
+and the web. Gio draws the UI directly on the GPU. Add the optional
+[WebView](docs/components/webview.md) when you need to embed a page inside your window.
 
 The app above is [`examples/tour`](examples/tour/main.go), about 150 lines. The
 [18 apps built with Giode](#apps-built-with-giode) are ready to download.

@@ -16,9 +16,9 @@ import (
 	"gioui.org/op/paint"
 	"gioui.org/unit"
 
+	"github.com/xmhrnx/giode/v2/internal/nativeview"
 	"github.com/xmhrnx/giode/v2/internal/platform"
 	"github.com/xmhrnx/giode/v2/internal/platform/window"
-	"github.com/xmhrnx/giode/v2/ui"
 	"github.com/xmhrnx/giode/v2/ui/components/titlebar"
 	"github.com/xmhrnx/giode/v2/ui/elements"
 	"github.com/xmhrnx/giode/v2/ui/i18n"
@@ -383,6 +383,7 @@ func (w *PortalWindow) loop() {
 			}
 			return
 		case app.ViewEvent:
+			a.detachNativeViews(portalHost{w})
 			w.viewEvent.Store(e)
 			w.nativeView.Store(viewHandle(e))
 			if runtime.GOOS == "windows" && e.Valid() {
@@ -410,7 +411,7 @@ func (w *PortalWindow) loop() {
 			caption := window.CaptionButtons(portalHost{w})
 			elements.SetCaptionButtons(caption)
 			fillExcept(gtx.Ops, properties.CalcColor(w.opts.Background), e.Size, caption)
-			if ui.Frame(gtx, w.root()) {
+			if windowFrame(portalHost{w}, e, gtx, w.root(), false) {
 				w.win.Invalidate()
 			}
 			fc := elements.FirstClickAreas()
@@ -470,6 +471,11 @@ func (a *App) layoutInlinePortals(gtx layout.Context) {
 		area.Pop()
 		pgtx := gtx
 		pgtx.Constraints = layout.Exact(gtx.Constraints.Max)
+		if nativeview.BeforePortal != nil {
+			if cover := nativeview.BeforePortal(); cover != nil {
+				cover(image.Rectangle{Max: gtx.Constraints.Max})
+			}
+		}
 		p.root().Layout(pgtx)
 	}
 }

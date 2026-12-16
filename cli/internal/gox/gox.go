@@ -39,6 +39,9 @@ import (
 // Ext is the extension of the files Generate takes.
 const Ext = ".gox"
 
+const webviewPath = giodePath + "/ui/components/webview"
+const webviewName = "gox_webview"
+
 // giodePath is Giode's import path, which generated files import as
 // gox_giode.
 const giodePath = "github.com/xmhrnx/giode/v2"
@@ -175,7 +178,7 @@ func check(name string, src []byte, schema *Schema, resolve bool, sourceName str
 			// The resolved call can use plain strings instead of Giode elements.
 			// Recompute imports from the final translation.
 			g.problems = nil
-			g.usedFmt, g.usedProps, g.usedGiode = false, false, false
+			g.usedFmt, g.usedProps, g.usedGiode, g.usedWebView = false, false, false, false
 			g.resolved = resolved
 			body, _, err = g.goCode(0, false)
 			if err != nil {
@@ -202,7 +205,7 @@ func (g *gen) format(body string) ([]byte, []error, error) {
 	var out bytes.Buffer
 	fmt.Fprintf(&out, "%s%s. DO NOT EDIT.\n\n//line %s:1\n", headerPrefix, filepath.Base(g.name), g.name)
 	out.WriteString(body)
-	if g.usedGiode || g.usedFmt || g.usedProps {
+	if g.usedGiode || g.usedFmt || g.usedProps || g.usedWebView {
 		if err := g.addImports(&out); err != nil {
 			return nil, nil, err
 		}
@@ -217,19 +220,20 @@ func (g *gen) format(body string) ([]byte, []error, error) {
 }
 
 type gen struct {
-	catalog    *catalogScope
-	probe      *tagProbe
-	formatter  *sourceFormatter
-	components map[int]string
-	resolved   map[int]component
-	name, path string
-	src        []byte
-	lines      []int
-	schema     *Schema
-	problems   []error // mistakes that leave the Go whole
-	usedGiode  bool
-	usedFmt    bool
-	usedProps  bool
+	catalog     *catalogScope
+	probe       *tagProbe
+	formatter   *sourceFormatter
+	components  map[int]string
+	resolved    map[int]component
+	name, path  string
+	src         []byte
+	lines       []int
+	schema      *Schema
+	problems    []error // mistakes that leave the Go whole
+	usedGiode   bool
+	usedWebView bool
+	usedFmt     bool
+	usedProps   bool
 }
 
 // pos returns the 1-based line and column of offset i.
@@ -1258,6 +1262,9 @@ func (g *gen) addImports(out *bytes.Buffer) error {
 	imp.WriteString("\nimport (\n")
 	if g.usedFmt {
 		fmt.Fprintf(&imp, "\t%s \"fmt\"\n", fmtName)
+	}
+	if g.usedWebView {
+		fmt.Fprintf(&imp, "\t%s %q\n", webviewName, webviewPath)
 	}
 	if g.usedGiode && !reuse {
 		fmt.Fprintf(&imp, "\t%s %q\n", giodeName, giodePath)

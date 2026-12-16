@@ -306,6 +306,9 @@ var catalogTags = func() []gox.Tag {
 	tags := slices.Clone(gox.Tags)
 	for _, ctor := range gox.Constructors {
 		doc := "Calls `giode." + ctor.Name + "`."
+		if ctor.Name == "WebView" {
+			doc = "Embeds a native browser. Imports the optional `ui/components/webview` package."
+		}
 		tags = append(tags, gox.Tag{Name: ctor.Name, Doc: doc})
 		for _, alias := range ctor.Aliases {
 			tags = append(tags, gox.Tag{Name: alias, Doc: doc})
@@ -387,6 +390,9 @@ var attrDocs = map[string]string{
 }
 
 func lowerInitial(name string) string {
+	if name == "URL" || name == "HTML" {
+		return strings.ToLower(name)
+	}
 	first, n := utf8.DecodeRuneInString(name)
 	return string(unicode.ToLower(first)) + name[n:]
 }

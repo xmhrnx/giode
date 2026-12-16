@@ -7,6 +7,7 @@ import (
 	"gioui.org/layout"
 	"gioui.org/op"
 
+	"github.com/xmhrnx/giode/v2/internal/nativeview"
 	"github.com/xmhrnx/giode/v2/ui/components/kit"
 )
 
@@ -54,7 +55,14 @@ func DrainPortals(gtx layout.Context) {
 			pos := e.pos()
 			off := op.Offset(pos).Push(gtx.Ops)
 			pop := PushOffset(pos)
-			e.build().Layout(gtx)
+			var cover func(image.Rectangle)
+			if nativeview.BeforePortal != nil {
+				cover = nativeview.BeforePortal()
+			}
+			dims := e.build().Layout(gtx)
+			if cover != nil {
+				cover(image.Rectangle{Max: dims.Size}.Add(pos))
+			}
 			pop()
 			off.Pop()
 		}

@@ -2674,6 +2674,21 @@ type module struct {
 	Replace            *module
 }
 
+// ModuleFlags lets Go resolve platform dependencies that appear only in a
+// GOX overlay, such as WebView2. Keep the resulting requirements and sums
+// in the temporary module copy. Respect explicit module resolution flags.
+func ModuleFlags(modfile, target string) []string {
+	if modfile == "" {
+		return nil
+	}
+	args := []string{"-modfile=" + modfile}
+	flags := os.Getenv("GOFLAGS")
+	if target == "windows" && strings.Contains(flags, "-overlay=") && !strings.Contains(flags, "-mod=") {
+		args = append(args, "-mod=mod")
+	}
+	return args
+}
+
 // Prepare makes a patched copy of the Gio module the app in dir uses
 // and returns the go.mod to build with (go build -modfile), and a
 // cleanup function removing it.

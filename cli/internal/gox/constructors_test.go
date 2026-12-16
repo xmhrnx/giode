@@ -136,3 +136,28 @@ func TestUserInputNamespace(t *testing.T) {
 		t.Fatalf("%v: %s", err, got)
 	}
 }
+
+func TestWebViewImport(t *testing.T) {
+	for _, tc := range []struct{ imports, tag, call string }{
+		{"", `<WeBViEw url="https://example.org" onNavigate={nav} onLoad={loaded}/>`,
+			`gox_webview.New().URL("https://example.org").OnNavigate(nav).OnLoad(loaded)`},
+		{`import browser "github.com/xmhrnx/giode/v2/ui/components/webview"`,
+			`<webview key="a" html={page} controller={ctl} onError={fail}/>`,
+			`browser.New().Key("a").HTML(page).Controller(ctl).OnError(fail)`},
+		{"", `<webview style={{FlexGrow: 1}} />`, `gox_webview.New(gox_giode.Styles{FlexGrow: 1})`},
+	} {
+		src := "package sample\n" + tc.imports + "\nvar x = " + tc.tag + "\n"
+		out, err := Generate(filepath.Join(t.TempDir(), "view.gox"), []byte(src), nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		clean := regexp.MustCompile(`/\*line [^*]*\*/`).ReplaceAll(out, nil)
+		pretty, err := format.Source(clean)
+		if err != nil || strings.Count(string(out), webviewPath) != 1 || !strings.Contains(string(pretty), tc.call) {
+			t.Fatalf("want %s, got %s (%v)", tc.call, out, err)
+		}
+		if !strings.Contains(tc.tag, "style") && strings.Contains(string(out), giodeName) {
+			t.Fatalf("unused framework import: %s", out)
+		}
+	}
+}

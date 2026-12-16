@@ -2,6 +2,7 @@ package app
 
 import (
 	"github.com/xmhrnx/giode/v2/internal/inspect"
+	"github.com/xmhrnx/giode/v2/internal/platform"
 	"github.com/xmhrnx/giode/v2/internal/platform/giopatch"
 	"github.com/xmhrnx/giode/v2/internal/platform/power"
 	"github.com/xmhrnx/giode/v2/internal/platform/window"
@@ -9,6 +10,7 @@ import (
 
 	"context"
 	"fmt"
+	"image"
 	"image/color"
 	"os"
 	"time"
@@ -151,6 +153,7 @@ func (a *App) runLoop(view func() elements.Element) error {
 			a.logf(LogLevelDebug, "giode: window closed")
 			return e.Err
 		case app.ViewEvent:
+			a.detachNativeViews(a.host())
 			a.handleViewEvent(e)
 		case app.ConfigEvent:
 			a.handleConfig(e.Config)
@@ -209,7 +212,7 @@ func (a *App) runLoop(view func() elements.Element) error {
 				dev.scene = new(inspect.Scene)
 				inspect.Current = dev.scene
 			}
-			if ui.Frame(gtx, root) {
+			if windowFrame(a.host(), e, gtx, root, a.cfg.EdgeToEdge) {
 				a.window.Invalidate()
 			}
 			if inspectView {
@@ -272,5 +275,28 @@ func (a *App) runLoop(view func() elements.Element) error {
 func (a *App) logf(level LogLevel, format string, v ...any) {
 	if a.cfg.Logger != nil && level >= a.cfg.LogLevel {
 		a.cfg.Logger.Printf(format, v...)
+	}
+}
+
+// windowFrame runs with frameMu held, including for a separate portal window.
+func windowFrame(host platform.Host, e app.FrameEvent, gtx layout.Context, root elements.Element, edgeToEdge bool) bool {
+	if platform.NativeViews == nil {
+		return ui.Frame(gtx, root)
+	}
+	var origin image.Point
+	if !edgeToEdge {
+		origin = image.Pt(e.Metric.Dp(e.Insets.Left), e.Metric.Dp(e.Insets.Top))
+	}
+	commit := platform.NativeViews.Begin(host, image.Rectangle{Max: gtx.Constraints.Max}.Add(origin))
+	invalidate := ui.Frame(gtx, root)
+	commit()
+	return invalidate
+}
+
+func (a *App) detachNativeViews(host platform.Host) {
+	if platform.NativeViews != nil {
+		a.frameMu.Lock()
+		platform.NativeViews.Detach(host)
+		a.frameMu.Unlock()
 	}
 }

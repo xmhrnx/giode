@@ -14,7 +14,7 @@ const INSTALL = [
 
 const FEATURES = [
 	{ icon: "style", title: "Styled like CSS", text: "Padding, gaps, flexbox, borders, radii, shadows, gradients and hover states - 40+ properties on every element, with eight light and dark themes and matching native window colors.", wide: true, demo: "props" },
-	{ icon: "gpu", title: "Native and fast", text: "Drawn by Gio on the GPU. No webview, no JavaScript, no runtime to ship: a single binary that starts instantly." },
+	{ icon: "gpu", title: "Native and fast", text: "Gio draws widgets directly on the GPU. Add a native WebView only where you need web content." },
 	{ icon: "platforms", title: "Every screen", text: "Windows, macOS, Linux, Android, iOS and the web from one codebase, with layouts that adapt to the width they get." },
 	{ icon: "components", title: "Components included", text: "Buttons, inputs, menus, dialogs, sheets, tabs, toasts, tree views, virtual and lazy lists, title bars and more - all restylable." },
 	{ icon: "state", title: "State that just works", text: "Plain Go variables, keyed per-item state, and observable State values any goroutine can write - the window redraws itself." },
@@ -49,7 +49,7 @@ export function renderHome(view) {
 					<b>Alpha</b> Giode is in alpha - expect breaking changes <span aria-hidden="true">→</span>
 				</a>
 				<h1>Native apps<br>in <span class="grad">pure Go</span>,<br>for every screen.</h1>
-				<p class="lead">Giode brings the ease of retained-mode UI to <a href="https://gioui.org" target="_blank" rel="noopener">Gio</a>'s immediate-mode speed. Compose elements, style them like CSS, and ship one codebase to desktop, mobile and the web - no webview, no JavaScript.</p>
+				<p class="lead">Giode brings the ease of retained-mode UI to <a href="https://gioui.org" target="_blank" rel="noopener">Gio</a>'s immediate-mode speed. Compose elements, style them like CSS, and ship one codebase to desktop, mobile and the web.</p>
 				<div class="cta">
 					<a class="btn btn-primary btn-lg" href="#/docs/getting-started">Get started ${icon("arrow", 18)}</a>
 					<a class="btn btn-ghost btn-lg" href="#/examples">See what's built with it</a>

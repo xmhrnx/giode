@@ -20,6 +20,7 @@ import (
 	"golang.org/x/image/draw"
 	"golang.org/x/sync/errgroup"
 
+	"github.com/xmhrnx/giode/v2/cli/internal/giopatch"
 	"github.com/xmhrnx/giode/v2/cli/internal/progress"
 	"github.com/xmhrnx/giode/v2/cli/internal/xtool"
 )
@@ -134,10 +135,7 @@ var (
 // goCommand returns a go build or go list command run in the app's
 // module, with -modfile when the build uses one.
 func goCommand(sub string, args ...string) *exec.Cmd {
-	a := []string{sub}
-	if modFile != "" {
-		a = append(a, "-modfile="+modFile)
-	}
+	a := append([]string{sub}, giopatch.ModuleFlags(modFile, *target)...)
 	return exec.Command("go", append(a, args...)...)
 }
 
