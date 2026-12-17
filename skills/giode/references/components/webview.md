@@ -86,6 +86,14 @@ app's origin. For a URL, supply an absolute HTTP or HTTPS address. Use the
   `onLoad` reports completion. Both take a `func(string)`. Use `onError`
   with a `func(error)` to show a fallback. Callbacks run on Giode's UI goroutine.
 
+## Inspect the current page
+
+Call `Controller.Evaluate(script, done)` on the UI goroutine to run
+app-supplied JavaScript that returns a string. The callback receives the
+result on the UI goroutine. The method requires a visible browser and
+supports WebKitGTK, WebView2 and WKWebView. Pass data as encoded JavaScript
+arguments and keep executable source under the app's control.
+
 ## Platforms
 
 | Target | Engine and requirements |
