@@ -7,6 +7,143 @@ import (
 	"github.com/xmhrnx/giode/v2/ui"
 )
 
+// CodeHighlight tokenizes Go source while preserving whitespace and comments.
+var CodeHighlight = ui.CodeHighlight
+
+// JsonViewer presents expandable objects and arrays, preserving numeric precision.
+var JsonViewer = ui.JsonViewer
+
+// Diff compares two documents by line. Large replacements use a bounded
+// prefix and suffix comparison to avoid allocating a quadratic table.
+var Diff = ui.Diff
+
+// ActionIcon is an icon button. Supply Label for assistive technology.
+var ActionIcon = ui.ActionIcon
+
+// CloseButton provides a compact dismiss action.
+var CloseButton = ui.CloseButton
+
+// UnstyledButton gives custom content button interactions without a painted frame.
+var UnstyledButton = ui.UnstyledButton
+
+// NavLink shows a navigation action with an optional leading icon.
+var NavLink = ui.NavLink
+
+// TextInput is a single line editor.
+var TextInput = ui.TextInput
+
+// Textarea is a wrapping multiline editor.
+var Textarea = ui.Textarea
+
+// PasswordInput masks typed text.
+var PasswordInput = ui.PasswordInput
+
+// Checkbox is a labeled boolean field.
+var Checkbox = ui.Checkbox
+
+// Switch is a labeled switch.
+var Switch = ui.Switch
+
+// Slider edits a value from zero to one.
+var Slider = ui.Slider
+
+// NumberInput edits a numeric value.
+var NumberInput = ui.NumberInput
+
+// Autocomplete suggests completions as the user types.
+var Autocomplete = ui.Autocomplete
+
+// Select presents a list of choices.
+var Select = ui.Select
+
+// NativeSelect uses the same accessible choice control as Input.Select.
+var NativeSelect = ui.NativeSelect
+
+// SegmentedControl selects one of several adjacent buttons.
+var SegmentedControl = ui.SegmentedControl
+
+// TagsInput accepts free-form tags and optional suggestions.
+var TagsInput = ui.TagsInput
+
+// PillsInput edits a list of removable choices.
+var PillsInput = ui.PillsInput
+
+// Pill renders a removable label.
+var Pill = ui.Pill
+
+// ColorPicker selects a color, optionally including alpha.
+var ColorPicker = ui.ColorPicker
+
+// Loader shows indeterminate activity.
+var Loader = ui.Loader
+
+// ScrollArea exposes a scrollable viewport.
+var ScrollArea = ui.ScrollArea
+
+// Splitter resizes two panes by dragging their shared edge.
+var Splitter = ui.Splitter
+
+// Tree displays a navigable hierarchy of lazy nodes.
+var Tree = ui.Tree
+
+// Modal traps focus while its content is open.
+var Modal = ui.Modal
+
+// Spotlight searches and invokes commands.
+var Spotlight = ui.Spotlight
+
+// RichTextEditor edits formatted content with undo and redo.
+var RichTextEditor = ui.RichTextEditor
+
+// NavigationProgress draws a slim progress bar from zero to one.
+var NavigationProgress = ui.NavigationProgress
+
+// ToggleElement holds the pressed state of a toggle, radio or menu button.
+type ToggleElement = ui.ToggleElement
+
+// Toggle creates a button that retains its pressed state.
+var Toggle = ui.Toggle
+
+// Radio selects an option. SetChecked synchronizes siblings without firing a callback.
+var Radio = ui.Radio
+
+// Burger switches between menu and close glyphs.
+var Burger = ui.Burger
+
+// RatingElement holds a keyboard-accessible row of star buttons.
+type RatingElement = ui.RatingElement
+
+// Rating lets users choose a number of stars. Clicking the active star clears it.
+var Rating = ui.Rating
+
+// PatternField filters input as it is typed. SetText is silent and ChangeText
+// also invokes the change callback.
+type PatternField = ui.PatternField
+
+// MaskInput uses # for a digit, A for a letter and * for either.
+var MaskInput = ui.MaskInput
+
+// PinInput accepts a fixed-length numeric code, including pasted codes.
+var PinInput = ui.PinInput
+
+// PhoneInput accepts a leading plus and at most 15 digits.
+var PhoneInput = ui.PhoneInput
+
+// JsonInput validates JSON on edit and indents valid documents on blur.
+var JsonInput = ui.JsonInput
+
+// ChoiceNode represents a branch in a Cascader or TreeSelect.
+type ChoiceNode = ui.ChoiceNode
+
+// PathSelector maintains one chosen path in a hierarchy.
+type PathSelector = ui.PathSelector
+
+// Cascader expands one choice column per level.
+var Cascader = ui.Cascader
+
+// TreeSelect presents a hierarchy of expandable choices.
+var TreeSelect = ui.TreeSelect
+
 // Frame lays out one frame of view into gtx the way App does, for a
 // custom host (a GLFW window, an embedded view): it starts the frame,
 // records the window size and metric, lays the view out, draws the
@@ -31,6 +168,234 @@ var Frame = ui.Frame
 // frame needs a redraw. App sets its own; a custom host sets one that
 // wakes its event loop (glfw.PostEmptyEvent, a channel).
 var SetInvalidator = ui.SetInvalidator
+
+// Portal draws the children in the window's overlay pass.
+var Portal = ui.Portal
+
+// Affix positions content a fixed distance from the window's upper left.
+var Affix = ui.Affix
+
+// ActionBar floats a group of actions at the bottom of the window.
+var ActionBar = ui.ActionBar
+
+// Overlay dims its content and blocks presses while visible.
+var Overlay = ui.Overlay
+
+// LoadingOverlay shields busy content with a centered activity indicator.
+var LoadingOverlay = ui.LoadingOverlay
+
+// Collapsible removes hidden content from layout and input.
+var Collapsible = ui.Collapsible
+
+// FocusTrap restricts Tab traversal and restores focus on deactivation.
+// Keep the returned element mounted while changing active.
+var FocusTrap = ui.FocusTrap
+
+// Toolbar supports arrow navigation between focusable children.
+var Toolbar = ui.Toolbar
+
+// PopoverElement anchors a floating panel to its trigger.
+type PopoverElement = ui.PopoverElement
+
+// Popover toggles a floating panel when the trigger is activated.
+var Popover = ui.Popover
+
+// HoverCard opens a floating panel while the pointer is above its target or panel.
+var HoverCard = ui.HoverCard
+
+// ComboboxPopover attaches a selection menu to an arbitrary trigger.
+var ComboboxPopover = ui.ComboboxPopover
+
+// EmojiPickerPopover attaches an emoji panel to a trigger.
+var EmojiPickerPopover = ui.EmojiPickerPopover
+
+// EmojiPickerInput inserts chosen emoji at the editor's caret.
+var EmojiPickerInput = ui.EmojiPickerInput
+
+// ColorInput combines a color string field with a picker.
+var ColorInput = ui.ColorInput
+
+// Spoiler clips tall content until the reader expands it.
+var Spoiler = ui.Spoiler
+
+// Scroller adds previous and next buttons to a horizontal viewport.
+var Scroller = ui.Scroller
+
+// OverflowList fits the leading children and moves the rest into a popover.
+var OverflowList = ui.OverflowList
+
+// FloatingWindow creates a movable panel with a title bar.
+var FloatingWindow = ui.FloatingWindow
+
+// Notifications manages timed notification messages.
+var Notifications = ui.Notifications
+
+// ModalsElement presents the last dialog in its stack.
+type ModalsElement = ui.ModalsElement
+
+// Modals creates a stack of dialogs. Mount it once in the window.
+var Modals = ui.Modals
+
+// PagesElement manages one visible page, with optional numbered steps.
+type PagesElement = ui.PagesElement
+
+// Carousel shows one slide and previous and next controls.
+var Carousel = ui.Carousel
+
+// Stepper presents sequential content with direct step navigation.
+var Stepper = ui.Stepper
+
+// Lightbox presents media slides in a dismissible dialog.
+var Lightbox = ui.Lightbox
+
+// Tour presents a sequence of instructional panels with a finish action.
+var Tour = ui.Tour
+
+// TableOfContents navigates by a zero-based heading index.
+var TableOfContents = ui.TableOfContents
+
+// FloatingIndicator draws a selection rule beneath the active child.
+var FloatingIndicator = ui.FloatingIndicator
+
+// Dropzone accepts drags and highlights the drop location.
+var Dropzone = ui.Dropzone
+
+// Calendar is an inline, keyboard-navigable day grid.
+var Calendar = ui.Calendar
+
+// DatePicker selects a day or range inline.
+var DatePicker = ui.DatePicker
+
+// DatePickerInput opens a day picker from a field.
+var DatePickerInput = ui.DatePickerInput
+
+// DateInput accepts typed dates as well as calendar selections.
+var DateInput = ui.DateInput
+
+// MaskedDateInput edits an ISO date in year, month, day order.
+var MaskedDateInput = ui.MaskedDateInput
+
+// TimeInput edits hours and minutes.
+var TimeInput = ui.TimeInput
+
+// TimePicker offers times in configurable steps.
+var TimePicker = ui.TimePicker
+
+// DateTimePicker combines a date field and time picker.
+var DateTimePicker = ui.DateTimePicker
+
+// TimeValue formats a clock time with a Go time layout. Empty uses 24-hour time.
+var TimeValue = ui.TimeValue
+
+// TimeGrid presents a fixed selection of time slots.
+var TimeGrid = ui.TimeGrid
+
+// InlineDateTimePicker keeps its calendar visible while the time is edited.
+var InlineDateTimePicker = ui.InlineDateTimePicker
+
+// PeriodPickerElement selects the first local day of a calendar period.
+// Week selections start on Monday. Navigation preserves the selected value.
+type PeriodPickerElement = ui.PeriodPickerElement
+
+// MiniCalendar shows seven consecutive dates in one row.
+var MiniCalendar = ui.MiniCalendar
+
+// WeekPicker lists the Monday-based weeks that intersect a month.
+var WeekPicker = ui.WeekPicker
+
+// WeekPickerInput opens a week grid from a field.
+var WeekPickerInput = ui.WeekPickerInput
+
+// MonthPicker selects a month inline.
+var MonthPicker = ui.MonthPicker
+
+// MonthPickerInput opens a month grid from a field.
+var MonthPickerInput = ui.MonthPickerInput
+
+// QuarterPicker selects a quarter inline.
+var QuarterPicker = ui.QuarterPicker
+
+// QuarterPickerInput opens a quarter grid from a field.
+var QuarterPickerInput = ui.QuarterPickerInput
+
+// YearPicker selects a year inline.
+var YearPicker = ui.YearPicker
+
+// YearPickerInput opens a year grid from a field.
+var YearPickerInput = ui.YearPickerInput
+
+// AreaChart plots filled series.
+var AreaChart = ui.AreaChart
+
+// BarChart compares categories using vertical bars.
+var BarChart = ui.BarChart
+
+// LineChart connects values in series order.
+var LineChart = ui.LineChart
+
+// ScatterChart plots numeric pairs from ChartSeries.Points.
+var ScatterChart = ui.ScatterChart
+
+// BubbleChart reads the relative radius from ChartPoint.Size.
+var BubbleChart = ui.BubbleChart
+
+// CompositeChart combines series with different Kind values.
+var CompositeChart = ui.CompositeChart
+
+// PieChart shows shares as wedges.
+var PieChart = ui.PieChart
+
+// DonutChart shows shares around a central total.
+var DonutChart = ui.DonutChart
+
+// FunnelChart compare successive stages.
+var FunnelChart = ui.FunnelChart
+
+// BarsList draws horizontal bars with category labels.
+var BarsList = ui.BarsList
+
+// Heatmap colors a matrix of row and column values.
+var Heatmap = ui.Heatmap
+
+// MatrixChart shows a numeric matrix on the heatmap scale.
+var MatrixChart = ui.MatrixChart
+
+// GaugeChart shows a value on a bounded arc.
+var GaugeChart = ui.GaugeChart
+
+// BulletChart compares a value with a target and three qualitative bands.
+var BulletChart = ui.BulletChart
+
+// Candle contains one financial period's opening, high, low and closing prices.
+type Candle = ui.Candle
+
+// CandlestickChart draws increasing and decreasing price bars with wicks.
+var CandlestickChart = ui.CandlestickChart
+
+// WaffleChart allocates a hundred cells in proportion to positive values.
+var WaffleChart = ui.WaffleChart
+
+// RadialBarChart shows concentric values relative to their maximum.
+var RadialBarChart = ui.RadialBarChart
+
+// RadarChart compares series on equally spaced category axes.
+var RadarChart = ui.RadarChart
+
+// ChartNode is a hierarchy for area and radial partitions.
+// A branch gets its weight from the sum of its leaves.
+type ChartNode = ui.ChartNode
+
+// Treemap subdivides each rectangle along its longest side.
+var Treemap = ui.Treemap
+
+// SunburstChart draws each hierarchy level as a ring.
+var SunburstChart = ui.SunburstChart
+
+// Flow connects a source category to a destination.
+type Flow = ui.Flow
+
+// SankeyChart groups flows at both ends and scales each ribbon by value.
+var SankeyChart = ui.SankeyChart
 
 type Element = ui.Element
 
@@ -1557,6 +1922,194 @@ const (
 	SplitHorizontal = ui.SplitHorizontal
 	SplitVertical   = ui.SplitVertical
 )
+
+// Schedule displays events in month, week, day and agenda modes.
+var Schedule = ui.Schedule
+
+// DayView shows a single day with timed events.
+var DayView = ui.DayView
+
+// WeekView shows seven days with an hourly scale.
+var WeekView = ui.WeekView
+
+// MonthView shows events in a month grid.
+var MonthView = ui.MonthView
+
+// AgendaView shows events in chronological order.
+var AgendaView = ui.AgendaView
+
+// MobileMonthView shows a month above the selected day's agenda.
+var MobileMonthView = ui.MobileMonthView
+
+// YearView displays twelve month grids. A day click reports the full date.
+var YearView = ui.YearView
+
+// ScheduleResource gives a team member or room its own event lane.
+type ScheduleResource = ui.ScheduleResource
+
+// ResourceViews keeps the date and mode of resource calendars synchronized.
+type ResourceViews = ui.ResourceViews
+
+// ResourcesSchedule switches all lanes between day, week and month mode.
+var ResourcesSchedule = ui.ResourcesSchedule
+
+// ResourcesDayView compares resource calendars side by side.
+var ResourcesDayView = ui.ResourcesDayView
+
+// ResourcesWeekView shows one week per resource.
+var ResourcesWeekView = ui.ResourcesWeekView
+
+// ResourcesMonthView shows one month per resource.
+var ResourcesMonthView = ui.ResourcesMonthView
+
+// Paper groups children on a themed surface.
+var Paper = ui.Paper
+
+// Card groups related content inside a bordered panel.
+var Card = ui.Card
+
+// Group wraps a row of controls when the available width runs out.
+var Group = ui.Group
+
+// Flex arranges children along the chosen axis.
+var Flex = ui.Flex
+
+// Center centers content along both axes.
+var Center = ui.Center
+
+// Container centers a width-limited column. MaxWidth sets the column limit.
+var Container = ui.Container
+
+// Space reserves space in a layout.
+var Space = ui.Space
+
+// SimpleGrid lays out equal columns. With zero columns it fits as many
+// tracks of 180 dp as possible. GridColumns can override either choice.
+var SimpleGrid = ui.SimpleGrid
+
+// AspectRatio sizes a box by its width divided by height.
+var AspectRatio = ui.AspectRatio
+
+// BackdropImage paints an image underneath the children.
+var BackdropImage = ui.BackdropImage
+
+// Fieldset groups fields with an accessible legend.
+var Fieldset = ui.Fieldset
+
+// Typography lays out prose and headings with consistent spacing.
+var Typography = ui.Typography
+
+// Title creates a heading. Level is clamped to 1 through 6.
+var Title = ui.Title
+
+// Anchor opens a link with the app's normal rich-text link handler.
+var Anchor = ui.Anchor
+
+// Blockquote presents a quotation with an accent rule.
+var Blockquote = ui.Blockquote
+
+// Code displays literal, monospaced content.
+var Code = ui.Code
+
+// Kbd renders the name of a key as a keycap.
+var Kbd = ui.Kbd
+
+// Mark emphasizes a short phrase.
+var Mark = ui.Mark
+
+// Highlight emphasizes every case-insensitive occurrence of query.
+var Highlight = ui.Highlight
+
+// List presents bulleted items with list semantics.
+var List = ui.List
+
+// DataList displays alternating label and value children in two columns.
+var DataList = ui.DataList
+
+// Breadcrumbs separates the links in a navigation path.
+var Breadcrumbs = ui.Breadcrumbs
+
+// Timeline shows each child alongside a point on a vertical line.
+var Timeline = ui.Timeline
+
+// Stat displays a metric with its label and optional supporting content.
+var Stat = ui.Stat
+
+// EmptyState centers explanatory content and optional actions.
+var EmptyState = ui.EmptyState
+
+// Alert announces a message and groups related actions.
+var Alert = ui.Alert
+
+// Notification displays an inline status message. Use Toaster for timed messages.
+var Notification = ui.Notification
+
+// Persona combines an avatar, presence dot, name and supporting text.
+var Persona = ui.Persona
+
+// ThemeIcon places an icon on a tinted background.
+var ThemeIcon = ui.ThemeIcon
+
+// Indicator pins a dot or label to a child.
+var Indicator = ui.Indicator
+
+// ColorSwatch shows a color sample with an accessible name.
+var ColorSwatch = ui.ColorSwatch
+
+// VisuallyHidden exposes a description to accessibility without occupying space.
+var VisuallyHidden = ui.VisuallyHidden
+
+// RingProgress draws a complete circular track. Values are fractions.
+var RingProgress = ui.RingProgress
+
+// SemiCircleProgress draws the upper half of a circular track.
+var SemiCircleProgress = ui.SemiCircleProgress
+
+// Skeleton reserves a loading placeholder. Motion follows reduced-motion settings.
+var Skeleton = ui.Skeleton
+
+// QRCode encodes the text with a four-module quiet zone. Oversized payloads
+// render an error instead of producing a truncated code.
+var QRCode = ui.QRCode
+
+// NumberFormatter groups thousands and keeps the requested fractional digits.
+var NumberFormatter = ui.NumberFormatter
+
+// RollingNumberElement animates a change in the displayed number.
+type RollingNumberElement = ui.RollingNumberElement
+
+// RollingNumber animates a change with SetValue. Set Duration or Decimals on the returned element.
+var RollingNumber = ui.RollingNumber
+
+// TrackElement supplies a single normalized value or two ordered endpoints.
+type TrackElement = ui.TrackElement
+
+// RangeSliderElement reports both endpoints together.
+type RangeSliderElement = ui.RangeSliderElement
+
+// RangeSlider edits two endpoints from zero to one.
+var RangeSlider = ui.RangeSlider
+
+// HueSlider selects a hue as a fraction of a turn.
+var HueSlider = ui.HueSlider
+
+// AlphaSlider selects opacity for the given color.
+var AlphaSlider = ui.AlphaSlider
+
+// AngleSlider selects a clockwise angle in degrees starting at twelve o'clock.
+var AngleSlider = ui.AngleSlider
+
+// ColorWheel selects a hue in degrees on a circular spectrum.
+var ColorWheel = ui.ColorWheel
+
+// CompareSlider reveals the first image over the second with a draggable divider.
+var CompareSlider = ui.CompareSlider
+
+// Marquee scrolls one child across a clipped viewport at speed dp per second.
+var Marquee = ui.Marquee
+
+// Tilt tilts content in response to pointer movement.
+var Tilt = ui.Tilt
 
 // Preference is whether a setting follows the system or is forced.
 type Preference = app.Preference

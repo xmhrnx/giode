@@ -7,6 +7,10 @@ import datagridGo from "../../gallery/datagrid.go?raw";
 import datagridGox from "../../gallery/_gox/datagrid.gox?raw";
 import themesGo from "../../gallery/themes.go?raw";
 import themesGox from "../../gallery/_gox/themes.gox?raw";
+import filtersGo from "../../gallery/filters.go?raw";
+import filtersGox from "../../gallery/_gox/filters.gox?raw";
+import breakdownGo from "../../gallery/breakdown.go?raw";
+import breakdownGox from "../../gallery/_gox/breakdown.gox?raw";
 
 const demos = new Map([
 	["dialog", {
@@ -26,6 +30,18 @@ const demos = new Map([
 		tryIt: "Click a column heading to sort the stops. Use the checkboxes to select rows.",
 		docs: "components/datagrid",
 		go: datagridGo, gox: datagridGox,
+	}],
+	["filters", {
+		name: "Filters",
+		tryIt: "Drag either end of the price range. Pick a star twice to clear the rating.",
+		docs: "components/fields",
+		go: filtersGo, gox: filtersGox,
+	}],
+	["breakdown", {
+		name: "Chart types",
+		tryIt: "Switch between a waffle chart, a sunburst and a treemap for the same budget.",
+		docs: "components/plots",
+		go: breakdownGo, gox: breakdownGox,
 	}],
 	["themes", {
 		name: "Themes",

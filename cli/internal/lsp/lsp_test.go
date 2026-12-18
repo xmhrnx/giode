@@ -492,3 +492,22 @@ func Chip(label, theme string) string { return label }
 		}
 	}
 }
+
+func TestCatalogSnippets(t *testing.T) {
+	for name, want := range map[string]string{
+		"card":        "card>$0</card>",
+		"rating":      "rating />$0",
+		"rangeSlider": "rangeSlider />$0",
+		"fileInput":   "fileInput app={${1:app}}>$0</fileInput>",
+		"popover":     "popover>\n\t$1\n\t$2\n</popover>$0",
+		"modal":       "modal open={${1:open}}>$0</modal>",
+	} {
+		c, ok := gox.LookupConstructor(name)
+		if !ok {
+			t.Fatalf("missing %s", name)
+		}
+		if got := constructorSnippet(name, c); got != want {
+			t.Errorf("%s got %q, want %q", name, got, want)
+		}
+	}
+}

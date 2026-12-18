@@ -1,0 +1,34 @@
+package main
+
+import (
+	"fmt"
+
+	"github.com/xmhrnx/giode/v2"
+)
+
+func filtersView() func() giode.Element {
+	price := <rangeSlider low={.2} high={.8} />
+	rating := <rating setValue={3} />
+	reset := <button variant={giode.VariantGhost} onClick={func() {
+		         price.SetRange(0, 1)
+		         rating.SetValue(0)
+	         }}>Reset</button>
+	return func() giode.Element {
+		low, high := price.Range()
+		label := fmt.Sprintf("$%.0f – $%.0f", low*500, high*500)
+		return <stack style={{Padding: 16, Width: "fill"}}>
+			       <card style={{Width: "fill"}}>
+				       <group style={{Width: "fill", Justify: giode.JustifySpaceBetween}}>
+					       <text>Nightly rate</text>
+					       {reset}
+				       </group>
+				       <text style={{FontSize: 22, FontWeight: "bold"}}>{label}</text>
+				       {price}
+				       <group>
+					       <text>Minimum stars</text>
+					       {rating}
+				       </group>
+			       </card>
+		       </stack>
+	}
+}

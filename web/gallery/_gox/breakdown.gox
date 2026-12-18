@@ -1,0 +1,28 @@
+package main
+
+import "github.com/xmhrnx/giode/v2"
+
+func breakdownView() func() giode.Element {
+	mode := <segmentedControl>
+		        <option>Grid</option>
+		        <option>Rings</option>
+		        <option>Tiles</option>
+	        </segmentedControl>
+	values := []float64{50, 30, 20}
+	nodes := []giode.ChartNode{{Label: "Rent", Value: 50}, {Label: "Travel", Value: 30}, {Label: "Food", Value: 20}}
+	charts := []giode.Element{<waffleChart values={values} />, <sunburstChart nodes={nodes} />, <treemap nodes={nodes} />}
+	return func() giode.Element {
+		return <stack style={{Padding: 16, Width: "fill", Gap: 12}}>
+			       <group>
+				       {mode}
+				       <colorSwatch color="theme.chart1" />
+				       <text>Rent 50%</text>
+				       <colorSwatch color="theme.chart2" />
+				       <text>Travel 30%</text>
+				       <colorSwatch color="theme.chart3" />
+				       <text>Food 20%</text>
+			       </group>
+			       {charts[mode.Selected()]}
+		       </stack>
+	}
+}

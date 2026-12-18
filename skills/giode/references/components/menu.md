@@ -104,7 +104,24 @@ giode.Row(giode.Styles{}, wrapped, otherButtons)
 The trigger can be anything, clickable or not: a `Button` or a `Pressable` keeps its own
 click and still opens the menu.
 
-## Menu bar: MenuBar
+## Menu bar
+
+Mount the whole bar once to display the triggers and the active menu together.
+
+```gox tab="GOX"
+bar := <menuBar>
+	<menu label="File">
+		<item label="New" onClick={create} />
+		<item label="Save" onClick={save} />
+	</menu>
+</menuBar>
+```
+```go tab="Go"
+bar := giode.MenuBar().Entry("File",
+	giode.Menu().Item("New", create).Item("Save", save))
+```
+
+### Custom triggers
 
 A row of menus (File, Edit, View) behaves as one with `giode.MenuBar()`. A click on a
 trigger opens its menu; once one is open, moving the pointer onto another trigger switches to

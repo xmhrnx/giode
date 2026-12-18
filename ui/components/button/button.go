@@ -34,11 +34,12 @@ type Button struct {
 	// Contextual gives it a context menu (Context).
 	elements.Contextual
 
-	label     string
-	st        styles.Styles
-	variant   Variant
-	onClick   func()
-	clickable widget.Clickable
+	label       string
+	st          styles.Styles
+	variant     Variant
+	onClick     func()
+	activations uint64
+	clickable   widget.Clickable
 	// focusReq asks for keyboard focus next frame (Focus); hasFocus is
 	// whether it had it last frame.
 	focusReq, hasFocus bool
@@ -162,10 +163,17 @@ func (b *Button) inert() bool {
 	return b.disabled || b.loading
 }
 
-// update handles clicks, reporting whether one called the handler.
+// Activations counts accepted clicks, including keyboard activation. A
+// surrounding control can observe these without replacing the user's handler.
+func (b *Button) Activations() uint64 { return b.activations }
+
+// update handles clicks, reporting whether the button was activated.
 func (b *Button) update(gtx layout.Context) bool {
-	if b.clickable.Clicked(gtx) && b.onClick != nil && !b.inert() {
-		b.onClick()
+	if b.clickable.Clicked(gtx) && !b.inert() {
+		b.activations++
+		if b.onClick != nil {
+			b.onClick()
+		}
 		// The handler may have changed state that this frame's view
 		// already read before this click was processed (e.g. a
 		// counter formatted into a Text earlier in the tree); request

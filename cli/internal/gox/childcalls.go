@@ -16,6 +16,13 @@ type childSpec struct {
 // List attributes in the same order as their Go arguments. A trailing shortcut
 // decorates the menu row just created; it takes effect before the next row.
 var componentChildren = map[string][]childSpec{
+	"carousel":           {{"slide", "", "style"}},
+	"lightbox":           {{"slide", "", "style"}},
+	"tour":               {{"step", "", "label style"}},
+	"stepper":            {{"step", "", "label style"}},
+	"timeline":           {{"item", "", "label style"}},
+	"list":               {{"item", "", "style"}},
+	"datalist":           {{"item", "", "label style"}},
 	"richeditor":         {{"suggest", "Suggest", "trigger source"}},
 	"accordion":          {{"item", "Item", "title content"}},
 	"tabs":               {{"tab", "", "label view props"}},
@@ -30,6 +37,7 @@ var componentChildren = map[string][]childSpec{
 	"appshell":           {{"header", "", "height content style"}, {"navbar", "", "width content style"}, {"aside", "", "width content style"}, {"footer", "", "height content style"}, {"main", "", "content style"}},
 	"responsive":         {{"breakpoint", "", "name maxWidth width view"}},
 	"doctabs":            {{"tab", "Add", "id title tooltip modified icon pinned props"}},
+	"menubar":            {{"menu", "Entry", "label"}},
 	"menu": {
 		{"item", "Item", "label onClick shortcut"},
 		{"iconItem", "IconItem", "icon label onClick shortcut"},
@@ -45,6 +53,18 @@ var componentChildren = map[string][]childSpec{
 
 func childParent(name string) string {
 	if ctor, ok := LookupConstructor(name); ok {
+		switch ctor.Name {
+		case "NativeSelect":
+			return "input.select"
+		case "SegmentedControl":
+			return "input.segmented"
+		case "Spotlight":
+			return "commandpalette"
+		case "PillsInput", "TagsInput", "ComboboxPopover":
+			return "multiselect"
+		case "RichTextEditor":
+			return "richeditor"
+		}
 		return strings.ToLower(ctor.Name)
 	}
 	return strings.TrimPrefix(strings.ToLower(name), "giode.")
@@ -101,6 +121,29 @@ func (g *gen) childCall(parent, kid *node) (string, bool, error) {
 	spec, found := findChild(ctor.Name, kid.tag)
 	if !found || spec.method == "" {
 		return "", false, nil
+	}
+	if ctor.Name == "MenuBar" {
+		var label string
+		attrs := kid.methods[:0]
+		for _, a := range kid.methods {
+			if !strings.EqualFold(a.name, "label") {
+				attrs = append(attrs, a)
+				continue
+			}
+			if label != "" || isEmptyGo(a.part.code) {
+				return "", true, g.errorf(a.part.at, "<menu> needs a single label")
+			}
+			label = g.expr(a.part)
+		}
+		if label == "" {
+			return "", true, g.errorf(kid.at, "<menu> in <menuBar> needs a label")
+		}
+		kid.methods = attrs
+		code, err := g.emit(kid)
+		if err != nil {
+			return "", true, err
+		}
+		return ".Entry(" + label + ", " + code + ")", true, nil
 	}
 	args, shortcut, err := g.childArguments(childParent(ctor.Name), parent, kid, spec)
 	if err != nil {

@@ -18,13 +18,14 @@ type Button struct {
 	// Contextual gives it a context menu (Context).
 	elements.Contextual
 
-	icon      elements.Element
-	st        styles.Styles
-	variant   Variant
-	onClick   func()
-	clickable widget.Clickable
-	pass      func(gtx layout.Context) bool
-	label     string
+	icon        elements.Element
+	st          styles.Styles
+	variant     Variant
+	onClick     func()
+	activations uint64
+	clickable   widget.Clickable
+	pass        func(gtx layout.Context) bool
+	label       string
 }
 
 // New returns a Button laying out icon. The styles argument is
@@ -78,10 +79,17 @@ func (b *Button) Click() {
 	b.clickable.Click()
 }
 
-// update handles clicks, reporting whether one called the handler.
+// Activations counts accepted clicks, including keyboard activation. A
+// surrounding control can observe these without replacing the user's handler.
+func (b *Button) Activations() uint64 { return b.activations }
+
+// update handles clicks, reporting whether the button was activated.
 func (b *Button) update(gtx layout.Context) bool {
-	if b.clickable.Clicked(gtx) && b.onClick != nil {
-		b.onClick()
+	if b.clickable.Clicked(gtx) {
+		b.activations++
+		if b.onClick != nil {
+			b.onClick()
+		}
 		// The handler may have changed state that this frame's view
 		// already read before this click was processed; request
 		// another frame so the change shows up right away instead of

@@ -383,10 +383,39 @@ func (c Constructor) parameter(name string) string {
 	return ""
 }
 
+// Optional named arguments are literals, so implicit defaults never require
+// extra imports or evaluation in the caller.
+var constructorDefaults = map[string]map[string]string{
+	"Title": {"level": "2"}, "Rating": {"count": "5"}, "PinInput": {"length": "6"},
+	"NumberInput": {"value": "0"}, "NumberFormatter": {"decimals": "0"},
+	"RangeSlider": {"low": "0", "high": "1"}, "SimpleGrid": {"columns": "0"},
+	"Indicator": {"label": "\"\""}, "Persona": {"detail": "\"\"", "presence": "\"\""},
+	"TimeValue": {"format": "\"\""}, "Affix": {"x": "0", "y": "0"},
+	"Overlay": {"visible": "true"}, "LoadingOverlay": {"visible": "true"},
+	"FocusTrap": {"active": "nil"}, "Spoiler": {"maxHeight": "100"}, "Marquee": {"speed": "36"},
+	"TimeGrid": {"onChange": "nil"}, "InlineDateTimePicker": {"onChange": "nil"},
+	"ColorInput": {"onChange": "nil"}, "EmojiPickerInput": {"onChange": "nil"},
+	"ComboboxPopover": {"onSelect": "nil"}, "EmojiPickerPopover": {"onPick": "nil"},
+	"YearView": {"onDayClick": "nil"}, "TableOfContents": {"onSelect": "nil"},
+	"DownloadTrigger": {"done": "nil"},
+}
+
+// Optional reports whether GOX supplies a default for a named parameter.
+func (c Constructor) Optional(field string) bool {
+	_, ok := constructorDefaults[c.Name][field]
+	return ok
+}
+
 func (g *gen) constructorArgs(n *node, c Constructor, pkg string, properties map[string]part) ([]string, error) {
 	var args []string
 	usedChildren := false
-	if c.Name == "SplitPane" && len(n.children) > 0 {
+	split := c.Name == "SplitPane" || c.Name == "Splitter"
+	_, namedTrigger := properties["trigger"]
+	pair := (c.Name == "Popover" || c.Name == "HoverCard") && !namedTrigger
+	if (split || pair) && len(n.children) > 0 {
+		if _, namedContent := properties["content"]; pair && namedContent {
+			return nil, g.errorf(n.at, "<%s> takes trigger and content or two children", n.tag)
+		}
 		if _, namedFirst := properties["first"]; namedFirst {
 			return nil, g.errorf(n.at, "<%s> takes first and second or two children", n.tag)
 		}
@@ -401,7 +430,11 @@ func (g *gen) constructorArgs(n *node, c Constructor, pkg string, properties map
 			return nil, err
 		}
 		for i, field := range c.Params {
-			properties[field] = part{at: n.children[i].at, code: "func() " + pkg + ".Element { return " + kids[i] + " }"}
+			code := kids[i]
+			if split {
+				code = "func() " + pkg + ".Element { return " + code + " }"
+			}
+			properties[field] = part{at: n.children[i].at, code: code}
 		}
 		usedChildren = true
 	}
@@ -425,6 +458,10 @@ func (g *gen) constructorArgs(n *node, c Constructor, pkg string, properties map
 			args = append(args, g.expr(value))
 			continue
 		}
+		if value, ok := constructorDefaults[c.Name][field]; ok {
+			args = append(args, value)
+			continue
+		}
 		switch {
 		case field == c.Text:
 			text, err := g.text(n)
@@ -433,12 +470,15 @@ func (g *gen) constructorArgs(n *node, c Constructor, pkg string, properties map
 			}
 			args = append(args, text)
 			usedChildren = len(n.children) > 0
-		case field == c.Child && len(n.children) == 1 && n.children[0].kind != spreadPart:
+		case field == c.Child && len(n.children) > 0:
 			kids, err := g.kids(n)
 			if err != nil {
 				return nil, err
 			}
 			child := kids[0]
+			if len(n.children) > 1 || n.children[0].kind == spreadPart {
+				child = pkg + ".Stack(" + pkg + ".Styles{}, " + strings.Join(kids, ", ") + ")"
+			}
 			if c.ChildView {
 				argType := ""
 				if c.State != "" {
@@ -469,11 +509,11 @@ func (g *gen) constructorArgs(n *node, c Constructor, pkg string, properties map
 			elType = pkg + ".RichTextSpan"
 		case "Responsive":
 			elType = pkg + ".Breakpoint"
-		case "CommandPalette":
+		case "CommandPalette", "Spotlight":
 			elType = pkg + ".PaletteCommand"
 		case "NewRouter":
 			elType = pkg + ".Route"
-		case "Input.Select", "Input.Segmented":
+		case "Input.Select", "Input.Segmented", "NativeSelect", "SegmentedControl":
 			elType = "string"
 		case "Memo":
 			elType = "any"

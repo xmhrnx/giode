@@ -13,6 +13,10 @@ func main() {
 	newView := dialogView
 	if len(os.Args) > 1 {
 		switch os.Args[1] {
+		case "filters":
+			newView = filtersView
+		case "breakdown":
+			newView = breakdownView
 		case "themes":
 			newView = themesView
 		case "autocomplete":

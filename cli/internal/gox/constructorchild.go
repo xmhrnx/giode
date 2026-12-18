@@ -28,7 +28,13 @@ func (g *gen) constructorChild(parent, kid *node) (string, bool, error) {
 			return "", true, g.collectField(parent, kid, methodName(child), code)
 		}
 	}
-	if child == "option" && (spec.Name == "Input.Select" || spec.Name == "Input.Segmented" || spec.Name == "Input.AutoComplete") {
+	switch spec.Name {
+	case "List", "DataList", "Timeline", "Carousel", "Stepper", "Tour", "Lightbox":
+		if _, ok := findChild(spec.Name, child); ok {
+			return g.panelChild(parent, kid, spec.Name)
+		}
+	}
+	if child == "option" && (childParent(spec.Name) == "input.select" || childParent(spec.Name) == "input.segmented" || spec.Name == "Input.AutoComplete") {
 		if kid.style != nil || kid.props != nil {
 			return "", true, g.errorf(kid.at, "<option> takes text or value")
 		}
@@ -50,7 +56,7 @@ func (g *gen) constructorChild(parent, kid *node) (string, bool, error) {
 		}
 		return value, true, nil
 	}
-	combo := child == "option" && (spec.Name == "Combobox" || spec.Name == "MultiSelect")
+	combo := child == "option" && (spec.Name == "Combobox" || childParent(spec.Name) == "multiselect")
 	var typ string
 	switch {
 	case combo:
@@ -59,7 +65,7 @@ func (g *gen) constructorChild(parent, kid *node) (string, bool, error) {
 		typ = "Breakpoint"
 	case child == "column" && spec.Name == "DataGrid":
 		typ = "DataGridColumn"
-	case child == "command" && spec.Name == "CommandPalette":
+	case child == "command" && childParent(spec.Name) == "commandpalette":
 		typ = "PaletteCommand"
 	case child == "route" && spec.Name == "NewRouter":
 		typ = "Route"
@@ -127,7 +133,7 @@ func (g *gen) assembledField(n *node) error {
 	spec, _, _ := g.catalogTag(n.tag, n.at)
 	name, typ := "config", giodeName+".AppShellConfig"
 	switch spec.Name {
-	case "Combobox", "MultiSelect":
+	case "Combobox", "MultiSelect", "PillsInput", "TagsInput", "ComboboxPopover":
 		name, typ = "options", "[]"+giodeName+".ComboOption"
 	case "DataGrid":
 		name, typ = "columns", "[]"+giodeName+".DataGridColumn"
@@ -151,10 +157,47 @@ func (g *gen) assembledField(n *node) error {
 		}
 	}
 	code := typ + "{" + strings.Join(values, ",") + "}"
-	if spec.Name == "Combobox" || spec.Name == "MultiSelect" {
+	if spec.Name == "Combobox" || (childParent(spec.Name) == "multiselect" && spec.Name != "ComboboxPopover") {
 		n.childCalls = append(n.childCalls, ".Options("+code+"...)")
 		return nil
 	}
 	n.methods = append(n.methods, namedAttribute{name, part{kind: exprPart, at: n.fields[0].part.at, code: code}})
 	return nil
+}
+
+// panelChild gives a slide, step or list item one layout slot even when
+// the caller supplies several children or a spread.
+func (g *gen) panelChild(parent, kid *node, name string) (string, bool, error) {
+	g.usedGiode = true
+	if kid.props != nil {
+		return "", true, g.errorf(kid.at, "<%s> takes named attributes", kid.tag)
+	}
+	st := giodeName + ".Styles{}"
+	if kid.style != nil {
+		var err error
+		st, err = g.style(*kid.style)
+		if err != nil {
+			return "", true, err
+		}
+	}
+	var label string
+	for _, a := range kid.methods {
+		if !strings.EqualFold(a.name, "label") || label != "" || strings.EqualFold(kid.tag, "slide") || name == "List" {
+			return "", true, g.errorf(a.part.at, "unexpected %s in <%s>", a.name, kid.tag)
+		}
+		label = giodeName + ".Text(" + g.expr(a.part) + ")"
+	}
+	if name == "DataList" {
+		if label == "" {
+			return "", true, g.errorf(kid.at, "<item> needs a label in <dataList>")
+		}
+		parent.children = append(parent.children, part{kind: elemPart, at: kid.at, code: label})
+	} else if label != "" {
+		kid.children = append([]part{{kind: elemPart, at: kid.at, code: label}}, kid.children...)
+	}
+	kids, err := g.kids(kid)
+	if err != nil {
+		return "", true, err
+	}
+	return giodeName + ".Stack(" + strings.Join(append([]string{st}, kids...), ", ") + ")", true, nil
 }

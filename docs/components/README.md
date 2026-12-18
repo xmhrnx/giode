@@ -1,7 +1,17 @@
 # Components
 
 Stateful components are created once and laid out every frame. They are built on the
-stateless elements. Try Dialog, AutoComplete and DataGrid in the [live component gallery](#/gallery). Each preview includes copyable GOX and Go source.
+stateless elements. Try the filters, chart types, Dialog, AutoComplete and DataGrid in the [live component gallery](#/gallery). Each preview includes copyable GOX and Go source.
+
+## Find a component
+
+- [Layout and display](surfaces.md) · Cards, grids, progress indicators, code, JSON and QR codes
+- [Fields and actions](fields.md) · Masks, ranges, ratings, color, file controls and nested selection
+- [Navigation and overlays](panels.md) · Carousels, steps, popovers, dialogs and floating windows
+- [Dates and schedules](periods.md) · Period pickers, time slots and shared schedules
+- [Chart types](plots.md) · Series, financial, hierarchical and flow charts
+
+## Individual guides
 
 | Component | Constructor | State |
 | --- | --- | --- |

@@ -320,10 +320,20 @@ var catalogTags = func() []gox.Tag {
 func constructorSnippet(name string, c gox.Constructor) string {
 	var tag strings.Builder
 	tag.WriteString(name)
-	for i, p := range c.Params {
-		fmt.Fprintf(&tag, " %s={${%d:%s}}", p, i+1, p)
+	pair := c.Name == "Popover" || c.Name == "HoverCard" || c.Name == "SplitPane" || c.Name == "Splitter"
+	if pair {
+		fmt.Fprintf(&tag, ">\n\t$1\n\t$2\n</%s>$0", name)
+		return tag.String()
 	}
-	if len(gox.ChildTags(name)) != 0 {
+	next := 1
+	for _, p := range c.Params {
+		if c.Optional(p) || p == c.Child || p == c.Text {
+			continue
+		}
+		fmt.Fprintf(&tag, " %s={${%d:%s}}", p, next, p)
+		next++
+	}
+	if c.Child != "" || c.Text != "" || c.Variadic == "children" || len(gox.ChildTags(name)) != 0 {
 		fmt.Fprintf(&tag, ">$0</%s>", name)
 	} else {
 		tag.WriteString(" />$0")
@@ -372,7 +382,7 @@ func (s *Server) tagCompletions(d *document, parent string, start, off int, clos
 				item.TextEdit.NewText = "visible if={$1}>\n\t$0\n</visible>"
 			default:
 				item.TextEdit.NewText = t.Name + ">$0</" + t.Name + ">"
-				if c, ok := gox.LookupConstructor(t.Name); ok && c.Text == "" {
+				if c, ok := gox.LookupConstructor(t.Name); ok {
 					item.TextEdit.NewText = constructorSnippet(t.Name, c)
 				}
 			}

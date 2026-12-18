@@ -55,6 +55,11 @@ export const NAV = [
 		title: "Components",
 		items: [
 			{ path: "components", label: "Overview" },
+			{ path: "components/surfaces", label: "Layout and display" },
+			{ path: "components/fields", label: "Fields and actions" },
+			{ path: "components/panels", label: "Navigation and overlays" },
+			{ path: "components/periods", label: "Dates and schedules" },
+			{ path: "components/plots", label: "Chart types" },
 			{ path: "components/button", label: "Button" },
 			{ path: "components/input", label: "Input" },
 			{ path: "components/webview", label: "WebView" },

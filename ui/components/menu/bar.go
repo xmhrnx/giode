@@ -9,6 +9,8 @@ import (
 
 	"github.com/xmhrnx/giode/v2/ui/components/kit"
 	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/styles"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
 // Bar is a menu bar: a row of menus (File, Edit, View) that behaves as
@@ -24,7 +26,8 @@ import (
 //		bar.Add(viewMenu, viewButton),
 //	)
 //
-// Each menu must still be laid out somewhere, as with Trigger.
+// When placing triggers individually with Add, lay out their menus as
+// well. Alternatively, lay out the bar to render the entire row.
 type Bar struct {
 	entries   []*menuTrigger
 	hoverOpen bool
@@ -44,6 +47,30 @@ func (b *Bar) Add(m *Menu, el elements.Element) elements.Element {
 	m.bar = b
 	b.entries = append(b.entries, t)
 	return t
+}
+
+// Entry adds a labeled trigger for use when laying out the whole bar.
+func (b *Bar) Entry(label string, m *Menu) *Bar {
+	trigger := elements.Box(styles.Styles{BorderRadius: 6, Padding: properties.SymmetricInset(10, 6)}, elements.Text(label)).
+		OnHover(styles.Styles{Background: "theme.border"})
+	b.Add(m, trigger)
+	return b
+}
+
+// Layout displays all triggers and their open menus.
+func (b *Bar) Layout(gtx layout.Context) layout.Dimensions {
+	triggers := make([]elements.Element, len(b.entries))
+	for i, t := range b.entries {
+		triggers[i] = t
+	}
+	row := elements.Row(styles.Styles{Gap: 2}, triggers...)
+	dims := elements.AccessibleGroup(elements.SemanticNode{Kind: elements.SemanticMenuBar}, row).Layout(gtx)
+	if !elements.Measuring() {
+		for _, t := range b.entries {
+			t.menu.Layout(gtx)
+		}
+	}
+	return dims
 }
 
 // OpenOnHover makes resting the pointer on a trigger open its menu,

@@ -51,6 +51,9 @@ func (c *Chart) layoutPie(gtx layout.Context, r image.Rectangle, pal palette, t 
 	d := float32(min(r.Dx(), r.Dy()))
 	center := f32.Pt(float32(r.Min.X+r.Dx()/2), float32(r.Min.Y+r.Dy()/2))
 	r1 := d/2 - float32(gtx.Dp(6))
+	if r1 < 1 {
+		return
+	}
 	var r0 float32
 	if c.kind == Donut {
 		r0 = r1 * 0.6
@@ -95,7 +98,7 @@ func (c *Chart) layoutPie(gtx layout.Context, r image.Rectangle, pal palette, t 
 		a += sweep
 	}
 	if c.kind == Donut {
-		l := text(gtx, c.y.format(total), unit.Sp(float32(r0)/gtx.Metric.PxPerSp/2.2), font.Bold)
+		l := text(gtx, c.y.format(total), gtx.Metric.PxToSp(max(1, int(r0/2.2))), font.Bold)
 		l.drawAt(gtx, image.Pt(int(center.X), int(center.Y)), 0.5, 0.5, pal.text)
 	}
 }
@@ -216,6 +219,9 @@ func (c *Chart) layoutGauge(gtx layout.Context, r image.Rectangle, pal palette, 
 	// below, where the range's ends are labeled.
 	labelH := float32(text(gtx, "0", 11, font.Normal).size().Y)
 	r1 := min(float32(r.Dx())/2, (float32(r.Dy())-labelH)/1.71) - float32(gtx.Dp(2))
+	if r1 < 1 {
+		return
+	}
 	center := f32.Pt(float32(r.Min.X+r.Dx()/2), float32(r.Min.Y)+r1+float32(gtx.Dp(2)))
 	thick := r1 * 0.18
 	r0 := r1 - thick
@@ -241,7 +247,7 @@ func (c *Chart) layoutGauge(gtx layout.Context, r image.Rectangle, pal palette, 
 		}
 	}
 	fillArc(gtx, center, r0, r1, start, start+sweep*frac, col)
-	vl := text(gtx, c.y.format(v), unit.Sp(float32(r0)/gtx.Metric.PxPerSp/2.6), font.Bold)
+	vl := text(gtx, c.y.format(v), gtx.Metric.PxToSp(max(1, int(r0/2.6))), font.Bold)
 	vl.drawAt(gtx, image.Pt(int(center.X), int(center.Y)), 0.5, 0.5, pal.text)
 	ml := text(gtx, c.y.format(lo), 11, font.Normal)
 	xl := text(gtx, c.y.format(hi), 11, font.Normal)

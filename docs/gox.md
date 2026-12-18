@@ -120,6 +120,14 @@ children, and they're built only when `cond` is true. On its own, as in
 `return <visible if={ok}>...</visible>`, it takes exactly one element and gives
 `giode.Box(giode.Styles{Display: "none"})` when hidden, since a view must return an element.
 
+## Component tags
+
+The [component guides](components/README.md) include named properties and Go equivalents for [surfaces](components/surfaces.md), [fields](components/fields.md), [panels](components/panels.md), [dates](components/periods.md) and [charts](components/plots.md).
+
+Use `<slide>` under `<carousel>` or `<lightbox>`, `<step>` under `<stepper>` or `<tour>`, and `<item>` under `<list>`, `<timeline>` or `<dataList>`. Each groups its children into one slot. A data list item needs a label. A `<menuBar>` accepts `<menu label="File">` with nested items. Multiple children for a single content slot are grouped in a stack. `<popover>` and `<hoverCard>` take a trigger and panel in that order. `<splitter>` takes two panes.
+
+Omit `count` on `<rating>` for five stars, `length` on `<pinInput>` for six digits and `columns` on `<simpleGrid>` for automatic tracks. `<rangeSlider>` defaults to the whole range from zero to one.
+
 ## Custom components
 
 A tag can call a Go function, a method, a function stored in a field or a

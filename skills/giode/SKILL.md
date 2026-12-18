@@ -22,6 +22,11 @@ in this conversation; the API is alpha and changes. Map:
 | Box/Row/Stack/Text/Table/Canvas/Responsive | `references/elements.md` |
 | Every style property, colors, themes, `Mix` | `references/styles.md` |
 | A component (Button, Dialog, Select, Menu, ...) | `references/components/<name>.md`; form controls in `input.md` and `controls.md` |
+| Cards, grids, progress indicators, code, JSON and QR codes | `references/components/surfaces.md` |
+| Masks, ranges, ratings, color, file controls and nested selection | `references/components/fields.md` |
+| Carousels, steps, popovers, dialogs and floating windows | `references/components/panels.md` |
+| Period pickers, time slots and shared schedules | `references/components/periods.md` |
+| Series, financial, hierarchical and flow charts | `references/components/plots.md` |
 | Embedded browser, WebView2, WKWebView, HTML previews | `references/components/webview.md` |
 | Window options, title bar, tray, file dialogs | `references/window.md`, `references/components/titlebar.md` |
 | Pickers, notifications, secure storage, elevation, i18n, RTL, push, purchases | `references/platform.md` |
@@ -179,6 +184,13 @@ AutoComplete`, `Chip`, `Badge`, `Avatar`, `Tabs`, `Accordion`, `Pagination`, `Pr
 `TreeView`, `Swipeable`, `Transition`, `AppShell`, `Image`, `Icon` (Material, SVG,
 IconVG), `Markdown`, `RichText`, `Table`, `Canvas`. Constructors and options are in
 `references/components/`.
+
+Use `<card>` and `<group>` for themed panels and wrapping actions. Supply
+`<step>` inside `<stepper>`, `<slide>` inside `<carousel>`, and a trigger followed
+by one content child inside `<popover>`. `<rangeSlider>` reports two `float32`
+fractions. Keep pickers, sliders, editors and navigation controls outside the
+view callback. The Go names for `<backgroundImage>` and `<collapse>` are
+`BackdropImage` and `Collapsible`.
 
 For large galleries, create `<lazyGrid count={count} minCellWidth={160} item={tile} style={{Gap: 8}} />`
 once. Cells default to squares. Set `cellHeight` for a fixed row height.
