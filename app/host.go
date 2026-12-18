@@ -80,3 +80,5 @@ func (h a11yHost) Tap(r image.Rectangle) bool {
 
 // hapticHeavy is haptic.Heavy, the long-press feedback.
 const hapticHeavy = 2
+
+func (h appHost) NativeFallback() NativeFallback { return h.a.cfg.NativeFallback }

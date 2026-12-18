@@ -377,6 +377,7 @@ func (w *PortalWindow) loop() {
 		w.runCalls()
 		switch e := ev.(type) {
 		case app.DestroyEvent:
+			a.detachNativeViews(portalHost{w})
 			w.finish()
 			if e.Err != nil {
 				a.logf(LogLevelError, "giode: portal window: %v", e.Err)
@@ -547,3 +548,5 @@ func (h portalHost) Title() string        { return h.w.Title() }
 func (h portalHost) Logf(level platform.Level, format string, args ...any) {
 	h.w.a.logf(LogLevel(level), format, args...)
 }
+
+func (h portalHost) NativeFallback() NativeFallback { return h.w.a.cfg.NativeFallback }

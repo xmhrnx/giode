@@ -42,6 +42,7 @@ stateless elements. Try the filters, chart types, Dialog, AutoComplete and DataG
 | Transition | [transition.md](transition.md) | visibility, progress |
 | Progress | [progress.md](progress.md) | stateless |
 | Spinner | [spinner.md](spinner.md) | stateless, animated |
+| Native widgets (optional) | [native.md](native.md) | system controls, mounted views and typed events |
 | WebView (optional) | [webview.md](webview.md) | native page and navigation history |
 | Image | [image.md](image.md) | stateless |
 | Icons | [icons.md](icons.md) | stateless |

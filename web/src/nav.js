@@ -62,6 +62,7 @@ export const NAV = [
 			{ path: "components/plots", label: "Chart types" },
 			{ path: "components/button", label: "Button" },
 			{ path: "components/input", label: "Input" },
+			{ path: "components/native", label: "Native widgets" },
 			{ path: "components/webview", label: "WebView" },
 			{ path: "components/datepicker", label: "Date and time fields" },
 			{ path: "components/calendar", label: "Calendar views" },

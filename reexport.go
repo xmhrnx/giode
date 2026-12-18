@@ -2151,6 +2151,9 @@ type App = app.App
 // first time the app runs.
 var New = app.New
 
+// NativeFallback selects how optional native controls handle unavailable backends.
+type NativeFallback = app.NativeFallback
+
 // Config configures the application window. The options cover the
 // common window settings of desktop applications; unsupported
 // platform features are simply ignored.

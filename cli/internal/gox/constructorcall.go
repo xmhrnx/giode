@@ -16,6 +16,7 @@ import (
 type catalogScope struct {
 	pkg              string
 	imports          map[string]string
+	native           map[string]string
 	giode, webview   string
 	locals           map[string]bool
 	shadowed         map[int]bool
@@ -34,6 +35,9 @@ func (g *gen) catalogTag(tag string, at int) (Constructor, string, bool) {
 	qualifier := giodeName
 	if qualified {
 		scope := g.catalogImports()
+		if strings.EqualFold(prefix, "native") || strings.HasPrefix(scope.imports[strings.ToLower(prefix)], nativePath) {
+			return g.nativeTag(prefix, rest, at)
+		}
 		if scope.giode != "" && strings.EqualFold(prefix, scope.giode) {
 			member, qualifier = rest, scope.giode
 		} else if !strings.EqualFold(prefix, "Input") || scope.imports[strings.ToLower(prefix)] != "" {
@@ -85,7 +89,7 @@ func (g *gen) catalogImports() *catalogScope {
 	if g.catalog != nil {
 		return g.catalog
 	}
-	scope := &catalogScope{imports: make(map[string]string), locals: make(map[string]bool), namespaces: make(map[string]bool), shadowed: make(map[int]bool)}
+	scope := &catalogScope{native: make(map[string]string), imports: make(map[string]string), locals: make(map[string]bool), namespaces: make(map[string]bool), shadowed: make(map[int]bool)}
 	g.catalog = scope
 	f, _ := parser.ParseFile(token.NewFileSet(), g.path, g.src, parser.ImportsOnly)
 	if f == nil {
@@ -105,6 +109,9 @@ func (g *gen) catalogImports() *catalogScope {
 			name = imp.Name.Name
 		}
 		scope.imports[strings.ToLower(name)] = p
+		if (p == nativePath || strings.HasPrefix(p, nativePath+"/")) && name != "." && name != "_" {
+			scope.native[p] = name
+		}
 		if p == webviewPath && name != "." && name != "_" {
 			scope.webview = name
 		}
@@ -308,11 +315,14 @@ func (g *gen) catalogCall(n *node) (string, bool, error) {
 		n.intrinsic = true
 		return "", false, nil
 	}
-	if pkg == giodeName && c.Name != "WebView" {
+	native := strings.HasPrefix(c.Name, "native.")
+	if pkg == giodeName && c.Name != "WebView" && !native {
 		g.usedGiode = true
 	}
 	fn := pkg + "." + c.Name
-	if c.Name == "WebView" {
+	if native {
+		fn = g.nativeCall(c)
+	} else if c.Name == "WebView" {
 		// Keep platform browser bindings out of the root package.
 		alias := g.catalogImports().webview
 		if alias == "" {

@@ -93,6 +93,20 @@ func TestPrepare(t *testing.T) {
 		}
 	}
 
+	x11, err := os.ReadFile(filepath.Join(dir, "os_x11.go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{
+		"w.giodeDestroy = &DestroyEvent{Err: err}",
+		"if e := w.giodeDestroy; e != nil {",
+		"func (X11ViewEvent) GiodeChildViews() bool",
+	} {
+		if !strings.Contains(string(x11), want) {
+			t.Errorf("missing X11 child window lifecycle patch %q", want)
+		}
+	}
+
 	// iOS reports the keyboard as a bottom inset rather than shrinking
 	// the view, and can log what the keyboard sends.
 	for _, want := range []string{"params.bottom = MAX(insets.bottom, _keyboardHeight)*scale;", "os_ios.m:giodeKeyLog()", "os_ios.m:// giode: the view keeps its full height",

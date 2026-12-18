@@ -4,7 +4,8 @@ Services apps reach outside their window: links, the safe area, the system theme
 details, haptics, notifications, staying awake, secure storage, pickers, the camera, text
 recognition, biometrics, printing and dictation.
 File dialogs, sharing, the Back button and background/foreground callbacks are in
-[window.md](window.md).
+[window.md](window.md). To embed system controls or another SDK's view inside
+a Giode layout, see [native widgets](components/native.md).
 
 Each service is a package of its own, imported where it's used, and most take the app as an
 argument (`*giode.App`, the same type as `*app.App`):

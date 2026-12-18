@@ -111,6 +111,9 @@ Built-in tags accept any capitalization. For example, `<Stack><TEXT>Hello</text>
 | `<icon>` | `giode.Icon(name, style)` | the icon's name as text, or `props={name}` |
 | `<divider/>` | `giode.Divider(style)` | none |
 | `<image image={img}/>` | `giode.Image(img, style)` | none |
+| `<native.Button onClick={save}>Save</native.Button>` | [Native widgets](components/native.md) via `native.Button("Save").OnClick(save)`. The package is imported on demand. | label |
+| `<native.Select onChange={pick}><option>Day</option></native.Select>` | `native.Select([]string{"Day"}).OnChange(pick)` | option labels |
+| `<native.View widget={panel}/>` | Mount a custom `native.Widget` via `native.New(panel)`. | none |
 | `<webview url={address}/>` | [Optional WebView](components/webview.md) via `webview.New().URL(address)`. GOX imports the package automatically. | none |
 | `<canvas draw={draw}/>` | `giode.Canvas(style, draw)` | none |
 | `<visible if={cond}>` | its children when `cond` is true, nothing otherwise | see below |

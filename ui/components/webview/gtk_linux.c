@@ -5,7 +5,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 
-extern void giodeGTKJob(uintptr_t);
+
 extern void giodeGTKEvent(uint64_t, int, const char *);
 extern void giodeGTKScriptResult(uintptr_t, const char *, const char *);
 
@@ -14,10 +14,6 @@ typedef void (*AsyncReady)(void *, void *, void *);
 
 // WebKitGTK 4.1 and its GTK 3 dependencies share the same loader handle.
 #define SYMBOLS(X) \
- X(void, gdk_set_allowed_backends, const char *) \
- X(int, gtk_init_check, int *, char ***) \
- X(void, gtk_main, void) \
- X(unsigned, g_idle_add, int (*)(void *), void *) \
  X(void *, gdk_display_get_default, void) \
  X(Display *, gdk_x11_display_get_xdisplay, void *) \
  X(Window, gdk_x11_window_get_xid, void *) \
@@ -56,14 +52,8 @@ const char *giode_gtk_init(void) {
 	if (!lib) return dlerror();
 #define LOAD(ret,name,...) if (!(name = dlsym(lib, #name))) return dlerror();
 	SYMBOLS(LOAD)
-	gdk_set_allowed_backends("x11");
-	if (!gtk_init_check(NULL, NULL)) return "GTK cannot open the X11 display";
 	return NULL;
 }
-
-void giode_gtk_run(void) { gtk_main(); }
-static int run_job(void *job) { giodeGTKJob((uintptr_t)job); return 0; }
-void giode_gtk_post(uintptr_t job) { g_idle_add(run_job, (void *)job); }
 
 typedef struct {
 	void *window, *web;

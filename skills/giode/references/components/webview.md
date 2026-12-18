@@ -4,6 +4,9 @@ Use a WebView for a web page or a trusted HTML preview **inside the current
 window**. The rest of the interface is still drawn by Gio. A normal Giode app
 doesn't link the WebView package or start a browser.
 
+A WebView can share a window with [native widgets](native.md). Give each
+a separate layout area so their platform views do not overlap.
+
 ## Embed a page
 
 Give the browser a bounded area. This example leaves a toolbar at the top and

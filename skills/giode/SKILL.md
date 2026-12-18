@@ -27,6 +27,7 @@ in this conversation; the API is alpha and changes. Map:
 | Carousels, steps, popovers, dialogs and floating windows | `references/components/panels.md` |
 | Period pickers, time slots and shared schedules | `references/components/periods.md` |
 | Series, financial, hierarchical and flow charts | `references/components/plots.md` |
+| Native widgets, system controls, native handles, embedding a third-party view | `references/components/native.md` |
 | Embedded browser, WebView2, WKWebView, HTML previews | `references/components/webview.md` |
 | Window options, title bar, tray, file dialogs | `references/window.md`, `references/components/titlebar.md` |
 | Pickers, notifications, secure storage, elevation, i18n, RTL, push, purchases | `references/platform.md` |
@@ -59,6 +60,15 @@ in this conversation; the API is alpha and changes. Map:
 - **The view function runs every frame.** `app.Run(func() giode.Element { ... })` rebuilds
   the element tree from plain Go state each frame. Plain variables are state; there's no
   virtual DOM or diffing.
+- **Native widgets are optional.** GOX imports `github.com/xmhrnx/giode/v2/native`
+  on demand for tags like `<native.Button onClick={save}>Save</native.Button>`.
+  Use typed `onChange` props, `<option>` children for choices and stable keys for
+  reordered controls. For a custom `<native.View widget={panel} />` keep the
+  same widget pointer outside the view. Borrow handles only inside
+  `View.WithHandle`. Check backend support and provide a `fallback` for media,
+  maps and custom views. Build Linux widgets with the current Giode CLI for
+  X11 child window support. See `references/components/native.md` for lifecycle,
+  permissions and platform-specific tags.
 - **Embed web content** with `<webview url={address} style={{Width: "fill", FlexGrow: 1}} />`
   or `html={trustedDocument}`. GOX imports the package on demand. Go uses
   `webview.New` from `github.com/xmhrnx/giode/v2/ui/components/webview`.

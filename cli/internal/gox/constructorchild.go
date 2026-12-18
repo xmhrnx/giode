@@ -34,7 +34,7 @@ func (g *gen) constructorChild(parent, kid *node) (string, bool, error) {
 			return g.panelChild(parent, kid, spec.Name)
 		}
 	}
-	if child == "option" && (childParent(spec.Name) == "input.select" || childParent(spec.Name) == "input.segmented" || spec.Name == "Input.AutoComplete") {
+	if child == "option" && (childParent(spec.Name) == "input.select" || childParent(spec.Name) == "input.segmented" || childParent(spec.Name) == "input.autocomplete") {
 		if kid.style != nil || kid.props != nil {
 			return "", true, g.errorf(kid.at, "<option> takes text or value")
 		}
@@ -51,7 +51,7 @@ func (g *gen) constructorChild(parent, kid *node) (string, bool, error) {
 		default:
 			return "", true, g.errorf(kid.at, "<option> takes text or value")
 		}
-		if spec.Name == "Input.AutoComplete" {
+		if childParent(spec.Name) == "input.autocomplete" {
 			return "", true, g.collectField(parent, kid, "", value)
 		}
 		return value, true, nil
@@ -137,7 +137,7 @@ func (g *gen) assembledField(n *node) error {
 		name, typ = "options", "[]"+giodeName+".ComboOption"
 	case "DataGrid":
 		name, typ = "columns", "[]"+giodeName+".DataGridColumn"
-	case "Input.AutoComplete":
+	case "Input.AutoComplete", "native.Select", "native.SegmentedControl", "native.ios.SegmentedControl":
 		name, typ = "options", "[]string"
 	}
 	var values []string
@@ -148,7 +148,7 @@ func (g *gen) assembledField(n *node) error {
 		}
 		values = append(values, code)
 	}
-	if spec.Name != "Input.AutoComplete" {
+	if childParent(spec.Name) != "input.autocomplete" {
 		g.usedGiode = true
 	}
 	for _, a := range n.methods {

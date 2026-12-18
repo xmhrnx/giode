@@ -28,8 +28,10 @@ import (
 	"go/format"
 	"go/parser"
 	"go/token"
+	"maps"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"unicode"
@@ -179,6 +181,7 @@ func check(name string, src []byte, schema *Schema, resolve bool, sourceName str
 			// Recompute imports from the final translation.
 			g.problems = nil
 			g.usedFmt, g.usedProps, g.usedGiode, g.usedWebView = false, false, false, false
+			g.nativeImports = nil
 			g.resolved = resolved
 			body, _, err = g.goCode(0, false)
 			if err != nil {
@@ -205,7 +208,7 @@ func (g *gen) format(body string) ([]byte, []error, error) {
 	var out bytes.Buffer
 	fmt.Fprintf(&out, "%s%s. DO NOT EDIT.\n\n//line %s:1\n", headerPrefix, filepath.Base(g.name), g.name)
 	out.WriteString(body)
-	if g.usedGiode || g.usedFmt || g.usedProps || g.usedWebView {
+	if g.usedGiode || g.usedFmt || g.usedProps || g.usedWebView || len(g.nativeImports) != 0 {
 		if err := g.addImports(&out); err != nil {
 			return nil, nil, err
 		}
@@ -220,20 +223,21 @@ func (g *gen) format(body string) ([]byte, []error, error) {
 }
 
 type gen struct {
-	catalog     *catalogScope
-	probe       *tagProbe
-	formatter   *sourceFormatter
-	components  map[int]string
-	resolved    map[int]component
-	name, path  string
-	src         []byte
-	lines       []int
-	schema      *Schema
-	problems    []error // mistakes that leave the Go whole
-	usedGiode   bool
-	usedWebView bool
-	usedFmt     bool
-	usedProps   bool
+	catalog       *catalogScope
+	probe         *tagProbe
+	formatter     *sourceFormatter
+	components    map[int]string
+	resolved      map[int]component
+	name, path    string
+	src           []byte
+	lines         []int
+	schema        *Schema
+	problems      []error // mistakes that leave the Go whole
+	usedGiode     bool
+	usedWebView   bool
+	nativeImports map[string]string
+	usedFmt       bool
+	usedProps     bool
 }
 
 // pos returns the 1-based line and column of offset i.
@@ -1262,6 +1266,9 @@ func (g *gen) addImports(out *bytes.Buffer) error {
 	imp.WriteString("\nimport (\n")
 	if g.usedFmt {
 		fmt.Fprintf(&imp, "\t%s \"fmt\"\n", fmtName)
+	}
+	for _, module := range slices.Sorted(maps.Keys(g.nativeImports)) {
+		fmt.Fprintf(&imp, "\t%s %q\n", g.nativeImports[module], module)
 	}
 	if g.usedWebView {
 		fmt.Fprintf(&imp, "\t%s %q\n", webviewName, webviewPath)

@@ -144,6 +144,7 @@ func (a *App) runLoop(view func() elements.Element) error {
 		}
 		switch e := ev.(type) {
 		case app.DestroyEvent:
+			a.detachNativeViews(a.host())
 			if a.cfg.OnBeforeClose != nil {
 				a.cfg.OnBeforeClose()
 			}

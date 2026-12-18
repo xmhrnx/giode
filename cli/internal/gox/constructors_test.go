@@ -11,6 +11,13 @@ import (
 
 func TestConstructorProperties(t *testing.T) {
 	tests := []struct{ expression, call string }{
+		{`<NaTiVe.bUtToN onClick={save}>Save</native.button>`, `gox_native.Button("Save").OnClick(save)`},
+		{`<native.Select onChange={selectItem}><option>Today</option><option>{tomorrow}</option></native.Select>`, `gox_native.Select([]string{"Today", gox_fmt.Sprint(tomorrow)}).OnChange(selectItem)`},
+		{`<native.ios.SegmentedControl><option>Day</option></native.ios.SegmentedControl>`, `gox_native_ios.SegmentedControl([]string{"Day"})`},
+		{`<native.android.FloatingActionButton onClick={add}>+</native.android.FloatingActionButton>`, `gox_native_android.FloatingActionButton("+").OnClick(add)`},
+		{`<native.View widget={myWidget} onMount={mounted} onUnmount={dispose}/>`, `gox_native.New(myWidget).OnMount(mounted).OnUnmount(dispose)`},
+		{`<native.Map longitude={lng} latitude={lat} onError={fail}/>`, `gox_native.Map(lat, lng).OnError(fail)`},
+		{`<native.Switch checked={on} onChange={toggle}/>`, `gox_native.Switch().Checked(on).OnChange(toggle)`},
 		{`<pAgInAtIoN onChange={changed} total={20}/>`, `gox_giode.Pagination(20).OnChange(changed)`},
 		{
 			`<lazyGrid count={count} minCellWidth={120} item={tile} style={{Gap: 8}} cellHeight={96} onReachEnd={more}/>`,
@@ -172,6 +179,35 @@ func TestWebViewImport(t *testing.T) {
 		}
 		if !strings.Contains(tc.tag, "style") && strings.Contains(string(out), giodeName) {
 			t.Fatalf("unused framework import: %s", out)
+		}
+	}
+}
+
+func TestOptionalNativeImports(t *testing.T) {
+	for _, tc := range []struct {
+		src         string
+		want, avoid []string
+	}{
+		{`var save = <native.Button>Save</native.Button>`, []string{nativePath, `gox_native.Button(`}, []string{`"github.com/xmhrnx/giode/v2"`, webviewPath}},
+		{`import sys "github.com/xmhrnx/giode/v2/native"
+var save = <sys.Button>Save</sys.Button>
+var text = <native.TextInput placeholder="Name"/>`, []string{"sys.Button(", "sys.TextInput("}, []string{"gox_native"}},
+		{`var row = <row><webview url={url}/><native.windows.Calendar fallback={<native.Calendar/>}/></row>`, []string{webviewPath, nativePath + "/windows", "gox_native.Calendar("}, nil},
+		{`var save = <button>Save</button>`, []string{"gox_giode.Button("}, []string{nativePath, webviewPath}},
+	} {
+		out, err := Generate(filepath.Join(t.TempDir(), "view.gox"), []byte("package sample\n"+tc.src+"\n"), nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, s := range tc.want {
+			if !strings.Contains(string(out), s) {
+				t.Errorf("missing %q in %s", s, out)
+			}
+		}
+		for _, s := range tc.avoid {
+			if strings.Contains(string(out), s) {
+				t.Errorf("unexpected %q in %s", s, out)
+			}
 		}
 	}
 }

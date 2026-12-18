@@ -29,6 +29,37 @@ var (
 //   - Raising a Wayland window with xdg-activation, from a token the app
 //     was launched or handed with, or one it asks for itself.
 var linuxWindow = []patch{
+	// X11 coalesces view and destroy events. Destroying the X window while
+	// both are queued also destroys GTK children owned by a second display
+	// connection. Give the application one event to detach them first.
+	{
+		file: "app/os_x11.go",
+		old:  `type x11Window struct {`,
+		new: `type x11Window struct {
+	giodeDestroy *DestroyEvent`,
+	},
+	{
+		file: "app/os_x11.go",
+		old: `	w.ProcessEvent(DestroyEvent{Err: err})
+	w.destroy()
+}
+
+func (w *x11Window) Event() event.Event {`,
+		new: `	w.giodeDestroy = &DestroyEvent{Err: err}
+}
+
+// GiodeChildViews reports that the parent survives until the application
+// has processed the invalid view event.
+func (X11ViewEvent) GiodeChildViews() bool { return true }
+
+func (w *x11Window) Event() event.Event {
+	// giode: deliver the invalid X11ViewEvent before destroying its children.
+	if e := w.giodeDestroy; e != nil {
+		w.giodeDestroy = nil
+		w.ProcessEvent(*e)
+		w.destroy()
+	}`,
+	},
 	{
 		file: "app/giode_window.go",
 		new: `// Added by giode's Gio patches: closing, hiding, raising and

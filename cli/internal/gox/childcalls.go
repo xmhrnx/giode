@@ -54,6 +54,8 @@ var componentChildren = map[string][]childSpec{
 func childParent(name string) string {
 	if ctor, ok := LookupConstructor(name); ok {
 		switch ctor.Name {
+		case "native.Select", "native.SegmentedControl", "native.ios.SegmentedControl":
+			return "input.autocomplete"
 		case "NativeSelect":
 			return "input.select"
 		case "SegmentedControl":

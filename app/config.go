@@ -10,6 +10,9 @@ import (
 	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
+// NativeFallback selects how optional native controls handle unavailable backends.
+type NativeFallback uint8
+
 // Config configures the application window. The options cover the
 // common window settings of desktop applications; unsupported
 // platform features are simply ignored.
@@ -45,6 +48,8 @@ type Config struct {
 	// under the title bar with the native window buttons kept. See
 	// NativeFrame and App.SetNativeFrame.
 	NativeFrame NativeFrame
+	// NativeFallback defaults to a Giode control. See the optional native package.
+	NativeFallback NativeFallback
 	// Draggable makes the window movable by dragging empty
 	// (non-widget) space anywhere in it. It only applies to frameless
 	// windows. To drag by a custom title bar only, leave it off and

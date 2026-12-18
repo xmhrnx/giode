@@ -306,7 +306,9 @@ var catalogTags = func() []gox.Tag {
 	tags := slices.Clone(gox.Tags)
 	for _, ctor := range gox.Constructors {
 		doc := "Calls `giode." + ctor.Name + "`."
-		if ctor.Name == "WebView" {
+		if strings.HasPrefix(ctor.Name, "native.") {
+			doc = "Optional system control. Imports the native package automatically."
+		} else if ctor.Name == "WebView" {
 			doc = "Embeds a native browser. Imports the optional `ui/components/webview` package."
 		}
 		tags = append(tags, gox.Tag{Name: ctor.Name, Doc: doc})
@@ -327,7 +329,7 @@ func constructorSnippet(name string, c gox.Constructor) string {
 	}
 	next := 1
 	for _, p := range c.Params {
-		if c.Optional(p) || p == c.Child || p == c.Text {
+		if c.Optional(p) || p == c.Child || p == c.Text || (strings.HasPrefix(c.Name, "native.") && p == "options" && len(gox.ChildTags(name)) != 0) {
 			continue
 		}
 		fmt.Fprintf(&tag, " %s={${%d:%s}}", p, next, p)
@@ -353,7 +355,7 @@ func (s *Server) tagCompletions(d *document, parent string, start, off int, clos
 	for _, t := range tags {
 		if strings.HasPrefix(prefix, "giode.") && !closing {
 			c, ok := gox.LookupConstructor(t.Name)
-			if !ok {
+			if !ok || strings.HasPrefix(c.Name, "native.") {
 				continue
 			}
 			t.Name = "giode." + c.Name

@@ -70,15 +70,15 @@ type renderer struct {
 var current *frame
 
 func init() {
-	platform.NativeViews = &renderer{windows: make(map[platform.Host]map[identity]*slot), open: newDriver}
+	platform.RegisterNativeViews(&renderer{windows: make(map[platform.Host]map[identity]*slot), open: newDriver})
 }
 
 func (r *renderer) Begin(host platform.Host, area image.Rectangle) func() {
 	f := &frame{host: host, area: area}
 	current = f
-	nativeview.BeforePortal = f.beforePortal
+	pop := nativeview.Observe(f.beforePortal)
 	return func() {
-		nativeview.BeforePortal = nil
+		pop()
 		current = nil
 		r.commit(f)
 	}
