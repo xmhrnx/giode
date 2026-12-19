@@ -42,6 +42,12 @@ func prepareGio(c *config.Config, target string) (gioBuild, error) {
 	}
 	enabled := c.App.GioPatches == nil || *c.App.GioPatches
 	android := target == "android" || target == "aab"
+	if android {
+		// Gio also uses nowayland to guard Android's Vulkan surface
+		// binding. This desktop tag must stay out of Android builds.
+		tags := strings.FieldsFunc(b.tags, func(r rune) bool { return r == ',' || r == ' ' })
+		b.tags = strings.Join(slices.DeleteFunc(tags, func(tag string) bool { return tag == "nowayland" }), ",")
+	}
 	if android && c.Android.GioPatches != nil && !*c.Android.GioPatches {
 		enabled = false
 	}
