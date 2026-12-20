@@ -3,6 +3,7 @@ package input
 import (
 	"time"
 	"unicode"
+	"unicode/utf8"
 
 	"gioui.org/io/event"
 	"gioui.org/io/key"
@@ -47,52 +48,56 @@ func (h *history) note(text string, a, b int, now time.Time) {
 		cur.a, cur.b = a, b
 		return
 	}
-	kind, pos := classify(cur.text, text)
+	kind, pos, letter := classify(cur.text, text)
 	merge := kind != 0 && kind == h.kind && now.Sub(h.last) < coalesceFor &&
 		(kind == 1 && pos == h.pos+1 || kind == 2 && pos == h.pos-1)
 	h.kind, h.pos, h.last = kind, pos, now
-	if kind == 1 {
-		// A space ends its word's step: the next letter starts anew.
-		if r := []rune(text); pos < len(r) && unicode.IsSpace(r[pos]) {
-			h.kind = 0
-		}
+	// A space ends its word's step: the next letter starts anew.
+	if kind == 1 && unicode.IsSpace(letter) {
+		h.kind = 0
 	}
 	if merge {
 		*cur = snap{text, a, b}
 		return
 	}
+	clear(h.states[h.idx+1:]) // Discard the abandoned redo branch.
 	h.states = append(h.states[:h.idx+1], snap{text, a, b})
 	if len(h.states) > maxHistory {
-		h.states = h.states[len(h.states)-maxHistory:]
+		h.states[0] = snap{}
+		h.states = h.states[1:]
 	}
 	h.idx = len(h.states) - 1
 }
 
-// classify tells a one-letter insertion (1) or deletion (2) from other
-// edits, and where it happened.
-func classify(old, new string) (kind, pos int) {
-	o, n := []rune(old), []rune(new)
-	if d := len(n) - len(o); d != 1 && d != -1 {
-		return 0, 0
+// classify recognizes a single insertion (1) or deletion (2). Compare
+// bytes, then count runes only in the common prefix for caret positions.
+// Allocating two rune slices per keystroke is expensive for long pastes.
+func classify(old, next string) (kind, pos int, letter rune) {
+	short, long, kind := old, next, 1
+	if len(old) > len(next) {
+		short, long, kind = next, old, 2
+	}
+	delta := len(long) - len(short)
+	if delta == 0 || delta > utf8.UTFMax {
+		return 0, 0, 0
 	}
 	i := 0
-	for i < len(o) && i < len(n) && o[i] == n[i] {
+	for i < len(short) && short[i] == long[i] {
 		i++
 	}
-	if len(n) > len(o) {
-		if string(n[:i])+string(n[i+1:]) == old {
-			return 1, i
-		}
-		return 0, 0
+	// The inserted and following runes can share a leading byte.
+	for i > 0 && !utf8.RuneStart(long[i]) {
+		i--
 	}
-	if string(o[:i])+string(o[i+1:]) == new {
-		return 2, i
+	r, n := utf8.DecodeRuneInString(long[i:])
+	if n != delta || short[i:] != long[i+n:] {
+		return 0, 0, 0
 	}
-	return 0, 0
+	return kind, utf8.RuneCountInString(short[:i]), r
 }
 
 // reset starts the history over from the current state.
-func (h *history) reset() { h.init = false; h.kind = 0 }
+func (h *history) reset() { *h = history{} }
 
 func (h *history) canUndo() bool { return h.init && h.idx > 0 }
 func (h *history) canRedo() bool { return h.init && h.idx < len(h.states)-1 }
