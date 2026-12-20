@@ -181,7 +181,7 @@ func check(name string, src []byte, schema *Schema, resolve bool, sourceName str
 			// Recompute imports from the final translation.
 			g.problems = nil
 			g.usedFmt, g.usedProps, g.usedGiode, g.usedWebView = false, false, false, false
-			g.nativeImports = nil
+			g.extraImports = nil
 			g.resolved = resolved
 			body, _, err = g.goCode(0, false)
 			if err != nil {
@@ -208,7 +208,7 @@ func (g *gen) format(body string) ([]byte, []error, error) {
 	var out bytes.Buffer
 	fmt.Fprintf(&out, "%s%s. DO NOT EDIT.\n\n//line %s:1\n", headerPrefix, filepath.Base(g.name), g.name)
 	out.WriteString(body)
-	if g.usedGiode || g.usedFmt || g.usedProps || g.usedWebView || len(g.nativeImports) != 0 {
+	if g.usedGiode || g.usedFmt || g.usedProps || g.usedWebView || len(g.extraImports) != 0 {
 		if err := g.addImports(&out); err != nil {
 			return nil, nil, err
 		}
@@ -223,21 +223,22 @@ func (g *gen) format(body string) ([]byte, []error, error) {
 }
 
 type gen struct {
-	catalog       *catalogScope
-	probe         *tagProbe
-	formatter     *sourceFormatter
-	components    map[int]string
-	resolved      map[int]component
-	name, path    string
-	src           []byte
-	lines         []int
-	schema        *Schema
-	problems      []error // mistakes that leave the Go whole
-	usedGiode     bool
-	usedWebView   bool
-	nativeImports map[string]string
-	usedFmt       bool
-	usedProps     bool
+	catalog      *catalogScope
+	inForm       bool
+	probe        *tagProbe
+	formatter    *sourceFormatter
+	components   map[int]string
+	resolved     map[int]component
+	name, path   string
+	src          []byte
+	lines        []int
+	schema       *Schema
+	problems     []error // mistakes that leave the Go whole
+	usedGiode    bool
+	usedWebView  bool
+	extraImports map[string]string
+	usedFmt      bool
+	usedProps    bool
 }
 
 // pos returns the 1-based line and column of offset i.
@@ -597,6 +598,14 @@ func (g *gen) parse(i int) (*node, int, error) {
 			n.methods = append(n.methods, namedAttribute{name, *p})
 		}
 	}
+	// A form binding also reaches fields inside nested rows and stacks.
+	if n.syntax == nil && (strings.EqualFold(tag, "form") || strings.HasSuffix(strings.ToLower(tag), ".form")) {
+		if c, _, ok := g.catalogTag(tag, n.at); ok && c.Name == "Form" {
+			outer := g.inForm
+			g.inForm = true
+			defer func() { g.inForm = outer }()
+		}
+	}
 	// Children, up to </tag>.
 	for {
 		if i >= len(src) {
@@ -893,7 +902,7 @@ func methodName(name string) string {
 }
 
 // configured applies attributes in order after constructing the children. Most methods are fluent.
-// A void method needs a temporary to keep the original component as the value
+// Methods that do not return the receiver need a temporary to keep it as the value
 // of the expression. Its constructor still runs exactly once.
 func (g *gen) configured(n *node, ctor string) (string, error) {
 	expr := g.at(n.at+1) + ctor + strings.Join(n.childCalls, "")
@@ -961,6 +970,15 @@ func (g *gen) configured(n *node, ctor string) (string, error) {
 
 // emit returns the Go code of an element.
 func (g *gen) emit(n *node) (string, error) {
+	if g.inForm {
+		if code, matched, err := g.formChild(n); matched || err != nil {
+			return code, err
+		}
+	}
+	return g.emitElement(n)
+}
+
+func (g *gen) emitElement(n *node) (string, error) {
 	if len(n.fields) > 0 {
 		if err := g.assembledField(n); err != nil {
 			return "", err
@@ -1279,8 +1297,8 @@ func (g *gen) addImports(out *bytes.Buffer) error {
 	if g.usedFmt {
 		fmt.Fprintf(&imp, "\t%s \"fmt\"\n", fmtName)
 	}
-	for _, module := range slices.Sorted(maps.Keys(g.nativeImports)) {
-		fmt.Fprintf(&imp, "\t%s %q\n", g.nativeImports[module], module)
+	for _, module := range slices.Sorted(maps.Keys(g.extraImports)) {
+		fmt.Fprintf(&imp, "\t%s %q\n", g.extraImports[module], module)
 	}
 	if g.usedWebView {
 		fmt.Fprintf(&imp, "\t%s %q\n", webviewName, webviewPath)

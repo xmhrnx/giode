@@ -56,8 +56,8 @@ Some need a name from you:
 giode.Dialog(&open, content).Label("Delete project?")   // read when it opens
 giode.Drawer(&open, giode.SideStart, 280, nav).Label("Navigation")
 giode.Progress(0.4).Label("Uploading report.pdf")         // "Uploading report.pdf, 40%"
-giode.Input.Text("you@example.com").Label("Email").Required(true)
-input.Invalid("Enter an email address")                   // red border, read with the field
+input := giode.Input.Text("you@example.com").Label("Email").Required(true).
+	Invalid("Enter an email address")                   // red border, read with the field
 giode.IconButton(icon).Label("Delete")                     // an icon has no text to read
 ```
 

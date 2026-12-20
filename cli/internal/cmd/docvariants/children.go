@@ -159,6 +159,15 @@ func (s snippet) splitChildren(parent string, settings []setting, indent string)
 }
 
 func (s snippet) namedAttr(name string, expr ast.Expr) string {
+	if name == "style" {
+		if lit, ok := expr.(*ast.CompositeLit); ok {
+			alias, member, _ := strings.Cut(selectorName(lit.Type), ".")
+			if s.aliases[alias] && member == "Styles" {
+				start, end := s.bounds(lit)
+				return "style={" + s.apply(start+int(lit.Lbrace-lit.Pos()), end, s.rewrite(lit)) + "}"
+			}
+		}
+	}
 	if name != "props" {
 		if literal, ok := quotedString(expr); ok {
 			return name + "=" + literal

@@ -121,6 +121,7 @@ type ToggleElement struct {
 	*PressableElement
 	active, radio bool
 	changed       func(bool)
+	clicked       func(ClickEvent)
 }
 
 func newToggle(label string, radio bool, draw func(bool) Element, st []Styles) *ToggleElement {
@@ -139,7 +140,12 @@ func newToggle(label string, radio bool, draw func(bool) Element, st []Styles) *
 		if radio {
 			n.Kind = SemanticRadio
 		}
-	}).OnClick(func(ClickEvent) { t.Change(!t.active || t.radio) })
+	}).OnClick(func(e ClickEvent) {
+		t.Change(!t.active || t.radio)
+		if t.clicked != nil {
+			t.clicked(e)
+		}
+	})
 	return t
 }
 
@@ -183,6 +189,13 @@ func Burger(st ...Styles) *ToggleElement {
 		})
 	}, st)
 }
+
+// OnClick runs after the toggle has applied the click and notified OnChange.
+func (t *ToggleElement) OnClick(fn func(ClickEvent)) *ToggleElement {
+	t.clicked = fn
+	return t
+}
+
 func (t *ToggleElement) Checked() bool                         { return t.active }
 func (t *ToggleElement) SetChecked(on bool)                    { t.active = on }
 func (t *ToggleElement) OnChange(fn func(bool)) *ToggleElement { t.changed = fn; return t }

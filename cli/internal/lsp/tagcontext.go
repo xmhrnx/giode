@@ -5,8 +5,9 @@ import "strings"
 // A tag can contain Go expressions, which can in turn contain more tags.
 // Track those boundaries up to the cursor even while the document is incomplete.
 type markupScope struct {
-	kind byte // '<' in an opening tag, '>' among its children, '{' in Go
-	name string
+	kind   byte // '<' in an opening tag, '>' among its children, '{' in Go
+	name   string
+	inForm bool
 }
 
 func markupAt(src string, off int) (scope, parent markupScope) {
@@ -60,5 +61,12 @@ func markupAt(src string, off int) (scope, parent markupScope) {
 	if len(stack) > 1 {
 		parent = stack[len(stack)-2]
 	}
-	return stack[len(stack)-1], parent
+	scope = stack[len(stack)-1]
+	for _, outer := range stack {
+		if outer.kind == '>' && (strings.EqualFold(outer.name, "form") || strings.EqualFold(outer.name, "giode.form")) {
+			scope.inForm = true
+			break
+		}
+	}
+	return scope, parent
 }

@@ -16,6 +16,10 @@ type childSpec struct {
 // List attributes in the same order as their Go arguments. A trailing shortcut
 // decorates the menu row just created; it takes effect before the next row.
 var componentChildren = map[string][]childSpec{
+	"form": {
+		{"errorSummary", "", ""},
+		{"field", "", "name label get set focus required minLength maxLength email rules"},
+	},
 	"carousel":           {{"slide", "", "style"}},
 	"lightbox":           {{"slide", "", "style"}},
 	"tour":               {{"step", "", "label style"}},

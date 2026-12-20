@@ -160,6 +160,7 @@ func TestInput_LinesGrowThenCap(t *testing.T) {
 func TestInput_FocusBlurAndSelectAll(t *testing.T) {
 	var events []string
 	in := New("x").OnFocus(func() { events = append(events, "focus") }).OnBlur(func() { events = append(events, "blur") })
+	in.ValidateOnBlur(func() { events = append(events, "validate") })
 	h := &harness{in: in, max: image.Pt(400, 400)}
 	h.frame()
 	in.Focus()
@@ -167,8 +168,8 @@ func TestInput_FocusBlurAndSelectAll(t *testing.T) {
 	h.frame()
 	h.r.Source().Execute(key.FocusCmd{})
 	h.frame()
-	if strings.Join(events, ",") != "focus,blur" {
-		t.Errorf("events %v, want focus then blur", events)
+	if strings.Join(events, ",") != "focus,validate,blur" {
+		t.Errorf("events %v, want focus, validation, then blur", events)
 	}
 	in.SetText("hello")
 	in.SelectAll()

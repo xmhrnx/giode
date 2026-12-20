@@ -43,7 +43,13 @@ func Card(title, body string) giode.Element {
 }
 ```
 
-```go
+```gox tab="GOX"
+<stack gap="12">
+	<Card title="Fast">Widgets drawn directly on the GPU.</Card>
+	<Card title="Portable">One codebase for six platforms.</Card>
+</stack>
+```
+```go tab="Go"
 giode.Stack(giode.Styles{Gap: 12},
 	Card("Fast", "Widgets drawn directly on the GPU."),
 	Card("Portable", "One codebase for six platforms."),
@@ -78,7 +84,11 @@ func Badge(p BadgeProps) giode.Element {
 }
 ```
 
-```go
+```gox tab="GOX"
+<Badge tone="warning">Beta</Badge>
+<Badge style={{FontSize: 14}}>New</Badge>
+```
+```go tab="Go"
 Badge(BadgeProps{Label: "Beta", Tone: "warning"})
 Badge(BadgeProps{Label: "New", Style: giode.Styles{FontSize: 14}})
 ```
@@ -103,14 +113,21 @@ func NewCounter() *Counter {
 }
 
 func (c *Counter) Layout(gtx giode.Context) giode.Dimensions {
-	return giode.Row(giode.Styles{Gap: 12, Align: "center"},
+	row := giode.Row(giode.Styles{Gap: 12, Align: "center"},
 		giode.Text(fmt.Sprintf("%d", c.n)),
 		c.inc,
-	).Layout(gtx)
+	)
+	return row.Layout(gtx)
 }
 ```
 
-```go
+```gox tab="GOX"
+counter := <NewCounter /> // once
+app.Run(func() giode.Element {
+	return counter // every frame
+})
+```
+```go tab="Go"
 counter := NewCounter() // once
 app.Run(func() giode.Element {
 	return counter // every frame
@@ -145,11 +162,15 @@ func (r *Rating) Layout(gtx giode.Context) giode.Dimensions {
 		}
 		stars[i] = giode.Text("★", giode.Styles{Color: c, FontSize: 22})
 	}
-	return giode.Row(giode.Styles{Gap: 2}, stars...).Layout(gtx)
+	row := giode.Row(giode.Styles{Gap: 2}, stars...)
+	return row.Layout(gtx)
 }
 ```
 
-```go
+```gox tab="GOX"
+rating := <NewRating max={5} value={4} onChange={func(v int) { save(v) }} />
+```
+```go tab="Go"
 rating := NewRating(5).Value(4).OnChange(func(v int) { save(v) })
 ```
 
@@ -171,7 +192,13 @@ func Panel(title string, actions []giode.Element, body ...giode.Element) giode.E
 }
 ```
 
-```go
+```gox tab="GOX"
+<Panel title="Files" actions={[]giode.Element{uploadButton}}>
+	{fileList}
+	{footer}
+</Panel>
+```
+```go tab="Go"
 Panel("Files", []giode.Element{uploadButton},
 	fileList,
 	footer,
@@ -223,7 +250,18 @@ the visible ones.
 `giode.State[T]` is an observable value that any part of the view reads and anything -
 including a goroutine - writes. Writing requests a redraw by itself.
 
-```go
+```gox tab="GOX"
+var cart = giode.NewState([]string{})
+
+func CartBadge() giode.Element {
+	return <Badge>{fmt.Sprintf("%d in cart", len(cart.Get()))}</Badge>
+}
+
+func addToCart(item string) {
+	cart.Update(func(items []string) []string { return append(items, item) })
+}
+```
+```go tab="Go"
 var cart = giode.NewState([]string{})
 
 func CartBadge() giode.Element {
@@ -390,10 +428,11 @@ func (t *Toggle) Layout(gtx giode.Context) giode.Dimensions {
 		if t.on.Value {
 			bg = "theme.primary"
 		}
-		return giode.Row(giode.Styles{Gap: 8, Align: "center"},
+		row := giode.Row(giode.Styles{Gap: 8, Align: "center"},
 			giode.Box(giode.Styles{Width: 16, Height: 16, BorderRadius: 4, Background: bg}),
 			giode.Text(t.label),
-		).Layout(gtx)
+		)
+		return row.Layout(gtx)
 	})
 }
 ```

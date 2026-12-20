@@ -142,8 +142,9 @@ func (s *componentSignature) parameter(name string) int {
 }
 
 // An explicit children parameter wins. Otherwise, prefer an element over
-// text (e.g. Card(title string, body giode.Element)). Only infer an unnamed
-// slot when the remaining choice is unambiguous.
+// text (e.g. Card(title string, body giode.Element)). For props structs,
+// Label or Text can hold the body even when an optional string like Tone
+// is omitted. Multiple equally good choices still require named props.
 func (s *componentSignature) childIndex(values []string) int {
 	for _, name := range []string{"children", "child"} {
 		if i := s.parameter(name); i >= 0 {
@@ -151,15 +152,23 @@ func (s *componentSignature) childIndex(values []string) int {
 		}
 	}
 	for _, kind := range []string{"Element", "string"} {
-		index := -1
+		index, preferred := -1, -1
+		var ambiguous bool
 		for i, p := range s.params {
 			if p.kind != kind || values[i] != "" {
 				continue
 			}
-			if index >= 0 {
-				return -1
-			}
+			ambiguous = index >= 0
 			index = i
+			if s.propsType != "" && kind == "string" && p.emptyChild() && !p.slice {
+				if preferred >= 0 {
+					return -1
+				}
+				preferred = i
+			}
+		}
+		if ambiguous {
+			return preferred
 		}
 		if index >= 0 {
 			return index

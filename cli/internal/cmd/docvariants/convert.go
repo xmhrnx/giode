@@ -10,25 +10,6 @@ import (
 	"unicode"
 )
 
-// Only change calls to known UI constructors. Go remains useful in a GOX
-// sample for app setup, state, platform APIs, and custom functions.
-var constructors = map[string]bool{
-	"Accordion": true, "Avatar": true, "Badge": true, "ByPlatform": true,
-	"CalendarView": true, "Chart": true, "Chip": true, "CopyButton": true,
-	"DataGrid": true, "Dialog": true, "DocTabs": true, "Drawer": true,
-	"Draggable": true, "DropListItem": true, "DropTarget": true,
-	"H1": true, "H2": true, "H3": true, "H4": true, "H5": true, "H6": true,
-	"IconButton": true, "Markdown": true, "Menu": true, "MenuBar": true,
-	"NewLandmark": true, "OnlyOn": true, "Pagination": true, "Pressable": true,
-	"Progress": true, "Raw": true, "Responsive": true, "RichText": true,
-	"Scroll": true, "SelectionArea": true, "Sheet": true, "SkipLink": true,
-	"Sparkline": true, "Spinner": true, "Swipeable": true, "Table": true,
-	"TableCell": true, "TableHeader": true, "TableRow": true, "Tabs": true,
-	"Tooltip": true, "TitleBar": true, "TitleBarFlex": true, "TreeView": true, "Zoomable": true,
-	"IconSVG": true, "IconSVGCustom": true, "IconSVGStroke": true, "IconSVGEvenOdd": true,
-	"IconIconVG": true, "IconImage": true,
-}
-
 const giodeModule = "github.com/xmhrnx/giode/v2"
 
 type snippet struct {
@@ -308,7 +289,7 @@ func (s snippet) element(call *ast.CallExpr, indent string) (string, bool) {
 			tag = short
 		}
 	} else {
-		if _, ok := namedSignatures[name]; !ok && !constructors[name] {
+		if _, ok := namedSignatures[name]; !ok {
 			return "", false
 		}
 		if len(args) > 0 {

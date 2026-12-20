@@ -97,13 +97,14 @@ for its removal. `giode.MoveItem(slice, from, to)` does that; `InsertItem` and
 `RemoveItem` move an item between lists:
 
 ```go
-OnDrop(func(e giode.DropEvent) {
+column := giode.DropTarget(columnView).OnDrop(func(e giode.DropEvent) {
 	id, _ := giode.DragPayload[TaskID](e.Payload)
 	from, i := find(id)
 	if from == stage {
 		giode.MoveItem(tasks[stage], i, e.Index)
 		return
 	}
+	task := tasks[from][i]
 	tasks[from] = giode.RemoveItem(tasks[from], i)
 	tasks[stage] = giode.InsertItem(tasks[stage], e.Index, task)
 })

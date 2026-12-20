@@ -8,6 +8,7 @@ import "strings"
 // optional slice of final arguments, excluding a variadic style.
 type Constructor struct {
 	Name, Result       string
+	Signature          string // Go argument order and named GOX bindings
 	Aliases, Params    []string
 	StyleIndex         int
 	StyleRequired      bool
@@ -17,8 +18,16 @@ type Constructor struct {
 	Fluent, Void       []string
 }
 
+// Toggle controls embed a Pressable. Invoke its promoted methods for their
+// side effects so later attributes still target the outer ToggleElement.
+const toggleSettings = "SetChecked Change Click AnchorContext Context Content Disabled DragThreshold Focusable " +
+	"Label OnDoubleClick OnDragEnd OnDragMove OnDragStart OnLongPress OnPress OnPrimaryClick OnSecondaryClick Semantics Styles"
+
 func constructor(name, signature, result, fluent, void string) Constructor {
-	c := Constructor{Name: name, Result: result, StyleIndex: -1, Fluent: strings.Fields(fluent), Void: strings.Fields(void)}
+	c := Constructor{
+		Name: name, Signature: signature, Result: result,
+		StyleIndex: -1, Fluent: strings.Fields(fluent), Void: strings.Fields(void),
+	}
 	if member, ok := strings.CutPrefix(name, "Input."); ok {
 		if member == "Text" {
 			c.Aliases = []string{"input", "textinput"}
@@ -96,9 +105,9 @@ var Constructors = []Constructor{
 	constructor("Affix", "x y child:content", "Element", "", ""),
 	constructor("AgendaView", "events", "*CalendarViewElement", "AgendaDays Header HourHeight Locale Mode Modes OnChange OnCreate OnDayClick OnEventClick OnRange SecondZone SetEvents Snap Source Zone", "Show"),
 	constructor("Alert", "style! ...children", "Element", "", ""),
-	constructor("AlphaSlider", "color style?", "*TrackElement", "OnChange", "SetValue Change"),
+	constructor("AlphaSlider", "color style?", "*TrackElement", "OnChange", "SetValue Change SetRange ChangeRange"),
 	constructor("Anchor", "url text:text style?", "*RichTextElement", "OnLink Selectable", "AnchorContext Context"),
-	constructor("AngleSlider", "style?", "*TrackElement", "OnChange", "SetValue Change"),
+	constructor("AngleSlider", "style?", "*TrackElement", "OnChange", "SetValue Change SetRange ChangeRange"),
 	constructor("AppShell", "config style?", "Element", "", ""),
 	constructor("AreaChart", "series", "*ChartElement", "Animate Categories Description Height Legend OnBrush OnSelect SetGauge SetHeatmap SetSeries Smooth Style Title X Y Y2 Zoomable", "AnchorContext Context ResetZoom"),
 	constructor("Aside", "width child:content style?", "*AppShellSlot", "", ""),
@@ -113,7 +122,7 @@ var Constructors = []Constructor{
 	constructor("Breadcrumbs", "style! ...children", "*BoxElement", "Animate Animation OnClick OnHover", "AnchorContext Context"),
 	constructor("BubbleChart", "series", "*ChartElement", "Animate Categories Description Height Legend OnBrush OnSelect SetGauge SetHeatmap SetSeries Smooth Style Title X Y Y2 Zoomable", "AnchorContext Context ResetZoom"),
 	constructor("BulletChart", "value target limit style?", "Element", "", ""),
-	constructor("Burger", "style?", "*ToggleElement", "OnChange", "SetChecked Change Click"),
+	constructor("Burger", "style?", "*ToggleElement", "OnChange OnClick", toggleSettings),
 	constructor("Button", "text:label style?", "*ButtonElement", "Disabled Icon Label Loading OnClick Styles TrailingIcon Variant", "AnchorContext Click Context Focus"),
 	constructor("ByPlatform", "views", "Element", "", ""),
 	constructor("Calendar", "style?", "*DateCalendarElement", "Calendar Disabled Limits Locale Months OnMonth OnRange OnSelect Range Zone", "Click Focus SetRange SetSelected ShowMonth"),
@@ -133,11 +142,11 @@ var Constructors = []Constructor{
 	constructor("ColorInput", "text:value onChange style?", "Element", "", ""),
 	constructor("ColorPicker", "text:value style?", "*ColorPickerElement", "Alpha OnChange Presets Styles", "AnchorContext Context SetNRGBA SetValue"),
 	constructor("ColorSwatch", "color style?", "*BoxElement", "Animate Animation OnClick OnHover", "AnchorContext Context"),
-	constructor("ColorWheel", "style?", "*TrackElement", "OnChange", "SetValue Change"),
+	constructor("ColorWheel", "style?", "*TrackElement", "OnChange", "SetValue Change SetRange ChangeRange"),
 	constructor("Combobox", "text:placeholder style?", "*ComboboxElement", "Debounce Messages MinChars OnSelect Options Source Strings", "AnchorContext Clear Context SetValue"),
 	constructor("ComboboxPopover", "options onSelect child:trigger", "*PopoverElement", "OnChange", "SetOpen"),
 	constructor("CommandPalette", "...commands", "*CommandPaletteElement", "Key Placeholder", "Add Close Open OutOfFlow Run SetCommands SetRecents Toggle"),
-	constructor("CompareSlider", "before after style?", "*TrackElement", "OnChange", "SetValue Change"),
+	constructor("CompareSlider", "before after style?", "*TrackElement", "OnChange", "SetValue Change SetRange ChangeRange"),
 	constructor("CompositeChart", "series", "*ChartElement", "Animate Categories Description Height Legend OnBrush OnSelect SetGauge SetHeatmap SetSeries Smooth Style Title X Y Y2 Zoomable", "AnchorContext Context ResetZoom"),
 	constructor("Container", "style! ...children", "*BoxElement", "Animate Animation OnClick OnHover", "AnchorContext Context"),
 	constructor("CopyButton", "text style?", "*CopyButtonElement", "Feedback Labels OnCopy", "AnchorContext Click Context"),
@@ -172,6 +181,7 @@ var Constructors = []Constructor{
 	constructor("FloatingWindow", "title style! ...children", "Element", "", ""),
 	constructor("FocusTrap", "active child:content", "Element", "", ""),
 	constructor("Footer", "height child:content style?", "*AppShellSlot", "", ""),
+	constructor("Form", "bind onSubmit style! ...children", "Element", "", ""),
 	constructor("FunnelChart", "labels values", "*ChartElement", "Animate Categories Description Height Legend OnBrush OnSelect SetGauge SetHeatmap SetSeries Smooth Style Title X Y Y2 Zoomable", "AnchorContext Context ResetZoom"),
 	constructor("GaugeChart", "value low high", "*ChartElement", "Animate Categories Description Height Legend OnBrush OnSelect SetGauge SetHeatmap SetSeries Smooth Style Title X Y Y2 Zoomable", "AnchorContext Context ResetZoom"),
 	constructor("Grid", "style! ...children", "*BoxElement", "Animate Animation OnClick OnHover", "AnchorContext Context"),
@@ -186,7 +196,7 @@ var Constructors = []Constructor{
 	constructor("Heatmap", "rows columns values", "*ChartElement", "Animate Categories Description Height Legend OnBrush OnSelect SetGauge SetHeatmap SetSeries Smooth Style Title X Y Y2 Zoomable", "AnchorContext Context ResetZoom"),
 	constructor("Highlight", "query text:text style?", "*RichTextElement", "OnLink Selectable", "AnchorContext Context"),
 	constructor("HoverCard", "trigger child:content style?", "*PopoverElement", "OnChange", "SetOpen"),
-	constructor("HueSlider", "style?", "*TrackElement", "OnChange", "SetValue Change"),
+	constructor("HueSlider", "style?", "*TrackElement", "OnChange", "SetValue Change SetRange ChangeRange"),
 	constructor("Icon", "text:name style?", "Element", "", ""),
 	constructor("IconButton", "child:icon style?", "*IconButtonElement", "Icon Label OnClick Styles Variant", "AnchorContext Click Context"),
 	constructor("IconIconVG", "data style?", "Element", "", ""),
@@ -209,7 +219,7 @@ var Constructors = []Constructor{
 	constructor("Input.Select", "style! ...options", "*SelectElement", "HoverColor ListStyles OnChange Sheet", "AnchorContext Choose Context SetOptions SetSelected"),
 	constructor("Input.Slider", "style?", "*SliderElement", "OnChange", "AnchorContext Change Context SetValue"),
 	constructor("Input.Switch", "text:label style?", "*SwitchElement", "Disabled KnobColor OnChange", "AnchorContext Context SetChecked Toggle"),
-	constructor("Input.Text", "text:placeholder style?", "*InputElement", "Autocorrect Autofill Invalid Keyboard Label Lines MaxLength Multiline OnBlur OnChange OnFocus OnKeys OnPaste Password Placeholder ReadOnly Required SpellCheck SpellLanguage Styles Submit SubmitOn", "AnchorContext Blur ChangeText Context Focus InsertText Redo SelectAll SetCaret SetSelection SetText SubmitText Undo"),
+	constructor("Input.Text", "text:placeholder style?", "*InputElement", "Autocorrect Autofill Invalid Keyboard Label Lines MaxLength Multiline OnBlur OnChange OnFocus OnKeys OnPaste Password Placeholder ReadOnly Required SpellCheck SpellLanguage Styles Submit SubmitOn", "AnchorContext Blur ChangeText Context Focus InsertText Redo SelectAll SetCaret SetSelection SetText SubmitText Undo ValidateOnBlur"),
 	constructor("Input.Time", "style?", "*TimePickerElement", "Label Locale OnChange Step", "Clear SetValue"),
 	constructor("JsonInput", "text:placeholder style?", "*PatternField", "Label OnChange OnComplete Password", "SetText ChangeText Focus"),
 	constructor("JsonViewer", "text:source style?", "Element", "", ""),
@@ -259,7 +269,7 @@ var Constructors = []Constructor{
 	constructor("Overlay", "visible child:content style?", "Element", "", ""),
 	constructor("Pagination", "total style?", "*PaginationElement", "OnChange", "AnchorContext Context SetCurrent SetTotal"),
 	constructor("Paper", "style! ...children", "*BoxElement", "Animate Animation OnClick OnHover", "AnchorContext Context"),
-	constructor("PasswordInput", "text:placeholder style?", "*InputElement", "Autocorrect Autofill Invalid Keyboard Label Lines MaxLength Multiline OnBlur OnChange OnFocus OnKeys OnPaste Password Placeholder ReadOnly Required SpellCheck SpellLanguage Styles Submit SubmitOn", "AnchorContext Blur ChangeText Context Focus InsertText Redo SelectAll SetCaret SetSelection SetText SubmitText Undo"),
+	constructor("PasswordInput", "text:placeholder style?", "*InputElement", "Autocorrect Autofill Invalid Keyboard Label Lines MaxLength Multiline OnBlur OnChange OnFocus OnKeys OnPaste Password Placeholder ReadOnly Required SpellCheck SpellLanguage Styles Submit SubmitOn", "AnchorContext Blur ChangeText Context Focus InsertText Redo SelectAll SetCaret SetSelection SetText SubmitText Undo ValidateOnBlur"),
 	constructor("Persona", "name detail presence style?", "*BoxElement", "Animate Animation OnClick OnHover", "AnchorContext Context"),
 	constructor("PhoneInput", "text:placeholder style?", "*PatternField", "Label OnChange OnComplete Password", "SetText ChangeText Focus"),
 	constructor("PieChart", "labels values", "*ChartElement", "Animate Categories Description Height Legend OnBrush OnSelect SetGauge SetHeatmap SetSeries Smooth Style Title X Y Y2 Zoomable", "AnchorContext Context ResetZoom"),
@@ -275,8 +285,8 @@ var Constructors = []Constructor{
 	constructor("QuarterPickerInput", "style?", "*PeriodPickerElement", "OnChange", "SetValue Show Move Choose"),
 	constructor("RadarChart", "labels series style?", "Element", "", ""),
 	constructor("RadialBarChart", "values style?", "Element", "", ""),
-	constructor("Radio", "text:label style?", "*ToggleElement", "OnChange", "SetChecked Change Click"),
-	constructor("RangeSlider", "low high style?", "*RangeSliderElement", "OnChange", "SetRange ChangeRange"),
+	constructor("Radio", "text:label style?", "*ToggleElement", "OnChange OnClick", toggleSettings),
+	constructor("RangeSlider", "low high style?", "*RangeSliderElement", "OnChange", "SetRange ChangeRange SetValue Change"),
 	constructor("Rating", "count style?", "*RatingElement", "OnChange", "SetValue Change"),
 	constructor("Raw", "fn", "Element", "", ""),
 	constructor("ResourcesDayView", "resources style?", "*ResourceViews", "OnEventClick", "Show"),
@@ -327,7 +337,7 @@ var Constructors = []Constructor{
 	constructor("TagsInput", "text:placeholder style?", "*MultiSelectElement", "Creatable Max OnChange Options Source Strings", "AnchorContext Context SetValues"),
 	constructor("Terminal", "", "*TerminalElement", "Attach FontFamily FontSize Label OnBell OnExit OnResize OnTitle Padding Palette", "Blur Clear ClearSelection Focus Paste ScrollBy ScrollToBottom SelectAll Send"),
 	constructor("Text", "text:text style?", "*TextElement", "OnHover Selectable", "AnchorContext Context Enable RegisterArea"),
-	constructor("Textarea", "text:placeholder style?", "*InputElement", "Autocorrect Autofill Invalid Keyboard Label Lines MaxLength Multiline OnBlur OnChange OnFocus OnKeys OnPaste Password Placeholder ReadOnly Required SpellCheck SpellLanguage Styles Submit SubmitOn", "AnchorContext Blur ChangeText Context Focus InsertText Redo SelectAll SetCaret SetSelection SetText SubmitText Undo"),
+	constructor("Textarea", "text:placeholder style?", "*InputElement", "Autocorrect Autofill Invalid Keyboard Label Lines MaxLength Multiline OnBlur OnChange OnFocus OnKeys OnPaste Password Placeholder ReadOnly Required SpellCheck SpellLanguage Styles Submit SubmitOn", "AnchorContext Blur ChangeText Context Focus InsertText Redo SelectAll SetCaret SetSelection SetText SubmitText Undo ValidateOnBlur"),
 	constructor("ThemeIcon", "child:content style?", "*BoxElement", "Animate Animation OnClick OnHover", "AnchorContext Context"),
 	constructor("Tilt", "child:content style?", "Element", "", ""),
 	constructor("TimeGrid", "slots onChange style?", "Element", "", ""),
@@ -339,7 +349,7 @@ var Constructors = []Constructor{
 	constructor("TitleBar", "window title style?", "*TitleBarElement", "Hide Icon Leading NativeButtons OnClose Styles Title TitleMaxWidth TitlePlacement Trailing Variant", "AnchorContext Context Press"),
 	constructor("TitleBarFlex", "child:element min", "Element", "", ""),
 	constructor("Toaster", "style?", "*ToasterElement", "Duration Inset Max Placement Stripe", "Dismiss DismissAll"),
-	constructor("Toggle", "text:label style?", "*ToggleElement", "OnChange", "SetChecked Change Click"),
+	constructor("Toggle", "text:label style?", "*ToggleElement", "OnChange OnClick", toggleSettings),
 	constructor("Toolbar", "style! ...children", "Element", "", ""),
 	constructor("Tooltip", "child:trigger content style?", "*TooltipElement", "Placement", "AnchorContext Context SetContent"),
 	constructor("Tour", "open style! ...children", "*DialogElement", "AutoFocus Dismissible Label Padding Top", "OutOfFlow"),
@@ -350,7 +360,7 @@ var Constructors = []Constructor{
 	constructor("Treemap", "nodes style?", "Element", "", ""),
 	constructor("Typography", "style! ...children", "*BoxElement", "Animate Animation OnClick OnHover", "AnchorContext Context"),
 	constructor("UnstyledButton", "child:content style?", "*PressableElement", "Content Disabled DragThreshold Focusable Label OnClick OnDoubleClick OnDragEnd OnDragMove OnDragStart OnLongPress OnPress OnPrimaryClick OnSecondaryClick Semantics Styles", "AnchorContext Click Context"),
-	constructor("VirtualList", "count itemHeight item style?", "*VirtualListElement", "ClickFocusesRow OnActivate OnFocusChange OnKey OnReachEnd Overscan", "AnchorContext Context Focus ScrollBy ScrollToIndex SetFocusedIndex"),
+	constructor("VirtualList", "count itemHeight item style?", "*VirtualListElement", "CellHeight ClickFocusesRow OnActivate OnFocusChange OnKey OnReachEnd Overscan", "AnchorContext Context Focus ScrollBy ScrollToIndex SetFocusedIndex"),
 	constructor("VisuallyHidden", "text:text", "Element", "", ""),
 	constructor("WaffleChart", "values style?", "Element", "", ""),
 	constructor("WebView", "style?", "*View", "URL HTML Key Controller OnLoad OnNavigate OnError", ""),

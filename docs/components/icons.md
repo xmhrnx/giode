@@ -42,7 +42,15 @@ the app's names).
 
 ## SVG documents
 
-```go
+```gox tab="GOX"
+doc, err := giode.LoadIconSVG(data)
+if err != nil {
+	return err
+}
+mono := <doc.Icon style={{Color: "#fff"}} />
+original := <doc.IconColored style={{Width: 32}} />
+```
+```go tab="Go"
 doc, err := giode.LoadIconSVG(data)         // or MustLoadIconSVG, LoadIconSVGFile, LoadIconSVGFS
 doc.Icon(giode.Styles{Color: "#fff"})        // single color: follows Color, like text
 doc.IconColored(giode.Styles{Width: 32})     // keeps the file's own fill/stroke colors
@@ -77,7 +85,15 @@ number syntax), including true elliptical arcs. Path strings are parsed once and
 
 Gio's native vector format:
 
-```go
+```gox tab="GOX"
+ic, err := giode.LoadIconVG(data)
+if err != nil {
+	return err
+}
+logo := <ic.Icon style={{Width: 24, Color: "white"}} />
+cached := <iconIconVG data={data} style={st} />
+```
+```go tab="Go"
 ic, err := giode.LoadIconVG(data) // decode once
 ic.Icon(giode.Styles{Width: 24, Color: "white"})
 giode.IconIconVG(data, st)        // convenience; decoding is cached, invalid data renders nothing

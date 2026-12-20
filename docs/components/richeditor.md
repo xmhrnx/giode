@@ -10,7 +10,7 @@ character.
 var editor *giode.RichEditorElement
 editor = <RichEditor placeholder="Write a note…" onChange={func() { saveDraft(editor.Markdown()) }} />
 view := func() giode.Element {
-	return <stack style={{Gap: 8}}>{editor.Toolbar()}{editor}</stack>
+	return <stack style={{Gap: 8}}><editor.Toolbar />{editor}</stack>
 }
 ```
 ```go tab="Go"

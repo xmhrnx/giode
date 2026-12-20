@@ -81,11 +81,17 @@ func (f *Form) Input(name, label string, in *input.Input, rules ...Rule) *Field 
 	fd.show = func(msg string) { in.Invalid(msg) }
 	in.Required(fd.required)
 	in.Label(label)
-	in.OnBlur(func() {
+	in.ValidateOnBlur(func() {
 		fd.touched = true
 		fd.Validate()
 	})
 	return fd
+}
+
+// InputRow registers the editor and returns its labeled row. Build it once
+// and reuse the returned element across frames.
+func (f *Form) InputRow(name, label string, in *input.Input, rules ...Rule) elements.Element {
+	return f.Input(name, label, in, rules...).Row(in)
 }
 
 // Focus sets how to focus the field, for the error summary's links.
@@ -250,6 +256,11 @@ func (f *Form) Row(name string, el elements.Element) elements.Element {
 	if fd == nil {
 		return el
 	}
+	return fd.Row(el)
+}
+
+// Row wraps a control with this field's label, required marker and validation error.
+func (fd *Field) Row(el elements.Element) elements.Element {
 	return elements.Raw(func(gtx layout.Context) layout.Dimensions {
 		fd.refresh()
 		kids := []elements.Element{Label(fd.Label, fd.required), el}

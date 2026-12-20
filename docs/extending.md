@@ -244,7 +244,13 @@ func (s *starEl) Layout(gtx giode.Context) giode.Dimensions {
 
 Usage:
 
-```go
+```gox tab="GOX"
+rating := <NewRating onChange={func(v int) { log.Printf("rated %d", v) }} />
+app.Run(func() giode.Element {
+	return <box justify="center" width="fill" height="fill">{rating}</box>
+})
+```
+```go tab="Go"
 rating := NewRating().OnChange(func(v int) { log.Printf("rated %d", v) })
 
 app.Run(func() giode.Element {

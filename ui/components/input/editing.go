@@ -238,6 +238,9 @@ func (i *Input) update(gtx layout.Context) (changed bool) {
 		if focused && i.onFocus != nil {
 			i.onFocus()
 		}
+		if !focused && i.validateOnBlur != nil {
+			i.validateOnBlur()
+		}
 		if !focused && i.onBlur != nil {
 			i.onBlur()
 		}

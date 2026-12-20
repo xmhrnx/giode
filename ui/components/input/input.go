@@ -29,22 +29,23 @@ type Input struct {
 	label       string
 	// required and invalid mark the field for screen readers; invalid
 	// is the error shown (Required, Invalid).
-	required     bool
-	invalid      string
-	keyboard     Keyboard
-	plain        bool
-	st           styles.Styles
-	onSubmit     func(text string)
-	onChange     func(text string)
-	requestFocus bool
-	requestBlur  bool
-	focused      bool
-	submitOn     SubmitMode
-	minLines     int
-	maxLines     int
-	onFocus      func()
-	onBlur       func()
-	onPaste      func(pasteText func())
+	required       bool
+	invalid        string
+	keyboard       Keyboard
+	plain          bool
+	st             styles.Styles
+	onSubmit       func(text string)
+	onChange       func(text string)
+	requestFocus   bool
+	requestBlur    bool
+	focused        bool
+	submitOn       SubmitMode
+	minLines       int
+	maxLines       int
+	onFocus        func()
+	onBlur         func()
+	validateOnBlur func()
+	onPaste        func(pasteText func())
 	// keys and onKeys are the keys OnKeys takes before the editor.
 	keys   []key.Name
 	onKeys func(e key.Event)
@@ -186,6 +187,11 @@ func (i *Input) Lines(min, max int) *Input {
 func (i *Input) OnFocus(fn func()) *Input {
 	i.onFocus = fn
 	return i
+}
+
+// ValidateOnBlur sets the form validation hook independently of OnBlur.
+func (i *Input) ValidateOnBlur(fn func()) {
+	i.validateOnBlur = fn
 }
 
 // OnBlur sets a handler called when the field loses keyboard focus.

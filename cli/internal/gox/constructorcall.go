@@ -14,17 +14,17 @@ import (
 )
 
 type catalogScope struct {
-	pkg              string
-	imports          map[string]string
-	native           map[string]string
-	giode, webview   string
-	locals           map[string]bool
-	shadowed         map[int]bool
-	file             *ast.File
-	fset             *token.FileSet
-	refs             map[int]*ast.Ident
-	loaded, siblings bool
-	namespaces       map[string]bool
+	pkg                  string
+	imports              map[string]string
+	native               map[string]string
+	giode, webview, form string
+	locals               map[string]bool
+	shadowed             map[int]bool
+	file                 *ast.File
+	fset                 *token.FileSet
+	refs                 map[int]*ast.Ident
+	loaded, siblings     bool
+	namespaces           map[string]bool
 }
 
 // catalogTag uses the source import, including its original alias, when the
@@ -111,6 +111,9 @@ func (g *gen) catalogImports() *catalogScope {
 		scope.imports[strings.ToLower(name)] = p
 		if (p == nativePath || strings.HasPrefix(p, nativePath+"/")) && name != "." && name != "_" {
 			scope.native[p] = name
+		}
+		if p == formPath && name != "." && name != "_" {
+			scope.form = name
 		}
 		if p == webviewPath && name != "." && name != "_" {
 			scope.webview = name
@@ -294,6 +297,16 @@ func (g *gen) catalogCall(n *node) (string, bool, error) {
 	if !ok {
 		return "", false, nil
 	}
+	// Menu callbacks receive an existing menu to extend. Its ordered
+	// children use the same lowering as a newly constructed menu.
+	if c.Name == "Menu" {
+		if bind, ok := n.takeAttr("bind"); ok {
+			if bind.shorthand || isEmptyGo(bind.code) || n.props != nil || n.style != nil || len(n.children) != 0 {
+				return "", true, g.errorf(bind.at, "use <menu bind={menu}> with menu items only")
+			}
+			return "(" + g.expr(bind) + ")", true, nil
+		}
+	}
 	properties := make(map[string]part)
 	methods := n.methods[:0]
 	for _, attr := range n.methods {
@@ -357,6 +370,9 @@ func (g *gen) catalogCall(n *node) (string, bool, error) {
 		styled = "." + setter + "(" + value + ")"
 	}
 	if n.props != nil {
+		if c.Name == "Form" {
+			return "", true, g.errorf(n.props.at, "<form> takes named attributes")
+		}
 		if len(properties) != 0 {
 			return "", true, g.errorf(n.props.at, "<%s> cannot combine positional props with named constructor arguments", n.tag)
 		}
@@ -379,6 +395,9 @@ func (g *gen) catalogCall(n *node) (string, bool, error) {
 	args, err := g.constructorArgs(n, c, pkg, properties)
 	if err != nil {
 		return "", true, err
+	}
+	if c.Name == "Form" {
+		return g.formView(pkg, args), true, nil
 	}
 	return fn + "(" + strings.Join(args, ", ") + ")" + styled, true, nil
 }
@@ -419,6 +438,7 @@ var constructorDefaults = map[string]map[string]string{
 	"ComboboxPopover": {"onSelect": "nil"}, "EmojiPickerPopover": {"onPick": "nil"},
 	"YearView": {"onDayClick": "nil"}, "TableOfContents": {"onSelect": "nil"},
 	"DownloadTrigger": {"done": "nil"},
+	"Form":            {"bind": "", "onSubmit": ""},
 }
 
 // Optional reports whether GOX supplies a default for a named parameter.

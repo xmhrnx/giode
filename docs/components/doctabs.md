@@ -5,7 +5,23 @@ tabs as documents open and close. Each tab has a close button and a dot for unsa
 changes; an optional "+" button follows the tabs; tabs that don't fit shrink, then scroll.
 The strip shows tabs only: the app lays out the selected document under it.
 
-```go
+```gox tab="GOX"
+var tabs *giode.DocTabsElement
+tabs = <docTabs
+	onSelect={func(id string) { editor.Show(id) }}
+	onClose={func(id string) { tabs.Remove(id) }}
+	onNew={newDocument}
+	select={path}
+>
+	<tab id={path} title={filepath.Base(path)} tooltip={path} icon={<iconSVG color="#00acd7">{goFileIcon}</iconSVG>} />
+</docTabs>
+
+// After editing the open file:
+tabs.SetModified(path, true)
+
+<stack width="fill" height="fill">{tabs}{editorView}</stack>
+```
+```go tab="Go"
 var tabs *giode.DocTabsElement
 tabs = giode.DocTabs().
 	OnSelect(func(id string) { editor.Show(id) }).
@@ -96,11 +112,20 @@ documents open at runtime, append or update them with `tabs.Add`.
 
 `DocTab` has `ID`, `Title`, `Tooltip` and `Modified`.
 
-```go
+```gox tab="GOX"
+tabs := <docTabs tabMenu={func(id string, m *giode.MenuElement) {
+	<menu bind={m}>
+		<separator />
+		<item label="Copy Path" onClick={func() { app.SetClipboard(id) }} />
+		<item label="Reveal in Folder" onClick={func() { open.Reveal(ctx, app, id) }} />
+	</menu>
+}} />
+```
+```go tab="Go"
 tabs.TabMenu(func(id string, m *giode.MenuElement) {
 	m.Separator().
 		Item("Copy Path", func() { app.SetClipboard(id) }).
-		Item("Reveal in Folder", func() { share.Share(ctx, app, share.File{Path: id}) })
+		Item("Reveal in Folder", func() { open.Reveal(ctx, app, id) })
 })
 ```
 

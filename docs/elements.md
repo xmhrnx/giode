@@ -197,7 +197,14 @@ copied at once. To select part of a paragraph, or across paragraphs, put it in a
 
 `SpanElement(el, text)` sets an element in the paragraph's line, such as an inline formula:
 
-```go
+```gox tab="GOX"
+<richText fontSize="15">
+	<span>The series </span>
+	<spanElement text={"$"+src+"$"}><formula.Inline props={src} /></spanElement>
+	<span> converges.</span>
+</richText>
+```
+```go tab="Go"
 giode.RichText(giode.Styles{FontSize: 15},
 	giode.Span("The series "),
 	giode.SpanElement(formula.Inline(src), "$"+src+"$"),
@@ -456,7 +463,24 @@ fallback fonts have no outlines to draw there and are left out.
 Package `formula` typesets mathematics written in LaTeX notation, for apps built on
 equations and derivations:
 
-```go
+```gox tab="GOX"
+import "github.com/xmhrnx/giode/v2/ui/formula"
+
+<formula.New props={`v = \sqrt{\frac{2GM}{r}}`} style={{FontSize: 20}} />
+<formula.New props={`\oint \vec{E}\cdot d\vec{A} = \frac{Q}{\varepsilon_0}`} />
+<formula.New props={`i\hbar\frac{\partial}{\partial t}\Psi = -\frac{\hbar^2}{2m}\nabla^2\Psi + V\Psi`} />
+
+// A derivation: lines broken with \\, aligned at &.
+<formula.New props={`E &= \tfrac{1}{2}mv^2 \\ &= \frac{p^2}{2m}`} />
+
+// Within a line of text: smaller fractions, limits beside the sum.
+<row align="baseline">
+	<text>The series </text>
+	<formula.Inline props={`\sum_{n=1}^\infty \frac{1}{n^2} = \frac{\pi^2}{6}`} />
+	<text> converges.</text>
+</row>
+```
+```go tab="Go"
 import "github.com/xmhrnx/giode/v2/ui/formula"
 
 formula.New(`v = \sqrt{\frac{2GM}{r}}`, giode.Styles{FontSize: 20})
@@ -579,7 +603,15 @@ func Mac() giode.Element {
 
 Only the current platform’s frame appears in the view.
 
-```go
+```gox tab="GOX"
+<stack>
+	<frame.Windows />
+	<frame.Mac />
+	<frame.Linux />
+	{content}
+</stack>
+```
+```go tab="Go"
 giode.Stack(giode.Styles{}, frame.Windows(), frame.Mac(), frame.Linux(), content)
 ```
 

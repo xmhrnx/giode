@@ -14,6 +14,8 @@ func Card(title string, st giode.Styles, children ...giode.Element) any { return
 func One(child giode.Element, onClick func()) any { return nil }
 func Tags(children []string) any { return nil }
 func Panel(children []giode.Element, active bool) any { return nil }
+type StatusProps struct { Label string; Tone string; Style giode.Styles }
+func Status(p StatusProps) any { return nil }
 type LinkProps struct { Theme string; Children string; OnClick func() }
 func Link(p *LinkProps) any { return nil }
 type BannerOptions struct { Children string; Theme string }
@@ -28,6 +30,8 @@ func List(st giode.Styles, children ...giode.Element) any { return nil }
 		{`<Banner theme="green">Ready</Banner>`, `Banner(BannerOptions{Children: "Ready", Theme: "green"})`},
 		{`<List>{a}{b}</List>`, `List(gox_giode.Styles{}, a, b)`},
 		{`<Pair>{title}{content}</Pair>`, `Pair(title, content)`},
+		{`<Status>New</Status>`, `Status(StatusProps{Label: "New"})`},
+		{`<Status style={{Gap: 8}}>New</Status>`, `Status(StatusProps{Label: "New", Style: gox_giode.Styles{Gap: 8}})`},
 		{`<Link/>`, `Link(&LinkProps{})`},
 		{`<Chip theme="green"></Chip>`, `Chip("", "green")`},
 		{`<Chip theme="green" label="Secure"/>`, `Chip("Secure", "green")`},

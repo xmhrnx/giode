@@ -193,3 +193,15 @@ func TestRangeKeyboard(t *testing.T) {
 		t.Fatalf("keyboard range %v – %v", a, b)
 	}
 }
+
+func TestToggleClickPreservesChange(t *testing.T) {
+	for _, control := range []*ToggleElement{Toggle("Active"), Radio("Select"), Burger()} {
+		var events []string
+		control.OnChange(func(bool) { events = append(events, "change") })
+		control.OnClick(func(ClickEvent) { events = append(events, "click") })
+		control.Click()
+		if !control.Checked() || !slices.Equal(events, []string{"change", "click"}) {
+			t.Fatalf("expected a checked control and both handlers, got %v", events)
+		}
+	}
+}

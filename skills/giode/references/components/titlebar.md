@@ -7,7 +7,23 @@ Place controls inside `<leading>` and `<trailing>` when building a title bar
 in GOX. Each group passes its child elements to the corresponding Go method.
 Groups may repeat, and each appends its elements in declaration order.
 
-```go
+```gox tab="GOX"
+app := giode.New(giode.Config{
+	Title:     "My app",
+	Frameless: true, // drop the OS title bar
+	Resizable: true,
+})
+
+bar := <titleBar window={app} title="My app" borderWidth="1" borderColor="theme.border" icon={<icon width="16">logo</icon>}>
+	<leading><fileMenu.Trigger>{fileButton}</fileMenu.Trigger></leading>
+	<trailing>{accountButton}</trailing>
+</titleBar>
+
+app.Run(func() giode.Element {
+	return <stack width="fill" height="fill">{bar}{content()}</stack>
+})
+```
+```go tab="Go"
 app := giode.New(giode.Config{
 	Title:     "My app",
 	Frameless: true, // drop the OS title bar

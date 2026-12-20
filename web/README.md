@@ -50,7 +50,7 @@ Browsers load only the subsets needed for the page.
 ## Writing code examples
 
 A fenced `go` example on the website opens in GOX. Readers can switch to Go or
-copy the visible sample. Vite runs `internal/cmd/docvariants` once for all the
+copy the visible sample. Vite runs `cli/internal/cmd/docvariants` once for all the
 Markdown sources and generates GOX for recognized Giode expressions. Ordinary
 Go statements can be used verbatim in either file type.
 

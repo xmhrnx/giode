@@ -31,7 +31,7 @@ export function buildDocs(docsDir) {
 		}
 	}
 	readDir("");
-	const variants = JSON.parse(execFileSync("go", ["run", "./internal/cmd/docvariants"], {
+	const variants = JSON.parse(execFileSync("go", ["run", "./cli/internal/cmd/docvariants"], {
 		cwd: path.resolve(import.meta.dirname, ".."),
 		input: JSON.stringify([...inputs]),
 		encoding: "utf8",

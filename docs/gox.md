@@ -41,6 +41,10 @@ func counter() func() giode.Element {
 
 A package can mix `.gox` and `.go` files. Tags compile to ordinary calls to Giode.
 
+For [forms](forms.md), build a single `<form onSubmit={save}>` with named inputs,
+such as `<input name="email" label="Email" required email />`, and a
+`<button submit>Save</button>`. Reuse the form across frames.
+
 ## Run or build a GOX app
 
 Use the development CLI to try the JSX syntax shown on the Next site.
@@ -183,6 +187,8 @@ display translated text.
 
 - A parameter named `children` or `child` takes the body. Otherwise GOX looks for
   a single remaining element or view parameter, then a single remaining string.
+  In a props struct, an unambiguous `Label` or `Text` string takes the body even
+  when other strings such as `Tone` have been left at their defaults.
   A Go expression can also fill the only remaining parameter of another type.
   For two or more element parameters, pass one child per parameter in
   declaration order. Name the props explicitly to resolve other ambiguities.
@@ -274,7 +280,10 @@ element. To chain methods, write the whole expression in Go, for example
 
 GOX constructs the component and its declared children, then applies method attributes in opening-tag order. For example, `setExpanded={0, true}` can open the first declared accordion item. Use the exported Go method
 name or its lower-camel spelling. Component-specific methods, including handlers,
-take the same argument types as the corresponding Go API.
+take the same argument types as the corresponding Go API. When an embedded
+control handles an attribute, the tag still returns the outer component. For
+example, `<toggle disabled={busy} onChange={changed}>Alerts</toggle>` retains
+its checked state and toggle methods.
 
 Create buttons and inputs once outside the view function so they keep their state
 across frames. Put the existing elements in the view with `{button}` or `{input}`.

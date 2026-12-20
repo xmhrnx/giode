@@ -10,6 +10,9 @@ takes a `checked` function and `<radioItem>` takes a `selected` function.
 A `<disabledItem>` takes a label. A `<subMenu>` takes a label and a nested
 `<menu>` or `menu={existingMenu}`. Use `<iconSubMenu>` to add an icon.
 
+Inside a callback that receives an existing menu, use `<menu bind={m}>` to
+append the same child tags. See the [tab menu example](doctabs.md).
+
 ## Global right-click
 
 ```go
@@ -31,7 +34,16 @@ right-click on an element with its own menu (see below) opens that one instead.
 Every element and component has `Context(menu)`: a right-click on it, or a long-press on a
 touch screen, opens the menu at the pointer, wherever the element sits in the layout.
 
-```go
+```gox tab="GOX"
+rowMenu := <menu>
+	<item label="Rename" onClick={rename} />
+	<item label="Delete" onClick={remove} />
+</menu>
+row := <box padding="8" context={rowMenu}>
+	<text>{name}</text>
+</box>
+```
+```go tab="Go"
 rowMenu := giode.Menu().
 	Item("Rename", rename).
 	Item("Delete", remove)
@@ -92,7 +104,14 @@ is simpler.
 Wrap any element so clicking it opens the menu anchored just below, like a "File" menu
 button:
 
-```go
+```gox tab="GOX"
+wrapped := <menu.Trigger>
+	<button background="gray">File</button>
+</menu.Trigger>
+
+<row>{wrapped}{otherButtons}</row>
+```
+```go tab="Go"
 trigger := giode.Button("File", giode.Styles{Background: "gray"})
 wrapped := menu.Trigger(trigger)
 

@@ -1,37 +1,108 @@
 # Forms
 
-The `form` package validates and tracks a form's fields: rules per field, errors shown after
-the user leaves a field or tries to submit, a summary of what's wrong, required markers, and
-whether anything changed since the form was loaded or saved.
+Build the form once, outside the per-frame view. Return the same `profile` element each
+frame so the editors keep their text, selection and focus. The labels, required markers
+and validation messages update as the user edits.
 
-```go
+```gox tab="GOX"
 import "github.com/xmhrnx/giode/v2/ui/form"
 
-name, email := giode.Input.Text("Your name"), giode.Input.Text("you@example.com")
 f := form.New()
-f.Input("name", "Name", name, form.Required("Enter your name"), form.MaxLength(80))
-f.Input("email", "Email", email, form.Required(), form.Email())
-f.Value("plan", "Plan", func() string { return plan }, func(s string) { plan = s }, form.Required()) // any component
-f.OnSubmit(func(v map[string]string) { save(v); f.MarkClean() })
+profile := <form bind={f} gap="12" onSubmit={func(v map[string]string) {
+	save(v)
+	f.MarkClean()
+}}>
+	<errorSummary />
+	<input name="name" label="Name" required="Enter your name" maxLength={80}>Your name</input>
+	<input name="email" label="Email" placeholder="you@example.com" required email />
+	<select name="plan" label="Plan" required>
+		<option>Free</option>
+		<option>Pro</option>
+	</select>
+	<button submit>Save</button>
+</form>
+```
+```go tab="Go"
+import "github.com/xmhrnx/giode/v2/ui/form"
 
-giode.Stack(st,
+f := form.New()
+f.OnSubmit(func(v map[string]string) {
+	save(v)
+	f.MarkClean()
+})
+profile := giode.Stack(giode.Styles{Gap: 12},
 	f.ErrorSummary(),
-	f.Row("name", name),
-	f.Row("email", email),
+	f.InputRow("name", "Name", giode.Input.Text("Your name"),
+		form.Required("Enter your name"), form.MaxLength(80)),
+	f.InputRow("email", "Email", giode.Input.Text("you@example.com"),
+		form.Required(), form.Email()),
+	f.ChoiceRow("plan", "Plan", giode.Input.Select(giode.Styles{}, "Free", "Pro"), form.Required()),
 	giode.Button("Save").OnClick(f.Submit),
 )
 ```
 
-`Input` binds a text field: it's marked required for screen readers, shows its error in its
-border, and is checked when the user leaves it. `Value` binds anything through a getter and a
-setter. `Row` lays out a field's label (with a red `*` when required), the element and its
-error under it; `form.Label` is the label alone.
+In GOX, `<form>` lays out its children as a stack. Omit `bind` and the import if you
+only need `onSubmit`. Bind a `form.New()` when you also need to read values, reset the
+form or mark it clean. A submit button calls the enclosing form's `Submit`.
+
+- Give each registered `<input>` a unique `name` for the submitted map and a `label` for
+  its row and screen readers. Use child text or `placeholder` for the hint.
+- Use `required` for the default message or `required="Enter your name"` for your own.
+  On named fields, `minLength` and `maxLength` validate character counts. An ordinary
+  unnamed input keeps its usual editing limit and stays out of the submitted map.
+- Use `email` to check an address. Pass additional rules in order with
+  `rules={form.Pattern(re, "Use five digits"), form.Check(checkCode)}`.
+- Place fields directly in the form or inside layouts such as `<row>`. Put
+  `<errorSummary />` where the list of problems should appear.
+
+## Other controls
+
+The same `name`, `label` and validation props work on these controls.
+
+| GOX tags | Submitted value |
+| --- | --- |
+| `input`, `textInput`, `passwordInput`, `textarea` | Text, with validation on blur |
+| `autocomplete`, `pinInput`, `maskInput`, `phoneInput`, `jsonInput`, `maskedDateInput` | Editor text |
+| `select`, `nativeSelect`, `segmented`, `segmentedControl` | Selected option text |
+| `checkbox`, `switch`, `radio`, `toggle`, `burger` | `"true"` when checked and `""` otherwise, so `required` enforces acceptance |
+| `number`, `numberInput` | Decimal string |
+
+Wrap a custom control in `<field>`. Its `get` reads the current string value and its
+optional `set` restores it on reset. Here an existing control owns the selection.
+
+```gox tab="GOX"
+plan := <select>
+	<option>Free</option>
+	<option>Pro</option>
+</select>
+billing := <form onSubmit={save}>
+	<field name="plan" label="Plan" get={plan.Value} required>
+		{plan}
+	</field>
+	<button submit>Save</button>
+</form>
+```
+```go tab="Go"
+plan := giode.Input.Select(giode.Styles{}, "Free", "Pro")
+f := form.New().OnSubmit(save)
+billing := giode.Stack(giode.Styles{},
+	f.Value("plan", "Plan", plan.Value, nil, form.Required()).Row(plan),
+	giode.Button("Save").OnClick(f.Submit),
+)
+```
+
+In Go, `InputRow` registers and renders an editor. Use `Input` or `Value` to register
+separately, then `Row` to show the label, control and error. Use `form.Label` for the
+label alone.
+
+## Validation and changes
 
 Errors show once the user has left a field or tried to submit, and then follow every edit, so
 an error goes as soon as it's fixed. `Submit` validates everything, focuses the first wrong
 field and calls the `OnSubmit` handler only when all are valid. After a failed attempt, `ErrorSummary` announces the problem
 count. Each focusable field has a keyboard-accessible link named with its label and error.
-For a custom `Value` field, supply the focus handler with `Field.Focus` to enable the link.
+For a custom control, use `<field focus={control.Focus} ...>` or `Field.Focus` in Go
+to enable its link.
 
 | Rule | |
 |---|---|

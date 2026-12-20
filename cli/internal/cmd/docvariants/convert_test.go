@@ -29,7 +29,7 @@ func TestToGOX(t *testing.T) {
 			input: "return giode.Stack(style(),\n" +
 				"\tgiode.Text(label, giode.Styles{FontSize: 18}),\n\trows()...,\n)",
 			wanted: "return <stack style={style()}>\n" +
-				"\t       <text text={label} style={giode.Styles{FontSize: 18}} />\n" +
+				"\t       <text text={label} style={{FontSize: 18}} />\n" +
 				"\t       {...rows()}\n       </stack>",
 		},
 		{

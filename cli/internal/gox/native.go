@@ -55,10 +55,10 @@ func (g *gen) nativeCall(c Constructor) string {
 	module, member := nativeTarget(c.Name)
 	alias := g.nativeAlias(module)
 	if g.catalogImports().native[module] == "" {
-		if g.nativeImports == nil {
-			g.nativeImports = make(map[string]string)
+		if g.extraImports == nil {
+			g.extraImports = make(map[string]string)
 		}
-		g.nativeImports[module] = alias
+		g.extraImports[module] = alias
 	}
 	return alias + "." + member
 }

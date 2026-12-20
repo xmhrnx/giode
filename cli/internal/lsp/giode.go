@@ -193,6 +193,15 @@ func attrAt(s string, off int) (tag, parent string, ok bool) {
 	if scope.kind != '<' {
 		return "", "", false
 	}
+	if scope.inForm {
+		switch strings.ToLower(scope.name) {
+		case "field", "errorsummary":
+			return scope.name, "form", true
+		}
+		if c, ok := gox.LookupConstructor(scope.name); ok && (c.FormRow() != "" || c.Name == "Button") {
+			return scope.name, "form", true
+		}
+	}
 	return scope.name, outer.name, true
 }
 
@@ -222,7 +231,7 @@ func (s *Server) completions(d *document, off int) (*completionList, bool) {
 		if scope.kind == 0 {
 			return nil, false
 		}
-		list := s.tagCompletions(d, scope.name, start, off, closing)
+		list := s.tagCompletions(d, scope, start, off, closing)
 		if len(list.Items) == 0 {
 			return nil, false // let gopls complete application-specific names
 		}
@@ -310,6 +319,8 @@ var catalogTags = func() []gox.Tag {
 		doc := "Calls `giode." + ctor.Name + "`."
 		if strings.HasPrefix(ctor.Name, "native.") {
 			doc = "Optional system control. Imports the native package automatically."
+		} else if ctor.Name == "Form" {
+			doc = "Build a stack of labeled fields with validation and an onSubmit handler."
 		} else if ctor.Name == "WebView" {
 			doc = "Embeds a native browser. Imports the optional `ui/components/webview` package."
 		}
@@ -345,10 +356,19 @@ func constructorSnippet(name string, c gox.Constructor) string {
 	return tag.String()
 }
 
-func (s *Server) tagCompletions(d *document, parent string, start, off int, closing bool) *completionList {
+func (scope markupScope) childTags() []gox.Tag {
+	tags := gox.ChildTags(scope.name)
+	if scope.inForm && !strings.EqualFold(scope.name, "form") {
+		tags = append(tags, gox.ChildTags("form")...)
+	}
+	return tags
+}
+
+func (s *Server) tagCompletions(d *document, scope markupScope, start, off int, closing bool) *completionList {
+	parent := scope.name
 	rng := lspRange{Start: d.text.position(start), End: d.text.position(off)}
 	list := &completionList{Items: []completionItem{}}
-	tags := append(gox.ChildTags(parent), catalogTags...)
+	tags := append(scope.childTags(), catalogTags...)
 	if closing && parent != "" {
 		tags = []gox.Tag{{Name: parent, Doc: "Close the enclosing element."}}
 	}
@@ -378,6 +398,10 @@ func (s *Server) tagCompletions(d *document, parent string, start, off int, clos
 		} else if s.snippets {
 			item.InsertTextFormat = formatSnippet
 			switch t.Name {
+			case "errorSummary":
+				item.TextEdit.NewText = "errorSummary />"
+			case "field":
+				item.TextEdit.NewText = `field name="$1" label="$2" get={$3}>$0</field>`
 			case "divider":
 				item.TextEdit.NewText = "divider/>"
 			case "image", "canvas":
@@ -449,6 +473,28 @@ func attributeDocs(d *document, parent, tag string, cursor int) map[string]strin
 		for _, name := range c.Params {
 			docs[name] = "The `" + name + "` argument to `giode." + c.Name + "`."
 		}
+		if c.Name == "Menu" {
+			docs["bind"] = "Append items to an existing menu."
+		}
+		if c.Name == "Form" {
+			delete(docs, "props")
+			docs["bind"] = "Reuse a form created with form.New()."
+			docs["onSubmit"] = "Called with map[string]string after successful validation."
+		}
+		if strings.EqualFold(parent, "form") {
+			switch {
+			case c.FormRow() != "":
+				docs["label"] = "Visible label of the registered field."
+				docs["name"] = "Register this input under a unique name and display its labeled row."
+				docs["required"] = "Require a value. Optionally supply a validation message."
+				docs["email"] = "Validate an email address."
+				docs["minLength"] = "Minimum character count."
+				docs["maxLength"] = "Maximum character count."
+				docs["rules"] = "Additional validation rules in order."
+			case c.Name == "Button":
+				docs["submit"] = "Submit the enclosing form."
+			}
+		}
 		if c.Variadic != "" {
 			docs[c.Variadic] = "A slice of arguments for `giode." + c.Name + "`."
 		}
@@ -487,6 +533,9 @@ func (s *Server) attrCompletions(d *document, parent, tag string, start, off int
 			} else if n == "style" {
 				item.TextEdit.NewText = "style={{$1}}"
 			}
+		}
+		if strings.EqualFold(parent, "form") && (n == "email" || n == "required" || n == "submit" && strings.EqualFold(tag, "button")) {
+			item.TextEdit.NewText = n
 		}
 		list.Items = append(list.Items, item)
 	}
@@ -530,7 +579,7 @@ func (s *Server) hoverAt(d *document, off int) (*hover, bool) {
 		if scope.kind == 0 {
 			return nil, false
 		}
-		tags := append(gox.ChildTags(scope.name), gox.Tags...)
+		tags := append(scope.childTags(), gox.Tags...)
 		doc := ""
 		for _, tag := range tags {
 			if strings.EqualFold(tag.Name, name) {

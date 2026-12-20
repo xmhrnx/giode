@@ -76,6 +76,10 @@ in this conversation; the API is alpha and changes. Map:
   for navigation. Give reordered views stable keys. Use `onError` for missing
   runtimes and native Wayland. See `references/components/webview.md` for
   platform setup, overlay behavior and iframe restrictions. Keep OAuth in `auth`.
+- For GOX forms, build `<form onSubmit={save}>` once with `<errorSummary />`,
+  `<input name="email" label="Email" required email />` and `<button submit>Save</button>`.
+  Bind with `bind={f}` for reset or dirty tracking. Use `<field>` for other controls.
+  Named inputs register themselves. See `references/forms.md`.
 - **Stateless elements are built every frame; stateful components are created once.**
   `giode.Box`, `Row`, `Stack`, `Text` are cheap values. Components that hold input or
   animation state (`giode.Button`, `giode.Input.Text`, `giode.Dialog`, `giode.Menu`,
@@ -108,7 +112,9 @@ arguments (`<Pagination total={20} />`), quoted strings (`placeholder="Email"`),
 and component methods (`disabled`, `lines={1, 3}`, `noTabMenu={}`) as attributes.
 Never append a field or method to a GOX tag, even a parenthesized one.
 Write the whole expression in Go if you need to chain methods.
-Use named props and nested children for custom functions too. Given
+Use `<menu bind={m}>` to append child items to an existing menu. A props struct
+with a `Label` or `Text` string can receive child text while other strings use
+their defaults. Use named props and nested children for custom functions too. Given
 `func Chip(label, theme string) giode.Element`, write
 `<design.Chip theme="theme.success">{design.Tr("End-to-end encrypted")}</design.Chip>`.
 Apply the same rules to methods, function fields and local bindings. A single struct

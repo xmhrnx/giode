@@ -12,6 +12,9 @@ Form controls are grouped under the `Input` API:
 
 ## Text field
 
+Inside a GOX [form](../forms.md), write the label and validation rules on the input,
+for example `<input name="email" label="Email" placeholder="you@example.com" required email />`.
+
 ```go
 name := giode.Input.Text("Your name").
 	Submit(func(text string) { save(text) })

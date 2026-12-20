@@ -387,7 +387,10 @@ func (ct *componentTypes) component(pkg *types.Package, pos token.Pos, tag strin
 					continue
 				}
 				c.methods.Result = types.TypeString(result, ct.qualifier)
-				if method.Type().(*types.Signature).Results().Len() == 0 {
+				// An embedded setter may return the inner control. Keep the
+				// component as the result of the tag in that case, too.
+				results := method.Type().(*types.Signature).Results()
+				if results.Len() != 1 || !types.Identical(results.At(0).Type(), result) {
 					c.methods.Void = append(c.methods.Void, method.Name())
 				} else {
 					c.methods.Fluent = append(c.methods.Fluent, method.Name())

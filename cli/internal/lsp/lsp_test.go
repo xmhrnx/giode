@@ -89,6 +89,12 @@ func TestCatalogCompletions(t *testing.T) {
 		want []string
 		omit string
 	}{
+		{"return <form |", []string{"bind", "onSubmit", "gap"}, "props"},
+		{"return <form><row><input |", []string{"name", "rules", "email", "onChange", "placeholder"}, ""},
+		{"return <form><button |", []string{"submit", "onClick"}, ""},
+		{"return <form><stack><fi|", []string{"field"}, ""},
+		{"return <form><field |", []string{"get", "set", "label", "name"}, "style"},
+		{"return <input |", []string{"onBlur"}, "rules"},
 		{"return <PaG|", []string{"Pagination"}, ""},
 		{"return <box |", []string{"width", "height", "padding", "fontSize", "scrollBar", "backgroundImage"}, "total"},
 		{"return <WeBView |", []string{"url", "html", "controller", "onLoad", "onNavigate", "onError", "key", "style"}, "children"},

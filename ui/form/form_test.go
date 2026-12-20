@@ -3,6 +3,7 @@ package form
 import (
 	"errors"
 	"image"
+	"maps"
 	"regexp"
 	"strings"
 	"testing"
@@ -11,7 +12,10 @@ import (
 	"gioui.org/op"
 	"gioui.org/unit"
 
+	"github.com/xmhrnx/giode/v2/ui/components/checkbox"
+	"github.com/xmhrnx/giode/v2/ui/components/dropdown"
 	"github.com/xmhrnx/giode/v2/ui/components/input"
+	"github.com/xmhrnx/giode/v2/ui/components/numberinput"
 	"github.com/xmhrnx/giode/v2/ui/elements"
 	"github.com/xmhrnx/giode/v2/ui/fonts"
 	"github.com/xmhrnx/giode/v2/ui/styles"
@@ -149,5 +153,41 @@ func TestErrorSummaryLinkKeepsFocusTarget(t *testing.T) {
 	second.Click()
 	if !focused {
 		t.Error("activating the summary link did not focus the field")
+	}
+}
+
+func TestControlRows(t *testing.T) {
+	f := New()
+	name := input.New("Your name")
+	plan := dropdown.New(styles.Styles{}, "Free", "Pro")
+	terms := checkbox.New("Accept")
+	count := numberinput.New(1).Decimals(1)
+	f.InputRow("name", "Name", name, Required())
+	f.ChoiceRow("plan", "Plan", plan)
+	f.CheckRow("terms", "Terms", terms, Required())
+	f.NumberRow("count", "Quantity", count)
+	var values map[string]string
+	f.OnSubmit(func(v map[string]string) { values = v })
+	f.Submit()
+	if values != nil || len(f.Errors()) != 2 {
+		t.Fatal("expected name and terms errors")
+	}
+	name.SetText("Ada")
+	plan.SetSelected(1)
+	terms.SetChecked(true)
+	count.SetValue(3.5)
+	f.Submit()
+	want := map[string]string{"name": "Ada", "plan": "Pro", "terms": "true", "count": "3.5"}
+	if !maps.Equal(values, want) || !f.Dirty() {
+		t.Fatalf("submitted %v, want %v", values, want)
+	}
+	f.MarkClean()
+	plan.SetOptions("Pro", "Free")
+	plan.SetSelected(1)
+	count.SetValue(0)
+	terms.SetChecked(false)
+	f.Reset()
+	if f.Dirty() || !maps.Equal(f.Values(), want) {
+		t.Fatalf("reset to %v, want %v", f.Values(), want)
 	}
 }

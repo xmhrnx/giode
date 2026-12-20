@@ -7,124 +7,31 @@ import (
 	"strings"
 	"unicode"
 	"unicode/utf8"
+
+	"github.com/xmhrnx/giode/v2/cli/internal/gox"
 )
 
-// Go signatures for the named GOX arguments used in docs. The CLI's
-// constructors catalog defines the same argument names and order.
-var namedSignatures = map[string]string{
-	"Accessible":      "child:element fn",
-	"AccessibleGroup": "node child:element",
-	"Aside":           "width child:content style?",
-	"Footer":          "height child:content style?",
-	"Header":          "height child:content style?",
-	"Main":            "child:content style?",
-	"Memo":            "key view:build ...deps",
-	"Navbar":          "width child:content style?",
-	"NewRouter":       "...routes",
-	"NoWindowDrag":    "child:element",
-	"Section":         "view:content style?",
-	"WindowDragArea":  "child:content",
-
-	"Accordion":          "style?",
-	"AppShell":           "config style?",
-	"Avatar":             "text:name style?",
-	"Badge":              "text:text style?",
-	"Box":                "style! ...children",
-	"Button":             "text:label style?",
-	"ByPlatform":         "views",
-	"CalendarView":       "",
-	"Canvas":             "style! draw",
-	"Chart":              "kind",
-	"Chip":               "text:label style?",
-	"Combobox":           "text:placeholder style?",
-	"CommandPalette":     "...commands",
-	"CopyButton":         "text style?",
-	"DataGrid":           "source columns style?",
-	"DateCalendar":       "style?",
-	"Dialog":             "open view:content style?",
-	"Divider":            "style?",
-	"DocTabs":            "style?",
-	"Draggable":          "payload content",
-	"Drawer":             "open side width view:content style?",
-	"DropListItem":       "index child:element",
-	"DropTarget":         "content",
-	"EmojiPicker":        "",
-	"Grid":               "style! ...children",
-	"H1":                 "text:text style?",
-	"H2":                 "text:text style?",
-	"H3":                 "text:text style?",
-	"H4":                 "text:text style?",
-	"H5":                 "text:text style?",
-	"H6":                 "text:text style?",
-	"Icon":               "text:name style?",
-	"IconButton":         "child:icon style?",
-	"IconIconVG":         "data style?",
-	"IconImage":          "image style?",
-	"IconSVG":            "text:pathData style?",
-	"IconSVGCustom":      "pathData viewBox style?",
-	"IconSVGEvenOdd":     "text:pathData style?",
-	"IconSVGStroke":      "pathData width style?",
-	"Image":              "image style?",
-	"Input.AutoComplete": "placeholder options style?",
-	"Input.Checkbox":     "text:label style?",
-	"Input.Color":        "text:value style?",
-	"Input.Date":         "style?",
-	"Input.DateRange":    "style?",
-	"Input.DateTime":     "",
-	"Input.Number":       "value style?",
-	"Input.Segmented":    "...options",
-	"Input.Select":       "style! ...options",
-	"Input.Slider":       "style?",
-	"Input.Switch":       "text:label style?",
-	"Input.Text":         "text:placeholder style?",
-	"Input.Time":         "style?",
-	"KeyboardInput":      "child:content",
-	"LazyGrid":           "count minCellWidth item style?",
-	"LazyList":           "count key item style?",
-	"LicensesView":       "data style?",
-	"Link":               "text:text url style?",
-	"Markdown":           "text:source ...options",
-	"Mentions":           "field",
-	"Menu":               "style?",
-	"MenuBar":            "",
-	"MultiSelect":        "text:placeholder style?",
-	"NewLandmark":        "text:name",
-	"OnlyOn":             "platform view:build",
-	"Pagination":         "total style?",
-	"Pressable":          "content style?",
-	"Progress":           "value style?",
-	"Raw":                "fn",
-	"Responsive":         "...breakpoints",
-	"RichEditor":         "text:placeholder style?",
-	"RichText":           "style! ...spans",
-	"Row":                "style! ...children",
-	"Scroll":             "view:content style?",
-	"SelectionArea":      "key child:child",
-	"Sheet":              "open view:content style?",
-	"SkipLink":           "label target style?",
-	"Span":               "text:text style?",
-	"SpanElement":        "child:element text:text",
-	"Sparkline":          "values style?",
-	"Spinner":            "style?",
-	"SplitPane":          "first second",
-	"Stack":              "style! ...children",
-	"Swipeable":          "view:content leading trailing",
-	"Table":              "style! ...rows",
-	"TableCell":          "style! child:content",
-	"TableHeader":        "style! ...cells",
-	"TableRow":           "style! ...cells",
-	"Tabs":               "style! ...tabs",
-	"Terminal":           "",
-	"Text":               "text:text style?",
-	"TitleBar":           "window title style?",
-	"TitleBarFlex":       "child:element min",
-	"Toaster":            "style?",
-	"Tooltip":            "child:trigger content style?",
-	"Transition":         "child:child kind duration easing",
-	"TreeView":           "roots draw style?",
-	"VirtualList":        "count itemHeight item style?",
-	"Zoomable":           "view:content",
-}
+// Use the compiler's catalog so a new component also works in website examples.
+var namedSignatures = func() map[string]string {
+	signatures := make(map[string]string)
+	for _, c := range gox.Constructors {
+		if strings.HasPrefix(c.Name, "native.") || c.Name == "WebView" || c.Name == "Form" {
+			continue // These tags live outside the root package.
+		}
+		signatures[c.Name] = c.Signature
+		if member, ok := strings.CutPrefix(c.Name, "Input."); ok {
+			switch member {
+			case "Text":
+				signatures["TextInput"] = c.Signature
+			case "AutoComplete":
+				signatures["Autocomplete"] = c.Signature
+			case "Select", "Checkbox", "Switch", "Slider":
+				signatures[member] = c.Signature
+			}
+		}
+	}
+	return signatures
+}()
 
 func constructorParameterNames(name string) map[string]bool {
 	names := make(map[string]bool)
@@ -225,6 +132,8 @@ func (s snippet) namedConstructor(name string, args []ast.Expr, spread bool, ind
 				} else {
 					attrs = append(attrs, s.namedAttr(attr, args[0]))
 				}
+			case "PressState", "DropState", "DragState":
+				attrs = append(attrs, s.namedAttr(attr, args[0]))
 			case "view":
 				if view := s.returnedView(args[0]); body == "" && view != nil {
 					body = s.children([]ast.Expr{view}, indent, false)
@@ -268,7 +177,7 @@ func (s snippet) namedVariadic(name, field string, args []ast.Expr, attrs []stri
 		}
 		return attrs, nestedMarkup(nodes, indent), true
 	case "options":
-		if name == "Input.Select" || name == "Input.Segmented" {
+		if name == "Input.Select" || name == "Input.Segmented" || name == "Select" || name == "NativeSelect" || name == "SegmentedControl" {
 			nodes := make([]childTag, 0, len(args))
 			for _, arg := range args {
 				nodes = append(nodes, s.optionTag(arg))
