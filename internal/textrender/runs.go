@@ -192,6 +192,7 @@ type runImage struct {
 	off    image.Point
 	empty  bool
 	vector bool
+	reused bool
 	rest   []int
 	bytes  int
 	used   uint64
@@ -290,6 +291,9 @@ func runImageFor(sh *text.Shaper, glyphs []text.Glyph, col color.NRGBA, ox, oy i
 	now := frame.Load()
 	runCache.Lock()
 	if img, ok := runCache.m[key]; ok {
+		if img.used != now {
+			img.reused = true
+		}
 		img.used = now
 		runCache.Unlock()
 		return img
@@ -312,18 +316,19 @@ func runImageFor(sh *text.Shaper, glyphs []text.Glyph, col color.NRGBA, ox, oy i
 	return img
 }
 
-// runIdleFrames is how many frames a line image may go unused before
-// it's dropped: text scrolled away, a message deleted, a streamed line
-// that grew. Text that comes back is drawn again from cached glyphs.
-const runIdleFrames = 300
+// A line drawn in only one frame is often an intermediate version
+// of streaming text. Keep frequently drawn lines longer for scrolling.
+const (
+	transientRunFrames = 120
+	runIdleFrames      = 300
+)
 
-// sweepRuns drops line images no frame has drawn for runIdleFrames, so
-// the cache holds what's on screen rather than filling its budget.
 func sweepRuns(now uint64) {
 	runCache.Lock()
 	defer runCache.Unlock()
 	for k, v := range runCache.m {
-		if now-v.used > runIdleFrames {
+		age := now - v.used
+		if age > runIdleFrames || (!v.reused && age > transientRunFrames) {
 			runCache.bytes -= v.bytes
 			delete(runCache.m, k)
 		}
@@ -389,8 +394,10 @@ func composeRun(sh *text.Shaper, glyphs []text.Glyph, col, bg color.NRGBA, ox, o
 	if bounds.Empty() {
 		return &runImage{empty: true, rest: rest}
 	}
-	cov := make([]uint16, bounds.Dx()*bounds.Dy())
+	// Accumulate coverage directly in the output alpha channel. Overlap
+	// saturates at 255, so no separate per-pixel scratch buffer is needed.
 	w := bounds.Dx()
+	out := image.NewRGBA(image.Rect(0, 0, w, bounds.Dy()))
 	for _, p := range ps {
 		src := p.b.img
 		sw := src.Rect.Dx()
@@ -398,7 +405,8 @@ func composeRun(sh *text.Shaper, glyphs []text.Glyph, col, bg color.NRGBA, ox, o
 			row := (p.at.Y-bounds.Min.Y+y)*w + p.at.X - bounds.Min.X
 			for x, a := range src.Pix[y*src.Stride : y*src.Stride+sw] {
 				if a != 0 {
-					cov[row+x] += uint16(a)
+					i := (row+x)*4 + 3
+					out.Pix[i] = uint8(min(255, int(out.Pix[i])+int(a)))
 				}
 			}
 		}
@@ -408,18 +416,15 @@ func composeRun(sh *text.Shaper, glyphs []text.Glyph, col, bg color.NRGBA, ox, o
 	// image would be premultiplied in sRGB by Gio's upload, darkening
 	// every partly covered pixel - a dark fringe that thinned light
 	// text and smudged gray.
-	out := image.NewRGBA(image.Rect(0, 0, w, bounds.Dy()))
 	ca := uint32(col.A)
 	lut := coverageLUT(col, bg)
-	for i, c := range cov {
+	for i := 0; i < len(out.Pix); i += 4 {
+		px := out.Pix[i : i+4 : i+4]
+		c := px[3]
 		if c == 0 {
 			continue
 		}
-		if c > 255 {
-			c = 255
-		}
 		a := uint8((uint32(lut[c])*ca + 127) / 255)
-		px := out.Pix[i*4 : i*4+4 : i*4+4]
 		px[0], px[1], px[2], px[3] = linear.Premul(col.R, a), linear.Premul(col.G, a), linear.Premul(col.B, a), a
 	}
 	imgOp := paint.NewImageOp(out)

@@ -590,3 +590,25 @@ func TestComposeRun_KeepsImageAroundUnknownGlyph(t *testing.T) {
 		t.Errorf("rest %v, want [1]", img.rest)
 	}
 }
+
+func TestLineImageLifetimes(t *testing.T) {
+	defer clearRuns()
+	runCache.Lock()
+	runCache.m = map[runKey]*runImage{
+		{hash: 1}: {used: 1, bytes: 100},
+		{hash: 2}: {used: 1, bytes: 200, reused: true},
+		{hash: 3}: {used: 100, bytes: 400},
+	}
+	runCache.bytes = 700
+	runCache.Unlock()
+	for _, tt := range []struct {
+		frame uint64
+		want  int
+	}{{120, 700}, {180, 600}, {240, 200}, {360, 0}} {
+		sweepRuns(tt.frame)
+		_, got, _, _ := CacheStats()
+		if got != tt.want {
+			t.Fatalf("frame %d: got %d bytes, want %d", tt.frame, got, tt.want)
+		}
+	}
+}

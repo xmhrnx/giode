@@ -44,21 +44,10 @@ func (i *Input) layoutSelf(gtx layout.Context) layout.Dimensions {
 	// Where the field is, for a tap outside it to dismiss the keyboard.
 	elements.TrackPosition(&i.fieldOrigin)
 
-	st := styles.Merge(styles.Styles{
-		Padding:      properties.SymmetricInset(12, 8),
-		BorderWidth:  1,
-		BorderRadius: 6,
-		BorderColor:  "theme.border",
-		Color:        "theme.text",
-	}, i.st)
-	if st.Width == 0 {
-		st.Width = -1
+	if i.field == nil {
+		i.field = i.fieldBox()
 	}
-	if i.invalid != "" {
-		st.BorderColor = "theme.danger"
-	}
-
-	dims := elements.Box(st, &editorEl{input: i, st: st}).Layout(gtx)
+	dims := i.field.Layout(gtx)
 	i.fieldSize = dims.Size
 	if i.focused && gtx.Source.Enabled() {
 		elements.SetKeyboardOwner(i)
@@ -77,18 +66,17 @@ func (i *Input) layoutSelf(gtx layout.Context) layout.Dimensions {
 	event.Op(gtx.Ops, &i.tap)
 	area.Pop()
 	pass.Pop()
-	label := i.label
-	if label == "" {
-		label = i.placeholder
-	}
-	value := i.editor.Text()
-	if i.editor.Mask != 0 {
-		value = ""
-	}
 	if i.editor.ReadOnly {
 		kit.NoteFocusable(&i.editor)
 	} else {
 		kit.NoteTextField(gtx, &i.editor)
+	}
+	if !elements.SemanticsEnabled() {
+		return dims
+	}
+	label := i.label
+	if label == "" {
+		label = i.placeholder
 	}
 	desc := ""
 	if i.label != "" && i.placeholder != "" {
@@ -97,10 +85,11 @@ func (i *Input) layoutSelf(gtx layout.Context) layout.Dimensions {
 	if i.invalid != "" {
 		desc = i.invalid
 	}
-	n := elements.SemanticNode{Kind: elements.SemanticInput, Label: label, Value: value, Description: desc,
+	n := elements.SemanticNode{Kind: elements.SemanticInput, Label: label, Description: desc,
 		Required: i.required, Invalid: i.invalid != "", Focused: i.focused, Target: i}
 	if i.editor.Mask == 0 {
 		// A password's caret would give its length away.
+		n.Value = i.editor.Text()
 		n.HasCaret = true
 		n.Caret, n.Anchor = i.editor.Selection()
 	}
@@ -116,4 +105,24 @@ func (i *Input) KeepsKeyboard(p image.Point) bool {
 		return true
 	}
 	return p.In(image.Rectangle{Min: i.fieldOrigin, Max: i.fieldOrigin.Add(i.fieldSize)})
+}
+
+// Styles and Invalid invalidate the wrapper when its border or sizing changes.
+// The editor underneath still processes events and resolves colors every frame.
+func (i *Input) fieldBox() elements.Element {
+	st := styles.Merge(styles.Styles{
+		Padding:      properties.SymmetricInset(12, 8),
+		BorderWidth:  1,
+		BorderRadius: 6,
+		BorderColor:  "theme.border",
+		Color:        "theme.text",
+	}, i.st)
+	if st.Width == 0 {
+		st.Width = -1
+	}
+	if i.invalid != "" {
+		st.BorderColor = "theme.danger"
+	}
+
+	return elements.Box(st, &editorEl{input: i})
 }

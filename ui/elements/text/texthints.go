@@ -9,14 +9,23 @@ import (
 )
 
 func (t *TextElement) FlexWeight(axis layout.Axis) int {
-	return base.WeightOf(t.st, axis)
+	if t.st == nil {
+		return 0
+	}
+	return base.WeightOf(*t.st, axis)
 }
 
 func (t *TextElement) FlexPercent(axis layout.Axis) int {
-	return base.PercentOf(t.st, axis)
+	if t.st == nil {
+		return 0
+	}
+	return base.PercentOf(*t.st, axis)
 }
 
 func (t *TextElement) ZIndex() int {
+	if t.st == nil {
+		return 0
+	}
 	return int(t.st.ZIndex)
 }
 
@@ -31,4 +40,4 @@ func (t *TextElement) Describe() string {
 }
 
 // HasPercent reports whether the element needs its parent's full size.
-func (t *TextElement) HasPercent(axis layout.Axis) bool { return t.st.HasPercent(axis) }
+func (t *TextElement) HasPercent(axis layout.Axis) bool { return t.st != nil && t.st.HasPercent(axis) }

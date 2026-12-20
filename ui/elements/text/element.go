@@ -13,7 +13,7 @@ type TextElement struct {
 	base.Contextual
 
 	str string
-	st  styles.Styles
+	st  *styles.Styles
 
 	kit.HoverTracker
 	// hoverSt is set with OnHover; a pointer, so the many texts without
@@ -28,11 +28,18 @@ type TextElement struct {
 // Text renders a string with the given styles. The styles argument is
 // optional.
 func Text(str string, st ...styles.Styles) *TextElement {
-	var s styles.Styles
-	if len(st) > 0 {
-		s = st[0]
+	if len(st) == 0 {
+		return &TextElement{str: str}
 	}
-	return &TextElement{str: str, st: s}
+	// Unstyled labels need no Styles storage. For a styled label keep
+	// the snapshot in the same allocation without retaining the caller's slice.
+	label := &struct {
+		TextElement
+		style styles.Styles
+	}{style: st[0]}
+	label.str = str
+	label.st = &label.style
+	return &label.TextElement
 }
 
 // OnHover sets styles applied while the pointer is over the text,

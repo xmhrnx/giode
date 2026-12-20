@@ -66,11 +66,12 @@ func TestForm(t *testing.T) {
 	if f.Dirty() || !f.Field("name").Required() || f.Field("agree").Required() {
 		t.Fatal("initial state")
 	}
+	view := elements.Stack(styles.Styles{}, f.ErrorSummary(), f.Row("name", name), f.Row("email", email))
 	frame := func() {
 		var ops op.Ops
 		gtx := layout.Context{Ops: &ops, Constraints: layout.Constraints{Max: image.Pt(400, 600)}, Metric: unit.Metric{PxPerDp: 1, PxPerSp: 1}}
 		elements.BeginFrame()
-		elements.Stack(styles.Styles{}, f.ErrorSummary(), f.Row("name", name), f.Row("email", email)).Layout(gtx)
+		view.Layout(gtx)
 		elements.RunAfterLayout()
 		elements.EndFrame()
 	}
@@ -126,11 +127,12 @@ func TestErrorSummaryLinkKeepsFocusTarget(t *testing.T) {
 	f.Value("email", "Email", func() string { return value }, nil, Required(), Email()).
 		Focus(func() { focused = true })
 	f.Submit()
+	summary := f.ErrorSummary()
 	link := func(wantLabel string) *elements.Pressable {
 		t.Helper()
 		elements.BeginFrame()
 		elements.BeginSemantics()
-		f.ErrorSummary().Layout(layout.Context{
+		summary.Layout(layout.Context{
 			Ops: new(op.Ops), Constraints: layout.Constraints{Max: image.Pt(400, 600)},
 		})
 		nodes := elements.EndSemantics()

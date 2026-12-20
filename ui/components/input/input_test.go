@@ -321,3 +321,33 @@ func TestInput_FocusSurvivesMeasuringAndBlur(t *testing.T) {
 		t.Error("Blur left the field focused")
 	}
 }
+
+func TestInputStyleAndValidationChanges(t *testing.T) {
+	h := harness{in: New("Name"), max: image.Pt(500, 100)}
+	h.frame()
+	first := h.in.field
+	h.frame()
+	if first != h.in.field {
+		t.Fatal("rebuilt unchanged field")
+	}
+	h.in.Invalid("Required")
+	h.frame()
+	invalid := h.in.field
+	if first == invalid {
+		t.Fatal("invalid border did not refresh")
+	}
+	h.in.Invalid("Too short")
+	h.frame()
+	if invalid != h.in.field {
+		t.Fatal("border rebuilt on message change")
+	}
+	h.in.Invalid("")
+	h.frame()
+	if invalid == h.in.field {
+		t.Fatal("invalid border remained")
+	}
+	h.in.Styles(styles.Styles{Width: 170})
+	if got := h.frame().Size.X; got != 170 {
+		t.Fatalf("width %d after style change", got)
+	}
+}

@@ -34,6 +34,7 @@ type Input struct {
 	keyboard       Keyboard
 	plain          bool
 	st             styles.Styles
+	field          elements.Element
 	onSubmit       func(text string)
 	onChange       func(text string)
 	requestFocus   bool
@@ -248,6 +249,7 @@ func (i *Input) Placeholder(s string) *Input {
 // text and focus. It returns i for chaining.
 func (i *Input) Styles(st styles.Styles) *Input {
 	i.st = st
+	i.field = nil
 	return i
 }
 
@@ -285,6 +287,9 @@ func (i *Input) Required(on bool) *Input {
 // screen readers read the message with the field. "" clears it. It
 // returns i for chaining.
 func (i *Input) Invalid(message string) *Input {
+	if (i.invalid == "") != (message == "") {
+		i.field = nil
+	}
 	i.invalid = message
 	return i
 }

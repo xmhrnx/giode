@@ -172,27 +172,26 @@ func sweepUnused(f uint64) {
 	streams.Unlock()
 }
 
-// sweepLayouts drops layouts unused for two seconds or so, and line
-// images unused for about five.
+// sweepLayouts drops stale lines and layouts once per 60 frames.
 func sweepLayouts(now uint64) {
 	sweepRuns(now)
 	layouts.Lock()
 	for k, l := range layouts.m {
-		if now-l.used > 120 {
+		if now-l.used > 60 {
 			delete(layouts.m, k)
 		}
 	}
 	layouts.Unlock()
 	richLayouts.Lock()
 	for k, l := range richLayouts.m {
-		if now-l.used > 120 {
+		if now-l.used > 60 {
 			delete(richLayouts.m, k)
 		}
 	}
 	richLayouts.Unlock()
 	streams.Lock()
 	for k, e := range streams.m {
-		if now-e.used > 120 {
+		if now-e.used > 60 {
 			delete(streams.m, k)
 		}
 	}

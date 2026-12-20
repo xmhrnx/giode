@@ -25,8 +25,9 @@ when something they draw changes:
 - States they read, the constraints they're given, the theme, display density, touch input,
   the locale or the active breakpoint.
 
-On a screen of 200 rows, each a hoverable row, a button, a checkbox and a switch, a frame
-takes 2.7 ms instead of 8.5 ms with no other change to the app.
+Build a [form](forms.md) once and keep the returned element. Giode reuses its rows
+until a label or validation message changes. Editors still process input, update their
+carets and resolve theme colors each frame.
 
 A `Box` caches only when everything inside it is safe to cache: text, rich text, glyphs,
 dividers, other boxes and the components above. A `Raw` drawing function, a `Canvas` or
@@ -214,9 +215,10 @@ shaped whole, still once.) A line that wraps or ends with a newline ends at its 
 visible glyph: the spaces before the break don't count toward its width, so centered lines
 are centered on their text.
 
-Line images are kept while drawn and dropped after about five seconds unused, within a 32 MB
-budget; layouts are dropped after about two seconds unused. Text scrolled back into view is
-drawn again from the cached glyphs.
+Giode checks the text caches every 60 frames. It drops layouts after more than
+60 unused frames. A line image drawn in just one frame expires after more than 120
+unused frames. A line reused across frames gets 300. The line image cache also has
+a 32 MiB budget. Returning to older text redraws it from cached glyphs.
 
 Gio's text shaper keeps its own cache of the last thousand paragraphs it laid out, however
 long they are: in a long chat, a hundred megabytes and more, kept after the chat is closed.
@@ -224,13 +226,10 @@ Giode keeps its own layouts, so it replaces the shaper with a fresh one, over th
 fonts, once a quarter of a megabyte of text has been shaped with it - which caps Gio's copy
 at about 25 MB. A new shaper takes well under a millisecond.
 
-These caches are swept as frames are drawn, and a window that stops drawing would keep
-everything it last held. So once a window has drawn nothing for ten seconds, Giode drops
-the text images and layouts its last frame didn't use, Gio's shaper cache if much text went
-through it, and the drawings of every `LazyList` row that isn't on screen; then it draws one
-frame, which lets Gio's GPU caches drop what nothing draws any more. An idle window keeps
-what it shows: after a burst of long chat messages, the heap went from 63 MB to 19 MB once
-the window was idle. (A custom host using `giode.Frame` gets the text part, not the lists'.)
+Once a window has drawn nothing for ten seconds, Giode drops text images and layouts
+unused by the last frame. It refreshes the shaper if it has processed enough text
+and clears offscreen `LazyList` drawings. One more frame lets Gio release unused
+GPU resources. Custom hosts calling `giode.Frame` get the text cleanup only.
 
 `RegisterFont` registers each file under its own family name and maps the name you give to
 it, so text in those fonts is drawn from the registered faces as bitmaps. A face renamed
@@ -275,14 +274,31 @@ Without any memo, Giode still avoids repeated work every frame:
 
 ## Benchmarks
 
-`internal/perf` lays out typical screens frame after frame with a real input router: 200
-rows of controls, a page of text, a 1,000-message chat (idle, scrolling, streaming a reply,
-in a `SelectionArea`) and a table. Run them with
+`internal/perf` measures CPU work per frame with a real input router. It covers
+200 rows of controls, a text page, a 1,000-message chat, a table and a 12-field form
+at rest, showing validation errors and while editing. The headless benchmarks
+exclude GPU presentation and window system overhead.
 
-```
-go test ./internal/perf -bench . -benchmem
+```sh
+go test ./internal/perf -run '^$' -bench . -benchmem -benchtime=200ms -count=6
+go test ./ui/components/input -run '^$' -bench HistoryTyping -benchmem
+go test ./internal/perf -run TestRetainedMemory -v -count=1
 ```
 
-`TestRetainedMemory` in the same package runs a chat for 2,000 frames with a message
-arriving every frame and logs the heap and the text caches' sizes, to catch a cache that
-grows without bound.
+Use `benchstat` to compare several runs on the same machine. The following medians
+come from six runs on Linux/amd64 with Go 1.26.6 and an AMD EPYC 9V74. The baseline
+used the same benchmark code before the font, label and form optimizations.
+
+| Workload | Time per frame before → after | Allocated per frame before → after |
+| --- | --- | --- |
+| 12-field form at rest | 285 → 223 µs | 155 → 41 KiB |
+| 12-field form during edits | 435 → 354 µs | 257 → 81 KiB |
+| Text page | 362 → 266 µs | 238 → 150 KiB |
+| 40-row table | 882 → 517 µs | 524 → 137 KiB |
+
+`B/op` counts bytes allocated during one frame. To measure how much stays in memory,
+the retention tests force garbage collection twice before reading the Go heap. In
+the same test sequence, 2,000 incoming chat messages left 22.6 MB on the heap, down
+from 31.8 MB. The next 1,500 frames of long messages left 46.8 MB, down from 63.1 MB.
+The idle test settled at about 20 MB in both runs. Process memory also includes the
+Go runtime, native libraries and other memory outside the live Go heap.

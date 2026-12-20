@@ -43,18 +43,21 @@ func New() *Form { return &Form{} }
 type Field struct {
 	Name, Label string
 
-	form        *Form
-	get         func() string
-	set         func(string)
-	focus       func()
-	show        func(msg string)
-	rules       []Rule
-	required    bool
-	summaryLink *elements.Pressable
-	initial     string
-	last        string
-	touched     bool
-	err         string
+	form           *Form
+	get            func() string
+	set            func(string)
+	focus          func()
+	show           func(msg string)
+	rules          []Rule
+	required       bool
+	summaryLink    *elements.Pressable
+	summaryText    elements.Element
+	summaryLabel   string
+	summaryMessage string
+	initial        string
+	last           string
+	touched        bool
+	err            string
 }
 
 // Value adds a field read by get and written by set (for a checkbox, a
@@ -261,14 +264,23 @@ func (f *Form) Row(name string, el elements.Element) elements.Element {
 
 // Row wraps a control with this field's label, required marker and validation error.
 func (fd *Field) Row(el elements.Element) elements.Element {
+	// Reuse the row structure, but lay out the live editor on every frame.
+	var row elements.Element
+	var label, message string
 	return elements.Raw(func(gtx layout.Context) layout.Dimensions {
 		fd.refresh()
-		kids := []elements.Element{Label(fd.Label, fd.required), el}
-		if fd.err != "" {
-			kids = append(kids, elements.Accessible(elements.Text(fd.err, styles.Styles{Color: "theme.danger", FontSize: 13}),
-				func(n *elements.SemanticNode) { n.Live = elements.LivePolite }))
+		if row == nil || label != fd.Label || message != fd.err {
+			label, message = fd.Label, fd.err
+			kids := []elements.Element{Label(label, fd.required), el}
+			if message != "" {
+				hint := elements.Text(message, styles.Styles{Color: "theme.danger", FontSize: 13})
+				kids = append(kids, elements.Accessible(hint, func(n *elements.SemanticNode) {
+					n.Live = elements.LivePolite
+				}))
+			}
+			row = elements.Stack(styles.Styles{Gap: 4, Width: -1}, kids...)
 		}
-		return elements.Stack(styles.Styles{Gap: 4, Width: -1}, kids...).Layout(gtx)
+		return row.Layout(gtx)
 	})
 }
 
@@ -285,18 +297,22 @@ func Label(text string, required bool) elements.Element {
 // to its field; it's empty otherwise. Screen readers announce it.
 func (f *Form) ErrorSummary() elements.Element {
 	return elements.Raw(func(gtx layout.Context) layout.Dimensions {
+		count := 0
 		for _, fd := range f.fields {
 			fd.refresh()
+			if fd.err != "" {
+				count++
+			}
 		}
-		errs := f.Errors()
-		if !f.attempted || len(errs) == 0 {
+		if !f.attempted || count == 0 {
 			return layout.Dimensions{}
 		}
 		title := "Fix 1 problem:"
-		if len(errs) > 1 {
-			title = "Fix " + itoa(len(errs)) + " problems:"
+		if count > 1 {
+			title = "Fix " + itoa(count) + " problems:"
 		}
-		kids := []elements.Element{elements.Text(title, styles.Styles{Color: "theme.danger", FontWeight: properties.FontWeightSemiBold})}
+		kids := make([]elements.Element, 1, count+1)
+		kids[0] = elements.Text(title, styles.Styles{Color: "theme.danger", FontWeight: properties.FontWeightSemiBold})
 		for _, fd := range f.fields {
 			if fd.err != "" {
 				kids = append(kids, fd.summaryItem())
@@ -311,22 +327,25 @@ func (f *Form) ErrorSummary() elements.Element {
 // Keep each link's target across frames so keyboard and screen reader focus
 // survive editing a field or redrawing the dialog.
 func (fd *Field) summaryItem() elements.Element {
-	label := fd.Label + ": " + fd.err
 	if fd.focus == nil {
-		return elements.Text("• "+label, styles.Styles{Color: "theme.danger"})
+		return elements.Text("• "+fd.Label+": "+fd.err, styles.Styles{Color: "theme.danger"})
 	}
 	if fd.summaryLink == nil {
 		fd.summaryLink = elements.NewPressable(func(elements.PressState) elements.Element {
-			return elements.Text("• "+fd.Label+": "+fd.err, styles.Styles{
-				Color: "theme.danger", TextDecoration: properties.TextDecorationUnderline,
-			})
+			return fd.summaryText
 		}).OnPrimaryClick(func(elements.ClickEvent) {
 			if fd.focus != nil {
 				fd.focus()
 			}
 		}).Semantics(func(n *elements.SemanticNode) { n.Kind = elements.SemanticLink })
 	}
-	return fd.summaryLink.Label(label)
+	if fd.summaryText == nil || fd.Label != fd.summaryLabel || fd.err != fd.summaryMessage {
+		fd.summaryLabel, fd.summaryMessage = fd.Label, fd.err
+		label := fd.Label + ": " + fd.err
+		fd.summaryLink.Label(label)
+		fd.summaryText = elements.Text("• "+label, styles.Styles{Color: "theme.danger", TextDecoration: properties.TextDecorationUnderline})
+	}
+	return fd.summaryLink
 }
 
 func itoa(n int) string {

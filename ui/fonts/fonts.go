@@ -45,6 +45,7 @@ func register(faces []font.FontFace, as []alias) {
 	mu.Lock()
 	collection, aliases = faces, as
 	fallbacks = nil
+	familyLists = nil
 	mu.Unlock()
 	shaper.Store(text.NewShaper(text.WithCollection(faces)))
 	shaped.Store(0)
@@ -205,6 +206,7 @@ func SetDefaultFont(family string) {
 	defaultFamily = font.Typeface(family)
 	faces, as := collection, aliases
 	fallbacks = nil
+	familyLists = nil
 	mu.Unlock()
 	if faces != nil {
 		// A fresh shaper drops text laid out in the old default.
@@ -262,6 +264,13 @@ func Resolve(f font.Font) font.Font {
 // change.
 var fallbacks []string
 
+// Only the primary family affects the list, not the weight or style.
+// Resolve holds mu. Bound the keys because family names can come from
+// arbitrary document text.
+var familyLists map[font.Typeface]font.Typeface
+
+const maxFamilyLists = 32
+
 // withFallbacks follows f's family with the app's other registered
 // families, so a character f lacks comes from the app's own fonts - the
 // default first, at the weight and style asked for - before the
@@ -271,6 +280,7 @@ var fallbacks []string
 func withFallbacks(f font.Font) font.Font {
 	if fallbacks == nil {
 		fallbacks = []string{}
+		familyLists = make(map[font.Typeface]font.Typeface)
 		seen := map[font.Typeface]bool{}
 		add := func(t font.Typeface) {
 			if t != "" && !seen[t] {
@@ -292,26 +302,41 @@ func withFallbacks(f font.Font) font.Font {
 			add(c.Font.Typeface)
 		}
 	}
+	if list, ok := familyLists[f.Typeface]; ok {
+		f.Typeface = list
+		return f
+	}
+
+	var list strings.Builder
+	add := func(name string) {
+		if list.Len() != 0 {
+			list.WriteString(", ")
+		}
+		list.WriteString(name)
+	}
 	primary := ""
-	list := ""
 	if f.Typeface != "" {
 		primary = quoteFamily(string(f.Typeface))
-		list = primary
+		add(primary)
 	}
 	for _, fb := range fallbacks {
 		if fb != primary {
-			if list != "" {
-				list += ", "
-			}
-			list += fb
+			add(fb)
 		}
 	}
-	// The platforms' color emoji fonts last: Gio's own system fallback
-	// doesn't reach them, leaving emoji as empty boxes.
+	// Gio's own system fallback doesn't reach the color emoji fonts.
 	for _, e := range emojiFamilies {
-		list += ", " + e
+		add(e)
 	}
-	f.Typeface = font.Typeface(strings.TrimPrefix(list, ", "))
+	resolved := font.Typeface(list.String())
+	if len(f.Typeface) <= 256 {
+		if len(familyLists) == maxFamilyLists {
+			clear(familyLists)
+		}
+		// Don't retain a whole source document through a substring.
+		familyLists[font.Typeface(strings.Clone(string(f.Typeface)))] = resolved
+	}
+	f.Typeface = resolved
 	return f
 }
 
