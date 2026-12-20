@@ -56,12 +56,7 @@ func (i *ImageElement) layoutSelf(gtx layout.Context) layout.Dimensions {
 	}
 	st = st.Px(gtx.Metric)
 
-	if st.Width > 0 {
-		gtx.Constraints.Min.X, gtx.Constraints.Max.X = int(st.Width), int(st.Width)
-	}
-	if st.Height > 0 {
-		gtx.Constraints.Min.Y, gtx.Constraints.Max.Y = int(st.Height), int(st.Height)
-	}
+	gtx.Constraints = st.ConstrainSize(gtx.Constraints)
 	var fit widget.Fit
 	switch st.Fit.Mode() {
 	case properties.FitNone:
@@ -95,3 +90,6 @@ func (i *ImageElement) layoutSelf(gtx layout.Context) layout.Dimensions {
 	i.RegisterArea(gtx, image.Pt(0, 0), dims.Size, st.Cursor)
 	return dims
 }
+
+// HasPercent reports whether the element needs its parent's full size.
+func (i *ImageElement) HasPercent(axis layout.Axis) bool { return i.st.HasPercent(axis) }

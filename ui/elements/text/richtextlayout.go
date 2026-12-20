@@ -209,3 +209,6 @@ func (r *RichTextElement) layoutSelf(gtx layout.Context) layout.Dimensions {
 	base.RecordSemanticLabeled(gtx, base.SemanticText, plain, "", dims.Size)
 	return dims
 }
+
+// HasPercent reports whether the element needs its parent's full size.
+func (r *RichTextElement) HasPercent(axis layout.Axis) bool { return r.st.HasPercent(axis) }

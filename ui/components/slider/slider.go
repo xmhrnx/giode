@@ -213,6 +213,7 @@ func (s *Slider) layoutSelf(gtx layout.Context) layout.Dimensions {
 // layoutUncached lays it out without the cache.
 func (s *Slider) layoutUncached(gtx layout.Context) layout.Dimensions {
 	m := metricsFor(gtx)
+	gtx.Constraints = s.st.Px(gtx.Metric).ConstrainSize(gtx.Constraints)
 	gtx.Constraints.Min.X = gtx.Constraints.Max.X
 	size := image.Pt(gtx.Constraints.Min.X, m.height)
 
@@ -284,3 +285,6 @@ func clamp01(v float32) float32 {
 	}
 	return v
 }
+
+// HasPercent reports whether the element needs its parent's full size.
+func (s *Slider) HasPercent(axis layout.Axis) bool { return s.st.HasPercent(axis) }

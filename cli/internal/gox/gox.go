@@ -468,7 +468,8 @@ type part struct {
 	code string
 	at   int
 	// sugar marks style={{...}}: code holds the Styles fields.
-	sugar bool
+	sugar  bool
+	direct []entry // style properties written directly on a framework tag
 	// literal preserves a quoted attribute in the formatter.
 	literal   string
 	shorthand bool
@@ -1123,15 +1124,26 @@ func (g *gen) expr(p part) string {
 
 // style returns a style attribute's Go code.
 func (g *gen) style(p part) (string, error) {
-	if !p.sugar {
+	if !p.sugar && len(p.direct) == 0 {
 		return g.expr(p), nil
 	}
+	var fields []entry
+	if p.sugar {
+		var err error
+		fields, err = g.splitStyle(p)
+		if err != nil {
+			return "", err
+		}
+	}
 	g.usedGiode = true
-	fields, err := g.styleFields(p)
+	st, err := g.styleFields(append(fields, p.direct...))
 	if err != nil {
 		return "", err
 	}
-	return giodeName + ".Styles{" + fields + "}", nil
+	if !p.sugar {
+		return "(" + g.expr(p) + ").With(" + st + ")", nil
+	}
+	return st, nil
 }
 
 // kids returns the children of a container or component as arguments.

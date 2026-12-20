@@ -1,6 +1,8 @@
 package base
 
 import (
+	"math"
+
 	"gioui.org/layout"
 
 	"github.com/xmhrnx/giode/v2/ui/styles"
@@ -32,9 +34,9 @@ func WeightOf(st styles.Styles, axis layout.Axis) int {
 // PercentOf returns an element's percentage size for axis.
 func PercentOf(st styles.Styles, axis layout.Axis) int {
 	if axis == layout.Horizontal {
-		return int(st.WidthPct)
+		return int(math.Ceil(float64(st.WidthPct)))
 	}
-	return int(st.HeightPct)
+	return int(math.Ceil(float64(st.HeightPct)))
 }
 
 // FlexWeightOf returns el's flex grow weight for axis, or 0.

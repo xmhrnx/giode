@@ -90,9 +90,13 @@ func (p *ProgressElement) bar(st styles.Styles) elements.Element {
 	v := float64(min(max(p.value, 0), 1))
 	grow := int(math.Round(v * growScale))
 	radius := properties.BorderRadius(height / 2)
+	width := st.Width
+	if width == 0 {
+		width = -1
+	}
 	return elements.Box(styles.Styles{
-		Width:        -1,
-		Height:       height,
+		Width: width, WidthPct: st.WidthPct, Height: height, HeightPct: st.HeightPct,
+		MinWidth: st.MinWidth, MaxWidth: st.MaxWidth, MinHeight: st.MinHeight, MaxHeight: st.MaxHeight,
 		Background:   track,
 		BorderRadius: radius,
 		Overflow:     properties.OverflowHidden,
@@ -107,3 +111,6 @@ func (p *ProgressElement) bar(st styles.Styles) elements.Element {
 		),
 	)
 }
+
+// HasPercent reports whether the element needs its parent's full size.
+func (p *ProgressElement) HasPercent(axis layout.Axis) bool { return p.st.HasPercent(axis) }

@@ -88,8 +88,24 @@ func (b *BoxElement) layoutFlex(gtx layout.Context, st styles.Styles, children [
 // mainWidget is a child's layout, at its percentage of the main axis
 // when it has one.
 func mainWidget(child base.Element, axis layout.Axis, mainMax int) layout.Widget {
-	if pct := base.FlexPercentOf(child, axis); pct > 0 && !base.IsUnbounded(mainMax) {
-		return (&mainSized{el: child, axis: axis, size: mainMax * pct / 100}).Layout
+	if base.IsUnbounded(mainMax) {
+		return child.Layout
+	}
+	el, ok := child.(percentChild)
+	if !ok {
+		return legacyPercent(child, axis, mainMax).Layout
+	}
+	if el.HasPercent(axis) {
+		// Gio reduces Max as it places rigid siblings. Each percentage
+		// must use the same parent basis and be resolved once by the child.
+		return func(gtx layout.Context) layout.Dimensions {
+			if axis == layout.Horizontal {
+				gtx.Constraints.Max.X = mainMax
+			} else {
+				gtx.Constraints.Max.Y = mainMax
+			}
+			return child.Layout(gtx)
+		}
 	}
 	return child.Layout
 }

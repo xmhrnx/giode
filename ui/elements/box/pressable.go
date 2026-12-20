@@ -285,3 +285,6 @@ func (p *Pressable) below() image.Point {
 func (p *Pressable) FlexWeight(axis layout.Axis) int  { return base.WeightOf(p.st, axis) }
 func (p *Pressable) FlexPercent(axis layout.Axis) int { return base.PercentOf(p.st, axis) }
 func (p *Pressable) ZIndex() int                      { return int(p.st.ZIndex) }
+
+// HasPercent reports whether the element needs its parent's full size.
+func (p *Pressable) HasPercent(axis layout.Axis) bool { return p.st.HasPercent(axis) }

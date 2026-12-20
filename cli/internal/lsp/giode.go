@@ -287,6 +287,8 @@ func valuesOf(f *gox.SchemaField) []gox.SchemaValue {
 	switch f.Kind {
 	case "enum":
 		return f.Values
+	case "scrollbar":
+		return []gox.SchemaValue{{Value: "hidden"}, {Value: "auto"}, {Value: "8 thumbColor=theme.primary"}}
 	case "size":
 		return []gox.SchemaValue{
 			{Value: "fill", Doc: "Takes the space there is."},
@@ -460,6 +462,16 @@ func attributeDocs(d *document, parent, tag string, cursor int) map[string]strin
 func (s *Server) attrCompletions(d *document, parent, tag string, start, off int) *completionList {
 	rng := lspRange{Start: d.text.position(start), End: d.text.position(off)}
 	docs := attributeDocs(d, parent, tag, start)
+	styleProps := map[string]bool{}
+	if ctor, ok := gox.LookupConstructor(tag); ok && docs["style"] != "" {
+		for _, field := range s.schemaFor(d.path).Fields {
+			name := lowerInitial(field.Name)
+			if _, exists := docs[name]; !exists && ctor.StyleProperty(name) {
+				docs[name] = field.Doc + " " + field.Takes()
+				styleProps[name] = true
+			}
+		}
+	}
 	list := &completionList{Items: []completionItem{}}
 	for _, n := range slices.Sorted(maps.Keys(docs)) {
 		item := completionItem{
@@ -470,7 +482,9 @@ func (s *Server) attrCompletions(d *document, parent, tag string, start, off int
 		if s.snippets {
 			item.InsertTextFormat = formatSnippet
 			item.TextEdit.NewText = n + "={$1}"
-			if n == "style" {
+			if styleProps[n] {
+				item.TextEdit.NewText = n + `="$1"`
+			} else if n == "style" {
 				item.TextEdit.NewText = "style={{$1}}"
 			}
 		}
@@ -537,6 +551,16 @@ func (s *Server) hoverAt(d *document, off int) (*hover, bool) {
 	}
 	if tag, parent, ok := attrAt(src, start); ok && word != "" {
 		docs := attributeDocs(d, parent, tag, start)
+		styleProps := map[string]bool{}
+		if ctor, ok := gox.LookupConstructor(tag); ok && docs["style"] != "" {
+			for _, field := range s.schemaFor(d.path).Fields {
+				name := lowerInitial(field.Name)
+				if _, exists := docs[name]; !exists && ctor.StyleProperty(name) {
+					docs[name] = field.Doc + " " + field.Takes()
+					styleProps[name] = true
+				}
+			}
+		}
 		if doc := docs[lowerInitial(word)]; doc != "" {
 			return &hover{Contents: *markdown(doc), Range: rng}, true
 		}

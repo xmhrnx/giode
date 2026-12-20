@@ -29,3 +29,6 @@ func (t *TextElement) InlineText() string {
 func (t *TextElement) Describe() string {
 	return "Text " + strconv.Quote(t.str)
 }
+
+// HasPercent reports whether the element needs its parent's full size.
+func (t *TextElement) HasPercent(axis layout.Axis) bool { return t.st.HasPercent(axis) }

@@ -86,6 +86,7 @@ type (
 	Constraints = layout.Constraints
 )
 type Styles = styles.Styles
+
 type Inset = properties.Inset
 
 // Color is a CSS-like color: "#3b82f6", "rgb(59 130 246)", a name, or a
@@ -953,6 +954,11 @@ var (
 	Mix = properties.Mix
 	// ParseColor validates any CSS color (hex, rgb(), hsl(), named).
 	ParseColor = properties.ParseColor
+	// ParseStyles builds a typed Styles value from the same strings accepted in GOX.
+	ParseStyles = styles.ParseStyles
+	// RegisterStyleImage binds a GOX BackgroundImage name to a decoded image.
+	RegisterStyleImage = styles.RegisterStyleImage
+
 	// Linear builds a linear gradient for Styles.BackgroundGradient.
 	Linear = properties.Linear
 

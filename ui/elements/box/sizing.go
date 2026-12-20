@@ -37,29 +37,6 @@ func applyMinMax(c *layout.Constraints, st styles.Styles) {
 	}
 }
 
-// applyPct sizes the axis to pct percent of the available space.
-func applyPct(c *layout.Constraints, axis layout.Axis, pct int) {
-	if pct <= 0 {
-		return
-	}
-	if pct > 100 {
-		pct = 100
-	}
-	if axis == layout.Horizontal {
-		if base.IsUnbounded(c.Max.X) {
-			return
-		}
-		v := c.Max.X * pct / 100
-		c.Min.X, c.Max.X = v, v
-	} else {
-		if base.IsUnbounded(c.Max.Y) {
-			return
-		}
-		v := c.Max.Y * pct / 100
-		c.Min.Y, c.Max.Y = v, v
-	}
-}
-
 // applyAspect derives the hugging axis from the resized axis when an
 // aspect ratio is set.
 func applyAspect(c *layout.Constraints, st styles.Styles) {
@@ -67,10 +44,12 @@ func applyAspect(c *layout.Constraints, st styles.Styles) {
 		return
 	}
 	ratio := float32(st.AspectRatio)
-	if st.Width != 0 && st.Height == 0 && c.Max.X > 0 && !base.IsUnbounded(c.Max.X) {
+	width := st.Width != 0 || st.WidthPct != 0
+	height := st.Height != 0 || st.HeightPct != 0
+	if width && !height && c.Max.X > 0 && !base.IsUnbounded(c.Max.X) {
 		h := int(float32(c.Max.X) / ratio)
 		c.Min.Y, c.Max.Y = h, h
-	} else if st.Height != 0 && st.Width == 0 && c.Max.Y > 0 && !base.IsUnbounded(c.Max.Y) {
+	} else if height && !width && c.Max.Y > 0 && !base.IsUnbounded(c.Max.Y) {
 		w := int(float32(c.Max.Y) * ratio)
 		c.Min.X, c.Max.X = w, w
 	}

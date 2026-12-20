@@ -15,11 +15,13 @@ func TestSchemaUpToDate(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	got, err := os.ReadFile(filepath.Join(dir, "schema.json"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !bytes.Equal(got, want) {
-		t.Error("ui/styles/schema.json is out of date: run go run ./internal/cmd/stylesschema")
+	for _, path := range []string{filepath.Join(dir, "schema.json"), filepath.Join("..", "..", "..", "cli", "internal", "gox", "schema.json")} {
+		got, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !bytes.Equal(got, want) {
+			t.Errorf("%s is out of date, run go generate .", path)
+		}
 	}
 }

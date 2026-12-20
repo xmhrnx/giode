@@ -324,51 +324,65 @@ take `onClick`, while an accordion's `item` takes a title and content.
 
 ## Style values
 
-In `style={{...}}`, every field takes a string or a number, written as in CSS:
+Every style property accepts a string. Use a direct attribute on a built-in
+tag, or group the properties in `style={{...}}`. Both accept lower camel case
+and Go field names. GOX supplies the imports, so the view can use ordinary
+strings without Giode constants or conversion functions.
 
 ```gox tab="GOX"
-<box style={{
-	Align: "center",
-	Padding: "8 16",
-	Width: "50%",
-	BorderRadius: 8,
-	Background: "theme.surface",
-}} />
+width := "37.5%"
+card := <stack width={width} padding="8 16" gap="12" background="theme.surface">
+	<text fontSize="18sp" fontWeight="bold">Summary</text>
+	<box style={{width: "50%", height: "4dp", background: "theme.primary"}} />
+</stack>
 ```
 ```go tab="Go"
-giode.Box(giode.Styles{
-	Align: giode.AlignCenter,
-	Padding: giode.Inset{Top: 8, Right: 16, Bottom: 8, Left: 16},
-	WidthPct: 50,
-	BorderRadius: 8,
-	Background: "theme.surface",
-})
+card := giode.Stack(giode.Styles{
+	WidthPct: 37.5, Padding: giode.SymmetricInset(16, 8),
+	Gap: 12, Background: "theme.surface",
+},
+	giode.Text("Summary", giode.Styles{FontSize: 18, FontWeight: "bold"}),
+	giode.Box(giode.Styles{WidthPct: 50, Height: 4, Background: "theme.primary"}),
+)
 ```
 
-| Fields | Take |
+Use `style={{...}}` when a component has a prop or method with the same name.
+For example, a chart's `height` prop still calls its height method. Custom
+components keep their own props. Direct style attributes can also extend
+a shared style, as in `<box style={cardStyle} width="50%" />`.
+
+| Fields | Examples |
 | --- | --- |
-| choices: `Align`, `Justify`, `Position`, `Overflow`, `Wrap`, `Display`, `FontWeight`, ... | one of the field's values, plain: `"start"`, `"center"`, `"absolute"`, `"hidden"`, `"wrap"` |
-| `Gap`, `BorderWidth`, `MinWidth`, `ZIndex`, `FontSize`, `Opacity`, ... | a number |
-| `Width`, `Height` | a number, `"fill"` to take the space there is, or a percentage of it: `"50%"` |
-| `Padding`, `Margin` | a number for every side, or 2 to 4 numbers as in CSS: `"8 16"`, `"8 16 4"`, `"8 16 4 0"` |
-| `BorderRadii` | the same for the corners, top-left first |
-| `Background`, `Color`, `BorderColor` | a color: `"#1e88e5"`, `"theme.surface"` |
-| `FontFamily`, `GridColumns`, `GridRows` | a string |
-| `BoxShadow` | `"x y blur [spread] color"` |
-| `Transition` | `"200ms"`, with an easing: `"200ms ease-out"` |
-| `Transform` | `"rotate(45) scale(1.2) translate(4, 8)"`; also `scaleX`, `scaleY`, `translateX`, `translateY` |
-| `GridColumn`, `GridRow` | a line, `"span 2"`, or `"2 / span 3"` |
-| `AspectRatio` | a number or `"16/9"` |
-| `BackgroundGradient` | `"angle, color, color..."` |
-| `BackgroundImage`, `ScrollBar` | a Go value only |
+| `Width`, `Height` | `"240"`, `"240dp"`, `"fill"`, `"50%"`, `"33.5%"`, `"0%"` |
+| `WidthPct`, `HeightPct` | `"50"` or `"50%"` |
+| `Gap`, `RowGap`, offsets, border widths and radii, minimum and maximum sizes | Whole lengths such as `"8"` or `"8dp"` |
+| `ZIndex`, `FlexGrow`, `MaxLines`, `TabWidth` | Whole numbers such as `"2"` |
+| `FontSize`, `LetterSpacing`, `LineHeight` | `"14"`, `"14.5sp"` |
+| `Opacity` | `"0.6"` or `"60%"` |
+| Choices including `Align`, `Justify`, `Position`, `Overflow`, `Wrap`, `Display` and `FontWeight` | `"center"`, `"space-between"`, `"absolute"`, `"hidden"`, `"wrap"`, `"grid"`, `"bold"` |
+| `Padding`, `Margin` | `"8"`, `"8 16"`, `"8 16 4"`, `"8 16 4 0"` in CSS order |
+| `BorderRadii` | One to four lengths clockwise from top left |
+| `Background`, `Color`, `BorderColor` | `"#1e88e5"` or `"theme.surface"` |
+| `FontFamily`, `GridColumns`, `GridRows` | A font family or grid tracks such as `"auto 1fr"` |
+| `BoxShadow` | `"0 4 12 #00000060"` or `"0 4 12 2 #00000060"` with spread |
+| `Transition` | `"200ms"` or `"200ms ease-out"` |
+| `Transform` | `"rotate(45deg) scale(1.2) translate(4, 8)"`. Also supports `scaleX`, `scaleY`, `translateX` and `translateY`. |
+| `GridColumn`, `GridRow` | `"2"`, `"span 2"` or `"2 / span 3"` |
+| `AspectRatio` | `"1.5"` or `"16/9"` |
+| `BackgroundGradient` | `"90deg, theme.primary, #00000000"` or `"linear-gradient(90deg, #fff, #000)"` |
+| `BackgroundImage` | A name registered with `RegisterStyleImage`, or `"none"`. The name never triggers a file or network request. |
+| `ScrollBar` | `"hidden"`, `"auto"` or `"8 auto-hide thumbColor=theme.primary trackColor=transparent radius=4"` |
 
-The values are checked when the code is generated: a misspelt field or value is an error
-that names the `.gox` line and lists what the field takes. A value that isn't a literal is a
-Go expression and passes through, converted to the field's type for the plain kinds above,
-so an `int` variable can set `Gap`.
+For `ScrollBar` you can also specify `width`, `minThumbLength`, `inset`,
+`hiddenMaxWidth`, `hiddenOn`, `autoHide` and `hidden` as space-separated
+`name=value` pairs. Separate breakpoint names with commas.
 
-Choices are strings in Go too, so `giode.Styles{Align: "center"}` works in `.go` files; the
-constants such as `giode.AlignCenter` name the same values.
+GOX checks literal values during compilation and reports the source location
+for mistakes. A string expression is resolved when the view runs. If a dynamic
+value is invalid, that property keeps its previous or default value. For
+validation of external data, use [ParseStyles](styles.md#string-values).
+Typed Go values and number literals still work. Use the current CLI and
+framework together for string expressions and fractional percentages.
 
 ## Children
 

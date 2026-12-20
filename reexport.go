@@ -1221,6 +1221,10 @@ var (
 	Mix = ui.Mix
 	// ParseColor validates any CSS color (hex, rgb(), hsl(), named).
 	ParseColor = ui.ParseColor
+	// ParseStyles builds a typed Styles value from the same strings accepted in GOX.
+	ParseStyles = ui.ParseStyles
+	// RegisterStyleImage binds a GOX BackgroundImage name to a decoded image.
+	RegisterStyleImage = ui.RegisterStyleImage
 	// Linear builds a linear gradient for Styles.BackgroundGradient.
 	Linear         = ui.Linear
 	UniformCorners = ui.UniformCorners

@@ -260,3 +260,6 @@ func (b *Button) Focus() {
 
 // Focused reports whether the button had keyboard focus last frame.
 func (b *Button) Focused() bool { return b.hasFocus }
+
+// HasPercent reports whether the element needs its parent's full size.
+func (b *Button) HasPercent(axis layout.Axis) bool { return b.st.HasPercent(axis) }

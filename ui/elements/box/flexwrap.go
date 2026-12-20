@@ -62,10 +62,7 @@ func (b *BoxElement) layoutFlexWrap(gtx layout.Context, st styles.Styles, childr
 	}()
 	items := (*itemsBuf)[:0]
 	for ci, child := range children {
-		el := child
-		if pct := base.FlexPercentOf(child, axis); pct > 0 {
-			el = &mainSized{el: child, axis: axis, size: mainMax * pct / 100}
-		}
+		el := legacyPercent(child, axis, mainMax)
 		cgtx := gtx
 		if axis == layout.Horizontal {
 			cgtx.Constraints.Min.X = 0

@@ -379,6 +379,9 @@ func (s *Server) schemaFor(path string) *gox.Schema {
 		sc = gox.LoadSchema(root)
 	}
 	s.mu.Lock()
+	if s.schemas == nil {
+		s.schemas = make(map[string]*gox.Schema)
+	}
 	s.schemas[root] = sc
 	s.mu.Unlock()
 	return sc

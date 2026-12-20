@@ -1,6 +1,5 @@
 package properties
 
-// WidthPct is the width of an element as a percentage (0-100) of the
-// available width along the main axis of the parent. It takes
-// precedence over Width when non-zero.
-type WidthPct int
+// WidthPct is a percentage of the parent’s available width.
+// A nonzero value takes precedence over Width.
+type WidthPct float64

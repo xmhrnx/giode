@@ -1,5 +1,5 @@
 {
-	"version": 1,
+	"version": 2,
 	"fields": [
 		{
 			"name": "FlexDirection",
@@ -142,13 +142,13 @@
 			"name": "WidthPct",
 			"doc": "WidthPct and HeightPct size the element as a percentage of the available space and take precedence over Width and Height.",
 			"type": "WidthPct",
-			"kind": "int"
+			"kind": "float"
 		},
 		{
 			"name": "HeightPct",
 			"doc": "WidthPct and HeightPct size the element as a percentage of the available space and take precedence over Width and Height.",
 			"type": "HeightPct",
-			"kind": "int"
+			"kind": "float"
 		},
 		{
 			"name": "Padding",
@@ -172,7 +172,7 @@
 			"name": "BackgroundImage",
 			"doc": "BackgroundImage is an image behind the content, scaled with BackgroundFit.",
 			"type": "BackgroundImage",
-			"kind": "go"
+			"kind": "image"
 		},
 		{
 			"name": "BackgroundFit",
@@ -278,6 +278,33 @@
 				},
 				{
 					"value": "black"
+				},
+				{
+					"value": "100"
+				},
+				{
+					"value": "200"
+				},
+				{
+					"value": "300"
+				},
+				{
+					"value": "400"
+				},
+				{
+					"value": "500"
+				},
+				{
+					"value": "600"
+				},
+				{
+					"value": "700"
+				},
+				{
+					"value": "800"
+				},
+				{
+					"value": "900"
 				}
 			]
 		},
@@ -529,7 +556,7 @@
 			"name": "ScrollBar",
 			"doc": "ScrollBar customizes the scrollbar a Scroll container draws.",
 			"type": "ScrollBar",
-			"kind": "go"
+			"kind": "scrollbar"
 		},
 		{
 			"name": "AspectRatio",
@@ -711,14 +738,15 @@
 		"color": "a color: \"#1e88e5\", \"#1e88e580\" with alpha, or a theme token, \"theme.primary\"",
 		"corners": "a number for every corner: 8; or \"8 8 0 0\" (top left, top right, bottom right, bottom left)",
 		"enum": "one of the values, as a string: \"center\"",
-		"float": "a number: 0.5",
-		"go": "a Go expression only",
+		"float": "a number or numeric string, e.g. 0.5",
 		"gradient": "\"angle, color, color...\": \"90, theme.primary, #00000000\"",
+		"image": "a registered image name or none",
 		"inset": "a number for every side: 16; or CSS's shorthand, \"8 16\" (vertical, horizontal), \"8 16 4\" (top, horizontal, bottom), \"8 16 4 0\" (top, right, bottom, left); 0 for none at all",
-		"int": "a whole number, in dp unless the field says otherwise: 16",
+		"int": "a whole number or numeric string, in dp for lengths",
 		"ratio": "a number, or \"width/height\": \"16/9\"",
+		"scrollbar": "hidden, auto, or width and optional settings such as 8 thumbColor=theme.primary auto-hide",
 		"shadow": "\"x y blur color\" or \"x y blur spread color\": \"0 8 24 #0000002a\"",
-		"size": "a number of dp: 200; \"fill\" to take the space there is; or a percentage of it: \"50%\"",
+		"size": "a length (200 or \"200dp\"), \"fill\" or a percentage such as \"33.5%\"",
 		"span": "a column or row to start at: 2; \"span 3\"; or \"2 / span 3\"",
 		"string": "a string",
 		"transform": "\"rotate(45)\", \"scale(1.2)\", \"scale(1, 2)\", \"translate(4, 8)\", \"translateX(4)\", \"translateY(8)\", separated by spaces",

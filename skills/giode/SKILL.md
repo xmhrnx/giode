@@ -157,6 +157,12 @@ func main() {
 - Absolute positioning: `Position: giode.PositionAbsolute` with `Top/Left/Right/Bottom`.
   An offset of 0 means unset; use `giode.Flush` for an explicit 0. `ZIndex` orders paint
   and input.
+- **Use string styles in GOX.** Write `<box width="50%" padding="8 16" />`
+  or `style={{width: "37.5%", gap: "12dp"}}`. Every property accepts a
+  string, including string variables. Use the style block when a component
+  prop has the same name. Percentages use the parent's available space.
+  For Go, use typed `WidthPct: 50` or `giode.ParseStyles(map[string]string{...})`.
+  See `references/gox.md` for the accepted forms.
 - **Zero means unset** throughout `Styles`. An all-zero `Padding` on a component falls back
   to its default and `Merge` keeps the base's; use `giode.NoInset` for an explicit zero.
 - Insets: `giode.UniformInset(n)`, `giode.SymmetricInset(h, v)`, `giode.Inset{Top:, Right:,

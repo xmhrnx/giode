@@ -50,19 +50,10 @@ func (b *BoxElement) layoutBody(gtx layout.Context) (out layout.Dimensions) {
 	margin := st.Margin
 	gtx.Constraints = insetConstraints(gtx.Constraints, margin)
 
-	// Fixed and expanding sizes.
-	if st.Width != 0 {
-		gtx.Constraints.Min.X, gtx.Constraints.Max.X = st.Width.Constrain(gtx.Constraints.Min.X, gtx.Constraints.Max.X)
-	}
-	if st.Height != 0 {
-		gtx.Constraints.Min.Y, gtx.Constraints.Max.Y = st.Height.Constrain(gtx.Constraints.Min.Y, gtx.Constraints.Max.Y)
-	}
-
-	// Clamps, percentage sizes (which take precedence) and aspect
-	// ratio.
+	// Resolve percentages against the parent's content area, before
+	// component defaults or a min/max clamp can change the basis.
+	gtx.Constraints = st.ConstrainSize(gtx.Constraints)
 	applyMinMax(&gtx.Constraints, st)
-	applyPct(&gtx.Constraints, layout.Horizontal, int(st.WidthPct))
-	applyPct(&gtx.Constraints, layout.Vertical, int(st.HeightPct))
 	applyAspect(&gtx.Constraints, st)
 
 	flow, absolute, outside, ordered := b.split()

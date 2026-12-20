@@ -385,3 +385,23 @@ func LookupConstructor(tag string) (Constructor, bool) {
 	}
 	return Constructors[i], true
 }
+
+// StyleProperty reports whether a style field can be used directly on this
+// tag without shadowing a named constructor argument or setter.
+func (c Constructor) StyleProperty(name string) bool {
+	styled := c.StyleIndex >= 0
+	if c.parameter(name) != "" {
+		return false
+	}
+	for _, list := range [][]string{c.Fluent, c.Void} {
+		for _, method := range list {
+			if strings.EqualFold(name, method) {
+				return false
+			}
+			if method == "Style" || method == "Styles" {
+				styled = true
+			}
+		}
+	}
+	return styled
+}

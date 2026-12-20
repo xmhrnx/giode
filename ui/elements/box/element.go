@@ -74,3 +74,6 @@ func (b *BoxElement) GridPlacement() (col, row properties.GridSpan) {
 func (b *BoxElement) ZIndex() int {
 	return int(b.st.ZIndex)
 }
+
+// HasPercent reports whether the element needs its parent's full size.
+func (b *BoxElement) HasPercent(axis layout.Axis) bool { return b.st.HasPercent(axis) }

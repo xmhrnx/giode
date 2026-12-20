@@ -54,11 +54,11 @@ type Value struct {
 // takes any Go expression of the field's type.
 var kinds = map[string]string{
 	"enum":       `one of the values, as a string: "center"`,
-	"int":        "a whole number, in dp unless the field says otherwise: 16",
-	"float":      "a number: 0.5",
+	"int":        "a whole number or numeric string, in dp for lengths",
+	"float":      "a number or numeric string, e.g. 0.5",
 	"color":      `a color: "#1e88e5", "#1e88e580" with alpha, or a theme token, "theme.primary"`,
 	"string":     "a string",
-	"size":       `a number of dp: 200; "fill" to take the space there is; or a percentage of it: "50%"`,
+	"size":       `a length (200 or "200dp"), "fill" or a percentage such as "33.5%"`,
 	"ratio":      `a number, or "width/height": "16/9"`,
 	"inset":      `a number for every side: 16; or CSS's shorthand, "8 16" (vertical, horizontal), "8 16 4" (top, horizontal, bottom), "8 16 4 0" (top, right, bottom, left); 0 for none at all`,
 	"corners":    `a number for every corner: 8; or "8 8 0 0" (top left, top right, bottom right, bottom left)`,
@@ -67,7 +67,8 @@ var kinds = map[string]string{
 	"transition": `a duration and an optional easing: "200ms", "200ms ease-out"`,
 	"transform":  `"rotate(45)", "scale(1.2)", "scale(1, 2)", "translate(4, 8)", "translateX(4)", "translateY(8)", separated by spaces`,
 	"gradient":   `"angle, color, color...": "90, theme.primary, #00000000"`,
-	"go":         "a Go expression only",
+	"image":      "a registered image name or none",
+	"scrollbar":  "hidden, auto, or width and optional settings such as 8 thumbColor=theme.primary auto-hide",
 }
 
 // structKinds are the kinds of fields whose type isn't a plain value.
@@ -75,25 +76,27 @@ var structKinds = map[string]string{
 	"Inset": "inset", "Padding": "inset", "Margin": "inset",
 	"Corners": "corners", "BoxShadow": "shadow", "GridSpan": "span",
 	"Transition": "transition", "Transform": "transform",
-	"BackgroundGradient": "gradient", "BackgroundImage": "go", "ScrollBar": "go",
+	"BackgroundGradient": "gradient", "BackgroundImage": "image", "ScrollBar": "scrollbar",
 	"Background": "color", "BorderColor": "color", "Color": "color",
 	"FontFamily": "string", "GridTracks": "string",
 	"Width": "size", "Height": "size", "AspectRatio": "ratio",
 }
 
 func main() {
-	out := filepath.Join("ui", "styles", "schema.json")
 	b, err := Generate(filepath.Join("ui", "styles"))
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "stylesschema:", err)
 		os.Exit(1)
 	}
-	if old, err := os.ReadFile(out); err == nil && bytes.Equal(old, b) {
-		return
-	}
-	if err := os.WriteFile(out, b, 0o644); err != nil {
-		fmt.Fprintln(os.Stderr, "stylesschema:", err)
-		os.Exit(1)
+	// The CLI uses a built-in copy when no project module is available.
+	for _, out := range []string{filepath.Join("ui", "styles", "schema.json"), filepath.Join("cli", "internal", "gox", "schema.json")} {
+		if old, err := os.ReadFile(out); err == nil && bytes.Equal(old, b) {
+			continue
+		}
+		if err := os.WriteFile(out, b, 0o644); err != nil {
+			fmt.Fprintln(os.Stderr, "stylesschema:", err)
+			os.Exit(1)
+		}
 	}
 }
 
@@ -157,7 +160,7 @@ func Generate(dir string) ([]byte, error) {
 	if st == nil {
 		return nil, fmt.Errorf("no Styles struct in %s", dir)
 	}
-	s := Schema{Version: 1, Kinds: kinds}
+	s := Schema{Version: 2, Kinds: kinds}
 	prevDoc, prevEnd := "", 0
 	for _, f := range st.Fields.List {
 		full := typeString(f.Type)
@@ -178,6 +181,11 @@ func Generate(dir string) ([]byte, error) {
 			switch fd.Kind {
 			case "enum":
 				fd.Values = consts[enum]
+				if fd.Name == "FontWeight" {
+					for weight := 100; weight <= 900; weight += 100 {
+						fd.Values = append(fd.Values, Value{Value: strconv.Itoa(weight)})
+					}
+				}
 			case "transition":
 				fd.Values = consts["Easing"]
 			}

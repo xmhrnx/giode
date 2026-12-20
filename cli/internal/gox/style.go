@@ -5,14 +5,15 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
-	"time"
+
+	"github.com/xmhrnx/giode/v2/internal/stylevalue"
 )
 
 // style={{...}}: each Name: value pair is checked against the schema,
 // and a string or number value becomes the Go its field takes:
 // Padding: 16 gives Padding: gox_props.UniformInset(16), Width: "50%"
-// gives WidthPct: 50, Align: "middle" is an error naming the values. Any
-// other Go expression is kept as it is, for the compiler to check.
+// gives WidthPct: 50, Align: "middle" is an error naming the values. Dynamic
+// values use the same parser when the view is built.
 
 var number = regexp.MustCompile(`^[+-]?(\d[\d_]*(\.\d*)?|\.\d+)([eE][+-]?\d+)?$`)
 
@@ -24,12 +25,9 @@ type entry struct {
 }
 
 // styleFields returns the Go of style={{...}}'s fields.
-func (g *gen) styleFields(p part) (string, error) {
-	entries, err := g.splitStyle(p)
-	if err != nil {
-		return "", err
-	}
-	var out []string
+func (g *gen) styleFields(entries []entry) (string, error) {
+	seen := make(map[string]bool, len(entries))
+	var out, dynamic []string
 	for _, e := range entries {
 		f, ok := g.schema.Field(e.key)
 		if !ok {
@@ -42,14 +40,24 @@ func (g *gen) styleFields(p part) (string, error) {
 			g.problems = append(g.problems, g.errorf(e.at, "%s", msg))
 			continue
 		}
+		e.key = f.Name
+		name := strings.TrimSuffix(e.key, "Pct")
+		if seen[name] {
+			return "", g.errorf(e.at, "%s given twice in style", e.key)
+		}
+		seen[name] = true
 		code, err := g.styleValue(f, e)
 		if err != nil {
 			g.problems = append(g.problems, err)
 			continue
 		}
-		out = append(out, g.at(e.at)+code)
+		if strings.HasPrefix(code, ".") {
+			dynamic = append(dynamic, code)
+		} else {
+			out = append(out, g.at(e.at)+code)
+		}
 	}
-	return strings.Join(out, ", "), nil
+	return giodeName + ".Styles{" + strings.Join(out, ", ") + "}" + strings.Join(dynamic, ""), nil
 }
 
 // suggest returns the field whose name is closest to name, if any is
@@ -196,17 +204,15 @@ func isIdent(s string) bool {
 	return s != ""
 }
 
-// styleValue returns the Go of one field: the value converted when it's
-// a string or number literal, or as written otherwise.
+// styleValue compiles literals to typed fields. Dynamic values are resolved
+// by the project at runtime when its schema supports string expressions.
 func (g *gen) styleValue(f *SchemaField, e entry) (string, error) {
-	str, isStr := "", false
-	if v, err := strconv.Unquote(e.value); err == nil && (e.value[0] == '"' || e.value[0] == '`') {
-		str, isStr = v, true
-	}
-	isNum := number.MatchString(e.value)
-	if !isStr && !isNum {
-		// A Go expression. Scalars are converted to the field's type, so
-		// an int variable can set Gap; other values are used as written.
+	str, err := strconv.Unquote(e.value)
+	quoted := err == nil && e.value[0] != '\''
+	if !quoted && !number.MatchString(e.value) {
+		if g.schema.Version >= 2 && f.Kind != "go" && f.Kind != "color" && f.Kind != "string" {
+			return fmt.Sprintf(".WithValue(%q, %s%s)", e.key, g.at(e.valAt), e.value), nil
+		}
 		switch f.Kind {
 		case "enum", "int", "float", "color", "string", "size", "ratio":
 			if f.Type != "" {
@@ -216,259 +222,95 @@ func (g *gen) styleValue(f *SchemaField, e entry) (string, error) {
 		}
 		return e.key + ": " + g.at(e.valAt) + e.value, nil
 	}
-	bad := func(format string, args ...any) (string, error) {
-		return "", g.errorf(e.valAt, "%s: %s", e.key, fmt.Sprintf(format, args...))
+	takes := func() (string, error) { return "", g.errorf(e.valAt, "%s: takes %s", e.key, kindDescription(f)) }
+	if !quoted {
+		switch f.Kind {
+		case "int", "float", "size", "ratio", "inset", "corners", "span":
+			str = strings.ReplaceAll(e.value, "_", "")
+		default:
+			return takes()
+		}
 	}
-	takes := func() (string, error) {
-		return bad("takes %s", kindDescription(f))
+	field, err := stylevalue.Parse(e.key, f.Kind, str)
+	if err != nil {
+		return takes()
 	}
-	quoted := strconv.Quote(str)
-	switch f.Kind {
-	case "enum":
-		if !isStr {
-			return takes()
-		}
-		for _, v := range f.Values {
-			if v.Value == str {
-				return e.key + ": " + quoted, nil
+	if f.Kind == "enum" || f.Kind == "transition" {
+		choice := str
+		if f.Kind == "transition" {
+			parts := strings.Fields(str)
+			if len(parts) == 1 {
+				choice = ""
+			} else {
+				choice = parts[1]
 			}
 		}
-		return bad("%q isn't one of %s", str, valueList(f))
-	case "int":
-		if !isNum || strings.ContainsAny(e.value, ".eE") {
-			return takes()
-		}
-		return e.key + ": " + e.value, nil
-	case "float":
-		if !isNum {
-			return takes()
-		}
-		return e.key + ": " + e.value, nil
-	case "color", "string":
-		if !isStr {
-			return takes()
-		}
-		return e.key + ": " + quoted, nil
-	case "size":
-		switch {
-		case isNum && !strings.ContainsAny(e.value, ".eE"):
-			return e.key + ": " + e.value, nil
-		case isStr && str == "fill":
-			return e.key + ": -1", nil
-		case isStr && strings.HasSuffix(str, "%"):
-			n, err := strconv.Atoi(strings.TrimSpace(strings.TrimSuffix(str, "%")))
-			if err != nil || n < 0 {
-				return takes()
-			}
-			return e.key + "Pct: " + strconv.Itoa(n), nil
-		}
-		return takes()
-	case "ratio":
-		if isNum {
-			return e.key + ": " + e.value, nil
-		}
-		w, h, ok := strings.Cut(str, "/")
-		a, err1 := strconv.ParseFloat(strings.TrimSpace(w), 64)
-		b, err2 := strconv.ParseFloat(strings.TrimSpace(h), 64)
-		if !ok || err1 != nil || err2 != nil || b == 0 {
-			return takes()
-		}
-		return e.key + ": " + strconv.FormatFloat(a/b, 'g', -1, 64), nil
-	case "inset", "corners":
-		var parts []string
-		if isNum {
-			parts = []string{e.value}
-		} else {
-			parts = strings.Fields(str)
-		}
-		if len(parts) < 1 || len(parts) > 4 {
-			return takes()
-		}
-		n := make([]int, len(parts))
-		for k, s := range parts {
-			v, err := strconv.Atoi(s)
-			if err != nil {
-				return takes()
-			}
-			n[k] = v
-		}
-		// CSS's shorthand: the first value, then each missing one from
-		// its opposite.
-		for len(n) < 4 {
-			switch len(n) {
-			case 1:
-				n = append(n, n[0])
-			case 2:
-				n = append(n, n[0])
-			case 3:
-				n = append(n, n[1])
-			}
-		}
-		g.usedProps = true
-		if f.Kind == "corners" {
-			if n[0] == n[1] && n[1] == n[2] && n[2] == n[3] {
-				return fmt.Sprintf("%s: %s.UniformCorners(%d)", e.key, propsName, n[0]), nil
-			}
-			return fmt.Sprintf("%s: %s.Corners{TopLeft: %d, TopRight: %d, BottomRight: %d, BottomLeft: %d}", e.key, propsName, n[0], n[1], n[2], n[3]), nil
-		}
-		switch {
-		case n[0] == 0 && n[1] == 0 && n[2] == 0 && n[3] == 0:
-			return e.key + ": " + propsName + ".NoInset", nil
-		case n[0] == n[1] && n[1] == n[2] && n[2] == n[3]:
-			return fmt.Sprintf("%s: %s.UniformInset(%d)", e.key, propsName, n[0]), nil
-		}
-		return fmt.Sprintf("%s: %s.Inset{Top: %d, Right: %d, Bottom: %d, Left: %d}", e.key, propsName, n[0], n[1], n[2], n[3]), nil
-	case "shadow":
-		if !isStr {
-			return takes()
-		}
-		parts := strings.Fields(str)
-		if len(parts) < 4 || len(parts) > 5 {
-			return takes()
-		}
-		n := make([]int, len(parts)-1)
-		for k, s := range parts[:len(parts)-1] {
-			v, err := strconv.Atoi(s)
-			if err != nil {
-				return takes()
-			}
-			n[k] = v
-		}
-		spread := 0
-		if len(n) == 4 {
-			spread = n[3]
-		}
-		g.usedProps = true
-		return fmt.Sprintf("%s: %s.BoxShadow{X: %d, Y: %d, Blur: %d, Spread: %d, Color: %q}", e.key, propsName, n[0], n[1], n[2], spread, parts[len(parts)-1]), nil
-	case "span":
-		g.usedProps = true
-		if isNum {
-			if strings.ContainsAny(e.value, ".eE") {
-				return takes()
-			}
-			return fmt.Sprintf("%s: %s.Cell(%s, 1)", e.key, propsName, e.value), nil
-		}
-		f2 := strings.Fields(strings.ReplaceAll(str, "/", " / "))
-		switch {
-		case len(f2) == 2 && f2[0] == "span":
-			if v, err := strconv.Atoi(f2[1]); err == nil {
-				return fmt.Sprintf("%s: %s.Span(%d)", e.key, propsName, v), nil
-			}
-		case len(f2) == 4 && f2[1] == "/" && f2[2] == "span":
-			s, err1 := strconv.Atoi(f2[0])
-			v, err2 := strconv.Atoi(f2[3])
-			if err1 == nil && err2 == nil {
-				return fmt.Sprintf("%s: %s.Cell(%d, %d)", e.key, propsName, s, v), nil
-			}
-		case len(f2) == 1:
-			if s, err := strconv.Atoi(f2[0]); err == nil {
-				return fmt.Sprintf("%s: %s.Cell(%d, 1)", e.key, propsName, s), nil
-			}
-		}
-		return takes()
-	case "transition":
-		if !isStr {
-			return takes()
-		}
-		parts := strings.Fields(str)
-		if len(parts) < 1 || len(parts) > 2 {
-			return takes()
-		}
-		d, err := time.ParseDuration(parts[0])
-		if err != nil {
-			return takes()
-		}
-		easing := ""
-		if len(parts) == 2 {
-			easing = parts[1]
-			ok := false
+		if f.Kind == "enum" || choice != "" {
+			valid := false
 			for _, v := range f.Values {
-				ok = ok || v.Value == easing
+				if choice == v.Value {
+					valid = true
+					break
+				}
 			}
-			if !ok {
-				return bad("%q isn't one of %s", easing, valueList(f))
+			if !valid {
+				return "", g.errorf(e.valAt, "%s: %q isn't one of %s", e.key, choice, valueList(f))
 			}
 		}
+	}
+	if f.Kind == "image" {
+		return fmt.Sprintf(".WithValue(%q, %q)", e.key, field.Value), nil
+	}
+	prefix := field.Name + ": "
+	switch value := field.Value.(type) {
+	case string:
+		return prefix + strconv.Quote(value), nil
+	case int, float64:
+		if g.schema.Version < 2 && field.Name != e.key {
+			if n := value.(float64); n != float64(int(n)) || n < 0 {
+				return takes()
+			}
+		}
+		return prefix + fmt.Sprint(value), nil
+	case [4]int:
 		g.usedProps = true
-		if easing == "" {
-			return fmt.Sprintf("%s: %s.Transition{Duration: %d}", e.key, propsName, d), nil
+		a, b, c, d := value[0], value[1], value[2], value[3]
+		same := a == b && b == c && c == d
+		if f.Kind == "corners" {
+			if same {
+				return fmt.Sprintf("%s%s.UniformCorners(%d)", prefix, propsName, a), nil
+			}
+			return fmt.Sprintf("%s%s.Corners{TopLeft: %d, TopRight: %d, BottomRight: %d, BottomLeft: %d}", prefix, propsName, a, b, c, d), nil
 		}
-		return fmt.Sprintf("%s: %s.Transition{Duration: %d, Easing: %q}", e.key, propsName, d, easing), nil
-	case "transform":
-		if !isStr {
-			return takes()
+		if same && a == 0 {
+			return prefix + propsName + ".NoInset", nil
 		}
-		code, ok := transform(str)
-		if !ok {
-			return takes()
+		if same {
+			return fmt.Sprintf("%s%s.UniformInset(%d)", prefix, propsName, a), nil
 		}
+		return fmt.Sprintf("%s%s.Inset{Top: %d, Right: %d, Bottom: %d, Left: %d}", prefix, propsName, a, b, c, d), nil
+	case stylevalue.Members:
 		g.usedProps = true
-		return e.key + ": " + propsName + ".Transform{" + code + "}", nil
-	case "gradient":
-		if !isStr {
-			return takes()
+		if f.Kind == "span" {
+			if value[0].Value == 0 {
+				return fmt.Sprintf("%s%s.Span(%d)", prefix, propsName, value[1].Value), nil
+			}
+			return fmt.Sprintf("%s%s.Cell(%d, %d)", prefix, propsName, value[0].Value, value[1].Value), nil
 		}
-		parts := strings.Split(str, ",")
-		if len(parts) < 3 {
-			return takes()
+		var members []string
+		for _, m := range value {
+			members = append(members, fmt.Sprintf("%s: %#v", m.Name, m.Value))
 		}
-		angle, err := strconv.ParseFloat(strings.TrimSuffix(strings.TrimSpace(parts[0]), "deg"), 32)
-		if err != nil {
-			return takes()
-		}
-		args := []string{strconv.FormatFloat(angle, 'g', -1, 32)}
-		for _, c := range parts[1:] {
-			args = append(args, strconv.Quote(strings.TrimSpace(c)))
-		}
+		return prefix + propsName + "." + f.Type + "{" + strings.Join(members, ", ") + "}", nil
+	case stylevalue.Gradient:
 		g.usedProps = true
-		return e.key + ": " + propsName + ".Linear(" + strings.Join(args, ", ") + ")", nil
+		args := []string{fmt.Sprint(value.Angle)}
+		for _, color := range value.Colors {
+			args = append(args, strconv.Quote(color))
+		}
+		return prefix + propsName + ".Linear(" + strings.Join(args, ", ") + ")", nil
 	}
 	return takes()
-}
-
-var transformFn = regexp.MustCompile(`^\s*(rotate|scale|scaleX|scaleY|translate|translateX|translateY)\(([^)]*)\)`)
-
-// transform turns "rotate(45) scale(1.2) translate(4, 8)" into a
-// Transform's fields.
-func transform(s string) (string, bool) {
-	var fields []string
-	for strings.TrimSpace(s) != "" {
-		m := transformFn.FindStringSubmatch(s)
-		if m == nil {
-			return "", false
-		}
-		s = s[len(m[0]):]
-		var args []string
-		for _, a := range strings.Split(m[2], ",") {
-			a = strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(a), "deg"))
-			if !number.MatchString(a) {
-				return "", false
-			}
-			args = append(args, a)
-		}
-		one := len(args) == 1
-		switch {
-		case m[1] == "rotate" && one:
-			fields = append(fields, "Rotate: "+args[0])
-		case m[1] == "scale" && one:
-			fields = append(fields, "Scale: "+args[0])
-		case m[1] == "scale" && len(args) == 2:
-			fields = append(fields, "ScaleX: "+args[0], "ScaleY: "+args[1])
-		case m[1] == "scaleX" && one:
-			fields = append(fields, "ScaleX: "+args[0])
-		case m[1] == "scaleY" && one:
-			fields = append(fields, "ScaleY: "+args[0])
-		case m[1] == "translate" && len(args) == 2:
-			fields = append(fields, "TranslateX: "+args[0], "TranslateY: "+args[1])
-		case m[1] == "translateX" && one:
-			fields = append(fields, "TranslateX: "+args[0])
-		case m[1] == "translateY" && one:
-			fields = append(fields, "TranslateY: "+args[0])
-		default:
-			return "", false
-		}
-	}
-	return strings.Join(fields, ", "), len(fields) > 0
 }
 
 // valueList lists an enum's values for messages: "start", "center" or
@@ -517,6 +359,10 @@ func kindDescription(f *SchemaField) string {
 		return `"200ms" or "200ms ease-out"`
 	case "transform":
 		return `"rotate(45)", "scale(1.2)", "translate(4, 8)" and the like`
+	case "scrollbar":
+		return `"hidden", "auto" or settings such as "8 thumbColor=theme.primary"`
+	case "image":
+		return "a registered image name"
 	case "gradient":
 		return `"angle, color, color..."`
 	}

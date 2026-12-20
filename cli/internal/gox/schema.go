@@ -59,14 +59,14 @@ func ParseSchema(b []byte) (*Schema, error) {
 	}
 	s.byName = map[string]int{}
 	for i, f := range s.Fields {
-		s.byName[f.Name] = i
+		s.byName[strings.ToLower(f.Name)] = i
 	}
 	return &s, nil
 }
 
 // Field returns the named field.
 func (s *Schema) Field(name string) (*SchemaField, bool) {
-	i, ok := s.byName[name]
+	i, ok := s.byName[strings.ToLower(name)]
 	if !ok {
 		return nil, false
 	}

@@ -15,9 +15,12 @@ import (
 // at MaxWidth, and a minimum beats a maximum.
 func withWidths(gtx layout.Context, st styles.Styles) layout.Context {
 	c := &gtx.Constraints
+	if h, ok := styles.PercentSize(c.Max.Y, float64(st.HeightPct)); ok {
+		c.Min.Y, c.Max.Y = h, h
+	}
+	w, percent := styles.PercentSize(c.Max.X, float64(st.WidthPct))
 	switch {
-	case st.WidthPct > 0 && c.Max.X < 1e6:
-		w := int(float32(c.Max.X) * float32(st.WidthPct) / 100)
+	case percent:
 		c.Min.X, c.Max.X = w, w
 	case st.Width > 0:
 		w := min(gtx.Dp(unit.Dp(st.Width)), c.Max.X)

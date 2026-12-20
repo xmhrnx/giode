@@ -299,6 +299,17 @@ func (g *gen) catalogCall(n *node) (string, bool, error) {
 	for _, attr := range n.methods {
 		name := c.parameter(attr.name)
 		if name == "" {
+			// Explicit constructor and method props keep their original meaning.
+			if field, ok := g.schema.Field(attr.name); ok && c.StyleProperty(attr.name) {
+				if attr.part.shorthand {
+					return "", true, g.errorf(attr.part.at, "%s needs a style value", field.Name)
+				}
+				if n.style == nil {
+					n.style = &part{sugar: true, at: attr.part.at}
+				}
+				n.style.direct = append(n.style.direct, entry{key: field.Name, value: strings.TrimSpace(attr.part.code), at: attr.part.at, valAt: attr.part.at})
+				continue
+			}
 			methods = append(methods, attr)
 			continue
 		}

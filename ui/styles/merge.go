@@ -49,15 +49,19 @@ func merge(base, over Styles) Styles {
 	}
 	if over.Width != 0 {
 		base.Width = over.Width
+		base.WidthPct = 0
 	}
 	if over.Height != 0 {
 		base.Height = over.Height
+		base.HeightPct = 0
 	}
 	if over.WidthPct != 0 {
 		base.WidthPct = over.WidthPct
+		base.Width = 0
 	}
 	if over.HeightPct != 0 {
 		base.HeightPct = over.HeightPct
+		base.Height = 0
 	}
 	if over.Padding != (properties.Inset{}) {
 		base.Padding = over.Padding

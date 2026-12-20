@@ -304,3 +304,6 @@ func (i *Input) Blur() {
 func (i *Input) Focused() bool {
 	return i.focused
 }
+
+// HasPercent reports whether the element needs its parent's full size.
+func (i *Input) HasPercent(axis layout.Axis) bool { return i.st.HasPercent(axis) }

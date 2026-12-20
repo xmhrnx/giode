@@ -15,12 +15,47 @@ card := giode.Styles{
 }
 ```
 
+## String values
+
+In GOX, use `<box width="50%" />` or `<box style={{Width: "50%"}} />`.
+Percentages use the parent's available space after its padding. Each child
+uses that same basis, including in a non-wrapping row. Two 50% siblings
+fill a row before any gap or margins. Use flex growth to share space left
+after gaps. A percentage on an unbounded scrolling axis has no finite size
+to resolve against.
+
+A 50% child in a 400dp row gets 200dp. A 50% box inside it gets 100dp.
+Minimum and maximum sizes clamp the result. `"0%"` requests zero space,
+while numeric zero on a typed size field means the default.
+
+```gox tab="GOX"
+width := "50%"
+panel := <box width={width} padding="8 12" borderRadius="6" />
+```
+```go tab="Go"
+width := "50%"
+st, err := giode.ParseStyles(map[string]string{
+	"width": width, "padding": "8 12", "borderRadius": "6",
+})
+if err != nil {
+	panic(err)
+}
+panel := giode.Box(st)
+```
+
+In plain Go, `giode.Styles` keeps its typed fields. Use `WidthPct: 50`
+for a fixed percentage or `ParseStyles` for a string map. To change one
+property and check the result, use `err := st.SetValue("width", width)`.
+The [GOX style table](gox.md#style-values) lists string forms for every
+property. A background image name refers to an image you registered once
+with `giode.RegisterStyleImage("logo", img)`. Pass nil to remove it.
+
 ## Units
 
 Lengths — sizes, paddings, margins, gaps, radii, border widths, offsets, shadows — are in
 **dp** (device-independent pixels): they're scaled by the display density, so a layout
 keeps its physical size on HiDPI screens, in step with font sizes (sp). On a standard
-display 1dp is 1px. Custom elements resolve a `Styles` value to pixels with
+display 1dp is 1px. In string lengths, `px` is a logical pixel and scales like `dp`. Custom elements resolve a `Styles` value to pixels with
 `st.Px(gtx.Metric)`.
 
 ## Themes
@@ -148,7 +183,7 @@ Styles compose with `Merge(base, overrides...)` or the method form
 | `GridColumn` / `GridRow` | GridSpan | `GridSpan(n)`, `GridCell(start, span)` | Where a grid's child goes: n tracks wide, or from a 1-based track. Unset: the next free cell. |
 | `FlexGrow` | int | ≥0 | Share of spare main-axis space. |
 | `Width` / `Height` | int | `0` hug, `-1` expand, `>0` fixed dp | |
-| `WidthPct` / `HeightPct` | int | 1–100 | Percent of available space; takes precedence over `Width`/`Height`. |
+| `WidthPct` / `HeightPct` | float64 | 0–100 | Fractional percentages are supported. A nonzero percentage takes precedence over the fixed size. |
 | `MinWidth` / `MaxWidth` / `MinHeight` / `MaxHeight` | int | dp | Clamp the resolved size, including for expanding boxes (`Width: -1`, `FlexGrow`): `Width: -1, MaxWidth: 760` is a column at most 760dp wide, placed by the parent's `Justify`/`Align`. A minimum beats a maximum. `Text` and `RichText` take `MinWidth` and `MaxWidth` too: they wrap, or end in an ellipsis, at `MaxWidth`. |
 | `AspectRatio` | float | w/h | Derives the hugging axis from the resized axis. |
 | `Padding` / `Margin` | Inset | dp per side | `UniformInset(v)`, `SymmetricInset(h, v)` or `giode.Inset{Top, Right, Bottom, Left}`; `Start`/`End` follow the reading direction. An all-zero inset means unset (`Merge` keeps the base's, components use their default); `giode.NoInset` is an explicit zero. |
