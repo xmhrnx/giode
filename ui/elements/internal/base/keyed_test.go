@@ -8,9 +8,10 @@ import (
 func TestKeyed_PersistsAndExpires(t *testing.T) {
 	SetKeyedRetention(3)
 	defer SetKeyedRetention(DefaultRetainFrames)
+	scope := new(int)
 	made := 0
 	get := func(k string) *int {
-		return Keyed("test-scope", k, func() *int { made++; v := 0; return &v })
+		return Keyed(scope, k, func() *int { made++; v := 0; return &v })
 	}
 	BeginFrame()
 	a := get("a")

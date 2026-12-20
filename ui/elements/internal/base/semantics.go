@@ -15,7 +15,6 @@ import (
 var (
 	semantics   *[]SemanticNode
 	scrollStack []string
-	semanticIDs = map[any]string{}
 	semanticSeq = map[SemanticKind]int{}
 	// containerSeq numbers the frame's untargeted containers.
 	containerSeq = map[SemanticKind]int{}
@@ -39,6 +38,7 @@ func EndSemantics() []SemanticNode {
 	}
 	nodes := *semantics
 	semantics = nil
+	sweepSemanticIDs(nodes)
 	return nodes
 }
 

@@ -161,6 +161,11 @@ method, a screen reader's activate calls it; `ScrollBy(dx, dy)` lets it scroll;
 `SetText(string)` lets it be typed into by voice; `Focus()` lets it take focus. A node
 without a `Click` is activated with a tap at its middle.
 
+Use a pointer to the component as `Target` when its ID must survive a period offscreen.
+Giode tracks that pointer weakly so the ID registry can release discarded controls.
+A value target, such as a row action, keeps its ID across adjacent frames and may get
+a new one after an absence. Nodes without targets are numbered in layout order.
+
 ## SemanticNode fields
 
 | Field | Meaning |

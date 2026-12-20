@@ -6,8 +6,8 @@ import "image"
 // a button, a field - as laid out in the last frame. The semantic tree
 // is what automation (the built-in MCP server, tests) sees of the UI.
 type SemanticNode struct {
-	// ID identifies the node. Nodes with a Target keep their ID for
-	// the target's lifetime; others are numbered in layout order.
+	// Pointer targets keep their ID for their lifetime. Value targets keep
+	// theirs across adjacent frames. Untargeted IDs follow layout order.
 	ID string `json:"id"`
 	// Kind classifies the node.
 	Kind SemanticKind `json:"kind"`
