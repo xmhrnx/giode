@@ -51,6 +51,19 @@ test("all documentation Go examples have a corresponding GOX tab after building"
 		}
 		const { html } = render(text);
 		assert.equal(count(html, 'class="lang-go"'), goCount, file);
+		if (file === "forms.md") {
+			const example = text.match(/^```gox tab="GOX"\n([\s\S]*?)^```/m)?.[1];
+			assert.ok(example, "Forms must open with an authored GOX example");
+			assert.match(html, /aria-selected="true"[^>]*>GOX</);
+			assert.equal(html.match(/class="lang-(go|gox)"/)?.[1], "gox");
+			assert.match(example, /<form .*onSubmit=\{save\}/);
+			assert.match(example, /<errorSummary \/>/);
+			assert.match(example, /<input name="name"/);
+			assert.match(example, /<input name="email"/);
+			assert.match(example, /<select name="plan"/);
+			assert.match(example, /<button submit>Save<\/button>/);
+			assert.doesNotMatch(example, /form\.New|giode\.|f\.(?:Input|Row|Value|ErrorSummary)\(/);
+		}
 		assert.equal(count(html, 'aria-label="Example syntax"'), goCount, file);
 		total += goCount;
 		changed += (text.match(/^```gox tab="GOX"/gm) || []).length - (source.match(/^```gox tab="GOX"/gm) || []).length;

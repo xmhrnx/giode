@@ -94,7 +94,7 @@ func TestCatalogAgainstGoAPI(t *testing.T) {
 func frameworkImporter(t *testing.T, fset *token.FileSet) types.Importer {
 	t.Helper()
 	cmd := exec.Command("go", "list", "-buildvcs=false", "-deps", "-export",
-		"-f", "{{if .Export}}{{.ImportPath}} {{.Export}}{{end}}", giodePath, nativePath+"/...", webviewPath)
+		"-f", "{{if .Export}}{{.ImportPath}} {{.Export}}{{end}}", giodePath, nativePath+"/...", webviewPath, formPath)
 	out, err := cmd.Output()
 	if err != nil {
 		if exit, ok := err.(*exec.ExitError); ok {
@@ -136,4 +136,56 @@ func constructorSignature(t *testing.T, imp types.Importer, c Constructor) *type
 		t.Fatalf("missing constructor %s", c.Name)
 	}
 	return obj.Type().Underlying().(*types.Signature)
+}
+
+// Type-check the actual GOX examples against the framework, including the
+// implicit form import, bound callbacks and custom field getters.
+func TestFormsDocumentation(t *testing.T) {
+	if testing.Short() {
+		t.Skip("requires compiled framework packages")
+	}
+	doc, err := os.ReadFile("../../../docs/forms.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	fset := token.NewFileSet()
+	cfg := types.Config{Importer: frameworkImporter(t, fset)}
+	examples := strings.Split(string(doc), "```gox tab=\"GOX\"\n")[1:]
+	if len(examples) == 0 {
+		t.Fatal("missing GOX forms examples")
+	}
+	for i, chunk := range examples {
+		body, _, _ := strings.Cut(chunk, "\n```")
+		src := "package example\n"
+		if strings.HasPrefix(body, "import ") {
+			line, rest, _ := strings.Cut(body, "\n")
+			src += line + "\n"
+			body = rest
+		}
+
+		save := "func save(map[string]string) {}"
+		if strings.Contains(body, "err := save(") {
+			save = "func save(map[string]string) error {return nil}"
+		}
+		// Each example assigns the completed view on a top-level line.
+		var result string
+		for line := range strings.Lines(body) {
+			if name, _, ok := strings.Cut(line, " := <"); ok && token.IsIdentifier(name) {
+				result = name
+			}
+		}
+		src += save + "\nfunc example(){\n" + body + "\n_ = " + result + "\n}"
+		path := filepath.Join(t.TempDir(), fmt.Sprintf("form%d.gox", i))
+		out, err := Generate(path, []byte(src), nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		file, err := parser.ParseFile(fset, path, out, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := cfg.Check("example", fset, []*ast.File{file}, nil); err != nil {
+			t.Errorf("example %d: %v\n%s", i+1, err, out)
+		}
+	}
 }

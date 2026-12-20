@@ -5,13 +5,7 @@ frame so the editors keep their text, selection and focus. The labels, required 
 and validation messages update as the user edits.
 
 ```gox tab="GOX"
-import "github.com/xmhrnx/giode/v2/ui/form"
-
-f := form.New()
-profile := <form bind={f} gap="12" onSubmit={func(v map[string]string) {
-	save(v)
-	f.MarkClean()
-}}>
+profile := <form gap="12" onSubmit={save}>
 	<errorSummary />
 	<input name="name" label="Name" required="Enter your name" maxLength={80}>Your name</input>
 	<input name="email" label="Email" placeholder="you@example.com" required email />
@@ -25,11 +19,7 @@ profile := <form bind={f} gap="12" onSubmit={func(v map[string]string) {
 ```go tab="Go"
 import "github.com/xmhrnx/giode/v2/ui/form"
 
-f := form.New()
-f.OnSubmit(func(v map[string]string) {
-	save(v)
-	f.MarkClean()
-})
+f := form.New().OnSubmit(save)
 profile := giode.Stack(giode.Styles{Gap: 12},
 	f.ErrorSummary(),
 	f.InputRow("name", "Name", giode.Input.Text("Your name"),
@@ -41,9 +31,9 @@ profile := giode.Stack(giode.Styles{Gap: 12},
 )
 ```
 
-In GOX, `<form>` lays out its children as a stack. Omit `bind` and the import if you
-only need `onSubmit`. Bind a `form.New()` when you also need to read values, reset the
-form or mark it clean. A submit button calls the enclosing form's `Submit`.
+The form stacks its children vertically. Pressing Save validates the fields, then calls
+`save(values map[string]string)` with the keys `name`, `email` and `plan`. GOX creates
+the form and registers its fields for you.
 
 - Give each registered `<input>` a unique `name` for the submitted map and a `label` for
   its row and screen readers. Use child text or `placeholder` for the hint.
@@ -54,6 +44,45 @@ form or mark it clean. A submit button calls the enclosing form's `Submit`.
   `rules={form.Pattern(re, "Use five digits"), form.Check(checkCode)}`.
 - Place fields directly in the form or inside layouts such as `<row>`. Put
   `<errorSummary />` where the list of problems should appear.
+
+## Reset and track changes
+
+Use `bind` to keep a handle to the form. In this example `save` returns an error.
+Calling `MarkClean` after a successful save makes Reset restore the saved value.
+
+```gox tab="GOX"
+import "github.com/xmhrnx/giode/v2/ui/form"
+
+f := form.New()
+contact := <form bind={f} gap="12" onSubmit={func(values map[string]string) {
+	if err := save(values); err == nil {
+		f.MarkClean()
+	}
+}}>
+	<input name="email" label="Email" required email />
+	<row gap="8">
+		<button onClick={f.Reset}>Reset</button>
+		<button submit>Save</button>
+	</row>
+</form>
+```
+```go tab="Go"
+import "github.com/xmhrnx/giode/v2/ui/form"
+
+f := form.New()
+f.OnSubmit(func(values map[string]string) {
+	if err := save(values); err == nil {
+		f.MarkClean()
+	}
+})
+contact := giode.Stack(giode.Styles{Gap: 12},
+	f.InputRow("email", "Email", giode.Input.Text(""), form.Required(), form.Email()),
+	giode.Row(giode.Styles{Gap: 8},
+		giode.Button("Reset").OnClick(f.Reset),
+		giode.Button("Save").OnClick(f.Submit),
+	),
+)
+```
 
 ## Other controls
 
