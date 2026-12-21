@@ -18,6 +18,7 @@ in this conversation; the API is alpha and changes. Map:
 | Need | Read |
 | --- | --- |
 | GOX tags, events, and formatting | `references/gox.md`, `references/editors.md` |
+| HTML output, browser APIs, Go islands and platform files | `references/web.md` |
 | First app, project layout | `references/getting-started.md`, `references/recipes.md` |
 | Box/Row/Stack/Text/Table/Canvas/Responsive | `references/elements.md` |
 | Every style property, colors, themes, `Mix` | `references/styles.md` |
@@ -69,6 +70,15 @@ in this conversation; the API is alpha and changes. Map:
   maps and custom views. Build Linux widgets with the current Giode CLI for
   X11 child window support. See `references/components/native.md` for lifecycle,
   permissions and platform-specific tags.
+- **Platform files** can share exported names in `dock/ios.gox`, `dock/android.go`,
+  `dock/windows.gox`, `dock/linux.go`, `dock/macos.gox` and `dock/web.gox`. Use the Giode CLI
+  to select the target. Both extensions work on all six platforms.
+- **Build for browsers** with `giode build web`. Set `renderer = "html"` in `[web]` for
+  prerendered HTML (Node.js 22+) or `"canvas"` for custom drawing and the full Gio UI.
+  Use shared supported controls or import `github.com/xmhrnx/giode/v2/web` and use
+  `web.Run`, semantic tags like `<web.nav>` and `<web.island id="cart">`. Keep the
+  initial render deterministic. Use browser APIs in handlers or `web.OnReady`.
+  See `references/web.md` for supported elements and runtime costs.
 - **Embed web content** with `<webview url={address} style={{Width: "fill", FlexGrow: 1}} />`
   or `html={trustedDocument}`. GOX imports the package on demand. Go uses
   `webview.New` from `github.com/xmhrnx/giode/v2/ui/components/webview`.

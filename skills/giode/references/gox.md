@@ -99,6 +99,8 @@ button := giode.Button("Click").OnClick(func() { count++ })
   compiler, `go vet` and stack traces name `view.gox` and its lines.
 - **File names keep their meaning.** The build overlay respects platform and test suffixes.
   For example, `view_windows.gox` targets Windows and `view_test.gox` runs with `giode test`.
+  The CLI also selects [platform files](web.md#platform-files) such as `dock/ios.gox`,
+  `dock/android.go` and `dock/web.gox`. Use the [web package](web.md) for HTML tags and browser APIs.
 - **Imports.** The generated file imports Giode as `gox_giode`, and when needed `fmt` as
   `gox_fmt` and Giode's `ui/styles/properties` as `gox_props`, so your own imports and names
   don't clash with them.

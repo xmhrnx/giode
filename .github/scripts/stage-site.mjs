@@ -1,5 +1,6 @@
 // Cloudflare Pages replaces the whole deployment. Assemble both checkouts in a
 // fresh directory, including the version switcher for older release builds.
+import { existsSync } from "node:fs";
 import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
@@ -21,6 +22,9 @@ for (const [build, destination, channel, other, href] of [
 	// predates the notice or still requests fonts from Google.
 	if (destination === output) {
 		await cp(join(nextBuild, "docs/privacy.md"), join(destination, "docs/privacy.md"));
+		// GOX releases load prerendered articles. Legacy sites render Markdown.
+		const notice = join(destination, "docs/privacy.html");
+		if (existsSync(notice)) await cp(join(nextBuild, "docs/privacy.html"), notice);
 		if (html.includes("fonts.googleapis.com")) {
 			await cp(join(nextBuild, "fonts"), join(destination, "fonts"), { recursive: true });
 			html = html.replace(/<link\b[^>]*https:\/\/fonts\.(?:googleapis|gstatic)\.com[^>]*>\s*/g, "")

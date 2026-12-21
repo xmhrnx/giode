@@ -5,8 +5,29 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
 
+import { buildSite } from "../build-site.mjs";
+import { buildDocs } from "../doc-variants.mjs";
+
 const root = resolve(import.meta.dirname, "../..");
 const read = (file) => readFileSync(file, "utf8");
+
+const docs = buildDocs(join(root, "docs"));
+const { shell, articles } = buildSite(docs);
+
+test("the Giode web build renders the website and every article", () => {
+	assert.match(shell, /<header class="topbar">/);
+	assert.match(shell, /<h1>Native apps/);
+	assert.match(shell, /href="#\/docs\/privacy"/);
+	assert.match(shell, /id="gallery-dialog"/);
+	assert.match(shell, /id="examples-page"/);
+	assert.doesNotMatch(shell, /giode\.wasm|data-article=/);
+	assert.equal(articles.size, docs.size);
+	const forms = articles.get("forms.html");
+	assert.match(forms, /<article class="docs-main"/);
+	assert.match(forms, /class="lang-gox"/);
+	assert.match(forms, /&lt;form /);
+	assert.match(forms, /&lt;input /);
+});
 
 test("older releases and Next publish the current notice and self-hosted fonts", (t) => {
 	const dir = mkdtempSync(join(tmpdir(), "giode-site-"));
@@ -21,7 +42,10 @@ test("older releases and Next publish the current notice and self-hosted fonts",
 		<link href="https://fonts.googleapis.com/css2?family=Inter" rel="stylesheet">
 		</head><header></header><footer class="footer"><a href="#/docs/contributing">Contributing</a></footer>`);
 	writeFileSync(join(release, "docs/privacy.md"), "Old notice");
-	cpSync(join(root, "web/index.html"), join(next, "index.html"));
+	const template = read(join(root, "web/index.html"));
+	writeFileSync(join(next, "index.html"), template.replace("<!--giode-site-->", () => shell));
+	writeFileSync(join(next, "docs/privacy.html"), articles.get("privacy.html"));
+	writeFileSync(join(release, "docs/privacy.html"), "Old page");
 	cpSync(join(root, "web/public/fonts"), join(next, "fonts"), { recursive: true });
 	const notice = read(join(root, "docs/privacy.md"));
 	writeFileSync(join(next, "docs/privacy.md"), notice);
@@ -32,6 +56,7 @@ test("older releases and Next publish the current notice and self-hosted fonts",
 		assert.doesNotMatch(html, /fonts\.(googleapis|gstatic)\.com/);
 		assert.match(html, /<footer[^>]*>[\s\S]*href="#\/docs\/privacy">Privacy<\/a>[\s\S]*<\/footer>/);
 		assert.equal(read(join(build, "docs/privacy.md")), notice);
+		assert.equal(read(join(build, "docs/privacy.html")), articles.get("privacy.html"));
 		assert.match(html, /href="\.?\/fonts\/fonts.css"/);
 		const css = read(join(build, "fonts/fonts.css"));
 		assert.match(css, /font-family: 'Inter'/);

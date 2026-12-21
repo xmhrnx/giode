@@ -1,5 +1,5 @@
-import { NAV, PAGES } from "../nav.js";
-import { render, escapeHtml } from "../markdown.js";
+import { PAGES } from "../nav.js";
+import { escapeHtml } from "../markdown.js";
 import { detectOS } from "../download.js";
 import { selectTab } from "../widgets.js";
 
@@ -7,9 +7,6 @@ import { selectTab } from "../widgets.js";
 // page's sections on the right, and previous/next links.
 
 const cache = new Map();
-
-// files maps a page to the Markdown file it came from.
-const files = new Map();
 
 async function fetchDoc(path) {
 	if (cache.has(path)) return cache.get(path);
@@ -20,7 +17,6 @@ async function fetchDoc(path) {
 			// Dev servers answer unknown paths with index.html.
 			if (r.ok && !(r.headers.get("content-type") || "").includes("text/html")) {
 				text = await r.text();
-				files.set(path, c);
 				break;
 			}
 		} catch (e) {
@@ -53,23 +49,6 @@ function resolve(href, current) {
 	let target = parts.join("/") || "index";
 	if (path === "") target = current;
 	return { href: `#/docs/${target}${frag ? "#" + frag : ""}` };
-}
-
-function sidebar(current) {
-	return NAV.map((s) => `<div class="side-section"><div class="side-title">${s.title}</div>` +
-		s.items.map((it) => `<a class="side-link${it.path === current ? " active" : ""}" href="#/docs/${it.path}">${it.label}</a>`).join("") +
-		`</div>`).join("");
-}
-
-function prevNext(current) {
-	const i = PAGES.findIndex((p) => p.path === current);
-	if (i < 0) return "";
-	const prev = PAGES[i - 1];
-	const next = PAGES[i + 1];
-	return `<nav class="prevnext" aria-label="Previous and next pages">` +
-		(prev ? `<a class="pn prev" href="#/docs/${prev.path}"><span>Previous</span>${prev.label}</a>` : "<span></span>") +
-		(next ? `<a class="pn next" href="#/docs/${next.path}"><span>Next</span>${next.label}</a>` : "<span></span>") +
-		`</nav>`;
 }
 
 let searchIndex = null;
@@ -172,37 +151,36 @@ function preferOSTabs(root) {
 	});
 }
 
+let currentPath;
 export async function renderDocs(view, path) {
 	path = path.replace(/\/$/, "");
+	currentPath = path;
 	if (!view.querySelector(".docs-layout")) {
-		view.innerHTML = `<div class="docs-layout">
-			<aside class="docs-side">
-				<div class="doc-search"><input type="search" placeholder="Search docs" aria-label="Search the docs" autocomplete="off"><kbd>/</kbd><div class="results"></div></div>
-				<nav class="side-nav" aria-label="Documentation"></nav>
-			</aside>
-			<article class="docs-main"></article>
-			<aside class="docs-toc"></aside>
-		</div>`;
+		view.replaceChildren(document.getElementById("docs-page").content.cloneNode(true));
 		wireSearch(view);
 	}
-	view.querySelector(".side-nav").innerHTML = sidebar(path);
+	view.querySelectorAll(".side-link").forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#/docs/" + path));
 	const main = view.querySelector(".docs-main");
 	const tocEl = view.querySelector(".docs-toc");
 	main.innerHTML = `<div class="doc-loading"><span></span><span></span><span></span></div>`;
-	const text = await fetchDoc(path);
-	if (text === null) {
+	const article = document.createElement("template");
+	for (const file of [path, path + "/README", path + "/index"]) {
+		if (!/^[a-z0-9_-]+(?:\/[a-z0-9_-]+)*$/i.test(file)) break;
+		const response = await fetch("docs/" + file + ".html");
+		if (!response.ok) continue;
+		article.innerHTML = await response.text();
+		if (article.content.querySelector(".docs-main[data-title]")) break;
+	}
+	if (main !== view.querySelector(".docs-main") || currentPath !== path) return;
+	const page = article.content.querySelector(".docs-main[data-title]");
+	if (!page) {
 		main.innerHTML = `<div class="prose"><h1>Page not found</h1><p>There's no page <code>${escapeHtml(path)}</code>. Try the search, or start at <a href="#/docs/getting-started">Getting started</a>.</p></div>`;
 		tocEl.innerHTML = "";
 		document.title = "Not found - Giode docs";
 		return;
 	}
-	const { html, toc } = render(text);
-	const page = PAGES.find((p) => p.path === path);
-	const crumbs = page ? `<div class="crumbs"><a href="#/docs/index">Docs</a><span>/</span>${page.section}</div>` : "";
-	const file = files.get(path) || path + ".md";
-	main.innerHTML = `${crumbs}<div class="prose">${html}</div>` +
-		`<div class="doc-foot"><a href="https://github.com/xmhrnx/giode/edit/main/docs/${file}" target="_blank" rel="noopener">Edit this page on GitHub</a></div>` +
-		prevNext(path);
+	main.replaceChildren(...page.childNodes);
+	tocEl.replaceChildren(...article.content.querySelector(".docs-toc").childNodes);
 	main.querySelectorAll(".prose a[href]").forEach((a) => {
 		const r = resolve(a.getAttribute("href"), path);
 		if (!r) return;
@@ -212,11 +190,7 @@ export async function renderDocs(view, path) {
 			a.rel = "noopener";
 		}
 	});
-	tocEl.innerHTML = toc.length > 1
-		? `<div class="toc"><div class="toc-title">On this page</div>${toc.map((h) => `<a class="l${h.level}" data-id="${h.id}" href="#/docs/${path}#${h.id}">${escapeHtml(h.text)}</a>`).join("")}</div>`
-		: "";
 	preferOSTabs(main);
 	wireToc(view);
-	const h1 = text.match(/^#\s+(.*)$/m);
-	document.title = (h1 ? h1[1].replace(/`/g, "") : "Docs") + " - Giode";
+	document.title = page.dataset.title + " - Giode";
 }

@@ -1,0 +1,94 @@
+package main
+
+import (
+	"fmt"
+	"github.com/xmhrnx/giode/v2/web"
+)
+
+func Docs() web.Element {
+	var groups []web.Element
+	for _, group := range data.Navigation {
+		var links []web.Element
+		for _, item := range group.Items {
+			links = append(links, <web.a class="side-link" href={"#/docs/" + item.Path}>{item.Label}</web.a>)
+		}
+		groups = append(groups, <web.div class="side-section">
+			                        <web.div class="side-title">{group.Title}</web.div>
+			                        {...links}
+		                        </web.div>)
+	}
+	return <web.div class="docs-layout">
+		       <web.aside class="docs-side">
+			       <web.div class="doc-search">
+				       <web.input type="search" placeholder="Search docs" aria-label="Search the docs" autocomplete="off" />
+				       <web.kbd>/</web.kbd>
+				       <web.div class="results"></web.div>
+			       </web.div>
+			       <web.nav class="side-nav" aria-label="Documentation">{...groups}</web.nav>
+		       </web.aside>
+		       <web.article class="docs-main"></web.article>
+		       <web.aside class="docs-toc"></web.aside>
+	       </web.div>
+}
+
+type pageLink struct{ Path, Label string }
+
+type article struct {
+	File, Path, Title, Section string
+	Body                       web.TrustedHTML
+	Previous, Next             *pageLink
+	TOC                        []struct {
+		ID, Text string
+		Level    int
+	}
+}
+
+func pageLinkFor(p *pageLink, class, label string) web.Element {
+	if p == nil {
+		return <web.span />
+	}
+	return <web.a class={"pn " + class} href={"#/docs/" + p.Path}>
+		       <web.span>{label}</web.span>
+		       {p.Label}
+	       </web.a>
+}
+
+// Keep each document separate so opening the home page fetches no articles.
+func Articles() []web.Element {
+	var out []web.Element
+	for _, a := range data.Articles {
+		var crumbs, toc any
+		if a.Section != "" {
+			crumbs = <web.div class="crumbs">
+				         <web.a href="#/docs/index">Docs</web.a>
+				         <web.span>/</web.span>
+				         {a.Section}
+			         </web.div>
+		}
+		if len(a.TOC) > 1 {
+			var links []web.Element
+			for _, h := range a.TOC {
+				links = append(links, <web.a class={fmt.Sprintf("l%d", h.Level)} data-id={h.ID} href={"#/docs/" + a.Path + "#" + h.ID}>{h.Text}</web.a>)
+			}
+			toc = <web.div class="toc">
+				      <web.div class="toc-title">On this page</web.div>
+				      {...links}
+			      </web.div>
+		}
+		out = append(out, <web.template data-article={a.File}>
+			                  <web.article class="docs-main" data-title={a.Title}>
+				                  {crumbs}
+				                  <web.div class="prose">{a.Body}</web.div>
+				                  <web.div class="doc-foot">
+					                  <web.a href={"https://github.com/xmhrnx/giode/edit/main/docs/" + a.File} target="_blank" rel="noopener">Edit this page on GitHub</web.a>
+				                  </web.div>
+				                  <web.nav class="prevnext" aria-label="Previous and next pages">
+					                  {pageLinkFor(a.Previous, "prev", "Previous")}
+					                  {pageLinkFor(a.Next, "next", "Next")}
+				                  </web.nav>
+			                  </web.article>
+			                  <web.aside class="docs-toc">{toc}</web.aside>
+		                  </web.template>)
+	}
+	return out
+}

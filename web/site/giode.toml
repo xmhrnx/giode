@@ -1,0 +1,10 @@
+[app]
+name = "Giode"
+id = "dev.giode.site"
+version = "0.1.0"
+package = "."
+platforms = ["web"]
+
+[web]
+renderer = "html"
+pwa = false

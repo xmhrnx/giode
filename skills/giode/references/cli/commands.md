@@ -76,3 +76,6 @@ window through a temporary build overlay. Starting a new recording clears the pr
 Edits rebuild the app in the background. A compile error leaves the running window open.
 A successful build restarts the app with fresh state. Use `giode run --watch` for the
 same reload behavior with just the app window.
+
+Use `giode build web` to produce `dist/web` or `giode run web` to serve the app locally.
+See [Web builds](../web.md) for renderer options and per-platform source files.

@@ -1,0 +1,123 @@
+package main
+
+import (
+	_ "embed"
+	"encoding/json"
+	"log"
+
+	"github.com/xmhrnx/giode/v2/web"
+)
+
+//go:embed content.json
+var content []byte
+
+type project struct {
+	Name, Tagline, Slug, Category, Website, Accent string
+	Platforms                                      []string
+}
+
+type demo struct {
+	ID, Name, TryIt, Docs string
+	Source                web.TrustedHTML
+}
+
+var data struct {
+	Icons, Code map[string]web.TrustedHTML
+	Projects    []project
+	Platforms   []struct{ ID, Name string }
+	Features    []struct {
+		Icon, Title, Text, Demo string
+		Wide                    bool
+	}
+	Samples    []struct{ Key, Label, Title, Text string }
+	Install    []struct{ Cmd, Label string }
+	Navigation []struct {
+		Title string
+		Items []struct{ Path, Label string }
+	}
+	Gallery  []demo
+	Articles []article
+}
+
+func main() {
+	if err := json.Unmarshal(content, &data); err != nil {
+		log.Fatal(err)
+	}
+	if err := web.Run("Giode - native UI for Go", Site); err != nil {
+		log.Fatal(err)
+	}
+}
+
+func Site() []any {
+	return []any{
+		<web.a class="skip" href="#view">Skip to content</web.a>,
+		<web.header class="topbar">
+			<web.div class="topbar-inner">
+				<web.div class="logo" aria-label="Giode">
+					<web.a class="logo-gio" href="https://gioui.org" target="_blank" rel="noopener" title="Gio, the toolkit Giode is built on">Gio</web.a>
+					<web.a class="logo-de" href="#/" title="Giode home">de</web.a>
+					<web.span class="alpha-tag">alpha</web.span>
+				</web.div>
+				<web.nav class="topnav" aria-label="Main">
+					<web.a href="#/docs/getting-started" data-nav="docs">Docs</web.a>
+					<web.a href="#/docs/recipes" data-nav="recipes">Recipes</web.a>
+					<web.a href="#/docs/cli/index" data-nav="cli">CLI</web.a>
+					<web.a href="#/gallery" data-nav="gallery">Gallery</web.a>
+					<web.a href="#/examples" data-nav="examples">Examples</web.a>
+				</web.nav>
+				<web.div class="topbar-actions">
+					<web.button id="theme-btn" class="icon-btn" aria-label="Switch light and dark theme" title="Theme"></web.button>
+					<web.a class="icon-btn" href="https://github.com/xmhrnx/giode" target="_blank" rel="noopener" aria-label="Giode on GitHub" title="GitHub">
+						<web.svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+							<web.path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.29-1.69-1.29-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z" />
+						</web.svg>
+					</web.a>
+					<web.button id="nav-btn" class="icon-btn nav-btn" aria-label="Menu" aria-expanded="false">
+						<web.svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+							<web.path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
+						</web.svg>
+					</web.button>
+				</web.div>
+			</web.div>
+		</web.header>,
+		<web.main id="view" tabindex="-1">{Home()}</web.main>,
+		<web.footer class="footer">
+			<web.div class="footer-inner">
+				<web.div class="footer-brand">
+					<web.div class="logo small">
+						<web.a class="logo-gio" href="https://gioui.org" target="_blank" rel="noopener">Gio</web.a>
+						<web.a class="logo-de" href="#/">de</web.a>
+					</web.div>
+					<web.p>Native UI for Go, built on <web.a href="https://gioui.org" target="_blank" rel="noopener">Gio</web.a>.<web.br />Apache 2.0 licensed. Currently in alpha.</web.p>
+				</web.div>
+				<web.div class="footer-cols">
+					<web.div>
+						<web.h4>Learn</web.h4>
+						<web.a href="#/docs/getting-started">Getting started</web.a>
+						<web.a href="#/docs/recipes">Recipes</web.a>
+						<web.a href="#/docs/components">Components</web.a>
+						<web.a href="#/docs/faq">FAQ</web.a>
+					</web.div>
+					<web.div>
+						<web.h4>Tools</web.h4>
+						<web.a href="#/docs/cli/index">The CLI</web.a>
+						<web.a href="#/docs/cli/distribution">Distribution</web.a>
+						<web.a href="#/docs/mcp">MCP server</web.a>
+					</web.div>
+					<web.div>
+						<web.h4>Community</web.h4>
+						<web.a href="#/examples">Examples</web.a>
+						<web.a href="https://github.com/xmhrnx/giode" target="_blank" rel="noopener">GitHub</web.a>
+						<web.a href="https://github.com/xmhrnx/giode/issues" target="_blank" rel="noopener">Issues</web.a>
+						<web.a href="#/docs/contributing">Contributing</web.a>
+						<web.a href="#/docs/privacy">Privacy</web.a>
+					</web.div>
+				</web.div>
+			</web.div>
+		</web.footer>,
+		<web.template id="examples-page">{Examples()}</web.template>,
+		<web.template id="docs-page">{Docs()}</web.template>,
+		Gallery(),
+		Articles(),
+	}
+}

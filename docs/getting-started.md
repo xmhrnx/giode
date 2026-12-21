@@ -6,6 +6,8 @@ your computer, then on a phone, in about five minutes.
 > Giode is in **alpha**. The API is still taking shape and will change between releases; pin a
 > version in `go.mod` and read the release notes when you upgrade.
 
+For HTML output, browser APIs and platform-specific files, see [Web builds](web.md).
+
 ## 1. Install Go
 
 Giode needs **Go 1.26 or later**. Get it from [go.dev/dl](https://go.dev/dl), then check:
@@ -86,7 +88,7 @@ with **Space**, continue with **Enter**:
   [ ] Linux  builds on Linux
 ❯ [x] Android  needs the Android SDK and NDK
   [ ] iOS  builds on a Mac with Xcode
-  [ ] Web  builds anywhere (WebAssembly)
+  [ ] Web  HTML with Node.js 22+ or WebAssembly canvas
 ```
 
 Then the folder, app name, app ID, version, Go module path, publisher, description and
@@ -110,7 +112,7 @@ giode dev              # desktop app with watch mode and DevTools
 giode test ./...       # test the starter
 giode run android      # on a connected phone or emulator: builds, installs, launches, shows the log
 giode run ios-sim      # in the iOS simulator (macOS)
-giode run web          # in the browser
+giode run web          # in the browser (HTML builds require Node.js 22+)
 ```
 
 ## 5. Read the code

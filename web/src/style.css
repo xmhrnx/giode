@@ -524,7 +524,7 @@ ul.checks li::before {
 .alpha-note { font-size: 14px !important; color: var(--faint) !important; margin-top: 8px; }
 
 /* Reveal on scroll */
-.reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.7s ease, transform 0.7s ease; transition-delay: calc(var(--i, 0) * 70ms); }
+.js .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.7s ease, transform 0.7s ease; transition-delay: calc(var(--i, 0) * 70ms); }
 .reveal.in { opacity: 1; transform: none; }
 
 /* --- Examples ---------------------------------------------------------------- */
@@ -799,7 +799,7 @@ ul.checks li::before {
 
 @media (prefers-reduced-motion: reduce) {
 	*, *::before, *::after { animation: none !important; transition: none !important; }
-	.reveal { opacity: 1; transform: none; }
+	.js .reveal { opacity: 1; transform: none; }
 }
 
 /* Component gallery */

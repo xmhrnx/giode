@@ -14,7 +14,13 @@ import { selectTab } from "./widgets.js";
 //	#/examples              apps built with Giode
 //	#/examples/<slug>       redirects to that app's own website
 
+document.documentElement.classList.add("js");
 const view = document.getElementById("view");
+document.querySelector(".skip").addEventListener("click", (event) => {
+	event.preventDefault();
+	view.focus();
+	view.scrollIntoView();
+});
 
 // parseHash splits "#/docs/window#drawing" into the route and the
 // section to scroll to.

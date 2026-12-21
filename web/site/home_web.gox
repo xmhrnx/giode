@@ -1,0 +1,211 @@
+package main
+
+import (
+	"fmt"
+	"github.com/xmhrnx/giode/v2/web"
+)
+
+func Home() []web.Element {
+	return []web.Element{
+		<web.section class="hero">
+			<web.div class="aurora" aria-hidden="true">
+				<web.i></web.i>
+				<web.i></web.i>
+				<web.i></web.i>
+			</web.div>
+			<web.div class="grid-bg" aria-hidden="true"></web.div>
+			<web.div class="container hero-inner">
+				<web.div class="hero-copy">
+					<web.a class="alpha-pill" href="#/docs/faq#is-it-ready-for-production">
+					<web.b>Alpha</web.b> Giode is in alpha - expect breaking changes <web.span aria-hidden="true">→</web.span>
+				</web.a>
+					<web.h1>Native apps<web.br />in <web.span class="grad">pure Go</web.span>,<web.br />for every screen.</web.h1>
+					<web.p class="lead">Giode brings the ease of retained-mode UI to <web.a href="https://gioui.org" target="_blank" rel="noopener">Gio</web.a>'s immediate-mode speed. Compose elements, style them like CSS, and ship one codebase to desktop, mobile and the web.</web.p>
+					<web.div class="cta">
+						<web.a class="btn btn-primary btn-lg" href="#/docs/getting-started">Get started {data.Icons["arrow18"]}</web.a>
+						<web.a class="btn btn-ghost btn-lg" href="#/examples">See what's built with it</web.a>
+					</web.div>
+					<web.div class="install" role="group" aria-label="Install the giode CLI">
+						{Install()}
+					</web.div>
+				</web.div>
+				<web.div class="hero-demo">
+					<web.div class="code-window">
+						{data.Code["hero"]}
+					</web.div>
+					<web.div class="app-preview" data-mode="dark">
+						<web.div class="window-bar">
+							<web.i></web.i>
+							<web.i></web.i>
+							<web.i></web.i>
+							<web.span>Counter</web.span>
+							<web.button class="preview-mode" aria-label="Switch the preview's theme">{data.Icons["spark14"]}</web.button>
+						</web.div>
+						<web.div class="preview-body">
+							<web.div class="preview-count" aria-live="polite">0</web.div>
+							<web.button class="preview-btn">Add one</web.button>
+							<web.div class="preview-hint">It's live - try it</web.div>
+						</web.div>
+					</web.div>
+				</web.div>
+			</web.div>
+		</web.section>,
+		<web.section class="platforms reveal">
+			<web.div class="container">
+				<web.p class="platforms-title">One codebase. Six platforms.</web.p>
+				<web.div class="platform-row">{Platforms()}</web.div>
+			</web.div>
+		</web.section>,
+		<web.section class="container section">
+			<web.div class="section-head reveal">
+				<web.span class="eyebrow">Why Giode</web.span>
+				<web.h2>Everything an app needs,<web.br /><web.span class="grad">nothing it doesn't.</web.span></web.h2>
+				<web.p class="lead">Gio gives you a fast, portable canvas. Giode turns it into an app framework without taking the canvas away.</web.p>
+			</web.div>
+			<web.div class="bento">
+				{Features()}
+			</web.div>
+		</web.section>,
+		<web.section class="container section samples">
+			<web.div class="section-head reveal">
+				<web.span class="eyebrow">Write it like you think</web.span>
+				<web.h2>Plain Go, top to bottom.</web.h2>
+				<web.p class="lead">Write views in GOX or Go. Both use the same elements, styles and state. <web.a href="#/docs/recipes">See the recipes →</web.a></web.p>
+			</web.div>
+			<web.div class="sample-tabs reveal">
+				{Samples()}
+			</web.div>
+		</web.section>,
+		<web.section class="section cli-section">
+			<web.div class="container cli-inner">
+				<web.div class="reveal">
+					<web.span class="eyebrow">The giode CLI</web.span>
+					<web.h2>From <web.code>giode new</web.code> to the stores.</web.h2>
+					<web.p class="lead">Pick your platforms from a checklist, answer a few questions, and get a project set up for exactly those. Then run it on your phone with one command, and build signed installers and store bundles with another.</web.p>
+					<web.ul class="checks">
+						<web.li>Runs on your desktop, a phone, a simulator or the browser</web.li>
+						<web.li>Installers, MSIX, DMG, deb, rpm, AppImage, Flatpak, APK, AAB, IPA</web.li>
+						<web.li>Signing, notarization, native libraries and a CI workflow</web.li>
+					</web.ul>
+					<web.a class="btn btn-ghost" href="#/docs/cli/index">Read about the CLI {data.Icons["arrow16"]}</web.a>
+				</web.div>
+				<web.div class="terminal reveal" aria-label="A giode new session">
+					<web.div class="window-bar">
+						<web.i></web.i>
+						<web.i></web.i>
+						<web.i></web.i>
+						<web.span>Terminal</web.span>
+					</web.div>
+					<web.pre class="term-body"></web.pre>
+				</web.div>
+			</web.div>
+		</web.section>,
+		<web.section class="container section">
+			<web.div class="section-head reveal">
+				<web.span class="eyebrow">Showcase</web.span>
+				<web.h2>Built with Giode.</web.h2>
+				<web.p class="lead">Open-source apps you can download today - and read the code of.</web.p>
+			</web.div>
+			<web.div class="showcase">
+				{Cards(true)}
+			</web.div>
+			<web.div class="center">
+				<web.a class="btn btn-ghost" href="#/examples">All examples {data.Icons["arrow16"]}</web.a>
+			</web.div>
+		</web.section>,
+		<web.section class="container section">
+			<web.div class="final-cta reveal">
+				<web.div class="aurora small" aria-hidden="true">
+					<web.i></web.i>
+					<web.i></web.i>
+				</web.div>
+				<web.h2>Build your first Giode app<web.br />in five minutes.</web.h2>
+				<web.p>Install the CLI, run <web.code>giode new</web.code>, pick your platforms, and you're running.</web.p>
+				<web.div class="cta">
+					<web.a class="btn btn-primary btn-lg" href="#/docs/getting-started">Get started {data.Icons["arrow18"]}</web.a>
+					<web.a class="btn btn-ghost btn-lg" href="https://github.com/xmhrnx/giode" target="_blank" rel="noopener">Star on GitHub</web.a>
+				</web.div>
+				<web.p class="alpha-note">Giode is in alpha: it's used in real apps, but the API will change before 1.0.</web.p>
+			</web.div>
+		</web.section>,
+	}
+}
+
+func terminal() web.Element {
+	return <web.div class="mini-term"><web.span class="t-dim">$</web.span> giode build -release android aab windows-installer dmg<web.br />
+		<web.span class="t-ok">✔</web.span> dist/android/Notes.apk<web.br /><web.span class="t-ok">✔</web.span> dist/android/Notes.aab<web.br />
+		<web.span class="t-ok">✔</web.span> dist/windows/Notes-1.0.0-setup.exe<web.br /><web.span class="t-ok">✔</web.span> dist/macos/Notes-1.0.0.dmg</web.div>
+}
+
+func active(i int) string {
+	if i == 0 {
+		return " active"
+	}
+	return ""
+}
+
+func Install() []web.Element {
+	var buttons, panels []web.Element
+	for i, item := range data.Install {
+		buttons = append(buttons, <web.button class={"tab" + active(i)} data-group="install" data-tab={i}>{item.Label}</web.button>)
+		panels = append(panels, <web.div class={"tab-panel install-line" + active(i)} data-group="install" data-tab={i}>
+			                        <web.span class="prompt">$</web.span>
+			                        <web.code>{item.Cmd}</web.code>
+			                        <web.button class="copy-btn" data-copy={item.Cmd} aria-label="Copy the command">
+				                        {data.Icons["copy16"]}
+				                        <web.span class="copy-label">Copy</web.span>
+			                        </web.button>
+		                        </web.div>)
+	}
+	return append([]web.Element{<web.div class="tab-head">{...buttons}</web.div>}, panels...)
+}
+
+func Platforms() []web.Element {
+	var out []web.Element
+	for _, p := range data.Platforms {
+		out = append(out, <web.div class="platform">
+			                  {data.Icons[p.ID+"28"]}
+			                  <web.span>{p.Name}</web.span>
+		                  </web.div>)
+	}
+	return out
+}
+
+func Features() []web.Element {
+	var out []web.Element
+	for i, f := range data.Features {
+		class := "feature reveal"
+		if f.Wide {
+			class += " wide"
+		}
+		var preview any
+		switch f.Demo {
+		case "props":
+			preview = data.Code["props"]
+		case "terminal":
+			preview = terminal()
+		}
+		out = append(out, <web.div class={class} style={fmt.Sprintf("--i:%d", i%3)}>
+			                  <web.div class="feature-icon">{data.Icons[f.Icon]}</web.div>
+			                  <web.h3>{f.Title}</web.h3>
+			                  <web.p>{f.Text}</web.p>
+			                  {preview}
+		                  </web.div>)
+	}
+	return out
+}
+
+func Samples() []web.Element {
+	var buttons, panels []web.Element
+	for i, item := range data.Samples {
+		buttons = append(buttons, <web.button class={"tab sample-tab" + active(i)} data-group="samples" data-tab={i} role="tab" aria-selected={i == 0}>{item.Label}</web.button>)
+		panels = append(panels, <web.div class={"tab-panel sample" + active(i)} data-group="samples" data-tab={i}>
+			                        <web.div class="sample-text">
+				                        <web.h3>{item.Title}</web.h3>
+				                        <web.p>{item.Text}</web.p>
+			                        </web.div>
+			                        <web.div class="code-window">{data.Code[item.Key]}</web.div>
+		                        </web.div>)
+	}
+	return append([]web.Element{<web.div class="sample-nav" role="tablist">{...buttons}</web.div>}, panels...)
+}

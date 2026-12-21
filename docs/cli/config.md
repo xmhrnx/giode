@@ -49,3 +49,19 @@ keystore_pass_env = "GIODE_KEYSTORE_PASS"
 google_services = "google-services.json"   # from the Firebase console, for giode/services/push
 dependencies = ["com.squareup.okhttp3:okhttp:4.12.0"]  # Maven libraries built in
 libraries = ["libs/vendor.aar"]   # local .aar and .jar files built in
+```
+
+## Web
+
+New projects with the web target selected use HTML. With no renderer setting,
+a main package containing `web.go` or `web.gox` selects HTML. Other projects use
+canvas. See [Web builds](../web.md) for platform files, Go islands and browser APIs.
+
+```toml
+[web]
+renderer = "html"             # "canvas" for the full Gio renderer
+port = 8080
+pwa = false                   # offline caching defaults on for canvas, off for HTML
+# stylesheet = "styles.css"   # optional project CSS
+# script = "main.js"          # optional browser module
+```

@@ -1,7 +1,10 @@
-# Website (Vite)
+# Giode website
 
-Giode's website: the home page, the live component gallery, the examples pages and the documentation, which renders
-the Markdown in [`../docs`](../docs). Plain JavaScript powers the site. Gallery previews run Giode in WebAssembly.
+The site is a Giode app written in [GOX](site/web.gox). The build reads the
+[Markdown docs](../docs), highlights samples, and supplies the content to the views
+as temporary JSON. `build-site.mjs` runs the repository CLI's HTML build. Vite
+packages the rendered site, CSS and browser scripts. The home page loads without
+a Go runtime. Live gallery previews load WebAssembly on demand.
 
 ## Run it
 
@@ -19,12 +22,14 @@ npm run preview   # serves dist/
 
 | File | What it is |
 | --- | --- |
-| `index.html` | The shell: top bar, footer, theme bootstrap. |
+| `site/*.gox` | Navigation, footer, home page, docs layout, gallery and examples. |
+| `site/content.mjs`, `build-site.mjs` | Prepare the content, compile the GOX views and split the rendered articles into HTML files. |
+| `index.html`, `vite.config.js` | Metadata, theme bootstrap and integration with Vite. |
 | `src/main.js` | The hash router (`#/`, `#/docs/<page>`, `#/examples/<slug>`), theme toggle, copy buttons and tabs. Old links like `#/styles` redirect to `#/docs/styles`. |
-| `src/pages/home.js` | The home page. Its GOX and Go samples come from the two programs in `snippets/home/`. |
-| `src/pages/docs.js` | Docs: navigation, search, table of contents, previous/next, edit links. |
+| `src/pages/home.js` | Home page interactions. GOX and Go samples come from the programs in `snippets/home/`. |
+| `src/pages/docs.js` | Load prerendered articles and handle search and scrolling. |
 | `gallery/`, `src/pages/gallery.js` | Live component previews and their Go and GOX source at `#/gallery`. |
-| `src/pages/examples.js` | The examples list and each app's page with its downloads. |
+| `src/pages/examples.js` | Handle example routes and downloads. |
 | `src/nav.js` | The docs' navigation. |
 | `src/projects.js` | The apps on the examples pages. |
 | `src/download.js` | Detects the visitor's system and picks the right file from the app's latest GitHub release. |
@@ -62,11 +67,9 @@ and tab labels.
 
 ## Adding an example app
 
-Add an entry to `src/projects.js` and put a 256px square `icon.png` (and screenshots, as
-`.webp`) in `public/examples/<slug>/`. Downloads need nothing more: the app's page reads
-the repository's latest release and offers the file for the visitor's system, matching
-file names (`.dmg`, `-setup.exe`, `.msix`, `.AppImage`, `.deb`, `.rpm`, `.apk`, and
-archives named for a system).
+Add an entry to `src/projects.js` and put a 256px square `icon.png` in
+`public/examples/<slug>/`. The GOX cards link to the project's website.
+Keep old slugs in `aliases` so existing links continue to work.
 
 ## Deploy to giode.dev
 

@@ -1,9 +1,9 @@
 # Documentation site
 
 This folder (`docs/`) holds the documentation source: one Markdown file per page, with
-`ui/components/` and `cli/` for those sections. The website lives in [`../web`](../web), a
-Vite app that renders these files next to its home and examples pages; see
-`../web/README.md` for how to run it.
+`ui/components/` and `cli/` for those sections. The website lives in [`../web`](../web), where
+Giode prerenders each article in [GOX](../web/site/docs_web.gox) and Vite packages the site.
+See [the website guide](../web/README.md) for how to run it.
 
 ## Adding a page
 

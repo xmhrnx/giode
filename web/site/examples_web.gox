@@ -1,0 +1,74 @@
+package main
+
+import (
+	"fmt"
+	"github.com/xmhrnx/giode/v2/web"
+)
+
+func Examples() []web.Element {
+	return []web.Element{
+		<web.section class="page-hero">
+			<web.div class="container">
+				<web.span class="eyebrow">Built with Giode</web.span>
+				<web.h1>Real apps, <web.span class="grad">one Go codebase</web.span> each.</web.h1>
+				<web.p class="lead">From a GPU video player to on-device AI on phones. Every one is open source: open its website to see it and download it.</web.p>
+			</web.div>
+		</web.section>,
+		<web.section class="container examples-grid">
+			{Cards(false)}
+			<web.a class="example-card add" href="#/docs/contributing">
+				<web.div class="plus" aria-hidden="true">+</web.div>
+				<web.h2>Your app here</web.h2>
+				<web.p>Built something with Giode? Add it to this page with a pull request.</web.p>
+				<web.span class="more">How to add it <web.span aria-hidden="true">→</web.span></web.span>
+			</web.a>
+		</web.section>,
+	}
+}
+
+func Cards(compact bool) []web.Element {
+	var cards []web.Element
+	for i, p := range data.Projects {
+		style := fmt.Sprintf("--accent:%s; --i:%d", p.Accent, i)
+		src := "examples/" + p.Slug + "/icon.png"
+		var icons []any
+		for _, id := range p.Platforms {
+			if compact {
+				icons = append(icons, data.Icons[id+"14"])
+				continue
+			}
+			for _, platform := range data.Platforms {
+				if id == platform.ID {
+					icons = append(icons, <web.span class="chip">
+						                      {data.Icons[id+"16"]}
+						                      {platform.Name}
+					                      </web.span>)
+				}
+			}
+		}
+		if compact {
+			cards = append(cards, <web.a class="show-card reveal" href={p.Website} target="_blank" rel="noopener" style={style}>
+				                      <web.img src={src} alt="" width="56" height="56" loading="lazy" />
+				                      <web.div>
+					                      <web.b>{p.Name}</web.b>
+					                      <web.span>{p.Tagline}</web.span>
+				                      </web.div>
+				                      <web.div class="show-plats">{...icons}</web.div>
+			                      </web.a>)
+			continue
+		}
+		cards = append(cards, <web.article class="example-card reveal" style={style}>
+			                      <web.div class="example-top">
+				                      <web.img class="app-icon" src={src} alt="" width="64" height="64" loading="lazy" />
+				                      <web.span class="category">{p.Category}</web.span>
+			                      </web.div>
+			                      <web.h2>
+				                      <web.a class="card-link" href={p.Website} target="_blank" rel="noopener">{p.Name}</web.a>
+			                      </web.h2>
+			                      <web.p>{p.Tagline}</web.p>
+			                      <web.div class="chips">{...icons}</web.div>
+			                      <web.span class="more">Visit website {data.Icons["external14"]}</web.span>
+		                      </web.article>)
+	}
+	return cards
+}
