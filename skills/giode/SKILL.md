@@ -22,6 +22,7 @@ in this conversation; the API is alpha and changes. Map:
 | Routing, nested paths and guards | `references/routing.md`. Keep one URL router, use local for embedded routes. Keep list controllers and stable row keys across frames. |
 | Memory, DOM Memo, thumbnail caching and performance budgets | `references/performance.md`. Use media/images only when needed. |
 | Storage, sessions, reconnecting sockets, transfers, offline queues and permissions | `references/platform.md`. Use the optional system and services imports explicitly and pass cancellable contexts. |
+| Location, BLE, contacts, calendar, sensors, battery, barcode decoding, speech, media controls and global hotkeys | Check the backend matrix in `references/platform.md` before using optional packages. |
 | Cancellable component lifetime, debugging and UI tests | `references/state.md` and `references/cli/commands.md`. Use a stable component key and release subscriptions at unmount. |
 | First app, project layout | `references/getting-started.md`, `references/recipes.md` |
 | Box/Row/Stack/Text/Table/Canvas/Responsive | `references/elements.md` |

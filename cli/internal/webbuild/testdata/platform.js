@@ -34,6 +34,14 @@ PushManager.prototype.subscribe = async ({ applicationServerKey: key, userVisibl
   return subscribed;
 };
 Object.defineProperties(navigator, {
+  getBattery: {value: async () => ({level:0.65,charging:true})},
+  geolocation: {value: {
+    watchPosition(success) {
+      return setTimeout(() => success({coords:{latitude:51,longitude:2,accuracy:5},timestamp:Date.now()}),5);
+    },
+    clearWatch(id) { clearTimeout(id); }
+  }},
+  contacts: {value: {select:async () => [{name:["Demo"],email:["demo@example.org"],tel:[]}] }},
   wakeLock: {
     value: {
       async request() {

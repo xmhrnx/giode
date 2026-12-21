@@ -986,3 +986,34 @@ save := <button onClick={func() {
     }()
 }}>Save draft</button>
 ```
+
+## Optional device and media packages
+
+These packages work from normal Go functions and GOX handlers. Each package
+is imported separately. Unsupported devices, missing services and denied
+access return errors. Check the error before using a result. Start browser
+pickers directly from a click. A browser may require HTTPS and explicit
+permission even when the OS already granted access.
+
+| Import suffix | API | Available backends |
+| --- | --- | --- |
+| system/location | Current(ctx), Watch(ctx, period) return degrees and accuracy in meters | Browser Geolocation and Linux GeoClue with a desktop ID and authorization |
+| system/bluetooth | Scan(ctx, services, visit), Device.Connect and Connection.Characteristic | Linux BlueZ, Windows, macOS, Web Bluetooth. Use canonical service UUIDs. Browser selection returns one device. Close the connection after use. |
+| system/contacts | Pick(ctx, app), Read and Write | Browser Contact Picker where supported, otherwise a user-selected vCard address book |
+| system/calendar | Open(ctx, app), Create(ctx, app, event), Read and Write | iCalendar files through the platform picker. Importing an event into a calendar remains a user action. |
+| system/sensors | Read(ctx, kind) and Watch(ctx, kind, period) | Browser orientation, compass, acceleration and rotation. Linux IIO acceleration, rotation and magnetic heading where exposed. |
+| system/battery | Current and Watch | Windows, macOS, Linux power supply files and browser Battery Status. Check PowerSaveKnown before using PowerSave. |
+| media/barcode | Decode(frame.Image) in a camera analysis callback | Local QR, Data Matrix, Aztec, EAN, UPC and common linear codes |
+| media/tts | Voices(ctx), Speak(ctx, text, voice) | Browser speech synthesis, macOS say, Windows System.Speech and Linux espeak-ng or espeak. Pass an empty voice for the default. |
+| media/session | Open(metadata, callback), Update and Close | Browser Media Session and Linux MPRIS playback actions. Dispatch actions to the player on the appropriate goroutine. |
+| system/shortcut | Register(ctx, "ctrl+shift+k", callback) returns a release function | Windows, macOS with Accessibility permission and desktop Linux X11. Use ui/shortcut for focused app shortcuts. |
+
+```gox
+speak := <button onClick={func() {
+    go func() {
+        if err := tts.Speak(ctx, message.Get(), ""); err != nil {
+            status.Set(err.Error())
+        }
+    }()
+}}>Read aloud</button>
+```

@@ -2,6 +2,10 @@
 package main
 
 import (
+	"github.com/xmhrnx/giode/v2/system/battery"
+	"github.com/xmhrnx/giode/v2/system/contacts"
+	"github.com/xmhrnx/giode/v2/system/location"
+
 	"context"
 	"errors"
 	"fmt"
@@ -85,6 +89,15 @@ func main() {
 func check(a *giode.App) error {
 	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
 	defer cancel()
+	if p, err := location.Current(ctx); err != nil || p.Latitude != 51 {
+		return fmt.Errorf("location %v %v", p, err)
+	}
+	if s, err := battery.Current(ctx); err != nil || s.Level != 0.65 || !s.Charging {
+		return fmt.Errorf("battery %v %v", s, err)
+	}
+	if people, err := contacts.Pick(ctx, a); err != nil || len(people) != 1 || people[0].Name != "Demo" {
+		return fmt.Errorf("contacts %v %v", people, err)
+	}
 	db, err := storage.Open(ctx, "webcheck")
 	if err != nil {
 		return err
