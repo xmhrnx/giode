@@ -1,5 +1,5 @@
 // The code on the website's home page, kept here so it compiles. Each
-// "// NAME" comment starts a sample the page shows (see vite.config.js).
+// "// NAME" comment starts a sample the page shows (see web/prerender.mjs).
 
 package main
 

@@ -31,9 +31,9 @@ var controls []byte
 var css []byte
 
 type Options struct {
-	Name, Description, Package, Output string
-	Stylesheet, Script, Template       string
-	Args                               []string
+	Name, Description, Package, Output      string
+	Stylesheet, Script, Template, Prerender string
+	Args                                    []string
 }
 
 type page struct {
@@ -82,9 +82,33 @@ func Build(o Options) error {
 		return err
 	}
 	jsonFile := filepath.Join(dir, "page.json")
-	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+	args = []string{js, driver, wasm, jsonFile}
+	timeout := time.Minute
+	if o.Prerender != "" {
+		// The hook runs alongside the renderer. Resolve paths before switching
+		// to its temporary working directory, including the caller's -o.
+		module, err := filepath.Abs(o.Prerender)
+		if err != nil {
+			return err
+		}
+		output, err := filepath.Abs(o.Output)
+		if err != nil {
+			return err
+		}
+		if err := os.MkdirAll(output, 0755); err != nil {
+			return err
+		}
+		cli, err := os.Executable()
+		if err != nil {
+			return err
+		}
+		args = append(args, module, output, cli)
+		// A site may compile additional entry points on a cold build.
+		timeout = 10 * time.Minute
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
-	render := exec.CommandContext(ctx, "node", js, driver, wasm, jsonFile)
+	render := exec.CommandContext(ctx, "node", args...)
 	render.Dir = dir
 	out, err := render.CombinedOutput()
 	if err != nil {

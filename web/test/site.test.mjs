@@ -5,14 +5,20 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
 
-import { buildSite } from "../build-site.mjs";
 import { buildDocs } from "../doc-variants.mjs";
 
 const root = resolve(import.meta.dirname, "../..");
 const read = (file) => readFileSync(file, "utf8");
 
 const docs = buildDocs(join(root, "docs"));
-const { shell, articles } = buildSite(docs);
+const out = join(root, "web/dist/web");
+const shell = read(join(out, "index.html"));
+const articles = new Map();
+for (const [file, source] of docs) {
+	const article = file.replace(/\.md$/, ".html");
+	assert.equal(read(join(out, "docs", file)), source, file);
+	articles.set(article, read(join(out, "docs", article)));
+}
 
 test("the Giode web build renders the website and every article", () => {
 	assert.match(shell, /^<!doctype html>/);
@@ -31,6 +37,28 @@ test("the Giode web build renders the website and every article", () => {
 	assert.match(forms, /class="lang-gox"/);
 	assert.match(forms, /&lt;form /);
 	assert.match(forms, /&lt;input /);
+});
+
+test("the CLI publishes every module, icon and gallery asset", () => {
+	const seen = new Set();
+	function checkModule(file) {
+		if (seen.has(file)) return;
+		seen.add(file);
+		for (const [, specifier] of read(file).matchAll(/^import .* from "([^"]+)";/gm)) {
+			assert.ok(specifier.startsWith("."), specifier);
+			checkModule(resolve(file, "..", specifier));
+		}
+	}
+	checkModule(join(out, "app.js"));
+	assert.ok(seen.size > 1);
+	for (const [, file] of shell.matchAll(/(?:href|src)="((?:examples|\.\/(?:fonts|favicon|giode|app))[^"]*)"/g)) {
+		assert.ok(readFileSync(join(out, file)).length, file);
+	}
+	const preview = read(join(out, "preview/index.html"));
+	for (const [, id] of shell.matchAll(/src="\.\/preview\/index.html#([^"]+)"/g)) {
+		assert.ok(preview.includes(`id="${id}"`), id);
+	}
+	assert.ok(readFileSync(join(out, "preview/giode.wasm.bin")).length);
 });
 
 test("home and Examples cards follow Go catalog order", () => {

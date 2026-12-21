@@ -43,33 +43,35 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: |
-            released/web/package-lock.json
-            web/package-lock.json
-      - name: Point older docs at the current CLI installers
-        if: ${{ hashFiles('released/cli/install.sh') == '' }}
-        run: node .github/scripts/install-links.mjs released
+      - name: Build the Giode CLI from main
+        run: go build -o "$RUNNER_TEMP/giode" ./cli/cmd/giode
+      - name: Build and test the development website
+        working-directory: web
+        run: |
+          export PATH="$RUNNER_TEMP:$PATH"
+          giode build web
+          node --test test/*.test.mjs
       - name: Build the released website
         working-directory: released/web
         run: |
-          npm ci
-          npm run build
-      - name: Build the development website
-        working-directory: web
-        run: |
-          npm ci
-          npm test
-          npm run build
+          export PATH="$RUNNER_TEMP:$PATH"
+          if [ -f giode.toml ]; then
+            giode build web
+          else
+            node ../../.github/scripts/legacy-site.mjs
+            giode build web -C gallery -o "$PWD/dist/web/preview"
+          fi
       - name: Stage both versions
         env:
           RELEASE: ${{ steps.release.outputs.tag }}
-        run: node .github/scripts/stage-site.mjs released/web/dist web/dist "$RELEASE" site
+        run: node .github/scripts/stage-site.mjs released/web/dist/web web/dist/web "$RELEASE" site
+      - name: Test and build the Pages uploader
+        working-directory: .github/scripts/pages
+        run: |
+          go test ./...
+          go build -o "$RUNNER_TEMP/deploy-pages" .
       - name: Deploy both versions to Pages
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          npx --yes wrangler@4 pages project list | grep -qw "$PROJECT" ||
-            npx --yes wrangler@4 pages project create "$PROJECT" --production-branch=main
-          npx --yes wrangler@4 pages deploy site --project-name="$PROJECT" --branch=main --commit-dirty=true
+        run: '"$RUNNER_TEMP/deploy-pages" site'

@@ -348,6 +348,7 @@ pwa = false                   # offline caching defaults on for canvas, off for 
 # stylesheet = "styles.css"   # optional project CSS
 # script = "main.js"          # optional browser module
 # template = "layout.html"    # optional HTML with {{giode.head}} and {{giode.body}}
+# prerender = "site.mjs"      # optional build-time module for data and static files
 short_name = "Agent"          # under the home screen icon
 theme_color = "#111827"
 background_color = "#111827"

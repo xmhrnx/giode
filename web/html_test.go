@@ -98,3 +98,10 @@ func TestBrowserAPIsOutsideBrowser(t *testing.T) {
 		t.Fatal("missing validation")
 	}
 }
+
+func TestPrerenderDataUnavailable(t *testing.T) {
+	var dst any
+	if err := web.PrerenderData(&dst); !errors.Is(err, web.ErrUnavailable) {
+		t.Fatalf("expected no build data on native targets, got %v", err)
+	}
+}

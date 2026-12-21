@@ -3,11 +3,12 @@ name = "Giode"
 description = "Giode is a UI library for Go built on Gio: composable elements, CSS-like styles, ready components and one codebase for Windows, macOS, Linux, Android, iOS and the web. Now in alpha."
 id = "dev.giode.site"
 version = "0.1.0"
-package = "."
+package = "./site"
 platforms = ["web"]
 
 [web]
 renderer = "html"
 pwa = false
-stylesheet = "../src/style.css"
-script = "../src/main.js"
+prerender = "prerender.mjs"
+stylesheet = "src/style.css"
+script = "src/main.js"

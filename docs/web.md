@@ -14,7 +14,7 @@ giode run web
 
 Edit `view.gox` and `main.go`. You can also write the view entirely in Go.
 Giode generates `dist/web/index.html`, the base stylesheet and any browser
-scripts the view needs. No HTML, CSS, JavaScript, npm project or bundler is
+scripts the view needs. No HTML, CSS, JavaScript, frontend package manager or bundler is
 required in your source tree. Run `giode build web` and publish the contents
 of `dist/web/`. Rebuilding replaces generated files.
 
@@ -91,13 +91,15 @@ pwa = false
 # stylesheet = "site.css"
 # script = "site.js"
 # template = "layout.html"
+# prerender = "site.mjs"
 ```
 
 - **HTML** prerenders the first view. Static pages need no WebAssembly in the
   published directory. Links, native forms and disclosure controls work in HTML.
   Add a stylesheet or a JavaScript module using the project-relative settings
-  above. The CLI copies them as `app.css` and `app.js`. Bundle their dependencies
-  before the build.
+  above. The CLI copies them as `app.css` and `app.js`. For a module with relative
+  imports, publish its dependencies alongside it using the optional prerender
+  module described below.
 - **Canvas** runs the full Gio application in WebAssembly. Choose
   `renderer = "canvas"` for continuous GPU drawing, raw Gio layout or custom
   widgets that need Gio input and painting. HTML builds report unsupported elements at render time.
@@ -146,6 +148,48 @@ Paths are relative to the project. For a custom document, set
 
 The head marker includes Giode's metadata, CSS and scripts. The body marker
 includes the rendered app and its root element. The template is trusted HTML.
+
+## Build-time content and assets
+
+A normal app needs only Go and GOX. For a documentation site or another app
+with extra build steps, set `prerender = "site.mjs"` under `[web]`. This optional
+module runs in Giode's Node.js renderer during both `giode build web` and
+`giode run web`. It is trusted build code with access to the build machine.
+It stays out of the browser.
+
+```js
+import { cpSync } from "node:fs";
+import { join } from "node:path";
+
+export default async function build({ render, outDir }) {
+    const page = await render({ heading: "Field notes" });
+    cpSync(join(import.meta.dirname, "public"), outDir, { recursive: true });
+    return page;
+}
+```
+
+Call `render(data)` once and return its page. Use `import.meta.dirname` to
+resolve inputs beside the module and `outDir` for output, including custom
+`-o` destinations. The module also receives `giode`, the absolute path to the
+running CLI, for building a separate web entry point.
+
+Read the JSON data in Go before calling `web.Run`.
+
+```go
+var content struct{ Heading string }
+if err := web.PrerenderData(&content); err != nil {
+    log.Fatal(err)
+}
+```
+
+Use this pattern for static content. `web.PrerenderData` returns
+`web.ErrUnavailable` outside prerendering or when the module supplies no data.
+An interactive app must also be able to create its view when Go starts in the
+browser. Keep secrets out of published files.
+
+The [Giode website](https://github.com/xmhrnx/giode/tree/main/web) uses the
+same commands from `web/`. It publishes the documentation, examples and
+live gallery to `web/dist/web/`.
 
 ## Shared views
 

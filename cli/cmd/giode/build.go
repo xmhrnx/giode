@@ -446,6 +446,7 @@ func buildTargetUncached(c *config.Config, target string, o buildOpts) (string, 
 		err = webbuild.Build(webbuild.Options{
 			Name: c.App.Name, Description: c.App.Description, Package: pkg, Output: g.Output, Args: args,
 			Stylesheet: c.Path(c.Web.Stylesheet), Script: c.Path(c.Web.Script), Template: c.Path(c.Web.Template),
+			Prerender: c.Path(c.Web.Prerender),
 		})
 		if err != nil {
 			return "", err

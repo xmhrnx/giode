@@ -3,9 +3,9 @@
   "configurations": [
     {
       "name": "docs",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "web", "run", "dev", "--", "--port", "5173", "--strictPort"],
-      "port": 5173
+      "runtimeExecutable": "giode",
+      "runtimeArgs": ["run", "web", "-C", "web"],
+      "port": 8080
     }
   ]
 }

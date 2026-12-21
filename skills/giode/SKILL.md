@@ -76,9 +76,17 @@ in this conversation; the API is alpha and changes. Map:
 - **Build for browsers** with `giode build web`. Set `renderer = "html"` in `[web]` for
   prerendered HTML (Node.js 22+) or `"canvas"` for custom drawing and the full Gio UI.
   Start with Go and GOX alone. Giode generates the document, styles and scripts in
-  `dist/web/`. Use `<web.head>` or `web.Head` for static meta and link elements. Only set
+  `dist/web/`. Use `<web.head>` or `web.Head` for static meta and link elements. Set
   `[web]` options `stylesheet`, `script` or `template` for custom files. An optional
   HTML template needs `{{giode.head}}` and `{{giode.body}}` once each.
+  For optional static assets and build-only data, set `web.prerender` to a
+  trusted ES module. It calls `render(data)` once, writes files under `outDir`
+  and returns the page. Read that data with `web.PrerenderData(&dst)` during
+  prerendering. It is unavailable when Go starts in the browser.
+  For the Giode website, install the checkout's CLI with `go install ./cli/cmd/giode`
+  at the repository root. From `web/`, use `giode run web` to preview and
+  `giode build web` to produce `dist/web/`. Check the build with
+  `node --test test/*.test.mjs`. No frontend package installation is needed.
   Use shared Giode components or import `github.com/xmhrnx/giode/v2/web` for
   `web.Run`, semantic tags like `<web.nav>` and `<web.island id="cart">`. The browser
   handles plain fields and disclosures without Wasm. Go callbacks and derived

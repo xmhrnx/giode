@@ -65,4 +65,5 @@ pwa = false                   # offline caching defaults on for canvas, off for 
 # stylesheet = "styles.css"   # optional project CSS
 # script = "main.js"          # optional browser module
 # template = "layout.html"    # optional HTML with {{giode.head}} and {{giode.body}}
+# prerender = "site.mjs"      # optional build-time module for data and static files
 ```

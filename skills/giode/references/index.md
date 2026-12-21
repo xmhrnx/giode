@@ -90,6 +90,7 @@ their own:
 
 ## About this documentation
 
-The pages you are reading are Markdown files in this folder, rendered by a Vite site in
-the `web/` directory. See [README.md](README.md) for the structure and how to add pages.
+Giode renders these Markdown files with GOX views in `web/site/`. From the repository's
+`web/` directory, run `giode run web` to preview the site or `giode build web` to
+build it. See [README.md](README.md) for the structure and how to add pages.
 

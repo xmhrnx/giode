@@ -183,3 +183,55 @@ func TestOptionalTemplate(t *testing.T) {
 		}
 	}
 }
+
+func TestPrerenderModule(t *testing.T) {
+	if testing.Short() {
+		t.Skip("builds WebAssembly")
+	}
+	if _, err := NodeVersion(); err != nil {
+		t.Skip(err)
+	}
+	root := t.TempDir()
+	src := filepath.Join(root, "main.go")
+	hook := filepath.Join(root, "page content.mjs")
+	out := filepath.Join(root, "output with spaces")
+	const program = `package main
+
+import "github.com/xmhrnx/giode/v2/web"
+
+func main() {
+	var content struct{ Text string }
+	if err := web.PrerenderData(&content); err != nil { panic(err) }
+	if err := web.Run("Site",func() web.Element{
+		return web.Tag("main", nil, content.Text)
+	}); err != nil { panic(err) }
+}
+`
+	const module = `import { writeFileSync, existsSync } from "node:fs";
+import { join } from "node:path";
+
+export default async ({render, outDir, giode}) => {
+	if (!existsSync(giode)) throw new Error("missing CLI path");
+	const page = await render({text:"Go & GOX"});
+	writeFileSync(join(outDir,"extra.txt"),page.Title);
+	return page;
+};`
+	for file, source := range map[string]string{src: program, hook: module} {
+		if err := os.WriteFile(file, []byte(source), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	opts := Options{Package: src, Output: out, Prerender: hook, Args: []string{"-buildvcs=false", "-tags=giode_html"}}
+	if err := Build(opts); err != nil {
+		t.Fatal(err)
+	}
+	for file, want := range map[string]string{"index.html": "<main>Go &amp; GOX</main>", "extra.txt": "Site"} {
+		got, err := os.ReadFile(filepath.Join(out, file))
+		if err != nil || !strings.Contains(string(got), want) {
+			t.Fatalf("%s: %s (%v)", file, got, err)
+		}
+	}
+	if _, err := os.Stat(filepath.Join(out, "giode.wasm.bin")); !os.IsNotExist(err) {
+		t.Fatal("build data triggered browser Wasm")
+	}
+}

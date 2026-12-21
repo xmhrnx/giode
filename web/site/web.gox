@@ -1,15 +1,10 @@
 package main
 
 import (
-	_ "embed"
-	"encoding/json"
 	"log"
 
 	"github.com/xmhrnx/giode/v2/web"
 )
-
-//go:embed content.json
-var content []byte
 
 var data struct {
 	Code, Gallery map[string]web.TrustedHTML
@@ -19,7 +14,7 @@ var data struct {
 const title = "Giode - native UI for Go"
 
 func main() {
-	if err := json.Unmarshal(content, &data); err != nil {
+	if err := web.PrerenderData(&data); err != nil {
 		log.Fatal(err)
 	}
 	if err := web.Run(title, Site); err != nil {

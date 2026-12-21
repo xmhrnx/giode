@@ -44,3 +44,8 @@ func OnReady(fn func()) { webdom.Startup = append(webdom.Startup, fn) }
 
 // Invalidate requests a DOM update after asynchronous work.
 func Invalidate() { webdom.Invalidate() }
+
+// PrerenderData decodes the JSON data supplied by the project's optional
+// prerender module into dst. It returns ErrUnavailable in the browser, on
+// native targets and when the build supplied no data.
+func PrerenderData(dst any) error { return prerenderData(dst) }
