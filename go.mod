@@ -9,6 +9,7 @@ require (
 	git.wow.st/gmp/jni v0.0.0-20210610011705-34026c7e22d0
 	github.com/BurntSushi/toml v1.6.0
 	github.com/akavel/rsrc v0.10.1
+	github.com/coder/websocket v1.8.14
 	github.com/go-fonts/stix v0.2.2
 	github.com/go-text/typesetting v0.3.4
 	github.com/godbus/dbus/v5 v5.1.0
@@ -25,6 +26,7 @@ require (
 	github.com/srwiley/rasterx v0.0.0-20220730225603-2ab79fcdd4ef
 	github.com/wailsapp/go-webview2 v1.0.23
 	github.com/yuin/goldmark v1.4.13
+	go.etcd.io/bbolt v1.4.3
 	golang.org/x/exp/shiny v0.0.0-20250408133849-7e4ce0ab07d0
 	golang.org/x/image v0.45.0
 	golang.org/x/mod v0.41.0

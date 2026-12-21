@@ -13,3 +13,5 @@ func Pictures() (string, error) {
 func Downloads() (string, error) {
 	return windows.KnownFolderPath(windows.FOLDERID_Downloads, 0)
 }
+
+func Documents() (string, error) { return windows.KnownFolderPath(windows.FOLDERID_Documents, 0) }

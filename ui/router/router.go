@@ -101,3 +101,16 @@ func (r *Router) Layout(gtx layout.Context) layout.Dimensions {
 	}
 	return v().Layout(gtx)
 }
+
+// History returns a copy of the back stack, oldest first.
+func (r *Router) History() []string { return append([]string(nil), r.history...) }
+
+// Restore reinstates saved history and location before first render.
+func (r *Router) Restore(path string, history []string) {
+	if path != r.path && !r.allowed(path) {
+		return
+	}
+	r.path = path
+	r.history = append([]string(nil), history...)
+	r.write("replace")
+}

@@ -65,3 +65,16 @@ func xdgUserDir(home, key string) string {
 	}
 	return ""
 }
+
+func Documents() (string, error) {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return "", err
+	}
+	if runtime.GOOS != "darwin" {
+		if d := xdgUserDir(home, "XDG_DOCUMENTS_DIR"); d != "" {
+			return d, nil
+		}
+	}
+	return filepath.Join(home, "Documents"), nil
+}

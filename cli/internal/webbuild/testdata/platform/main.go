@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/xmhrnx/giode/v2/system/storage"
 	"io"
 	"os"
 	"time"
@@ -84,6 +85,25 @@ func main() {
 func check(a *giode.App) error {
 	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
 	defer cancel()
+	db, err := storage.Open(ctx, "webcheck")
+	if err != nil {
+		return err
+	}
+	if err = db.Put(ctx, "key", []byte("value")); err != nil {
+		return err
+	}
+	db.Close()
+	db, err = storage.Open(ctx, "webcheck")
+	if err != nil {
+		return err
+	}
+	defer db.Close()
+	if v, err := db.Get(ctx, "key"); err != nil || string(v) != "value" {
+		return fmt.Errorf("IndexedDB reopen: %q %v", v, err)
+	}
+	if err = db.Delete(ctx, "key"); err != nil {
+		return err
+	}
 	picked, err := files.Pick(ctx, a, files.PickOptions{})
 	if err != nil || len(picked) != 1 {
 		return fmt.Errorf("pick %v", err)

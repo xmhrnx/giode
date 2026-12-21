@@ -21,6 +21,7 @@ in this conversation; the API is alpha and changes. Map:
 | DOM rendering, browser APIs and platform files | `references/web.md` |
 | Routing, nested paths and guards | `references/routing.md`. Keep one URL router, use local for embedded routes. Keep list controllers and stable row keys across frames. |
 | Memory, DOM Memo, thumbnail caching and performance budgets | `references/performance.md`. Use media/images only when needed. |
+| Storage, sessions, reconnecting sockets, transfers, offline queues and permissions | `references/platform.md`. Use the optional system and services imports explicitly and pass cancellable contexts. |
 | First app, project layout | `references/getting-started.md`, `references/recipes.md` |
 | Box/Row/Stack/Text/Table/Canvas/Responsive | `references/elements.md` |
 | Every style property, colors, themes, `Mix` | `references/styles.md` |

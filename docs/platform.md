@@ -957,3 +957,32 @@ var licenses = giode.LicensesView(licensesJSON)
 // In an "Open-source licenses" screen:
 licenses
 ```
+
+## Optional app services
+
+Import only the packages you need under `github.com/xmhrnx/giode/v2/`.
+Their ordinary Go functions work in GOX event handlers, lifecycle callbacks
+and background workers. Pass a cancellable context and keep I/O off the UI thread.
+
+| Package | Usage and limits |
+| --- | --- |
+| system/permissions | Call Check(ctx, kind) without prompting. Browsers query the permissions service. Native checks return the last request in this process or Unknown. Request(ctx, app, kind) supports Camera, Microphone and Notifications. Location requests are available in browsers. OpenSettings opens privacy settings on Windows and Apple platforms. |
+| system/connectivity | Current and Watch(ctx, period) report link availability. Type is best effort. Only trust Metered when MeteredKnown is true. Reachable(ctx, url) sends HEAD to your endpoint. |
+| system/files | DataDir, CacheDir, TempDir and DocumentsDir return paths and errors. Documents can require a picker. Browser paths last for the page lifetime. |
+| system/storage | Open(ctx, name) uses bbolt files natively and IndexedDB on the web. Get/Put/Delete handle bytes, Load/Save handle JSON, Batch commits multiple changes atomically. Close when finished. Use securestore for secrets. |
+| system/transfer | Manager.Download(ctx, url, path) resumes partial downloads using strong ETags and HTTP ranges. Upload(ctx, tusURL, path) resumes an existing tus resource. Set Retries and Progress. Cancel via context. Register work with system/background for OS-scheduled execution where available. Browser requests need CORS and exposed response headers. |
+| services/offline | Open(ctx, db, name) loads a durable FIFO. Use one owner per queue. Enqueue with a stable operation ID. Run retries with backoff and wakes on reconnection. Deduplicate by ID on the server. |
+| services/realtime | Configure Client with URL, Heartbeat, OnStatus and OnMessage. Start Run(ctx) once. Send accepts bytes and a binary flag. Set Ping to an application heartbeat for browsers. The client reconnects until canceled. |
+| system/session | Save a Snapshot of windows, path, router.History(), named scroll offsets and selected IDs. Restore before the initial view. ApplyWindow and ApplyScroll restore controls. Call router.Restore(path, history) and use the selected IDs in your model. |
+
+```gox
+// db is a shared *storage.DB. ctx belongs to the screen.
+save := <button onClick={func() {
+    value := message.Get()
+    go func() {
+        if err := db.Save(ctx, "draft", value); err != nil {
+            status.Set(err.Error())
+        }
+    }()
+}}>Save draft</button>
+```

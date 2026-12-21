@@ -9,3 +9,5 @@ import "github.com/xmhrnx/giode/v2/internal/platform"
 
 func Pictures() (string, error)  { return "", platform.ErrNotSupported }
 func Downloads() (string, error) { return "", platform.ErrNotSupported }
+
+func Documents() (string, error) { return "", platform.ErrNotSupported }
