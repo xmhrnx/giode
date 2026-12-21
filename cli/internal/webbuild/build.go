@@ -24,6 +24,9 @@ var renderer []byte
 //go:embed client.js
 var client []byte
 
+//go:embed controls.js
+var controls []byte
+
 //go:embed base.css
 var css []byte
 
@@ -34,8 +37,8 @@ type Options struct {
 }
 
 type page struct {
-	Title, Body          string
-	Interactive, Startup bool
+	Title, Body                    string
+	Interactive, Startup, Controls bool
 }
 
 // NodeVersion checks the build-time JavaScript runtime for HTML output.
@@ -133,6 +136,16 @@ func writePage(o Options, p page, driver, wasm string) error {
 					return err
 				}
 			}
+		}
+	}
+	if p.Controls || p.Interactive {
+		if err := write("controls.js", controls); err != nil {
+			return err
+		}
+		script = `<script defer src="./controls.js"></script>` + script
+	} else if old, _ := os.ReadFile(filepath.Join(dir, "index.html")); strings.Contains(string(old), `<meta name="generator" content="Giode">`) && strings.Contains(string(old), `src="./controls.js"`) {
+		if err := os.Remove(filepath.Join(dir, "controls.js")); err != nil && !os.IsNotExist(err) {
+			return err
 		}
 	}
 	if o.Stylesheet != "" {

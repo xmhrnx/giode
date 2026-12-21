@@ -7,6 +7,10 @@ doesn't link the WebView package or start a browser.
 A WebView can share a window with [native widgets](native.md). Give each
 a separate layout area so their platform views do not overlap.
 
+The [HTML renderer](../web.md) uses an iframe. A remote site can block
+embedding. Inline HTML previews use a sandbox with scripts disabled. Native
+controller methods are unavailable in the browser.
+
 ## Embed a page
 
 Give the browser a bounded area. This example leaves a toolbar at the top and

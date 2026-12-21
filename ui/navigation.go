@@ -3,6 +3,7 @@ package ui
 import (
 	"fmt"
 
+	dom "github.com/xmhrnx/giode/v2/internal/webdom"
 	"github.com/xmhrnx/giode/v2/ui/styles"
 )
 
@@ -43,8 +44,11 @@ func (p *PagesElement) Labels(labels ...string) *PagesElement {
 	}
 	return p
 }
-func (p *PagesElement) Loop(loop bool) *PagesElement        { p.loop = loop; return p }
-func (p *PagesElement) Current() int                        { return p.selected }
+func (p *PagesElement) Loop(loop bool) *PagesElement { p.loop = loop; return p }
+func (p *PagesElement) Current() int {
+	dom.Observe(p)
+	return p.selected
+}
 func (p *PagesElement) SetCurrent(index int)                { p.selected = max(0, min(index, len(p.pages)-1)) }
 func (p *PagesElement) OnChange(fn func(int)) *PagesElement { p.changed = fn; return p }
 func (p *PagesElement) Choose(i int) {

@@ -104,6 +104,52 @@ func CSS(s styles.Styles, container bool) string {
 		px("gap", int(s.Gap))
 		px("row-gap", int(s.RowGap))
 	}
+	if s.Display == "none" {
+		set("display", "none")
+	}
+	set("position", string(s.Position))
+	px("top", int(s.Top))
+	px("right", int(s.Right))
+	px("bottom", int(s.Bottom))
+	px("left", int(s.Left))
+	if s.ZIndex != 0 {
+		set("z-index", fmt.Sprint(s.ZIndex))
+	}
+	px("min-width", int(s.MinWidth))
+	px("min-height", int(s.MinHeight))
+	px("max-width", int(s.MaxWidth))
+	px("max-height", int(s.MaxHeight))
+	if s.AspectRatio > 0 {
+		set("aspect-ratio", fmt.Sprint(s.AspectRatio))
+	}
+	set("overflow", string(s.Overflow))
+	set("visibility", string(s.Visibility))
+	set("cursor", string(s.Cursor))
+	set("object-fit", string(s.Fit))
+	set("text-decoration", string(s.TextDecoration))
+	set("text-overflow", string(s.TextOverflow))
+	if s.LetterSpacing != 0 {
+		set("letter-spacing", fmt.Sprintf("%gpx", s.LetterSpacing))
+	}
+	if s.LineHeight > 0 {
+		set("line-height", fmt.Sprintf("%gpx", s.LineHeight))
+	}
+	if shadow := s.BoxShadow; shadow.Color != "" {
+		set("box-shadow", fmt.Sprintf("%dpx %dpx %dpx %dpx %s", shadow.X, shadow.Y, shadow.Blur, shadow.Spread, color(shadow.Color)))
+	}
+	var layers []string
+	if s.BackgroundImage != nil {
+		if src := encodeImage(s.BackgroundImage); src != "" {
+			layers = append(layers, "url("+string(src)+")")
+			set("background-size", string(s.BackgroundFit))
+			set("background-position", "center")
+			set("background-repeat", "no-repeat")
+		}
+	}
+	if g := Gradient(s.BackgroundGradient); g != "" {
+		layers = append(layers, g)
+	}
+	set("background-image", strings.Join(layers, ","))
 	set("grid-column", placement(s.GridColumn))
 	set("grid-row", placement(s.GridRow))
 	dimension("width", int(s.Width), float64(s.WidthPct))
@@ -134,4 +180,20 @@ func CSS(s styles.Styles, container bool) string {
 		set("opacity", fmt.Sprint(s.Opacity))
 	}
 	return b.String()
+}
+func Color(value string) string { return color(value) }
+
+func Gradient(g properties.BackgroundGradient) string {
+	if g == nil || len(g.Stops) < 2 {
+		return ""
+	}
+	angle := g.Angle
+	if angle == 0 {
+		angle = 180
+	}
+	stops := []string{fmt.Sprintf("%gdeg", angle)}
+	for _, stop := range g.Stops {
+		stops = append(stops, fmt.Sprintf("%s %g%%", color(string(stop.Color)), 100*stop.Offset))
+	}
+	return "linear-gradient(" + strings.Join(stops, ",") + ")"
 }

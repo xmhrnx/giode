@@ -15,7 +15,7 @@ func (s *Select) WebNode() webdom.Node {
 			}
 		}
 	}
-	n := webdom.Node{Tag: "select", Attrs: map[string]any{"style": webdom.CSS(s.st, false), "onchange": change}}
+	n := webdom.Node{Tag: "select", Attrs: map[string]any{"style": webdom.CSS(s.st, false), "onchange": webdom.Bind(change, s.onChange != nil)}}
 	for i, v := range s.options {
 		n.Children = append(n.Children, webdom.Node{Tag: "option", Attrs: map[string]any{"selected": i == s.selected}, Children: []any{v}})
 	}

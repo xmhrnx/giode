@@ -16,7 +16,7 @@ import (
 
 // quote draws a block quote: content indented past a bar as tall as
 // the content.
-func quote(content elements.Element) elements.Element {
+func nativeQuote(content elements.Element) elements.Element {
 	return elements.Raw(func(gtx layout.Context) layout.Dimensions {
 		bar, gap := gtx.Dp(3), gtx.Dp(10)
 		cgtx := gtx

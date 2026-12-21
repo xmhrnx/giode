@@ -11,6 +11,7 @@ import (
 	"gioui.org/io/pointer"
 	"gioui.org/layout"
 	"gioui.org/op/clip"
+	dom "github.com/xmhrnx/giode/v2/internal/webdom"
 	"github.com/xmhrnx/giode/v2/ui/components/kit"
 	"github.com/xmhrnx/giode/v2/ui/elements"
 
@@ -74,6 +75,7 @@ func New(st ...styles.Styles) *Slider {
 
 // Value returns the current value in the range [0, 1].
 func (s *Slider) Value() float32 {
+	dom.Observe(s)
 	return s.value
 }
 

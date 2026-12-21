@@ -8,6 +8,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
+	dom "github.com/xmhrnx/giode/v2/internal/webdom"
 	"github.com/xmhrnx/giode/v2/ui/styles"
 )
 
@@ -196,7 +197,10 @@ func (t *ToggleElement) OnClick(fn func(ClickEvent)) *ToggleElement {
 	return t
 }
 
-func (t *ToggleElement) Checked() bool                         { return t.active }
+func (t *ToggleElement) Checked() bool {
+	dom.Observe(t)
+	return t.active
+}
 func (t *ToggleElement) SetChecked(on bool)                    { t.active = on }
 func (t *ToggleElement) OnChange(fn func(bool)) *ToggleElement { t.changed = fn; return t }
 func (t *ToggleElement) Change(on bool) {
@@ -232,7 +236,10 @@ func Rating(count int, st ...Styles) *RatingElement {
 	}
 	return r
 }
-func (r *RatingElement) Value() int         { return r.selected }
+func (r *RatingElement) Value() int {
+	dom.Observe(r)
+	return r.selected
+}
 func (r *RatingElement) SetValue(value int) { r.selected = max(0, min(value, len(r.buttons))) }
 func (r *RatingElement) Change(value int) {
 	old := r.selected
@@ -477,6 +484,7 @@ func TreeSelect(nodes []ChoiceNode, st ...Styles) *PathSelector {
 }
 func (p *PathSelector) OnChange(fn func([]string)) *PathSelector { p.changed = fn; return p }
 func (p *PathSelector) Value() []string {
+	dom.Observe(p)
 	var path []string
 	nodes := p.nodes
 	for _, i := range p.path {

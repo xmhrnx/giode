@@ -7,6 +7,7 @@ import (
 	"gioui.org/layout"
 	"gioui.org/widget"
 
+	dom "github.com/xmhrnx/giode/v2/internal/webdom"
 	"github.com/xmhrnx/giode/v2/ui/components/icon"
 	"github.com/xmhrnx/giode/v2/ui/components/kit"
 	"github.com/xmhrnx/giode/v2/ui/elements"
@@ -89,6 +90,7 @@ func (c *Checkbox) Outlined(on bool) *Checkbox {
 
 // Checked reports the current state.
 func (c *Checkbox) Checked() bool {
+	dom.Observe(c)
 	return c.bool.Value
 }
 

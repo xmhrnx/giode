@@ -75,10 +75,14 @@ in this conversation; the API is alpha and changes. Map:
   to select the target. Both extensions work on all six platforms.
 - **Build for browsers** with `giode build web`. Set `renderer = "html"` in `[web]` for
   prerendered HTML (Node.js 22+) or `"canvas"` for custom drawing and the full Gio UI.
-  Use shared supported controls or import `github.com/xmhrnx/giode/v2/web` and use
-  `web.Run`, semantic tags like `<web.nav>` and `<web.island id="cart">`. Keep the
-  initial render deterministic. Use browser APIs in handlers or `web.OnReady`.
-  See `references/web.md` for supported elements and runtime costs.
+  Use shared Giode components or import `github.com/xmhrnx/giode/v2/web` for
+  `web.Run`, semantic tags like `<web.nav>` and `<web.island id="cart">`. The browser
+  handles plain fields and disclosures without Wasm. Go callbacks and derived
+  values load one shared module on the first event that needs Go. Keep stateful
+  widgets outside the view and make the initial render deterministic.
+  Use storage, clipboard, downloads and fullscreen in browser handlers.
+  `web.OnReady` starts Go on page load. Unsubscribe from `web.Listen` when done.
+  See `references/web.md` for browser behavior, permissions and runtime costs.
 - **Embed web content** with `<webview url={address} style={{Width: "fill", FlexGrow: 1}} />`
   or `html={trustedDocument}`. GOX imports the package on demand. Go uses
   `webview.New` from `github.com/xmhrnx/giode/v2/ui/components/webview`.

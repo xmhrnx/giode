@@ -97,3 +97,59 @@ func TestPageAssets(t *testing.T) {
 		}
 	}
 }
+
+// A value read while composing a view needs a Go update even if the control
+// has no explicit callback. Reading it only on submit must stay lazy.
+func TestNativeAndDerivedControls(t *testing.T) {
+	if testing.Short() {
+		t.Skip("builds WebAssembly")
+	}
+	if _, err := NodeVersion(); err != nil {
+		t.Skip(err)
+	}
+	root := t.TempDir()
+	src := filepath.Join(root, "main.go")
+	out := filepath.Join(root, "out")
+	opts := Options{Output: out, Package: src, Args: []string{"-buildvcs=false", "-tags=giode_html"}}
+	for _, tc := range []struct {
+		label, expr string
+		wantGo      bool
+	}{
+		{"derived", "check.Checked()", true},
+		{"native", "false", false},
+	} {
+		t.Run(tc.label, func(t *testing.T) {
+			code := `package main
+ import (
+ "github.com/xmhrnx/giode/v2/ui"
+ "github.com/xmhrnx/giode/v2/web"
+ )
+ func main(){
+ check:=ui.Checkbox("Option")
+ slider:=ui.Slider()
+ if err:=web.Run("Test",func()web.Element{
+ return web.Tag("main",nil,check,slider,ui.Pagination(5),web.Tag("output",nil,` + tc.expr + `))
+ });err!=nil{panic(err)}
+ }`
+			if err := os.WriteFile(src, []byte(code), 0600); err != nil {
+				t.Fatal(err)
+			}
+			if err := Build(opts); err != nil {
+				t.Fatal(err)
+			}
+			page, err := os.ReadFile(filepath.Join(out, "index.html"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if strings.Contains(string(page), `data-giode-live="change"`) != tc.wantGo || !bytes.Contains(page, []byte("controls.js")) {
+				t.Fatalf("unexpected scripts or bindings: %s", page)
+			}
+			for _, file := range []string{"giode.wasm.bin", "wasm_exec.js", "giode.js"} {
+				_, err := os.Stat(filepath.Join(out, file))
+				if (tc.wantGo && err != nil) || (!tc.wantGo && !os.IsNotExist(err)) {
+					t.Errorf("unexpected %s state: %v", file, err)
+				}
+			}
+		})
+	}
+}

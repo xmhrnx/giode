@@ -13,6 +13,7 @@ import (
 	"gioui.org/io/key"
 	"gioui.org/op/paint"
 
+	dom "github.com/xmhrnx/giode/v2/internal/webdom"
 	"github.com/xmhrnx/giode/v2/ui/components/menu"
 	"github.com/xmhrnx/giode/v2/ui/elements"
 	"github.com/xmhrnx/giode/v2/ui/richdoc"
@@ -162,13 +163,22 @@ func (e *RichEditor) SetMarkdown(md string) *RichEditor {
 func (e *RichEditor) SetText(s string) *RichEditor { return e.SetDoc(richdoc.FromText(s)) }
 
 // Markdown returns the document as Markdown.
-func (e *RichEditor) Markdown() string { return e.st.Doc.Markdown() }
+func (e *RichEditor) Markdown() string {
+	dom.Observe(e)
+	return e.st.Doc.Markdown()
+}
 
 // Text returns the document's plain text.
-func (e *RichEditor) Text() string { return e.st.Doc.Text() }
+func (e *RichEditor) Text() string {
+	dom.Observe(e)
+	return e.st.Doc.Text()
+}
 
 // HTML returns the document as HTML.
-func (e *RichEditor) HTML() string { return e.st.Doc.HTML() }
+func (e *RichEditor) HTML() string {
+	dom.Observe(e)
+	return e.st.Doc.HTML()
+}
 
 // Empty reports whether the document has no text, tables or images.
 func (e *RichEditor) Empty() bool {

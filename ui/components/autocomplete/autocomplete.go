@@ -10,6 +10,7 @@ import (
 	"gioui.org/layout"
 	"gioui.org/widget"
 
+	dom "github.com/xmhrnx/giode/v2/internal/webdom"
 	"github.com/xmhrnx/giode/v2/ui/components/input"
 	"github.com/xmhrnx/giode/v2/ui/components/kit"
 	"github.com/xmhrnx/giode/v2/ui/elements"
@@ -56,6 +57,7 @@ func New(placeholder string, options []string, st ...styles.Styles) *AutoComplet
 
 // Text returns the field's current content.
 func (a *AutoComplete) Text() string {
+	dom.Observe(a)
 	return a.field.Text()
 }
 

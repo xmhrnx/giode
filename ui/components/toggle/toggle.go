@@ -12,6 +12,7 @@ import (
 	"gioui.org/op/paint"
 	"gioui.org/widget"
 
+	dom "github.com/xmhrnx/giode/v2/internal/webdom"
 	"github.com/xmhrnx/giode/v2/ui/components/kit"
 	"github.com/xmhrnx/giode/v2/ui/elements"
 	"github.com/xmhrnx/giode/v2/ui/styles"
@@ -98,7 +99,10 @@ func (s *Switch) Disabled(v bool) *Switch {
 }
 
 // Checked reports whether the switch is on.
-func (s *Switch) Checked() bool { return s.on }
+func (s *Switch) Checked() bool {
+	dom.Observe(s)
+	return s.on
+}
 
 // SetChecked sets the state without invoking OnChange.
 func (s *Switch) SetChecked(v bool) { s.on = v }

@@ -31,6 +31,7 @@ import (
 // stateful controls by item key with Keyed so they keep their state
 // when they leave the viewport.
 type List struct {
+	webStart int
 	// vclip is its viewport, for drop targets in its rows.
 	vclip elements.VisibleClip
 	// Contextual gives it a context menu (Context).

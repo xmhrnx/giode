@@ -15,7 +15,7 @@ var defaultLinkColor = "#60a5fa"
 
 // Link returns a clickable element that navigates to path when
 // clicked.
-func (r *Router) Link(path, text string, st ...styles.Styles) elements.Element {
+func (r *Router) nativeLink(path, text string, st ...styles.Styles) elements.Element {
 	key := path + "\x00" + text
 	click, ok := r.linkClicks[key]
 	if !ok {

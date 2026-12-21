@@ -7,6 +7,7 @@ import (
 	"gioui.org/io/key"
 	"gioui.org/layout"
 
+	dom "github.com/xmhrnx/giode/v2/internal/webdom"
 	"github.com/xmhrnx/giode/v2/ui/components/iconbutton"
 	"github.com/xmhrnx/giode/v2/ui/components/input"
 	"github.com/xmhrnx/giode/v2/ui/components/kit"
@@ -111,7 +112,10 @@ func (p *TimePicker) Label(s string) *TimePicker { p.field.Label(s); return p }
 func (p *TimePicker) OnChange(fn func(t TimeOfDay, ok bool)) *TimePicker { p.onChange = fn; return p }
 
 // Value returns the time; ok is false when the field is empty.
-func (p *TimePicker) Value() (t TimeOfDay, ok bool) { return p.value, p.has }
+func (p *TimePicker) Value() (t TimeOfDay, ok bool) {
+	dom.Observe(p)
+	return p.value, p.has
+}
 
 // SetValue sets the time without calling OnChange.
 func (p *TimePicker) SetValue(t TimeOfDay) { p.set(t, true, false) }
@@ -320,6 +324,7 @@ func (f *DateTimeField) OnChange(fn func(t time.Time, ok bool)) *DateTimeField {
 // Value returns the date at the time, in the field's zone; ok is false
 // unless both are set.
 func (f *DateTimeField) Value() (time.Time, bool) {
+	dom.Observe(f)
 	day := f.date.Value()
 	clock, ok := f.clock.Value()
 	if day.IsZero() || !ok {

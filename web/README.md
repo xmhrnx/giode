@@ -4,7 +4,9 @@ The site is a Giode app written in [GOX](site/web.gox). The build reads the
 [Markdown docs](../docs), highlights samples, and supplies the content to the views
 as temporary JSON. `build-site.mjs` runs the repository CLI's HTML build. Vite
 packages the rendered site, CSS and browser scripts. The home page loads without
-a Go runtime. Live gallery previews load WebAssembly on demand.
+a Go runtime. The gallery build compiles `gallery/` into `public/preview/`.
+Each iframe selects a preview by URL fragment. Native controls work immediately.
+The first event that needs Go loads the shared WebAssembly module.
 
 ## Run it
 
@@ -70,6 +72,11 @@ and tab labels.
 Add an entry to `src/projects.js` and put a 256px square `icon.png` in
 `public/examples/<slug>/`. The GOX cards link to the project's website.
 Keep old slugs in `aliases` so existing links continue to work.
+
+To reorder the cards, move entries in the `PROJECTS` array. `build-site.mjs`
+passes the array to `Cards` in `site/examples_web.gox` in source order. The
+homepage uses the same order with compact cards. The Examples page appends
+“Your app here” after all projects.
 
 ## Deploy to giode.dev
 

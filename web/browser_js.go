@@ -29,6 +29,8 @@ func browser(object, method string, args ...any) (text string, found bool, err e
 	switch method {
 	case "":
 		value = obj.Get(args[0].(string))
+	case "matchMedia":
+		value = obj.Call(method, args...).Get("matches")
 	case "=":
 		obj.Set(args[0].(string), args[1])
 		return "", false, nil

@@ -22,7 +22,7 @@ func Gallery() []web.Element {
 					                      <web.a href={"#/docs/" + demo.Docs}>API reference</web.a>
 				                      </web.div>
 				                      <web.p>{demo.TryIt}</web.p>
-				                      <web.iframe class="gallery-preview" src={"./preview/index.html?demo=" + demo.ID} title={"Interactive " + demo.Name + " preview"} />
+				                      <web.iframe class="gallery-preview" src={"./preview/index.html#" + demo.ID} title={"Interactive " + demo.Name + " preview"} />
 				                      <web.h2>Source</web.h2>
 				                      <web.p>Add the file to your main package and pass <web.code>{demo.ID + "View()"}</web.code> to <web.code>app.Run</web.code>.</web.p>
 				                      {demo.Source}

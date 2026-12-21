@@ -10,10 +10,30 @@ import (
 	"github.com/xmhrnx/giode/v2/ui/state"
 )
 
+// Track controls read by the view itself. A value used to compute another
+// element needs Go on change, even without an explicit OnChange callback.
+// The browser and build-time js/wasm hosts each run one view at a time.
+var reads map[any]bool
+
+func Observe(control any) {
+	if reads != nil {
+		reads[control] = true
+	}
+}
+
+func renderView(title string, view func() any) (Document, error) {
+	reads = make(map[any]bool)
+	defer func() { reads = nil }()
+	root := view()
+	observed := reads
+	reads = nil
+	return render(title, root, observed)
+}
+
 // Run publishes the initial tree at build time. In a browser, only Go
 // event handlers and the regions they update need the live runtime.
 func Run(title string, view func() any) error {
-	render := func() (Document, error) { return Render(title, view()) }
+	render := func() (Document, error) { return renderView(title, view) }
 	doc, err := render()
 	if err != nil {
 		return err
@@ -53,6 +73,10 @@ func Run(title string, view func() any) error {
 			case func(bool):
 				f(args[3].Bool())
 			default:
+				return nil
+			}
+			// A passive binding only mirrors browser state into its Go control.
+			if len(args) > 4 && args[4].Bool() {
 				return nil
 			}
 		}

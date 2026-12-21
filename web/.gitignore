@@ -1,6 +1,5 @@
 node_modules/
 dist/
-public/preview/gallery.bin
-public/preview/wasm_exec.js
 
 site/content.json
+public/preview/

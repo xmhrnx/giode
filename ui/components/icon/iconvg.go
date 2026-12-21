@@ -15,6 +15,7 @@ import (
 // IconVGIcon is a decoded IconVG icon, reusable across frames.
 type IconVGIcon struct {
 	icon *widget.Icon
+	data []byte
 }
 
 // LoadIconVG decodes IconVG data (Gio's native vector icon format, as
@@ -24,13 +25,13 @@ func LoadIconVG(data []byte) (*IconVGIcon, error) {
 	if err != nil {
 		return nil, fmt.Errorf("giode: invalid iconvg: %w", err)
 	}
-	return &IconVGIcon{icon: ic}, nil
+	return &IconVGIcon{icon: ic, data: data}, nil
 }
 
 // Icon renders the icon, sized by styles.Width/Height (default 24dp)
 // and colored by styles.Color.
 func (i *IconVGIcon) Icon(st ...styles.Styles) elements.Element {
-	return &iconvgEl{icon: i.icon, st: first(st)}
+	return &iconvgEl{icon: i.icon, data: i.data, st: first(st)}
 }
 
 // iconvgCache keeps decoded IconVG data keyed by the backing array, so
@@ -64,12 +65,13 @@ func IconVG(data []byte, st ...styles.Styles) elements.Element {
 	if ic == nil {
 		return &missingEl{st: first(st)}
 	}
-	return &iconvgEl{icon: ic, st: first(st)}
+	return &iconvgEl{icon: ic, data: data, st: first(st)}
 }
 
 // iconvgEl adapts widget.Icon to an element.
 type iconvgEl struct {
 	icon *widget.Icon
+	data []byte
 	st   styles.Styles
 }
 

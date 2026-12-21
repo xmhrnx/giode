@@ -222,7 +222,7 @@ func (r *renderer) formula(src string, display bool, st styles.Styles) elements.
 	if err != nil || el == nil {
 		return nil
 	}
-	return elements.Raw(el.Layout)
+	return el
 }
 
 // mathSpan returns an inline formula as a span of the paragraph,

@@ -12,6 +12,7 @@ import (
 	"gioui.org/layout"
 	"gioui.org/op/clip"
 
+	dom "github.com/xmhrnx/giode/v2/internal/webdom"
 	"github.com/xmhrnx/giode/v2/ui/components/input"
 	"github.com/xmhrnx/giode/v2/ui/components/kit"
 	"github.com/xmhrnx/giode/v2/ui/elements"
@@ -103,7 +104,10 @@ func (c *Combobox) OnSelect(fn func(Option)) *Combobox {
 }
 
 // Value is the picked option.
-func (c *Combobox) Value() (Option, bool) { return c.value, c.hasValue }
+func (c *Combobox) Value() (Option, bool) {
+	dom.Observe(c)
+	return c.value, c.hasValue
+}
 
 // SetValue picks o without calling OnSelect.
 func (c *Combobox) SetValue(o Option) {
@@ -118,13 +122,19 @@ func (c *Combobox) Clear() {
 }
 
 // Text is what's typed.
-func (c *Combobox) Text() string { return c.field.Text() }
+func (c *Combobox) Text() string {
+	dom.Observe(c)
+	return c.field.Text()
+}
 
 // Input is the underlying field, for its other settings.
 func (c *Combobox) Input() *input.Input { return c.field }
 
 // Opened reports whether the option list shows.
-func (c *Combobox) Opened() bool { return c.open }
+func (c *Combobox) Opened() bool {
+	dom.Observe(c)
+	return c.open
+}
 
 func (c *Combobox) setText(s string) {
 	c.field.SetText(s)

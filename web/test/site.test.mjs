@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
 
+import { PROJECTS } from "../src/projects.js";
 import { buildSite } from "../build-site.mjs";
 import { buildDocs } from "../doc-variants.mjs";
 
@@ -19,6 +20,7 @@ test("the Giode web build renders the website and every article", () => {
 	assert.match(shell, /<h1>Native apps/);
 	assert.match(shell, /href="#\/docs\/privacy"/);
 	assert.match(shell, /id="gallery-dialog"/);
+	assert.ok(shell.includes('src="./preview/index.html#dialog"'));
 	assert.match(shell, /id="examples-page"/);
 	assert.doesNotMatch(shell, /giode\.wasm|data-article=/);
 	assert.equal(articles.size, docs.size);
@@ -27,6 +29,12 @@ test("the Giode web build renders the website and every article", () => {
 	assert.match(forms, /class="lang-gox"/);
 	assert.match(forms, /&lt;form /);
 	assert.match(forms, /&lt;input /);
+});
+
+test("home and Examples cards follow PROJECTS order", () => {
+	const icons = Array.from(shell.matchAll(/src="examples\/([^/]+)\/icon\.png"/g), m => m[1]);
+	const slugs = PROJECTS.map(p => p.slug);
+	assert.deepEqual(icons, [...slugs, ...slugs]);
 });
 
 test("older releases and Next publish the current notice and self-hosted fonts", (t) => {

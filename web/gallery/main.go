@@ -1,32 +1,32 @@
-// Command gallery runs the component selected by the documentation site.
+// Command gallery renders each preview as an independent HTML island.
 package main
 
 import (
 	"log"
-	"os"
 
 	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/web"
 )
 
 func main() {
-	giode.UseGofont()
-	newView := dialogView
-	if len(os.Args) > 1 {
-		switch os.Args[1] {
-		case "filters":
-			newView = filtersView
-		case "breakdown":
-			newView = breakdownView
-		case "themes":
-			newView = themesView
-		case "autocomplete":
-			newView = autocompleteView
-		case "datagrid":
-			newView = datagridView
-		}
+	demos := []struct {
+		id   string
+		view func() giode.Element
+	}{
+		{"dialog", dialogView()},
+		{"filters", filtersView()},
+		{"breakdown", breakdownView()},
+		{"themes", themesView()},
+		{"autocomplete", autocompleteView()},
+		{"datagrid", datagridView()},
 	}
-	app := giode.New(giode.Config{Title: "Component gallery", Background: "theme.background"})
-	if err := app.Run(newView()); err != nil {
+	if err := web.Run("Live Giode component", func() []web.Element {
+		parts := make([]web.Element, 0, len(demos))
+		for _, demo := range demos {
+			parts = append(parts, web.Island(demo.id, demo.view()))
+		}
+		return parts
+	}); err != nil {
 		log.Fatal(err)
 	}
 }

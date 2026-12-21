@@ -4,6 +4,7 @@ package tabs
 import (
 	"gioui.org/widget"
 
+	dom "github.com/xmhrnx/giode/v2/internal/webdom"
 	"github.com/xmhrnx/giode/v2/ui/elements"
 	"github.com/xmhrnx/giode/v2/ui/styles"
 )
@@ -91,6 +92,7 @@ func (t *Tabs) Len() int {
 
 // Selected returns the index of the active tab.
 func (t *Tabs) Selected() int {
+	dom.Observe(t)
 	return t.selected
 }
 

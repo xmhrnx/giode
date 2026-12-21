@@ -35,26 +35,35 @@ type Document struct {
 	Body        string
 	Interactive bool
 	Startup     bool
+	Controls    bool
 	Actions     map[string]map[string]any `json:"-"`
 }
 
 type writer struct {
 	strings.Builder
-	actions map[string]map[string]any
-	scope   string
-	counts  map[string]int
+	actions               map[string]map[string]any
+	scope                 string
+	ids                   map[*ID]string
+	interactive, controls bool
+	observed              map[any]bool
+	reactive              bool
+	counts                map[string]int
 }
 
 var name = regexp.MustCompile("^[a-zA-Z][a-zA-Z0-9_.:-]*$")
 var empty = strings.Fields("area base br col embed hr img input link meta param source track wbr")
-var events = strings.Fields("onclick oninput onchange onsubmit onblur onfocus onkeydown")
+var events = strings.Fields("onclick oninput onchange onsubmit onblur onfocus onkeydown onkeyup ondblclick oncontextmenu onscroll ontoggle onload onerror ondragstart ondrop ondragend onresize onpointerdown onpointerup onpointermove onanimationend")
 
 func Render(title string, view any) (Document, error) {
-	w := writer{counts: map[string]int{"": 0}, actions: make(map[string]map[string]any)}
+	return render(title, view, nil)
+}
+
+func render(title string, view any, observed map[any]bool) (Document, error) {
+	w := writer{observed: observed, ids: make(map[*ID]string), counts: map[string]int{"": 0}, actions: make(map[string]map[string]any)}
 	if err := w.child(view); err != nil {
 		return Document{}, err
 	}
-	return Document{Title: title, Body: w.String(), Interactive: len(w.actions) > 0, Actions: w.actions}, nil
+	return Document{Title: title, Body: w.String(), Interactive: w.interactive, Controls: w.controls, Actions: w.actions}, nil
 }
 
 func (w *writer) child(value any) error {
@@ -64,6 +73,15 @@ func (w *writer) child(value any) error {
 	case HTML:
 		w.WriteString(string(v))
 	case Provider:
+		if reflect.ValueOf(v).Kind() == reflect.Pointer {
+			if reflect.ValueOf(v).IsNil() {
+				return nil
+			}
+			if !w.reactive && w.observed[v] {
+				w.reactive = true
+				defer func() { w.reactive = false }()
+			}
+		}
 		return w.node(v.WebNode())
 	case Node:
 		return w.node(v)
@@ -106,6 +124,7 @@ func (w *writer) node(n Node) error {
 	}
 	w.WriteString("<" + tag)
 	var handlers map[string]any
+	var live []string
 	for _, attr := range slices.Sorted(maps.Keys(n.Attrs)) {
 		key := strings.ToLower(attr)
 		v := n.Attrs[attr]
@@ -113,6 +132,10 @@ func (w *writer) node(n Node) error {
 			continue
 		}
 		if strings.HasPrefix(key, "on") {
+			passive, bound := v.(binding)
+			if bound {
+				v = passive.handler
+			}
 			if !slices.Contains(events, key) {
 				return fmt.Errorf("unsupported event %q", attr)
 			}
@@ -124,14 +147,34 @@ func (w *writer) node(n Node) error {
 			default:
 				return fmt.Errorf("%s requires a Go callback", attr)
 			}
+			if !bound || w.reactive {
+				w.interactive = true
+				live = append(live, key[2:])
+			}
 			if handlers == nil {
 				handlers = make(map[string]any)
 			}
 			handlers[key[2:]] = v
 			continue
 		}
+		if doc, ok := v.(sandboxDoc); ok && tag == "iframe" && key == "src" && n.Attrs["sandbox"] == "" {
+			w.WriteString(` srcdoc="` + html.EscapeString(string(doc)) + `"`)
+			continue
+		}
 		if !name.MatchString(key) || key == "srcdoc" || strings.HasPrefix(key, "data-giode-") {
 			return fmt.Errorf("invalid HTML attribute %q", attr)
+		}
+		if strings.HasPrefix(key, "data-g-") {
+			w.controls = true
+		}
+		if id, ok := v.(*ID); ok {
+			if w.ids[id] == "" {
+				w.ids[id] = fmt.Sprintf("giode-%d", len(w.ids)+1)
+			}
+			v = w.ids[id]
+			if key == "href" {
+				v = "#" + w.ids[id]
+			}
 		}
 		if b, ok := v.(bool); ok && !strings.HasPrefix(key, "aria-") && !strings.HasPrefix(key, "data-") {
 			if b {
@@ -147,6 +190,9 @@ func (w *writer) node(n Node) error {
 				continue
 			}
 		case "href", "src", "action", "formaction", "poster", "xlink:href":
+			if _, ok := v.(pngURL); ok && key == "src" {
+				break
+			}
 			u, err := url.Parse(strings.TrimSpace(s))
 			if err != nil || !slices.Contains([]string{"", "http", "https", "mailto", "tel"}, u.Scheme) {
 				return fmt.Errorf("unsafe %s URL", key)
@@ -158,6 +204,9 @@ func (w *writer) node(n Node) error {
 		id := fmt.Sprintf("%s/%d", w.scope, w.counts[w.scope])
 		w.counts[w.scope]++
 		w.actions[id] = handlers
+		if len(live) > 0 {
+			w.WriteString(` data-giode-live="` + strings.Join(live, " ") + `"`)
+		}
 		w.WriteString(` data-giode-action="` + id + `" data-giode-events="` + strings.Join(slices.Sorted(maps.Keys(handlers)), " ") + `"`)
 	}
 	w.WriteString(">")

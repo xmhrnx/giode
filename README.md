@@ -168,7 +168,7 @@ components.
 The full documentation is in [`docs/`](docs/index.md), also published as a website:
 
 - [Getting started](docs/getting-started.md)
-- [Web builds](docs/web.md) — platform files, HTML and CSS, browser APIs and interactive Go islands.
+- [Web builds](docs/web.md) — platform files, HTML component rendering, browser APIs and on-demand Go islands.
 - [GOX views](docs/gox.md) — JSX-like, case-insensitive tags in `.gox` files. Run or build the app with the Giode CLI.
 - [Window configuration](docs/window.md): config fields, files, sharing, Back button,
   background and foreground

@@ -9,6 +9,7 @@ import (
 
 	"gioui.org/layout"
 	"gioui.org/widget"
+	dom "github.com/xmhrnx/giode/v2/internal/webdom"
 	"github.com/xmhrnx/giode/v2/ui/elements"
 	"github.com/xmhrnx/giode/v2/ui/styles"
 	"github.com/xmhrnx/giode/v2/ui/styles/properties"
@@ -64,7 +65,10 @@ func (c *Control) OnChange(fn func(i int)) *Control {
 }
 
 // Selected returns the selected option's index.
-func (c *Control) Selected() int { return c.selected }
+func (c *Control) Selected() int {
+	dom.Observe(c)
+	return c.selected
+}
 
 // SetSelected selects option i without invoking OnChange.
 func (c *Control) SetSelected(i int) {

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"time"
 
+	dom "github.com/xmhrnx/giode/v2/internal/webdom"
 	"github.com/xmhrnx/giode/v2/ui/datetime"
 	"github.com/xmhrnx/giode/v2/ui/styles"
 )
@@ -263,7 +264,10 @@ func (p *PeriodPickerElement) Choose(v time.Time) {
 		p.changed(p.selected)
 	}
 }
-func (p *PeriodPickerElement) Value() time.Time { return p.selected }
+func (p *PeriodPickerElement) Value() time.Time {
+	dom.Observe(p)
+	return p.selected
+}
 func (p *PeriodPickerElement) OnChange(fn func(time.Time)) *PeriodPickerElement {
 	p.changed = fn
 	return p

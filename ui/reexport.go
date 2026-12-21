@@ -4,6 +4,7 @@ import (
 	"gioui.org/io/key"
 	"gioui.org/layout"
 	"gioui.org/op"
+	dom "github.com/xmhrnx/giode/v2/internal/webdom"
 	"github.com/xmhrnx/giode/v2/ui/components/accordion"
 	"github.com/xmhrnx/giode/v2/ui/components/appshell"
 	"github.com/xmhrnx/giode/v2/ui/components/autocomplete"
@@ -1679,6 +1680,10 @@ const (
 // screen edges. Wrap buttons inside it in NoWindowDrag so they stay
 // clickable. TitleBar does both for you.
 func WindowDragArea(content Element) Element {
+	return dom.Alternative(nativeWindowDragArea(content), func() dom.Node { return dom.El("div", nil, content) })
+}
+
+func nativeWindowDragArea(content Element) Element {
 	return elements.Raw(func(gtx layout.Context) layout.Dimensions {
 		m := op.Record(gtx.Ops)
 		dims := content.Layout(gtx)
@@ -1692,6 +1697,10 @@ func WindowDragArea(content Element) Element {
 // NoWindowDrag keeps el, inside a WindowDragArea, from dragging the
 // window, so a press on it reaches it.
 func NoWindowDrag(el Element) Element {
+	return dom.Alternative(nativeNoWindowDrag(el), func() dom.Node { return dom.El("div", nil, el) })
+}
+
+func nativeNoWindowDrag(el Element) Element {
 	return elements.Raw(func(gtx layout.Context) layout.Dimensions {
 		dims := el.Layout(gtx)
 		kit.BlockDrag(gtx, dims.Size)

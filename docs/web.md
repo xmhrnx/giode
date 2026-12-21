@@ -84,8 +84,8 @@ pwa = false
   above. The CLI copies them as `app.css` and `app.js`. Bundle their dependencies
   before the build.
 - **Canvas** runs the full Gio application in WebAssembly. Choose
-  `renderer = "canvas"` for custom drawing, raw layout and components without
-  HTML support. HTML builds report unsupported elements at render time.
+  `renderer = "canvas"` for continuous GPU drawing, raw Gio layout or custom
+  widgets that need Gio input and painting. HTML builds report unsupported elements at render time.
 - With no renderer setting, a dedicated `web.go` or `web.gox` in the main package
   selects HTML. Other existing projects keep canvas. Set the renderer explicitly
   to make that choice independent of filenames.
@@ -95,12 +95,26 @@ pwa = false
 
 ## Shared views
 
-Existing `app.Run` views can use the HTML renderer. Boxes, rows, stacks and grids
-become CSS containers. Text, dividers, buttons, inputs, checkboxes, switches,
-sliders, progress, selects and form rows have HTML representations. Shared styles
-cover sizing and percentages, spacing, flex and grid layout, color, borders and
-basic typography. Desktop-specific behaviors such as custom painting, hover
-animations and native window management need a platform-specific implementation.
+Use the same Giode components in an `app.Run` view or a web entry point. The
+renderer maps layouts to CSS, including percentage sizes, flex and grid, spacing,
+borders, gradients and typography. The browser handles field editing, selection
+and navigation. Giode adds a small script for controls such as tabs and menus.
+
+| Components | What the browser gets |
+| --- | --- |
+| Text, titles, links, icons and Markdown | Headings, text, links, images and structured content |
+| Forms, toggles, sliders, autocomplete, date and time inputs | Labeled fields, native pickers and suggestion lists |
+| Accordion, tabs, menus, tree views, drawers and dialogs | Disclosures, buttons and panels with keyboard-accessible controls |
+| Calendars, tables and data grids | Date buttons or table cells. Changing the visible month or invoking Go sorting logic needs Go. |
+| Virtual lists, lazy grids and large data grids | Pages of up to 200 items. Keep the widget outside the view function so its page survives updates. |
+| Charts and progress | SVG plots with data tables, meters and progress bars. Specialized drawings can use images. |
+| Canvas and QR codes | PNG images generated during rendering. Canvas defaults to 640 × 320 for unspecified dimensions, with a 4096 pixel limit per dimension. |
+| Rich editor and formulas | Editable HTML and math source text respectively |
+| Terminal and WebView | A text screen with basic keys for an attached writer, and an iframe for embedded pages. Inline HTML previews run in a sandbox. |
+
+The browser cannot start a local shell, control the OS title bar or use a native
+WebView controller. Embedding a URL also depends on the site's framing policy.
+Use a platform file for features that need different behavior on the web.
 
 Use `web.Tag` or an imported `<web.*>` tag for browser elements. Both accept
 HTML attributes including `class`, `aria-*` and `data-*`. Use a CSS string or a
@@ -183,17 +197,25 @@ func main() {
 
 Give each island a unique, stable ID starting with a letter. Go handlers can use
 `func()`, `func(string)` for a value or key, or `func(bool)` for checked state.
-The available events are `onClick`, `onInput`, `onChange`, `onSubmit`, `onFocus`,
-`onBlur` and `onKeyDown`.
+Supported events include `onClick`, `onDblClick`, `onContextMenu`, `onInput`,
+`onChange`, `onSubmit`, `onFocus`, `onBlur`, `onKeyDown`, `onKeyUp`, `onScroll`,
+`onToggle`, `onLoad`, `onError`, `onDragStart`, `onDrop`, `onDragEnd`, `onResize`,
+`onPointerDown`, `onPointerUp`, `onPointerMove` and `onAnimationEnd`.
 
 Giode compiles one Go WebAssembly module per application. At build time Node.js
 runs that module to render the initial HTML. Build only trusted projects. Keep
 initialization and the initial view deterministic, free of writes, private data
 and browser-only calls. The browser runs the program again when interaction is needed.
 
-The browser loads the shared module when the first interactive control approaches
-use by entering the viewport or receiving an event. The first event is queued while
-Go starts. Each callback recomputes the view and updates the DOM in its island.
+If the browser can handle all interactions, the build omits the Go runtime and
+module. Adding a Go callback or reading a control's state to compute another
+element can make the page interactive. For example, a checkbox works on its own
+in HTML. A view that reads `check.Checked()` to update a total needs Go.
+
+The first event that needs Go starts the shared module. Scrolling a button into
+view does not start it. Giode queues that event and applies earlier field edits
+before running the callback. Each callback recomputes the view and updates the
+DOM in its island.
 Outside an island, the page is the update boundary. Use `web.Invalidate()` to refresh
 the whole page after asynchronous changes. Multiple islands share Go state and one
 runtime. The current compiler does not split the binary per island.
@@ -207,14 +229,30 @@ This hook starts Go on page load, even without visible controls.
 | Task | API |
 | --- | --- |
 | Detect a live browser | `web.Available()` |
-| Persistent or tab-local storage | `web.LocalStorage` and `web.SessionStorage` have `Get(key)` returning value, found and error, plus `Set(key, value)`, `Remove(key)` and `Clear()` |
+| Persistent or tab-local storage | `web.LocalStorage` and `web.SessionStorage` have `Get(key)` returning value, found and error, plus `Set(key, value)`, `Remove(key)`, `Keys()` and `Clear()` |
 | Cookies | `web.Cookie(name)`, `web.SetCookie(http.Cookie{...})`, `web.DeleteCookie(name, path)` |
 | Page title | `web.Title()`, `web.SetTitle(title)` |
-| Address | `web.URL()`, `web.Path()`, `web.Query()`, `web.Hash()` |
-| Navigation | `web.Navigate(url)`, `web.Replace(url)`, `web.Reload()`, `web.Back()`, `web.Forward()` |
+| Address | `web.URL()`, `web.Path()`, `web.Query()`, `web.Hash()`, `web.Origin()`, `web.Host()`, `web.Protocol()`, `web.Referrer()` |
+| Navigation | `web.Navigate(url)`, `web.Replace(url)`, `web.Reload()`, `web.Back()`, `web.Forward()`, `web.Go(delta)`, `web.HistoryLength()`, `web.Stop()` |
 | History without a page load | `web.PushState(url)`, `web.ReplaceState(url)` |
-| Browser settings | `web.Language()`, `web.Online()` |
+| Browser settings | `web.Language()`, `web.Online()`, `web.UserAgent()`, `web.SecureContext()`, `web.CookiesEnabled()` |
+| Page state | `web.ReadyState()`, `web.Visibility()`, `web.HasFocus()`, `web.TextSelection()` |
+| Display | `web.Viewport()`, `web.PixelRatio()`, `web.Matches(query)`, `web.DarkMode()`, `web.ReducedMotion()` |
+| Scroll and focus | `web.ScrollPosition()`, `web.ScrollTo(x, y)`, `web.ScrollBy(dx, dy)`, `web.ScrollIntoView(id)`, `web.Focus(id)`, `web.Blur(id)` |
+| Browser events | `stop, err := web.Listen(name, func(e web.Event) { ... })` |
+| Clipboard | `web.ReadClipboard(done)`, `web.WriteClipboard(text, done)` |
+| Fullscreen | `web.Fullscreen()`, `web.RequestFullscreen(id, done)`, `web.ExitFullscreen(done)` |
+| Share, print and save | `web.Share(title, text, link, done)`, `web.Print()`, `web.Download(name, mediaType, data)` |
 | Other browser APIs | `web.Window()` and `web.Document()` return `syscall/js.Value` in js/wasm files |
+
+Use `web.Listen` for browser events such as `resize`, `visibilitychange` and
+`popstate`. Keep the returned function and call it when the listener is no longer
+needed. Call `web.Invalidate()` after updating state in a listener.
+
+Clipboard, sharing and fullscreen may require HTTPS, permission and a recent
+user gesture. Call them directly from a user action. Check the immediate error
+and handle the browser's eventual result in `done func(error)`. Reading the
+clipboard uses `done func(string, error)`.
 
 Storage may be unavailable or full. Check returned errors. Use a server to set
 HttpOnly session cookies. Avoid putting secrets in browser storage, prerendered

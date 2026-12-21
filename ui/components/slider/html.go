@@ -17,5 +17,5 @@ func (s *Slider) WebNode() webdom.Node {
 			s.onChange(s.value)
 		}
 	}
-	return webdom.Node{Tag: "input", Attrs: map[string]any{"type": "range", "min": 0, "max": 1, "step": "any", "value": s.value, "style": webdom.CSS(s.st, false), "oninput": change}}
+	return webdom.Node{Tag: "input", Attrs: map[string]any{"type": "range", "min": 0, "max": 1, "step": "any", "value": s.value, "style": webdom.CSS(s.st, false), "oninput": webdom.Bind(change, s.onChange != nil)}}
 }

@@ -15,6 +15,7 @@ import (
 	"gioui.org/io/pointer"
 	"gioui.org/layout"
 
+	dom "github.com/xmhrnx/giode/v2/internal/webdom"
 	"github.com/xmhrnx/giode/v2/ui/components/menu"
 	"github.com/xmhrnx/giode/v2/ui/elements"
 	"github.com/xmhrnx/giode/v2/ui/styles"
@@ -335,6 +336,7 @@ func (d *DocTabs) SelectNext(step int) {
 
 // Selected returns the selected tab's ID, or "".
 func (d *DocTabs) Selected() string {
+	dom.Observe(d)
 	return d.selected
 }
 

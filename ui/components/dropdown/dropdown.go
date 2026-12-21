@@ -6,6 +6,7 @@ import (
 
 	"gioui.org/widget"
 
+	dom "github.com/xmhrnx/giode/v2/internal/webdom"
 	"github.com/xmhrnx/giode/v2/ui/components/scroll"
 	"github.com/xmhrnx/giode/v2/ui/elements"
 	"github.com/xmhrnx/giode/v2/ui/styles"
@@ -79,11 +80,13 @@ func (s *Select) HoverColor(c properties.Color) *Select {
 
 // Selected returns the index of the selected option.
 func (s *Select) Selected() int {
+	dom.Observe(s)
 	return s.selected
 }
 
 // Value returns the selected option's text.
 func (s *Select) Value() string {
+	dom.Observe(s)
 	if s.selected >= len(s.options) {
 		return ""
 	}
@@ -142,5 +145,6 @@ func (s *Select) OnChange(fn func(index int)) *Select {
 
 // Opened reports whether the dropdown is open.
 func (s *Select) Opened() bool {
+	dom.Observe(s)
 	return s.open
 }

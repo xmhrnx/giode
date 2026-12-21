@@ -76,3 +76,25 @@ func TestBrowserUnavailable(t *testing.T) {
 		t.Fatal("unsafe navigation")
 	}
 }
+
+func TestBrowserAPIsOutsideBrowser(t *testing.T) {
+	if web.Available() {
+		t.Skip("browser")
+	}
+	if web.Fullscreen() || web.HasFocus() || web.DarkMode() || web.ReducedMotion() {
+		t.Fatal("browser settings available during prerender")
+	}
+	if width, height := web.Viewport(); width != 0 || height != 0 {
+		t.Fatal("invalid viewport")
+	}
+	_, keysErr := web.SessionStorage.Keys()
+	_, listenErr := web.Listen("resize", func(web.Event) {})
+	for _, err := range []error{keysErr, listenErr, web.Blur("input"), web.Focus("input"), web.ScrollIntoView("input"), web.ScrollBy(1, 2), web.Print(), web.ReadClipboard(func(string, error) {}), web.WriteClipboard("", nil), web.RequestFullscreen("", nil), web.Share("x", "", "", nil), web.Download("test", "text/plain", nil)} {
+		if !errors.Is(err, web.ErrUnavailable) {
+			t.Errorf("got %v, want ErrUnavailable", err)
+		}
+	}
+	if web.Download("../file", "", nil) == nil || web.ReadClipboard(nil) == nil {
+		t.Fatal("missing validation")
+	}
+}
