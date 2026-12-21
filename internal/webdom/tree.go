@@ -32,6 +32,7 @@ type Provider interface{ WebNode() Node }
 
 type Document struct {
 	Title       string
+	Head        string
 	Body        string
 	Interactive bool
 	Startup     bool
@@ -40,6 +41,8 @@ type Document struct {
 }
 
 type writer struct {
+	head     strings.Builder
+	metadata bool
 	strings.Builder
 	actions               map[string]map[string]any
 	scope                 string
@@ -63,7 +66,7 @@ func render(title string, view any, observed map[any]bool) (Document, error) {
 	if err := w.child(view); err != nil {
 		return Document{}, err
 	}
-	return Document{Title: title, Body: w.String(), Interactive: w.interactive, Controls: w.controls, Actions: w.actions}, nil
+	return Document{Title: title, Head: w.head.String(), Body: w.String(), Interactive: w.interactive, Controls: w.controls, Actions: w.actions}, nil
 }
 
 func (w *writer) child(value any) error {
@@ -71,6 +74,9 @@ func (w *writer) child(value any) error {
 	case nil:
 		return nil
 	case HTML:
+		if w.metadata {
+			return fmt.Errorf("web.head requires structured metadata")
+		}
 		w.WriteString(string(v))
 	case Provider:
 		if reflect.ValueOf(v).Kind() == reflect.Pointer {
@@ -99,6 +105,9 @@ func (w *writer) child(value any) error {
 			}
 			return nil
 		}
+		if w.metadata {
+			return fmt.Errorf("web.head only accepts meta and link elements")
+		}
 		w.WriteString(html.EscapeString(fmt.Sprint(v)))
 	}
 	return nil
@@ -106,7 +115,31 @@ func (w *writer) child(value any) error {
 
 func (w *writer) node(n Node) error {
 	tag := strings.ToLower(n.Tag)
-	if !name.MatchString(tag) || slices.Contains([]string{"script", "style", "base", "object", "embed", "meta", "link"}, tag) {
+	// Collect metadata separately so a live DOM patch only sees the body.
+	if tag == "head" && !w.metadata {
+		if len(n.Attrs) != 0 {
+			return fmt.Errorf("web.head does not take attributes")
+		}
+		h := writer{metadata: true, ids: w.ids}
+		for _, child := range n.Children {
+			if err := h.child(child); err != nil {
+				return err
+			}
+		}
+		w.head.WriteString(h.String())
+		return nil
+	}
+	if w.metadata {
+		if tag != "link" && tag != "meta" {
+			return fmt.Errorf("web.head only accepts meta and link elements")
+		}
+		for attr := range n.Attrs {
+			key := strings.ToLower(attr)
+			if strings.HasPrefix(key, "on") || key == "http-equiv" || key == "charset" || key == "data-island" {
+				return fmt.Errorf("unsupported head attribute %q", attr)
+			}
+		}
+	} else if !name.MatchString(tag) || slices.Contains([]string{"script", "style", "base", "object", "embed", "meta", "link"}, tag) {
 		return fmt.Errorf("invalid HTML element %q", tag)
 	}
 	if _, island := n.Attrs["data-island"]; island {

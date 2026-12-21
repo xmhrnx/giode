@@ -53,14 +53,16 @@ npm install
 npm run dev
 ```
 
-Add a new page to `NAV` in `web/src/nav.js`.
+Add a new page to `Navigation` in `web/site/catalog/navigation.go`.
 
-After a merge to `main`, the [Next documentation](https://giode.dev/next/#/docs/index)
+After the next deployment from `main`, the [Next documentation](https://giode.dev/next/#/docs/index)
 shows the change. The [release documentation](https://giode.dev/#/docs/index) updates
 when a new Giode framework release is published.
 
 ## Adding your app to the examples
 
-Built something with Giode? Open a pull request adding it to `web/src/projects.js`, with a
-square icon in `web/public/examples/<name>/` and your app's website in the entry's `website`
-field: each card on the examples and home pages opens that website.
+Built something with Giode? Add a `Project` to `Projects` in
+`web/site/catalog/projects.go` and a square icon at `web/public/examples/<slug>/icon.png`.
+Both the homepage and Examples page follow the order of the Go slice. Each card
+opens its `Website` URL. The apps release workflow uses the same entry's `Repo` and
+`Platforms` fields.

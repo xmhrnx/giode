@@ -1,21 +1,22 @@
-import { PROJECTS } from "../projects.js";
-import { escapeHtml } from "../markdown.js";
+import { missing } from "../widgets.js";
 
 export function renderExamples(view) {
-	document.title = "Examples - Giode";
-	view.replaceChildren(document.getElementById("examples-page").content.cloneNode(true));
+	const page = document.getElementById("examples-page");
+	document.title = page.dataset.title;
+	view.replaceChildren(page.content.cloneNode(true));
 	observeReveal(view);
 }
 
 // openProject sends links to the old per-app pages (#/examples/<slug>,
 // or a slug the app had before it was renamed) to the app's website.
 export function openProject(view, slug) {
-	const p = PROJECTS.find((x) => x.slug === slug || (x.aliases || []).includes(slug));
+	const cards = document.getElementById("examples-page").content.querySelectorAll("[data-slug]");
+	const p = [...cards].find(card => card.dataset.slug === slug || card.dataset.aliases.split(" ").includes(slug));
 	if (p) {
-		location.replace(p.website);
+		location.replace(p.querySelector(".card-link").href);
 		return;
 	}
-	view.innerHTML = `<section class="notfound"><h1>Not found</h1><p>No example called <code>${escapeHtml(slug)}</code>.</p><a class="btn btn-primary" href="#/examples">All examples</a></section>`;
+	missing(view, "missing-project", slug);
 }
 
 // observeReveal fades elements in as they scroll into view.

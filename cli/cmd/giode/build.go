@@ -445,7 +445,7 @@ func buildTargetUncached(c *config.Config, target string, o buildOpts) (string, 
 		args := append(gb.goArgs(), "-ldflags=-s -w "+g.Ldflags)
 		err = webbuild.Build(webbuild.Options{
 			Name: c.App.Name, Description: c.App.Description, Package: pkg, Output: g.Output, Args: args,
-			Stylesheet: c.Path(c.Web.Stylesheet), Script: c.Path(c.Web.Script),
+			Stylesheet: c.Path(c.Web.Stylesheet), Script: c.Path(c.Web.Script), Template: c.Path(c.Web.Template),
 		})
 		if err != nil {
 			return "", err

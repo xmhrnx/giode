@@ -4,6 +4,20 @@ Use `giode build web` to publish a static directory, or `giode run web` to serve
 A new project with the web target selected uses HTML. Install Node.js 22 or newer on
 the build machine. Visitors need only a modern browser.
 
+## Start with Go and GOX
+
+```sh
+giode new -y -platforms web hello
+cd hello
+giode run web
+```
+
+Edit `view.gox` and `main.go`. You can also write the view entirely in Go.
+Giode generates `dist/web/index.html`, the base stylesheet and any browser
+scripts the view needs. No HTML, CSS, JavaScript, npm project or bundler is
+required in your source tree. Run `giode build web` and publish the contents
+of `dist/web/`. Rebuilding replaces generated files.
+
 ## Platform files
 
 A shared package can have one implementation per platform. Put the common code in
@@ -76,6 +90,7 @@ port = 8080
 pwa = false
 # stylesheet = "site.css"
 # script = "site.js"
+# template = "layout.html"
 ```
 
 - **HTML** prerenders the first view. Static pages need no WebAssembly in the
@@ -92,6 +107,45 @@ pwa = false
 - Set `pwa = true` for a manifest, icons and an offline service worker. This
   defaults to true for canvas and false for HTML. Offline caching downloads the
   application assets ahead of use, including the module on interactive pages.
+
+## Optional page customization
+
+Add a favicon or social metadata directly in a web view. Include `<web.head>` or `web.Head` in
+the list of elements returned to `web.Run`. It accepts static `meta` and `link`
+elements. Giode supplies the page title, character encoding, viewport and app
+description.
+
+```gox tab="GOX"
+func Site() []any {
+	return []any{
+		<web.head><web.meta name="theme-color" content="#152238" /></web.head>,
+		<web.main><web.h1>Hello</web.h1></web.main>,
+	}
+}
+```
+```go tab="Go"
+func Site() []any {
+	return []any{
+		web.Head(web.Tag("meta", map[string]any{"name": "theme-color", "content": "#152238"})),
+		web.Tag("main", nil, web.Tag("h1", nil, "Hello")),
+	}
+}
+```
+
+Set any of `stylesheet`, `script` and `template` independently under `[web]`.
+Paths are relative to the project. For a custom document, set
+`template = "layout.html"` and include each marker once in that file.
+
+```html
+<!doctype html>
+<html lang="fr">
+<head>{{giode.head}}</head>
+<body>{{giode.body}}</body>
+</html>
+```
+
+The head marker includes Giode's metadata, CSS and scripts. The body marker
+includes the rendered app and its root element. The template is trusted HTML.
 
 ## Shared views
 

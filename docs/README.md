@@ -8,7 +8,7 @@ See [the website guide](../web/README.md) for how to run it.
 ## Adding a page
 
 1. Create `docs/<name>.md` (or `docs/<section>/<name>.md`).
-2. Add an entry to `NAV` in `web/src/nav.js`.
+2. Add an entry to `Navigation` in `web/site/catalog/navigation.go`.
 
 Markdown links between pages are relative to the current file (`[button](button.md)`
 inside `ui/components/README.md`); the site resolves them, including `#section` anchors.

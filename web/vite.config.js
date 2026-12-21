@@ -5,39 +5,53 @@ import path from "node:path";
 
 const docsDir = path.resolve(import.meta.dirname, "../docs");
 
-// Serve and publish the same Markdown with generated syntax alternatives.
+// Giode emits the full page. Vite only bundles the site's optional browser
+// enhancements and serves the same generated pages during development.
 function giodeSite() {
 	let files, site;
 	const documents = () => files ??= buildDocs(docsDir);
 	const render = () => site ??= buildSite(documents());
 	return {
 		name: "giode-site",
-		transformIndexHtml(html) {
-			return html.replace("<!--giode-site-->", () => render().shell);
-		},
 		configureServer(server) {
 			server.watcher.add(docsDir);
 			server.watcher.on("all", (_, file) => {
-				if (!file.startsWith(docsDir + path.sep) && !/\.go(x)?$/.test(file)) return;
+				if (!file.startsWith(docsDir + path.sep) && !/\.(go|gox|toml|css)$/.test(file)) return;
 				files = site = undefined;
 				server.ws.send({ type: "full-reload" });
 			});
-			server.middlewares.use("/docs/", (req, res, next) => {
-				const file = decodeURIComponent(req.url.split("?")[0]).replace(/^\/+/, "");
-				const markdown = file.endsWith(".md");
-				if (!markdown && !file.endsWith(".html")) return next();
-				const source = (markdown ? documents() : render().articles).get(file);
-				if (source === undefined) {
-					res.statusCode = 404;
-					res.end("not found");
-					return;
+			server.middlewares.use(async (req, res, next) => {
+				try {
+					const url = req.url.split("?")[0];
+					if (url === "/" || url === "/index.html") {
+						const page = render().shell.replace('src="./app.js"', 'src="./src/main.js"');
+						res.setHeader("Content-Type", "text/html; charset=utf-8");
+						res.end(await server.transformIndexHtml(url, page));
+					} else if (url === "/giode.css" || url === "/app.css") {
+						res.setHeader("Content-Type", "text/css; charset=utf-8");
+						res.end(render().styles.get(url.slice(1)));
+					} else if (url.startsWith("/docs/")) {
+						const file = decodeURIComponent(url.slice(6));
+						const markdown = file.endsWith(".md");
+						const source = (markdown ? documents() : render().articles).get(file);
+						if (source === undefined) {
+							res.statusCode = 404;
+							res.end("not found");
+							return;
+						}
+						res.setHeader("Content-Type", markdown ? "text/markdown; charset=utf-8" : "text/html; charset=utf-8");
+						res.end(source);
+					} else next();
+				} catch (error) {
+					next(error);
 				}
-				res.setHeader("Content-Type", markdown ? "text/markdown; charset=utf-8" : "text/html; charset=utf-8");
-				res.end(source);
 			});
 		},
 		generateBundle() {
-			for (const [file, source] of [...documents(), ...render().articles]) {
+			const { shell, articles, styles } = render();
+			this.emitFile({ type: "asset", fileName: "index.html", source: shell });
+			for (const [fileName, source] of styles) this.emitFile({ type: "asset", fileName, source });
+			for (const [file, source] of [...documents(), ...articles]) {
 				this.emitFile({ type: "asset", fileName: "docs/" + file, source });
 			}
 		},
@@ -45,8 +59,7 @@ function giodeSite() {
 }
 
 export default defineConfig({
-	// Relative asset URLs so the build works when served from a
-	// subpath, as on GitHub Pages.
 	base: "./",
+	build: { rollupOptions: { input: "src/main.js", output: { entryFileNames: "app.js" } } },
 	plugins: [giodeSite()],
 });

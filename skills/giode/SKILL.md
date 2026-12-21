@@ -75,6 +75,10 @@ in this conversation; the API is alpha and changes. Map:
   to select the target. Both extensions work on all six platforms.
 - **Build for browsers** with `giode build web`. Set `renderer = "html"` in `[web]` for
   prerendered HTML (Node.js 22+) or `"canvas"` for custom drawing and the full Gio UI.
+  Start with Go and GOX alone. Giode generates the document, styles and scripts in
+  `dist/web/`. Use `<web.head>` or `web.Head` for static meta and link elements. Only set
+  `[web]` options `stylesheet`, `script` or `template` for custom files. An optional
+  HTML template needs `{{giode.head}}` and `{{giode.body}}` once each.
   Use shared Giode components or import `github.com/xmhrnx/giode/v2/web` for
   `web.Run`, semantic tags like `<web.nav>` and `<web.island id="cart">`. The browser
   handles plain fields and disclosures without Wasm. Go callbacks and derived

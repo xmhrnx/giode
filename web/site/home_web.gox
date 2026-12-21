@@ -2,7 +2,9 @@ package main
 
 import (
 	"fmt"
+
 	"github.com/xmhrnx/giode/v2/web"
+	"github.com/xmhrnx/giode/v2/web/site/catalog"
 )
 
 func Home() []web.Element {
@@ -22,7 +24,7 @@ func Home() []web.Element {
 					<web.h1>Native apps<web.br />in <web.span class="grad">pure Go</web.span>,<web.br />for every screen.</web.h1>
 					<web.p class="lead">Giode brings the ease of retained-mode UI to <web.a href="https://gioui.org" target="_blank" rel="noopener">Gio</web.a>'s immediate-mode speed. Compose elements, style them like CSS, and ship one codebase to desktop, mobile and the web.</web.p>
 					<web.div class="cta">
-						<web.a class="btn btn-primary btn-lg" href="#/docs/getting-started">Get started {data.Icons["arrow18"]}</web.a>
+						<web.a class="btn btn-primary btn-lg" href="#/docs/getting-started">Get started {Icon("arrow", 18)}</web.a>
 						<web.a class="btn btn-ghost btn-lg" href="#/examples">See what's built with it</web.a>
 					</web.div>
 					<web.div class="install" role="group" aria-label="Install the giode CLI">
@@ -39,7 +41,7 @@ func Home() []web.Element {
 							<web.i></web.i>
 							<web.i></web.i>
 							<web.span>Counter</web.span>
-							<web.button class="preview-mode" aria-label="Switch the preview's theme">{data.Icons["spark14"]}</web.button>
+							<web.button class="preview-mode" aria-label="Switch the preview's theme">{Icon("spark", 14)}</web.button>
 						</web.div>
 						<web.div class="preview-body">
 							<web.div class="preview-count" aria-live="polite">0</web.div>
@@ -87,7 +89,7 @@ func Home() []web.Element {
 						<web.li>Installers, MSIX, DMG, deb, rpm, AppImage, Flatpak, APK, AAB, IPA</web.li>
 						<web.li>Signing, notarization, native libraries and a CI workflow</web.li>
 					</web.ul>
-					<web.a class="btn btn-ghost" href="#/docs/cli/index">Read about the CLI {data.Icons["arrow16"]}</web.a>
+					<web.a class="btn btn-ghost" href="#/docs/cli/index">Read about the CLI {Icon("arrow", 16)}</web.a>
 				</web.div>
 				<web.div class="terminal reveal" aria-label="A giode new session">
 					<web.div class="window-bar">
@@ -96,7 +98,7 @@ func Home() []web.Element {
 						<web.i></web.i>
 						<web.span>Terminal</web.span>
 					</web.div>
-					<web.pre class="term-body"></web.pre>
+					<web.pre class="term-body">{session()}</web.pre>
 				</web.div>
 			</web.div>
 		</web.section>,
@@ -110,7 +112,7 @@ func Home() []web.Element {
 				{Cards(true)}
 			</web.div>
 			<web.div class="center">
-				<web.a class="btn btn-ghost" href="#/examples">All examples {data.Icons["arrow16"]}</web.a>
+				<web.a class="btn btn-ghost" href="#/examples">All examples {Icon("arrow", 16)}</web.a>
 			</web.div>
 		</web.section>,
 		<web.section class="container section">
@@ -122,7 +124,7 @@ func Home() []web.Element {
 				<web.h2>Build your first Giode app<web.br />in five minutes.</web.h2>
 				<web.p>Install the CLI, run <web.code>giode new</web.code>, pick your platforms, and you're running.</web.p>
 				<web.div class="cta">
-					<web.a class="btn btn-primary btn-lg" href="#/docs/getting-started">Get started {data.Icons["arrow18"]}</web.a>
+					<web.a class="btn btn-primary btn-lg" href="#/docs/getting-started">Get started {Icon("arrow", 18)}</web.a>
 					<web.a class="btn btn-ghost btn-lg" href="https://github.com/xmhrnx/giode" target="_blank" rel="noopener">Star on GitHub</web.a>
 				</web.div>
 				<web.p class="alpha-note">Giode is in alpha: it's used in real apps, but the API will change before 1.0.</web.p>
@@ -146,13 +148,13 @@ func active(i int) string {
 
 func Install() []web.Element {
 	var buttons, panels []web.Element
-	for i, item := range data.Install {
+	for i, item := range catalog.Install {
 		buttons = append(buttons, <web.button class={"tab" + active(i)} data-group="install" data-tab={i}>{item.Label}</web.button>)
 		panels = append(panels, <web.div class={"tab-panel install-line" + active(i)} data-group="install" data-tab={i}>
 			                        <web.span class="prompt">$</web.span>
 			                        <web.code>{item.Cmd}</web.code>
 			                        <web.button class="copy-btn" data-copy={item.Cmd} aria-label="Copy the command">
-				                        {data.Icons["copy16"]}
+				                        {Icon("copy", 16)}
 				                        <web.span class="copy-label">Copy</web.span>
 			                        </web.button>
 		                        </web.div>)
@@ -162,9 +164,9 @@ func Install() []web.Element {
 
 func Platforms() []web.Element {
 	var out []web.Element
-	for _, p := range data.Platforms {
+	for _, p := range catalog.Platforms {
 		out = append(out, <web.div class="platform">
-			                  {data.Icons[p.ID+"28"]}
+			                  {Icon(p.ID, 28)}
 			                  <web.span>{p.Name}</web.span>
 		                  </web.div>)
 	}
@@ -173,7 +175,7 @@ func Platforms() []web.Element {
 
 func Features() []web.Element {
 	var out []web.Element
-	for i, f := range data.Features {
+	for i, f := range catalog.Features {
 		class := "feature reveal"
 		if f.Wide {
 			class += " wide"
@@ -186,7 +188,7 @@ func Features() []web.Element {
 			preview = terminal()
 		}
 		out = append(out, <web.div class={class} style={fmt.Sprintf("--i:%d", i%3)}>
-			                  <web.div class="feature-icon">{data.Icons[f.Icon]}</web.div>
+			                  <web.div class="feature-icon">{Icon(f.Icon, 22)}</web.div>
 			                  <web.h3>{f.Title}</web.h3>
 			                  <web.p>{f.Text}</web.p>
 			                  {preview}
@@ -197,7 +199,7 @@ func Features() []web.Element {
 
 func Samples() []web.Element {
 	var buttons, panels []web.Element
-	for i, item := range data.Samples {
+	for i, item := range catalog.Samples {
 		buttons = append(buttons, <web.button class={"tab sample-tab" + active(i)} data-group="samples" data-tab={i} role="tab" aria-selected={i == 0}>{item.Label}</web.button>)
 		panels = append(panels, <web.div class={"tab-panel sample" + active(i)} data-group="samples" data-tab={i}>
 			                        <web.div class="sample-text">
@@ -208,4 +210,20 @@ func Samples() []web.Element {
 		                        </web.div>)
 	}
 	return append([]web.Element{<web.div class="sample-nav" role="tablist">{...buttons}</web.div>}, panels...)
+}
+
+func session() []any {
+	return []any{
+		<web.span class="t-cmd">{"$ giode new"}</web.span>, "\n",
+		<web.span class="t-q">{"? Which platforms is the app for?"}</web.span>, "\n",
+		<web.span class="t-opt">{"  [x] Windows   [x] macOS   [ ] Linux"}</web.span>, "\n",
+		<web.span class="t-opt">{"❯ [x] Android   [x] iOS     [ ] Web"}</web.span>, "\n",
+		<web.span class="t-q">{"? App name (Notes) "}</web.span>, "\n",
+		<web.span class="t-q">{"? App ID (com.example.notes) com.acme.notes"}</web.span>, "\n",
+		<web.span class="t-q">{"? Version (0.1.0) "}</web.span>, "\n",
+		<web.span class="t-ok">{"✔ Created notes"}</web.span>, "\n",
+		<web.span class="t-cmd">{"$ cd notes && giode run android"}</web.span>, "\n",
+		<web.span class="t-dim">{"Installing on Pixel 8… launched com.acme.notes"}</web.span>, "\n",
+		<web.span class="t-cmd">{"$ "}</web.span>, <web.span class="cursor" />,
+	}
 }

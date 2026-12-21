@@ -42,6 +42,10 @@ giode doctor                    # check the toolchains
 ```
 
 Edit the counter layout in `view.gox`. Window setup and state live in `main.go`.
+[[- if has "web"]]
+Giode generates the web page and browser assets under `dist/web/`. Custom HTML,
+CSS and JavaScript files are optional.
+[[- end]]
 
 App settings - name, ID, version, icon, permissions, signing - are in `giode.toml`.
 Replace the placeholders in `assets/` (see `assets/README.md`) before publishing.

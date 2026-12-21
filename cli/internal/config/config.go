@@ -834,6 +834,7 @@ type Web struct {
 	// Optional browser-native assets, relative to the project directory.
 	Stylesheet string `toml:"stylesheet"`
 	Script     string `toml:"script"`
+	Template   string `toml:"template"`
 	// Port is where giode run web serves the app, 8080 by default.
 	Port int `toml:"port"`
 	// PWA makes the site an installable progressive web app that works

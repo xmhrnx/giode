@@ -15,6 +15,10 @@ func Tag(name string, attrs map[string]any, children ...any) Element {
 	return Element{Tag: name, Attrs: attrs, Children: children}
 }
 
+// Head adds static meta and link elements to the generated document.
+// Return it alongside the view's body elements. In GOX use <web.head>.
+func Head(elements ...Element) Element { return Tag("head", nil, elements) }
+
 // Island marks an independently updated region. IDs must be unique and stable.
 func Island(id string, children ...any) Element {
 	return Tag("div", map[string]any{"id": id, "data-island": true}, children...)

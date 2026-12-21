@@ -1,10 +1,14 @@
 # Giode website
 
-The site is a Giode app written in [GOX](site/web.gox). The build reads the
-[Markdown docs](../docs), highlights samples, and supplies the content to the views
-as temporary JSON. `build-site.mjs` runs the repository CLI's HTML build. Vite
-packages the rendered site, CSS and browser scripts. The home page loads without
-a Go runtime. The gallery build compiles `gallery/` into `public/preview/`.
+[The GOX entry point](site/web.gox) defines the page, head metadata and version
+switcher. Giode generates the complete HTML document. Edit the [Go catalog](site/catalog/)
+to change the site's content. The [project list](site/catalog/projects.go) controls
+both sets of example cards and the apps release workflow.
+
+The site has extra publishing steps for the [Markdown docs](../docs) and interactive
+gallery. `build-site.mjs` supplies highlighted articles and code samples to the
+Giode CLI. Vite bundles the site's custom browser behavior and publishes Giode's
+output. The home page loads without a Go runtime. The gallery build compiles `gallery/` into `public/preview/`.
 Each iframe selects a preview by URL fragment. Native controls work immediately.
 The first event that needs Go loads the shared WebAssembly module.
 
@@ -25,16 +29,16 @@ npm run preview   # serves dist/
 | File | What it is |
 | --- | --- |
 | `site/*.gox` | Navigation, footer, home page, docs layout, gallery and examples. |
-| `site/content.mjs`, `build-site.mjs` | Prepare the content, compile the GOX views and split the rendered articles into HTML files. |
-| `index.html`, `vite.config.js` | Metadata, theme bootstrap and integration with Vite. |
+| `site/catalog/content.go` | Install commands, feature text, sample descriptions and gallery entries. |
+| `site/catalog/navigation.go` | Sidebar sections, search pages and previous/next order. |
+| `site/catalog/projects.go` | Example apps, platform labels, redirects and release repositories. |
+| `build-site.mjs`, `vite.config.js` | Prepare the articles and snippets, run the CLI, bundle browser behavior and publish the generated pages. |
 | `src/main.js` | The hash router (`#/`, `#/docs/<page>`, `#/examples/<slug>`), theme toggle, copy buttons and tabs. Old links like `#/styles` redirect to `#/docs/styles`. |
 | `src/pages/home.js` | Home page interactions. GOX and Go samples come from the programs in `snippets/home/`. |
 | `src/pages/docs.js` | Load prerendered articles and handle search and scrolling. |
 | `gallery/`, `src/pages/gallery.js` | Live component previews and their Go and GOX source at `#/gallery`. |
-| `src/pages/examples.js` | Handle example routes and downloads. |
-| `src/nav.js` | The docs' navigation. |
-| `src/projects.js` | The apps on the examples pages. |
-| `src/download.js` | Detects the visitor's system and picks the right file from the app's latest GitHub release. |
+| `src/pages/examples.js` | Resolve legacy example routes from the rendered cards. |
+| `src/download.js` | Detect the visitor's platform for the install command. |
 | `src/markdown.js` | The Markdown renderer and syntax highlighter. |
 | `src/style.css` | The design: tokens for dark and light, then each page. |
 | `public/` | The favicon and the examples' icons and screenshots. |
@@ -69,14 +73,13 @@ and tab labels.
 
 ## Adding an example app
 
-Add an entry to `src/projects.js` and put a 256px square `icon.png` in
-`public/examples/<slug>/`. The GOX cards link to the project's website.
-Keep old slugs in `aliases` so existing links continue to work.
+Add an entry to `Projects` in [site/catalog/projects.go](site/catalog/projects.go)
+and put a 256px square `icon.png` in `public/examples/<slug>/`. Set `Website` to
+the URL for the card and keep old slugs in `Aliases` so existing links work.
 
-To reorder the cards, move entries in the `PROJECTS` array. `build-site.mjs`
-passes the array to `Cards` in `site/examples_web.gox` in source order. The
-homepage uses the same order with compact cards. The Examples page appends
-“Your app here” after all projects.
+To reorder cards, move the entries in that Go slice. `Cards` in
+[site/examples_web.gox](site/examples_web.gox) uses the same order for the
+homepage and Examples. The Examples page appends “Your app here” last.
 
 ## Deploy to giode.dev
 

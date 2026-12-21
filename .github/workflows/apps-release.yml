@@ -1,7 +1,7 @@
 name: Apps release
 
 # Collects the installers and packages of the apps built with Giode
-# (web/src/projects.js) into the "apps" release, so visitors can try
+# (web/site/catalog/projects.go) into the "apps" release, so visitors can try
 # them without installing Go. Weekly, and on demand.
 on:
   schedule:
@@ -21,9 +21,9 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-go@v5
         with:
-          node-version: 22
+          go-version-file: go.mod
       - name: Collect the apps' latest releases
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -9,3 +9,15 @@ export function selectTab(group, index, root) {
 		}
 	});
 }
+
+// Clone a Giode view without parsing user input as markup.
+export function fragment(id) {
+	return document.getElementById(id).content.cloneNode(true);
+}
+
+export function missing(view, id, path) {
+	document.title = document.getElementById(id).dataset.title;
+	const content = fragment(id);
+	content.querySelector("code").textContent = path;
+	view.replaceChildren(content);
+}

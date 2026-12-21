@@ -1,11 +1,15 @@
-import { PAGES } from "../nav.js";
-import { escapeHtml } from "../markdown.js";
 import { detectOS } from "../download.js";
-import { selectTab } from "../widgets.js";
+import { selectTab, missing, fragment } from "../widgets.js";
 
 // The docs: Markdown from ../docs, with the navigation on the left, the
 // page's sections on the right, and previous/next links.
 
+const links = document.getElementById("docs-page").content.querySelectorAll(".side-link");
+const pages = Array.from(links, link => ({
+	path: link.hash.slice("#/docs/".length),
+	label: link.textContent,
+	section: link.closest(".side-section").querySelector(".side-title").textContent,
+}));
 const cache = new Map();
 
 async function fetchDoc(path) {
@@ -28,7 +32,7 @@ async function fetchDoc(path) {
 }
 
 export async function hasDoc(path) {
-	return PAGES.some((p) => p.path === path) || (await fetchDoc(path)) !== null;
+	return pages.some((p) => p.path === path) || (await fetchDoc(path)) !== null;
 }
 
 // resolve turns a link in a doc into a site link: other docs become
@@ -55,7 +59,7 @@ let searchIndex = null;
 
 async function search(q) {
 	if (!searchIndex) {
-		searchIndex = Promise.all(PAGES.map(async (p) => ({ ...p, text: (await fetchDoc(p.path)) || "" })));
+		searchIndex = Promise.all(pages.map(async (p) => ({ ...p, text: (await fetchDoc(p.path)) || "" })));
 	}
 	const docs = await searchIndex;
 	const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -93,9 +97,23 @@ function wireSearch(root) {
 		}
 		timer = setTimeout(async () => {
 			const hits = await search(q);
-			results.innerHTML = hits.length
-				? hits.map((h) => `<a href="#/docs/${h.path}"><b>${h.label}</b><small>${h.section}</small>${h.snip ? `<span>…${escapeHtml(h.snip)}…</span>` : ""}</a>`).join("")
-				: `<div class="empty">Nothing found for “${escapeHtml(q)}”.</div>`;
+			if (!input.isConnected || q !== input.value.trim()) return;
+			const rows = hits.map(hit => {
+				const row = fragment("doc-hit");
+				row.querySelector("a").href = "#/docs/" + hit.path;
+				row.querySelector("b").textContent = hit.label;
+				row.querySelector("small").textContent = hit.section;
+				const text = row.querySelector("span");
+				if (hit.snip) text.textContent = "…" + hit.snip + "…";
+				else text.remove();
+				return row;
+			});
+			if (!rows.length) {
+				const empty = fragment("doc-empty");
+				empty.querySelector("span").textContent = q;
+				rows.push(empty);
+			}
+			results.replaceChildren(...rows);
 			results.classList.add("open");
 		}, 120);
 	});
@@ -162,7 +180,7 @@ export async function renderDocs(view, path) {
 	view.querySelectorAll(".side-link").forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#/docs/" + path));
 	const main = view.querySelector(".docs-main");
 	const tocEl = view.querySelector(".docs-toc");
-	main.innerHTML = `<div class="doc-loading"><span></span><span></span><span></span></div>`;
+	main.replaceChildren(fragment("doc-loading"));
 	const article = document.createElement("template");
 	for (const file of [path, path + "/README", path + "/index"]) {
 		if (!/^[a-z0-9_-]+(?:\/[a-z0-9_-]+)*$/i.test(file)) break;
@@ -174,9 +192,8 @@ export async function renderDocs(view, path) {
 	if (main !== view.querySelector(".docs-main") || currentPath !== path) return;
 	const page = article.content.querySelector(".docs-main[data-title]");
 	if (!page) {
-		main.innerHTML = `<div class="prose"><h1>Page not found</h1><p>There's no page <code>${escapeHtml(path)}</code>. Try the search, or start at <a href="#/docs/getting-started">Getting started</a>.</p></div>`;
-		tocEl.innerHTML = "";
-		document.title = "Not found - Giode docs";
+		missing(main, "missing-doc", path);
+		tocEl.replaceChildren();
 		return;
 	}
 	main.replaceChildren(...page.childNodes);
@@ -192,5 +209,5 @@ export async function renderDocs(view, path) {
 	});
 	preferOSTabs(main);
 	wireToc(view);
-	document.title = page.dataset.title + " - Giode";
+	document.title = page.dataset.title;
 }

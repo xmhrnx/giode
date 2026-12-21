@@ -1,12 +1,15 @@
 package main
 
-import "github.com/xmhrnx/giode/v2/web"
+import (
+	"github.com/xmhrnx/giode/v2/web"
+	"github.com/xmhrnx/giode/v2/web/site/catalog"
+)
 
 func Gallery() []web.Element {
 	var pages []web.Element
-	for _, demo := range data.Gallery {
+	for _, demo := range catalog.Gallery {
 		var links []web.Element
-		for _, item := range data.Gallery {
+		for _, item := range catalog.Gallery {
 			var current any
 			if item.ID == demo.ID {
 				current = "page"
@@ -25,7 +28,7 @@ func Gallery() []web.Element {
 				                      <web.iframe class="gallery-preview" src={"./preview/index.html#" + demo.ID} title={"Interactive " + demo.Name + " preview"} />
 				                      <web.h2>Source</web.h2>
 				                      <web.p>Add the file to your main package and pass <web.code>{demo.ID + "View()"}</web.code> to <web.code>app.Run</web.code>.</web.p>
-				                      {demo.Source}
+				                      {data.Gallery[demo.ID]}
 			                      </web.section>
 		                      </web.template>)
 	}

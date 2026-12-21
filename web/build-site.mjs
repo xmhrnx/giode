@@ -1,14 +1,10 @@
-// Supply trusted, highlighted samples and the site's content to the GOX views.
-// Compile the same web target users build with the CLI.
+// Prepare only Markdown and syntax-highlighted samples. The Giode app owns
+// the page, metadata, catalog, navigation and all other site content.
 import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync, mkdtempSync, rmSync } from "node:fs";
+import { readFileSync, readdirSync, writeFileSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { INSTALL, FEATURES, SAMPLES, demos } from "./site/content.mjs";
-import { PROJECTS, PLATFORM_NAMES } from "./src/projects.js";
-import { NAV, PAGES } from "./src/nav.js";
 import { syntaxTabs, render } from "./src/markdown.js";
-import { icon, platformIcon } from "./src/pages/icons.js";
 
 const cwd = import.meta.dirname;
 
@@ -26,35 +22,20 @@ function samples(file) {
 function content(documents) {
 	const articles = Array.from(documents, ([file, source]) => {
 		const route = file.replace(/\.md$/, "").replace(/\/README$/, "");
-		const index = PAGES.findIndex((page) => page.path === route);
 		const { html, toc } = render(source);
 		const title = (source.match(/^#\s+(.*)$/m)?.[1] || "Docs").replaceAll("`", "");
-		return {
-			file, path: route, title, body: html, toc,
-			section: PAGES[index]?.section,
-			previous: PAGES[index - 1],
-			next: index < 0 ? null : PAGES[index + 1],
-		};
+		return { file, path: route, title, body: html, toc };
 	});
 	const go = samples("snippets/home/main.go");
 	const gox = samples("snippets/home/gox/main.gox");
 	const code = Object.fromEntries(Object.keys(go).map((key) => [key, syntaxTabs(gox[key], go[key])]));
-	const icons = Object.fromEntries(FEATURES.map((feature) => [feature.icon, icon(feature.icon)]));
-	for (const [name, size] of [["copy", 16], ["arrow", 16], ["arrow", 18], ["spark", 14], ["external", 14]]) {
-		icons[name + size] = icon(name, size);
+	const gallery = {};
+	for (const file of readdirSync(path.join(cwd, "gallery/_gox"))) {
+		if (!file.endsWith(".gox")) continue;
+		const id = path.basename(file, ".gox");
+		gallery[id] = syntaxTabs(read("gallery/_gox/" + file).trimEnd(), read("gallery/" + id + ".go").trimEnd());
 	}
-	const platforms = Object.entries(PLATFORM_NAMES).map(([id, name]) => ({ id, name }));
-	for (const { id } of platforms) {
-		for (const size of [14, 16, 28]) icons[id + size] = platformIcon(id, size);
-	}
-	const gallery = Array.from(demos, ([id, demo]) => ({
-		id, ...demo,
-		source: syntaxTabs(read("gallery/_gox/" + id + ".gox").trimEnd(), read("gallery/" + id + ".go").trimEnd()),
-	}));
-	return {
-		articles, icons, code, platforms, gallery,
-		projects: PROJECTS, navigation: NAV, install: INSTALL, features: FEATURES, samples: SAMPLES,
-	};
+	return { articles, code, gallery };
 }
 
 export function buildSite(documents) {
@@ -69,18 +50,18 @@ export function buildSite(documents) {
 			stdio: "inherit",
 		});
 		const page = readFileSync(path.join(dir, "index.html"), "utf8");
-		const body = page.match(/<div id="giode-root">([\s\S]*)<\/div><\/body>/)?.[1];
-		if (!body || page.includes('src="./giode.js"')) throw new Error("Expected a static Giode website");
+		if (!page.includes('id="giode-root"') || page.includes('src="./giode.js"')) throw new Error("Expected a static Giode website");
 
 		// Keep article bodies out of the initial page. Each route loads its own file.
 		const articles = new Map();
-		const shell = body.replace(/<template data-article="([^"]+)">([\s\S]*?)<\/template>/g,
+		const shell = page.replace(/<template data-article="([^"]+)">([\s\S]*?)<\/template>/g,
 			(_, file, article) => {
 				articles.set(file.replace(/\.md$/, ".html"), article);
 				return "";
 			});
 		if (articles.size !== documents.size) throw new Error("Missing prerendered Giode articles");
-		return { shell, articles };
+		const styles = new Map(["giode.css", "app.css"].map(file => [file, readFileSync(path.join(dir, file), "utf8")]));
+		return { shell, articles, styles };
 	} finally {
 		if (created) rmSync(data, { force: true });
 		rmSync(dir, { recursive: true, force: true });

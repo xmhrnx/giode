@@ -153,3 +153,33 @@ func TestNativeAndDerivedControls(t *testing.T) {
 		})
 	}
 }
+
+func TestOptionalTemplate(t *testing.T) {
+	dir := t.TempDir()
+	o := Options{Template: filepath.Join(dir, "layout.html"), Output: filepath.Join(dir, "out")}
+	const layout = `<!doctype html><html lang="de"><head>{{giode.head}}</head><body><main>{{giode.body}}</main></body></html>`
+	if err := os.WriteFile(o.Template, []byte(layout), 0600); err != nil {
+		t.Fatal(err)
+	}
+	p := page{Title: "<Title>", Head: `<meta name="theme-color" content="#fff">`, Body: "{{giode.head}} &amp; {{giode.body}}", Controls: true}
+	if err := writePage(o, p, "", ""); err != nil {
+		t.Fatal(err)
+	}
+	contents, err := os.ReadFile(filepath.Join(o.Output, "index.html"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{`<html lang="de">`, `<title>&lt;Title&gt;</title>`, p.Head, `src="./controls.js"`, `<main><div id="giode-root">` + p.Body + `</div></main>`} {
+		if !strings.Contains(string(contents), want) {
+			t.Errorf("missing %s in %s", want, contents)
+		}
+	}
+	for _, bad := range []string{"{{giode.head}}", "{{giode.body}}", layout + "{{giode.body}}", layout + "{{giode.head}}"} {
+		if err := os.WriteFile(o.Template, []byte(bad), 0600); err != nil {
+			t.Fatal(err)
+		}
+		if err := writePage(o, p, "", ""); err == nil || !strings.Contains(err.Error(), "web.template") {
+			t.Errorf("template %q: %v", bad, err)
+		}
+	}
+}

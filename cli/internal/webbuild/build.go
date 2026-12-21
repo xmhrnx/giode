@@ -32,12 +32,12 @@ var css []byte
 
 type Options struct {
 	Name, Description, Package, Output string
-	Stylesheet, Script                 string
+	Stylesheet, Script, Template       string
 	Args                               []string
 }
 
 type page struct {
-	Title, Body                    string
+	Title, Head, Body              string
 	Interactive, Startup, Controls bool
 }
 
@@ -160,20 +160,37 @@ func writePage(o Options, p page, driver, wasm string) error {
 		}
 		script += `<script type="module" src="./app.js"></script>`
 	}
-	doc := fmt.Sprintf(`<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
+	head := fmt.Sprintf(`<meta charset="utf-8">
 <meta name="generator" content="Giode">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>%s</title>
 <meta name="description" content="%s">
 <link rel="stylesheet" href="./giode.css">
 %s
+%s`, html.EscapeString(p.Title), html.EscapeString(o.Description), p.Head, script)
+	body := `<div id="giode-root">` + p.Body + `</div>`
+	shell := `<!doctype html>
+<html lang="en">
+<head>
+{{giode.head}}
 </head>
-<body><div id="giode-root">%s</div></body>
+<body>{{giode.body}}</body>
 </html>
-`, html.EscapeString(p.Title), html.EscapeString(o.Description), script, p.Body)
+`
+	if o.Template != "" {
+		source, err := os.ReadFile(o.Template)
+		if err != nil {
+			return fmt.Errorf("web.template: %w", err)
+		}
+		shell = string(source)
+		for _, slot := range []string{"{{giode.head}}", "{{giode.body}}"} {
+			if strings.Count(shell, slot) != 1 {
+				return fmt.Errorf("web.template: expected exactly one %s in %s", slot, o.Template)
+			}
+		}
+	}
+	// One pass keeps marker-like user text in the rendered view intact.
+	doc := strings.NewReplacer("{{giode.head}}", head, "{{giode.body}}", body).Replace(shell)
 	return write("index.html", []byte(doc))
 }
 

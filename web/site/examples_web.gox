@@ -2,7 +2,10 @@ package main
 
 import (
 	"fmt"
+	"strings"
+
 	"github.com/xmhrnx/giode/v2/web"
+	"github.com/xmhrnx/giode/v2/web/site/catalog"
 )
 
 func Examples() []web.Element {
@@ -28,19 +31,19 @@ func Examples() []web.Element {
 
 func Cards(compact bool) []web.Element {
 	var cards []web.Element
-	for i, p := range data.Projects {
+	for i, p := range catalog.Projects {
 		style := fmt.Sprintf("--accent:%s; --i:%d", p.Accent, i)
 		src := "examples/" + p.Slug + "/icon.png"
 		var icons []any
 		for _, id := range p.Platforms {
 			if compact {
-				icons = append(icons, data.Icons[id+"14"])
+				icons = append(icons, Icon(id, 14))
 				continue
 			}
-			for _, platform := range data.Platforms {
+			for _, platform := range catalog.Platforms {
 				if id == platform.ID {
 					icons = append(icons, <web.span class="chip">
-						                      {data.Icons[id+"16"]}
+						                      {Icon(id, 16)}
 						                      {platform.Name}
 					                      </web.span>)
 				}
@@ -57,7 +60,7 @@ func Cards(compact bool) []web.Element {
 			                      </web.a>)
 			continue
 		}
-		cards = append(cards, <web.article class="example-card reveal" style={style}>
+		cards = append(cards, <web.article class="example-card reveal" data-slug={p.Slug} data-aliases={strings.Join(p.Aliases, " ")} style={style}>
 			                      <web.div class="example-top">
 				                      <web.img class="app-icon" src={src} alt="" width="64" height="64" loading="lazy" />
 				                      <web.span class="category">{p.Category}</web.span>
@@ -67,7 +70,7 @@ func Cards(compact bool) []web.Element {
 			                      </web.h2>
 			                      <web.p>{p.Tagline}</web.p>
 			                      <web.div class="chips">{...icons}</web.div>
-			                      <web.span class="more">Visit website {data.Icons["external14"]}</web.span>
+			                      <web.span class="more">Visit website {Icon("external", 14)}</web.span>
 		                      </web.article>)
 	}
 	return cards

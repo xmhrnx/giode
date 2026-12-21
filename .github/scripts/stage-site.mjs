@@ -9,7 +9,11 @@ if (!output || !/^v\d+\.\d+\.\d+(?:[-+][\w.+-]+)?$/.test(tag)) {
 	throw new Error("Usage: stage-site.mjs RELEASE_DIST NEXT_DIST VERSION_TAG NEW_OUTPUT_DIR");
 }
 
-const template = await readFile(new URL("../../web/version-nav.html", import.meta.url), "utf8");
+// Use the current GOX switcher even for releases predating it.
+const nextHTML = await readFile(join(nextBuild, "index.html"), "utf8");
+const switcher = /<template id="version-nav">([\s\S]*?)<\/template>/;
+const template = nextHTML.match(switcher)?.[1];
+if (!template) throw new Error("Missing Giode version switcher");
 for (const [build, destination, channel, other, href] of [
 	[releaseBuild, output, `Release ${tag}`, "Next (main)", "./next/"],
 	[nextBuild, join(output, "next"), "Next (main)", `Release ${tag}`, "../"],
@@ -40,5 +44,7 @@ for (const [build, destination, channel, other, href] of [
 	}
 	if (!html.includes("</header>")) throw new Error(`Missing site header in ${index}`);
 	const nav = template.replace("{{channel}}", channel).replace("{{other}}", other).replace("{{href}}", href);
-	await writeFile(index, html.replace("</header>", () => "</header>\n" + nav));
+	await writeFile(index, html.replace(switcher, "").replace("</header>", () => "</header>\n" + nav +
+		'<script defer src="./version-link.js"></script>'));
+	await cp(new URL("./version-link.js", import.meta.url), join(destination, "version-link.js"));
 }

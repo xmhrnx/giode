@@ -64,4 +64,5 @@ port = 8080
 pwa = false                   # offline caching defaults on for canvas, off for HTML
 # stylesheet = "styles.css"   # optional project CSS
 # script = "main.js"          # optional browser module
+# template = "layout.html"    # optional HTML with {{giode.head}} and {{giode.body}}
 ```

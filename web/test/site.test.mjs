@@ -5,7 +5,6 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
 
-import { PROJECTS } from "../src/projects.js";
 import { buildSite } from "../build-site.mjs";
 import { buildDocs } from "../doc-variants.mjs";
 
@@ -16,6 +15,9 @@ const docs = buildDocs(join(root, "docs"));
 const { shell, articles } = buildSite(docs);
 
 test("the Giode web build renders the website and every article", () => {
+	assert.match(shell, /^<!doctype html>/);
+	assert.match(shell, /<meta name="generator" content="Giode">/);
+	assert.match(shell, /<head>[\s\S]*property="og:title"[\s\S]*<\/head>/);
 	assert.match(shell, /<header class="topbar">/);
 	assert.match(shell, /<h1>Native apps/);
 	assert.match(shell, /href="#\/docs\/privacy"/);
@@ -31,9 +33,11 @@ test("the Giode web build renders the website and every article", () => {
 	assert.match(forms, /&lt;input /);
 });
 
-test("home and Examples cards follow PROJECTS order", () => {
+test("home and Examples cards follow Go catalog order", () => {
 	const icons = Array.from(shell.matchAll(/src="examples\/([^/]+)\/icon\.png"/g), m => m[1]);
-	const slugs = PROJECTS.map(p => p.slug);
+	const slugs = execFileSync("go", ["run", "./web/site/cmd/apps"], {cwd: root, encoding: "utf8"})
+		.trim().split("\n").map(row => row.split("\t")[0]);
+	assert.ok(slugs.length);
 	assert.deepEqual(icons, [...slugs, ...slugs]);
 });
 
@@ -50,8 +54,7 @@ test("older releases and Next publish the current notice and self-hosted fonts",
 		<link href="https://fonts.googleapis.com/css2?family=Inter" rel="stylesheet">
 		</head><header></header><footer class="footer"><a href="#/docs/contributing">Contributing</a></footer>`);
 	writeFileSync(join(release, "docs/privacy.md"), "Old notice");
-	const template = read(join(root, "web/index.html"));
-	writeFileSync(join(next, "index.html"), template.replace("<!--giode-site-->", () => shell));
+	writeFileSync(join(next, "index.html"), shell);
 	writeFileSync(join(next, "docs/privacy.html"), articles.get("privacy.html"));
 	writeFileSync(join(release, "docs/privacy.html"), "Old page");
 	cpSync(join(root, "web/public/fonts"), join(next, "fonts"), { recursive: true });
@@ -61,6 +64,9 @@ test("older releases and Next publish the current notice and self-hosted fonts",
 
 	for (const build of [site, join(site, "next")]) {
 		const html = read(join(build, "index.html"));
+		assert.match(html, /id="other-docs-version"/);
+		assert.match(html, /src="\.\/version-link\.js"/);
+		assert.doesNotMatch(html, /\{\{(?:href|channel|other)\}\}/);
 		assert.doesNotMatch(html, /fonts\.(googleapis|gstatic)\.com/);
 		assert.match(html, /<footer[^>]*>[\s\S]*href="#\/docs\/privacy">Privacy<\/a>[\s\S]*<\/footer>/);
 		assert.equal(read(join(build, "docs/privacy.md")), notice);
