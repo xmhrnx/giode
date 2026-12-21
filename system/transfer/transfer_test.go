@@ -44,3 +44,27 @@ func TestResume(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestResumeRejectsChangedEntity(t *testing.T) {
+	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("ETag", `"new"`)
+		w.Header().Set("Content-Range", "bytes 3-5/6")
+		w.WriteHeader(http.StatusPartialContent)
+		io.WriteString(w, "def")
+	}))
+	defer s.Close()
+	path := filepath.Join(t.TempDir(), "file")
+	for name, value := range map[string]string{path: "old", path + ".part": "abc", path + ".part.etag": s.URL + "\n" + `"old"`} {
+		if err := os.WriteFile(name, []byte(value), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := (Manager{}).Download(t.Context(), s.URL, path); err == nil {
+		t.Fatal("accepted mixed entity versions")
+	}
+	for name, want := range map[string]string{path: "old", path + ".part": "abc"} {
+		if got, err := os.ReadFile(name); err != nil || string(got) != want {
+			t.Fatalf("%s contains %q, want %q, error %v", name, got, want, err)
+		}
+	}
+}

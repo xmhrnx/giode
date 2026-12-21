@@ -69,6 +69,8 @@ func (m Manager) Download(ctx context.Context, url, path string) error {
 		if err != nil {
 			return err
 		}
+		// Keep the file bytes and HTTP byte offsets in the same encoding.
+		req.Header.Set("Accept-Encoding", "identity")
 		var start int64
 		meta, _ := os.ReadFile(tmp + ".etag")
 		if u, tag, ok := strings.Cut(string(meta), "\n"); ok && u == url && strings.HasPrefix(tag, "\"") {
@@ -87,9 +89,15 @@ func (m Manager) Download(ctx context.Context, url, path string) error {
 		total := res.ContentLength
 		switch res.StatusCode {
 		case 206:
+			if tag := res.Header.Get("ETag"); tag != "" && tag != req.Header.Get("If-Range") {
+				return errors.New("transfer: entity changed during resume")
+			}
 			var lo, hi int64
 			if _, err = fmt.Sscanf(res.Header.Get("Content-Range"), "bytes %d-%d/%d", &lo, &hi, &total); err != nil || lo != start || hi != total-1 || hi < lo || start == 0 {
 				return errors.New("transfer: inconsistent byte range")
+			}
+			if res.ContentLength >= 0 && res.ContentLength != total-start {
+				return errors.New("transfer: inconsistent partial response length")
 			}
 			flags |= os.O_APPEND
 		case 200:
