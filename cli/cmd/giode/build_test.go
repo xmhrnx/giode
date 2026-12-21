@@ -397,3 +397,38 @@ func TestRewriteMovedGiodeImports(t *testing.T) {
 		t.Errorf("got:\n%s", got)
 	}
 }
+
+func TestHTMLRenderer(t *testing.T) {
+	c := &config.Config{Dir: t.TempDir(), App: config.App{Package: "cmd/demo"}}
+	dir := c.Path(c.App.Package)
+	if err := os.MkdirAll(dir, 0755); err != nil {
+		t.Fatal(err)
+	}
+	check := func(want bool) {
+		t.Helper()
+		got, err := htmlRenderer(c)
+		if err != nil || got != want {
+			t.Fatalf("htmlRenderer = %v, %v; want %v", got, err, want)
+		}
+	}
+	check(false)
+	c.Web.Renderer = "html"
+	check(true)
+	for _, file := range []string{"web.go", "web.gox"} {
+		path := filepath.Join(dir, file)
+		if err := os.WriteFile(path, []byte("package main"), 0644); err != nil {
+			t.Fatal(err)
+		}
+		c.Web.Renderer = ""
+		check(true)
+		c.Web.Renderer = "canvas"
+		check(false)
+		if err := os.Remove(path); err != nil {
+			t.Fatal(err)
+		}
+	}
+	c.Web.Renderer = "unknown"
+	if _, err := htmlRenderer(c); err == nil {
+		t.Error("unknown renderer accepted")
+	}
+}

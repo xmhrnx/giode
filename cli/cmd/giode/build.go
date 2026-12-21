@@ -24,6 +24,7 @@ import (
 	"github.com/xmhrnx/giode/v2/cli/internal/progress"
 	"github.com/xmhrnx/giode/v2/cli/internal/pwa"
 	"github.com/xmhrnx/giode/v2/cli/internal/sign"
+	"github.com/xmhrnx/giode/v2/cli/internal/webbuild"
 	"github.com/xmhrnx/giode/v2/cli/internal/xtool"
 	"golang.org/x/mod/modfile"
 )
@@ -61,7 +62,7 @@ no target it builds for this computer's platform, like desktop:
 	          without it (Linux only)
 	flathub   a Flathub submission: a manifest building the app from its
 	          git tag offline, with every Go module as a source (from any OS)
-	web       a WebAssembly site (dist/web)
+	web       HTML with optional Go islands or a WebAssembly canvas (dist/web)
 	desktop   this computer's platform
 	all       every target this computer can build for app.platforms (all
 	          platforms when empty), skipping, with the reason, those it lacks
@@ -123,11 +124,6 @@ func cmdBuild(args []string) error {
 		}
 		return err
 	}
-	cleanupViews, err := prepareViews(c)
-	if err != nil {
-		return err
-	}
-	defer cleanupViews()
 	if len(targets) == 0 {
 		targets = []string{hostTarget()}
 	}
@@ -151,7 +147,7 @@ func cmdBuild(args []string) error {
 	var failed []string
 	for i, t := range targets {
 		r.Target(t, i+1, len(targets))
-		out, err := buildTarget(c, t, o)
+		out, err := buildWithViews(c, t, o)
 		if err != nil {
 			failed = append(failed, t)
 			r.TargetDone("", err)
@@ -322,8 +318,25 @@ func buildableTargets(c *config.Config, release bool) (targets, skipped []string
 	add("appimage", linux && has("appimagetool"), map[bool]string{true: "needs appimagetool", false: "needs Linux"}[linux])
 	add("flatpak", linux && has("flatpak-builder"), map[bool]string{true: "needs flatpak-builder", false: "needs Linux"}[linux])
 	add("snap", linux && has("snapcraft"), map[bool]string{true: "needs snapcraft", false: "needs Linux"}[linux])
-	add("web", true, "")
+	html, err := htmlRenderer(c)
+	if html {
+		_, err = webbuild.NodeVersion()
+	}
+	if err != nil {
+		add("web", false, err.Error())
+	} else {
+		add("web", true, "")
+	}
 	return targets, skipped
+}
+
+func buildWithViews(c *config.Config, target string, o buildOpts) (string, error) {
+	cleanup, err := targetOverlay(c, target, nil)
+	if err != nil {
+		return "", err
+	}
+	defer cleanup()
+	return buildTarget(c, target, o)
 }
 
 // built remembers this run's outputs, so packages reuse the program a
@@ -420,7 +433,24 @@ func buildTargetUncached(c *config.Config, target string, o buildOpts) (string, 
 			g.Icon = o.icon
 		}
 	}
-	if err := gogio.Build(pkg, g); err != nil {
+	htmlBuild := false
+	if target == "web" {
+		htmlBuild, err = htmlRenderer(c)
+		if err != nil {
+			return "", err
+		}
+	}
+	if htmlBuild {
+		gb.tags = addTag(gb.tags, "giode_html")
+		args := append(gb.goArgs(), "-ldflags=-s -w "+g.Ldflags)
+		err = webbuild.Build(webbuild.Options{
+			Name: c.App.Name, Description: c.App.Description, Package: pkg, Output: g.Output, Args: args,
+			Stylesheet: c.Path(c.Web.Stylesheet), Script: c.Path(c.Web.Script),
+		})
+		if err != nil {
+			return "", err
+		}
+	} else if err := gogio.Build(pkg, g); err != nil {
 		return "", err
 	}
 	if symbols != "" {
@@ -430,7 +460,11 @@ func buildTargetUncached(c *config.Config, target string, o buildOpts) (string, 
 		}
 		progress.Logf("native debug symbols: %s (upload to the Play Console with the bundle)", relPath(zip))
 	}
-	if target == "web" && (c.Web.PWA == nil || *c.Web.PWA) {
+	pwaEnabled := !htmlBuild
+	if c.Web.PWA != nil {
+		pwaEnabled = *c.Web.PWA
+	}
+	if target == "web" && pwaEnabled {
 		err := pwa.Make(pwa.App{
 			Name: c.App.Name, ShortName: c.Web.ShortName, Description: c.App.Description, ID: c.App.ID,
 			Icon: c.Path(c.App.Icon), ThemeColor: c.Web.ThemeColor, BackgroundColor: c.Web.BackgroundColor,
@@ -1108,4 +1142,24 @@ func pathOrEmpty(c *config.Config, p string) string {
 		return ""
 	}
 	return c.Path(p)
+}
+
+// A dedicated web entry opts into HTML. Existing shared apps stay on
+// canvas until they choose a renderer.
+func htmlRenderer(c *config.Config) (bool, error) {
+	switch c.Web.Renderer {
+	case "html":
+		return true, nil
+	case "canvas":
+		return false, nil
+	case "":
+		for _, name := range []string{"web.gox", "web.go"} {
+			if _, err := os.Stat(filepath.Join(c.Path(pkgPath(c)), name)); err == nil {
+				return true, nil
+			}
+		}
+		return false, nil
+	default:
+		return false, fmt.Errorf("web.renderer must be html or canvas, got %q", c.Web.Renderer)
+	}
 }

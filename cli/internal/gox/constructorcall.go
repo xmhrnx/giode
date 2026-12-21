@@ -14,17 +14,17 @@ import (
 )
 
 type catalogScope struct {
-	pkg                  string
-	imports              map[string]string
-	native               map[string]string
-	giode, webview, form string
-	locals               map[string]bool
-	shadowed             map[int]bool
-	file                 *ast.File
-	fset                 *token.FileSet
-	refs                 map[int]*ast.Ident
-	loaded, siblings     bool
-	namespaces           map[string]bool
+	pkg                       string
+	imports                   map[string]string
+	native                    map[string]string
+	giode, webview, form, web string
+	locals                    map[string]bool
+	shadowed                  map[int]bool
+	file                      *ast.File
+	fset                      *token.FileSet
+	refs                      map[int]*ast.Ident
+	loaded, siblings          bool
+	namespaces                map[string]bool
 }
 
 // catalogTag uses the source import, including its original alias, when the
@@ -112,6 +112,9 @@ func (g *gen) catalogImports() *catalogScope {
 		if (p == nativePath || strings.HasPrefix(p, nativePath+"/")) && name != "." && name != "_" {
 			scope.native[p] = name
 		}
+		if p == giodePath+"/web" && name != "." && name != "_" {
+			scope.web = name
+		}
 		if p == formPath && name != "." && name != "_" {
 			scope.form = name
 		}
@@ -142,7 +145,7 @@ func (g *gen) localComponent(name string, namespace bool) bool {
 		entries, _ := os.ReadDir(dir)
 		for _, entry := range entries {
 			base := entry.Name()
-			if entry.IsDir() || strings.HasPrefix(base, ".") || strings.HasPrefix(base, "_") || base == filepath.Base(g.path) {
+			if !matchesPlatform(base, g.goos) || entry.IsDir() || strings.HasPrefix(base, ".") || strings.HasPrefix(base, "_") || base == filepath.Base(g.path) {
 				continue
 			}
 			if ext := filepath.Ext(base); ext != ".go" && ext != Ext {

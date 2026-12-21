@@ -8,6 +8,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 )
 
@@ -53,6 +54,11 @@ func OutputName(path string) string {
 // Overlay translates views in root into a private build directory. Go sees the
 // replacements under their logical names, retaining package and platform rules.
 func Overlay(root, work string, schema *Schema) (string, error) {
+	return OverlayFor(root, work, schema, runtime.GOOS)
+}
+
+// OverlayFor selects sources for one destination, independent of the host.
+func OverlayFor(root, work string, schema *Schema, goos string) (string, error) {
 	root, err := filepath.Abs(root)
 	if err != nil {
 		return "", err
@@ -86,6 +92,13 @@ func Overlay(root, work string, schema *Schema) (string, error) {
 			}
 			return nil
 		}
+		if strings.HasPrefix(d.Name(), ".") || strings.HasPrefix(d.Name(), "_") {
+			return nil
+		}
+		if target := PlatformFile(d.Name()); target != "" && target != goos && filepath.Ext(path) == ".go" {
+			add(path, "")
+			return nil
+		}
 		if strings.HasSuffix(path, ".go") && strings.Contains(d.Name(), "_gox") {
 			// Ignore obsolete sidecars from earlier CLI versions without deleting them.
 			if name, ok := generatedFrom(path); ok {
@@ -95,14 +108,14 @@ func Overlay(root, work string, schema *Schema) (string, error) {
 			}
 			return nil
 		}
-		if filepath.Ext(path) != Ext {
+		if filepath.Ext(path) != Ext || !matchesPlatform(d.Name(), goos) {
 			return nil
 		}
 		src, err := os.ReadFile(path)
 		if err != nil {
 			return err
 		}
-		out, problems, err := check(path, src, schema, true, logicalPath(path))
+		out, problems, err := checkFor(path, src, schema, true, logicalPath(path), goos)
 		if err == nil {
 			err = errors.Join(problems...)
 		}

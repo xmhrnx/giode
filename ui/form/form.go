@@ -267,7 +267,7 @@ func (fd *Field) Row(el elements.Element) elements.Element {
 	// Reuse the row structure, but lay out the live editor on every frame.
 	var row elements.Element
 	var label, message string
-	return elements.Raw(func(gtx layout.Context) layout.Dimensions {
+	rowView := elements.Raw(func(gtx layout.Context) layout.Dimensions {
 		fd.refresh()
 		if row == nil || label != fd.Label || message != fd.err {
 			label, message = fd.Label, fd.err
@@ -282,6 +282,7 @@ func (fd *Field) Row(el elements.Element) elements.Element {
 		}
 		return row.Layout(gtx)
 	})
+	return fieldRow{rowView, fd, el}
 }
 
 // Label is a field label, with a required marker.
@@ -296,7 +297,7 @@ func Label(text string, required bool) elements.Element {
 // ErrorSummary lists what's wrong after a submit attempt, each a link
 // to its field; it's empty otherwise. Screen readers announce it.
 func (f *Form) ErrorSummary() elements.Element {
-	return elements.Raw(func(gtx layout.Context) layout.Dimensions {
+	rowView := elements.Raw(func(gtx layout.Context) layout.Dimensions {
 		count := 0
 		for _, fd := range f.fields {
 			fd.refresh()
@@ -322,6 +323,7 @@ func (f *Form) ErrorSummary() elements.Element {
 			Padding: properties.UniformInset(12), BorderRadius: 8, BorderWidth: 1, BorderColor: "theme.danger"}, kids...)
 		return elements.AccessibleGroup(elements.SemanticNode{Kind: elements.SemanticAlert, Label: title}, box).Layout(gtx)
 	})
+	return summary{rowView, f}
 }
 
 // Keep each link's target across frames so keyboard and screen reader focus

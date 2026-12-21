@@ -124,7 +124,7 @@ the app starts.
 | `flatpak` | Linux | as `linux`; with `flatpak-builder` a `.flatpak` bundle, without it the manifest |
 | `snap` | Linux | as `linux`; with `snapcraft` a `.snap`, without it the snapcraft project |
 | `flathub` | Linux, macOS | git and Go: a manifest building the app from its git tag, for a Flathub submission |
-| `web` | anywhere | nothing extra |
+| [`web`](../docs/web.md) | anywhere | Node.js 22+ for HTML, only Go for canvas |
 
 `giode doctor` checks all of these, and `giode doctor install <target>` installs them, except
 Xcode, which comes from Apple, and appimagetool, flatpak-builder and snapcraft.
@@ -342,8 +342,11 @@ plugs = ["desktop", "wayland", "x11", "opengl", "network", "network-bind", "home
 # grade = "stable"; channel = "stable"
 
 [web]
+renderer = "html"             # "canvas" for the full Gio renderer
 port = 8080
-pwa = true                    # installable, works offline (default)
+pwa = false                   # offline caching defaults on for canvas, off for HTML
+# stylesheet = "styles.css"   # optional project CSS
+# script = "main.js"          # optional browser module
 short_name = "Agent"          # under the home screen icon
 theme_color = "#111827"
 background_color = "#111827"

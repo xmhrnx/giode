@@ -32,6 +32,11 @@ func (a *App) SetContextMenu(m *menu.Menu) {
 	a.ctxMenu = m
 }
 
+// Only the HTML build installs a browser DOM event loop.
+var htmlInvalidate func()
+var htmlTitle func(string)
+var htmlRun func(*App, func() elements.Element) error
+
 // Run drives the event loop and renders view every frame until the
 // window closes. view runs on every frame: build the UI from scratch,
 // but reuse stateful components created before Run.
@@ -41,6 +46,9 @@ func (a *App) SetContextMenu(m *menu.Menu) {
 // terminates the process. Any window close error is printed to
 // stderr.
 func (a *App) Run(view func() elements.Element) error {
+	if htmlRun != nil {
+		return htmlRun(a, view)
+	}
 	if a.rendererErr != nil {
 		return a.rendererErr
 	}

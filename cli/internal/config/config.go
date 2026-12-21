@@ -827,12 +827,17 @@ func (c *Config) LinuxID() string {
 	return c.App.ID
 }
 
-// Web configures WebAssembly builds.
+// Web configures browser builds.
 type Web struct {
+	// Renderer selects html prerendering or the traditional canvas runtime.
+	Renderer string `toml:"renderer"`
+	// Optional browser-native assets, relative to the project directory.
+	Stylesheet string `toml:"stylesheet"`
+	Script     string `toml:"script"`
 	// Port is where giode run web serves the app, 8080 by default.
 	Port int `toml:"port"`
 	// PWA makes the site an installable progressive web app that works
-	// offline: a manifest, icons and a service worker. True by default.
+	// offline: a manifest, icons and a service worker. Defaults to true for canvas.
 	PWA *bool `toml:"pwa"`
 	// ShortName is the name under the home screen icon (app.name by
 	// default); ThemeColor and BackgroundColor CSS colors for the

@@ -10,6 +10,10 @@ import "github.com/xmhrnx/giode/v2/internal/platform"
 // hiding it, a Services request), the app hung. There it hops to a
 // goroutine.
 func (a *App) invalidate() {
+	if htmlInvalidate != nil {
+		htmlInvalidate()
+		return
+	}
 	if platform.OnMainThread() {
 		go a.invalidateAll()
 		return

@@ -85,7 +85,7 @@ func cmdRun(args []string) error {
 	if err != nil {
 		return err
 	}
-	cleanupViews, err := prepareViews(c)
+	cleanupViews, err := targetOverlay(c, target, nil)
 	if err != nil {
 		return err
 	}

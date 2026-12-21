@@ -65,6 +65,7 @@ categories = ["Utility"]     # freedesktop menu categories
 [[- if has "web"]]
 
 [web]
+renderer = "html"          # Node.js 22+ prerenders the view during a build
 port = 8080
 # pwa = true                 # installable and offline
 [[- end]]

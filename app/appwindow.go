@@ -216,6 +216,9 @@ func New(cfg Config) *App {
 	a.secure.Store(cfg.SecureWindow)
 	a.title.Store(&cfg.Title)
 	currentApp.Store(a)
+	if htmlRun != nil {
+		return a
+	}
 	// The idle sweep runs on the UI goroutine, before one frame.
 	textrender.SetUIRunner(a.Post)
 	a.platformInit()
@@ -294,6 +297,10 @@ func (a *App) SetFullscreen(v bool) {
 // Config.Title is the first. Safe to call from any goroutine.
 func (a *App) SetTitle(title string) {
 	a.title.Store(&title)
+	if htmlTitle != nil {
+		htmlTitle(title)
+		return
+	}
 	a.window.Option(app.Title(title))
 }
 
