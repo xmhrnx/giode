@@ -256,3 +256,18 @@ clipboard uses `done func(string, error)`.
 
 Storage may be unavailable or full. Check returned errors. Use a server to set
 HttpOnly session cookies. Avoid putting secrets in browser storage, HTML or the compiled module.
+
+## Long lists and editing
+
+Keep VirtualList, LazyList, LazyGrid, DataGrid and Scroll instances across
+frames. Give each a bounded height. The browser builds visible rows plus a
+margin, with spacers for the others. LazyList measures rows as they enter the
+viewport. Use stable keys when prepending messages. Use AnchorBottom for
+a chat that follows new messages until the reader scrolls up. ScrollTo,
+ScrollToIndex and ScrollToKey also work in a browser.
+
+Use `<box key={message.ID}>…</box>` for siblings that move. Keys are unique
+strings within a parent. The browser moves the existing controls, retaining
+focus and input selection. IME composition commits before Enter can submit.
+The rich editor uses browser editing and undo, and reports text selection in
+runes. Complex tables and nested list selections can differ across engines.

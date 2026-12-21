@@ -42,9 +42,12 @@ func (m *mounts) sync() {
 			continue
 		}
 		var state any
-		if i < len(old) && r.key == old[i].key && el.Equal(old[i].node) {
-			state = old[i].state
-			old[i].close = nil
+		for j := range old {
+			if old[j].key == r.key && el.Equal(old[j].node) {
+				state = old[j].state
+				old[j].close = nil
+				break
+			}
 		}
 		next[i] = instance{key: r.key, node: el, state: state}
 	}

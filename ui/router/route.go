@@ -10,6 +10,7 @@ type View func() elements.Element
 
 // Route maps a path to its view.
 type Route struct {
-	Path string
-	View View
+	Path     string
+	View     View
+	Children []Route
 }

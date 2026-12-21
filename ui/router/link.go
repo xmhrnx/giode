@@ -28,7 +28,7 @@ func (r *Router) nativeLink(path, text string, st ...styles.Styles) elements.Ele
 	}
 	return elements.Raw(func(gtx layout.Context) layout.Dimensions {
 		if click.Clicked(gtx) {
-			r.Navigate(path)
+			r.Push(path)
 		}
 		return click.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 			col := s.Color

@@ -1,8 +1,10 @@
 package input
 
 import (
+	"encoding/json"
 	"gioui.org/io/key"
 	"github.com/xmhrnx/giode/v2/internal/webdom"
+	"strings"
 )
 
 // WebNode describes the element for HTML rendering.
@@ -55,14 +57,44 @@ func (i *Input) WebNode() webdom.Node {
 func (k *KeyboardInput) WebNode() webdom.Node {
 	n := webdom.El("div", webdom.Attrs{"tabindex": 0, "aria-label": k.label, "onfocus": k.onFocus, "onblur": k.onBlur}, k.content)
 	if k.onText != nil || k.onKey != nil {
-		n = n.With("onkeydown", func(s string) {
-			if k.onKey != nil && k.onKey(key.Event{Name: key.Name(s), State: key.Press}) {
+		if k.onText != nil {
+			n = n.With("oninput", k.onText)
+		}
+		n = n.With("data-g-keyboard", "").With("onkeydown", func(raw string) {
+			var s string
+			var ctrl, shift, alt, meta bool
+			if json.Unmarshal([]byte(raw), &[]any{&s, &ctrl, &shift, &alt, &meta}) != nil {
 				return
 			}
-			if k.onText != nil && len([]rune(s)) == 1 {
+			var mods key.Modifiers
+			if ctrl {
+				mods |= key.ModCtrl
+			}
+			if shift {
+				mods |= key.ModShift
+			}
+			if alt {
+				mods |= key.ModAlt
+			}
+			if meta {
+				mods |= key.ModCommand
+			}
+			name := key.Name(s)
+			if len([]rune(s)) == 1 {
+				name = key.Name(strings.ToUpper(s))
+			}
+			if special, ok := browserKeys[s]; ok {
+				name = special
+			}
+			if k.onKey != nil && k.onKey(key.Event{Name: name, Modifiers: mods, State: key.Press}) {
+				return
+			}
+			if k.onText != nil && !ctrl && !meta && len([]rune(s)) == 1 {
 				k.onText(s)
 			}
 		})
 	}
 	return n
 }
+
+var browserKeys = map[string]key.Name{"Enter": key.NameReturn, "Backspace": key.NameDeleteBackward, "Delete": key.NameDeleteForward, "ArrowLeft": key.NameLeftArrow, "ArrowRight": key.NameRightArrow, "ArrowUp": key.NameUpArrow, "ArrowDown": key.NameDownArrow, "Escape": key.NameEscape, "Tab": key.NameTab, " ": key.NameSpace}

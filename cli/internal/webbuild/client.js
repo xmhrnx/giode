@@ -13,7 +13,14 @@
       if (old.nodeValue !== next.nodeValue) old.nodeValue = next.nodeValue;
       return;
     }
-    if (old.isContentEditable && old === document.activeElement) return;
+    const rich = old.hasAttribute("data-g-rich") && old === document.activeElement;
+    const editing = composing.has(old) || rich && (old.userEdit || old.renderedHTML === next.innerHTML);
+    if (rich) {
+      old.renderedHTML = next.innerHTML;
+      old.userEdit = false;
+    }
+    const previousTop = old.dataset.gTop;
+    const previousLeft = old.dataset.gLeft;
     // Gio owns the backing store and size of a custom drawing surface.
     if (old.matches("canvas[data-g-raw]") && next.matches("canvas[data-g-raw]")) {
       old.dataset.gRaw = next.dataset.gRaw;
@@ -28,16 +35,107 @@
       if (responsive && attr.name === "hidden") continue;
       if (old.getAttribute(attr.name) !== attr.value) old.setAttribute(attr.name, attr.value);
     }
-    if (next.hasAttribute("data-g-host")) return;
+    if (next.hasAttribute("data-g-host") || editing) return;
     if (old.matches("input[value],textarea") && old.value !== next.value) old.value = next.value;
     if (old.matches('input[type="checkbox"],input[type="radio"]') && old.hasAttribute("data-giode-action")) old.checked = next.checked;
-    for (let i = 0; i < next.childNodes.length; i++) {
-      if (i >= old.childNodes.length) old.append(next.childNodes[i].cloneNode(true));
-      else patch(old.childNodes[i], next.childNodes[i]);
+    const keyed = new Map();
+    for (const child of old.children) {
+      if (child.dataset.gKey != null) keyed.set(child.dataset.gKey, child);
     }
-    while (old.childNodes.length > next.childNodes.length) old.lastChild.remove();
+    let cursor = old.firstChild;
+    for (const child of next.childNodes) {
+      const key = child.dataset?.gKey;
+      const match = key == null ? (cursor?.dataset?.gKey == null && cursor) : keyed.get(key);
+      if (!match) {
+        old.insertBefore(child.cloneNode(true), cursor);
+        continue;
+      }
+      if (match !== cursor) {
+        if (old.moveBefore) old.moveBefore(match, cursor);
+        else {
+          const focused = document.activeElement;
+          const restore = match.contains(focused);
+          old.insertBefore(match, cursor);
+          if (restore) focused.focus({preventScroll:true});
+        }
+      }
+      keyed.delete(key);
+      cursor = match.nextSibling;
+      patch(match, child);
+    }
+    while (cursor) {
+      const after = cursor.nextSibling;
+      cursor.remove();
+      cursor = after;
+    }
+    if (next.dataset.gTop !== previousTop || next.hasAttribute("data-g-bottom")) position(old);
+    if (next.dataset.gLeft !== previousLeft) old.scrollLeft = Number(next.dataset.gLeft || 0);
+    if (rich) restoreSelection(old);
     if (old.matches("select")) old.selectedIndex = next.selectedIndex;
   }
+
+  function readSelection(el) {
+    const selection = document.getSelection();
+    function position(node, index) {
+      if (!node || !el.contains(node)) return {block:0,offset:0};
+      let block = node;
+      while (block !== el && block.parentNode !== el) block = block.parentNode;
+      const range = document.createRange();
+      range.selectNodeContents(block);
+      range.setEnd(node,index);
+      return {block:Math.max(0,Array.prototype.indexOf.call(el.childNodes,block)), offset:Array.from(range.toString()).length};
+    }
+    return {anchor:position(selection.anchorNode,selection.anchorOffset),head:position(selection.focusNode,selection.focusOffset)};
+  }
+  function restoreSelection(el) {
+    const [ab,ao,hb,ho] = el.dataset.gRich.split(" ").map(Number);
+    function position(block,offset) {
+      const container = el.childNodes[block] || el;
+      const walker = document.createTreeWalker(container,NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        const chars = Array.from(walker.currentNode.data);
+        if (offset <= chars.length) return [walker.currentNode,chars.slice(0,offset).join("").length];
+        offset -= chars.length;
+      }
+      return [container,container.childNodes.length];
+    }
+    document.getSelection().setBaseAndExtent(...position(ab,ao),...position(hb,ho));
+  }
+  document.addEventListener("selectionchange", () => {
+    const el = document.activeElement;
+    if (dispatch && el?.hasAttribute("data-g-rich") && !composing.has(el)) {
+      dispatch(el.dataset.giodeAction,"select",JSON.stringify(readSelection(el)),false,true);
+    }
+  });
+  const composing = new WeakSet();
+  root.addEventListener("compositionstart", e => composing.add(e.target), true);
+  root.addEventListener("compositionend", e => {
+    composing.delete(e.target);
+    if (e.target.hasAttribute("data-g-keyboard")) e.target.dispatchEvent(new CustomEvent("input", {detail:e.data, bubbles:true}));
+    else e.target.dispatchEvent(new Event("input", {bubbles:true}));
+  }, true);
+
+  function position(el) {
+    el.scrollTop = el.hasAttribute("data-g-bottom") ? el.scrollHeight : Number(el.dataset.gTop || 0);
+  }
+  const measuring = new Set();
+  function schedule(el) {
+    if (!el || measuring.has(el)) return;
+    measuring.add(el);
+    requestAnimationFrame(() => {
+      measuring.delete(el);
+      if (!dispatch || !el.isConnected || !el.clientHeight) return;
+      const metrics = [Math.round(el.scrollTop), el.clientWidth, el.clientHeight, el.scrollHeight - el.clientHeight];
+      for (const row of el.querySelectorAll(":scope > [data-g-measure]")) metrics.push(row.dataset.gMeasure, row.offsetHeight);
+      const value = metrics.join(" ");
+      if (value === el.lastMetrics) return;
+      el.lastMetrics = value;
+      dispatch(el.dataset.giodeAction, "scroll", value, false, false);
+    });
+  }
+  const windowSize = new ResizeObserver(entries => {
+    for (const {target} of entries) schedule(target.closest("[data-g-window]"));
+  });
 
   function update(html) {
     if (html == null) return;
@@ -46,6 +144,7 @@
     template.innerHTML = html;
     next.append(template.content);
     patch(root, next);
+    for (const el of root.querySelectorAll("[data-g-window]")) schedule(el);
   }
 
   let pending = false;
@@ -113,6 +212,17 @@
   const resizeSelector = '[data-giode-events~="resize"]';
   function watch(node, add) {
     if (node.nodeType !== 1) return;
+    const selector = "[data-g-window],[data-g-measure],[data-g-top]";
+    function observe(el) {
+      if (!add) { windowSize.unobserve(el); return; }
+      if (el.hasAttribute("data-g-top")) {
+        position(el);
+        el.scrollLeft = Number(el.dataset.gLeft || 0);
+      }
+      if (el.matches("[data-g-window],[data-g-measure]")) windowSize.observe(el);
+    }
+    if (node.matches(selector)) observe(node);
+    node.querySelectorAll(selector).forEach(observe);
     const handle = el => add ? resize.observe(el) : resize.unobserve(el);
     if (node.matches(resizeSelector)) handle(node);
     node.querySelectorAll(resizeSelector).forEach(handle);
@@ -129,6 +239,7 @@
     if (event.target.closest('[data-giode-events~="drop"]')) event.preventDefault();
   });
   root.addEventListener("keydown", event => {
+    if (event.isComposing || composing.has(event.target)) return;
     if ((event.key === "Enter" || event.key === " ") && event.target.matches('[role="button"]:not(button)')) {
       event.preventDefault();
       event.target.dispatchEvent(new MouseEvent("click", {bubbles:true}));
@@ -141,6 +252,9 @@
     root.addEventListener(type, event => {
       const element = event.target.closest?.(`[data-giode-events~="${type}"]`);
       if (!dispatch || !element || (!event.bubbles && element !== event.target)) return;
+      if (type === "scroll" && element.hasAttribute("data-g-window")) return schedule(element);
+      if (event.isComposing || composing.has(element)) return;
+      if (type === "click" && element.matches("a") && (event.metaKey || event.ctrlKey || event.shiftKey)) return;
       if (type === "submit" || type === "drop" || type === "contextmenu" ||
           (type === "click" && element.matches("a"))) event.preventDefault();
       if (type === "dragstart") {
@@ -150,7 +264,21 @@
       if (type === "drop" && dragging) event.giodeInternal = true;
       if (type === "dragend") dragging = false;
       let value = event.key ?? element.value ?? "";
-      if (type === "input" && element.isContentEditable) value = element.innerHTML;
+      if (type === "input" && element.isContentEditable) {
+        value = element.innerHTML;
+        if (element.hasAttribute("data-g-rich")) {
+          element.userEdit = true;
+          value = JSON.stringify({html:value,selection:readSelection(element)});
+        }
+      }
+      if (element.hasAttribute("data-g-keyboard")) {
+        if (type === "input") value = event.detail || "";
+        if (type === "keydown") value = JSON.stringify([event.key,event.ctrlKey,event.shiftKey,event.altKey,event.metaKey]);
+      }
+      if (type === "keydown" && element.hasAttribute("data-g-rich")) {
+        if (event.key !== "Enter" || event.shiftKey || element.dataset.gSubmit === "2" && !event.ctrlKey && !event.metaKey) return;
+        event.preventDefault();
+      }
       if (type === "scroll") value = [element.scrollTop, element.scrollLeft,
         element.scrollHeight - element.clientHeight, element.scrollWidth - element.clientWidth].join(" ");
       if (type === "resize") value = event.detail;
@@ -171,5 +299,7 @@
     }, true);
   }
   window.addEventListener("resize", globalThis.giodeInvalidate);
+  window.addEventListener("hashchange", globalThis.giodeInvalidate);
+  window.addEventListener("popstate", globalThis.giodeInvalidate);
   start().catch(failure);
 })();

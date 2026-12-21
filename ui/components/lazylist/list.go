@@ -8,6 +8,7 @@ import (
 	"gioui.org/gesture"
 	"gioui.org/layout"
 	"gioui.org/unit"
+	dom "github.com/xmhrnx/giode/v2/internal/webdom"
 	"github.com/xmhrnx/giode/v2/ui/components/kit"
 	"github.com/xmhrnx/giode/v2/ui/elements"
 	"github.com/xmhrnx/giode/v2/ui/styles"
@@ -40,7 +41,7 @@ import (
 // (a Pressable, a field) should be looked up by the row's key with
 // Keyed, since rows are built only while near the viewport.
 type List struct {
-	webStart int
+	web dom.Viewport
 	// vclip is its viewport, for drop targets in its rows.
 	vclip elements.VisibleClip
 	// isHeader marks the rows that stay at the top (StickyHeaders).

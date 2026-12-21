@@ -7,7 +7,7 @@ import (
 )
 
 func (g *DataGrid) WebNode() dom.Node {
-	wrap := dom.El("div", dom.Attrs{"style": dom.CSS(g.st, false) + ";overflow:auto"})
+	wrap := dom.El("div", dom.Attrs{"style": dom.CSS(g.st, false) + dom.ViewportCSS})
 	table := dom.El("table", dom.Attrs{"aria-label": g.label, "class": "g-grid"})
 	head := dom.El("tr", nil)
 	if g.checks {
@@ -26,14 +26,24 @@ func (g *DataGrid) WebNode() dom.Node {
 		head = head.Add(th)
 	}
 	body := dom.El("tbody", nil)
-	start, end, nav := dom.Page(&g.webStart, g.count())
+	count := g.count()
+	v := &g.web
+	height := max(1, g.rowH)
+	start := min(count, max(0, (v.Top-g.headerH)/height-4))
+	end := min(count, (v.Top+v.HeightOrDefault())/height+5)
+	table = table.With("aria-rowcount", count+1)
+	body = body.Add(dom.Spacer(start*height, true))
+	forRow := func(i int) dom.Attrs {
+		return dom.Attrs{"aria-rowindex": i + 2, "data-g-key": i, "style": fmt.Sprintf("height:%dpx", height)}
+	}
+
 	for i := start; i < end; i++ {
 		row, grp := g.at(i)
 		if grp != nil {
-			body = body.Add(dom.El("tr", nil, dom.El("th", dom.Attrs{"colspan": len(g.order) + 1}, dom.Button(fmt.Sprint(grp.value), func() { g.SetGroupOpen(grp.value, g.collapsed[grp.value]) }))))
+			body = body.Add(dom.El("tr", forRow(i), dom.El("th", dom.Attrs{"colspan": len(g.order) + 1}, dom.Button(fmt.Sprint(grp.value), func() { g.SetGroupOpen(grp.value, g.collapsed[grp.value]) }))))
 			continue
 		}
-		tr := dom.El("tr", dom.Attrs{"class": "g-row", "aria-selected": g.Selected(row)})
+		tr := dom.El("tr", forRow(i)).With("class", "g-row").With("aria-selected", g.Selected(row)).With("data-g-key", fmt.Sprint("row-", row))
 		if g.checks {
 			tr = tr.Add(dom.El("td", nil, dom.El("input", dom.Attrs{"type": "checkbox", "checked": g.Selected(row), "aria-label": fmt.Sprint("Select row ", i+1), "onchange": dom.Bind(func() { g.toggle(i) }, g.onSelect != nil)})))
 		} else if g.onSelect != nil {
@@ -77,5 +87,6 @@ func (g *DataGrid) WebNode() dom.Node {
 		}
 		body = body.Add(tr)
 	}
-	return wrap.Add(table.Add(dom.El("thead", nil, head), body), nav)
+	body = body.Add(dom.Spacer((count-end)*height, true))
+	return v.Observe(wrap.Add(table.Add(dom.El("thead", nil, head), body)), nil)
 }

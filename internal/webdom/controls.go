@@ -3,7 +3,6 @@ package webdom
 import (
 	"bytes"
 	"encoding/base64"
-	"fmt"
 	"image"
 	"image/png"
 
@@ -126,20 +125,4 @@ func Panels(st styles.Styles, labels, panels []any, selected int, required bool,
 		body = body.Add(El("section", Attrs{"id": id, "hidden": i != selected}, panels[i]))
 	}
 	return Styled("div", st, nav, body).With("data-g-tabs", true)
-}
-
-// Page bounds DOM work for very large virtual data sources. Smaller
-// lists rely on content-visibility to skip layout outside the viewport.
-func Page(start *int, count int) (int, int, any) {
-	const size = 200
-	if count <= size {
-		return 0, count, nil
-	}
-	first := min(*start, ((count-1)/size)*size)
-	last := min(count, first+size)
-	nav := El("nav", Attrs{"class": "g-group", "aria-label": "Rows"},
-		Button("Previous", func() { *start = max(0, first-size) }).With("disabled", first == 0),
-		fmt.Sprintf("%d–%d of %d", first+1, last, count),
-		Button("Next", func() { *start = last }).With("disabled", last == count))
-	return first, last, nav
 }

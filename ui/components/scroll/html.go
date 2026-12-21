@@ -14,7 +14,11 @@ func (s *Scroll) WebNode() dom.Node {
 		overflow = "overflow-x:auto;overflow-y:hidden"
 	}
 	n := dom.El("div", dom.Attrs{"tabindex": 0, "style": dom.CSS(s.st, false) + ";" + overflow}, s.content())
-	if s.onScroll != nil || s.onReachBottom != nil {
+	n = n.With("data-g-top", int(s.offset)).With("data-g-left", int(s.offsetX))
+	if s.anchor == AnchorBottom && (!s.measured || s.following) || s.offset == unbounded {
+		n = n.With("data-g-bottom", "")
+	}
+	{
 		n = n.With("onscroll", func(value string) {
 			var y, x, h, w float32
 			if _, err := fmt.Sscan(value, &y, &x, &h, &w); err != nil {
@@ -31,6 +35,8 @@ func (s *Scroll) WebNode() dom.Node {
 				s.onReachBottom()
 			}
 			s.wasAtBottom = bottom
+			s.measured = true
+			s.following = bottom && s.anchor == AnchorBottom
 		})
 	}
 	return n

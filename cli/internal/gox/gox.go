@@ -471,9 +471,10 @@ const (
 // part is an attribute's value or a child: its kind, its Go code (or
 // text) and where it starts.
 type part struct {
-	kind partKind
-	code string
-	at   int
+	nestedRoute bool
+	kind        partKind
+	code        string
+	at          int
 	// sugar marks style={{...}}: code holds the Styles fields.
 	sugar  bool
 	direct []entry // style properties written directly on a framework tag
@@ -658,7 +659,7 @@ func (g *gen) parse(i int) (*node, int, error) {
 				return nil, 0, err
 			} else if matched {
 				if arg != "" {
-					n.children = append(n.children, part{kind: elemPart, code: arg, at: i})
+					n.children = append(n.children, part{kind: elemPart, code: arg, at: i, nestedRoute: strings.EqualFold(kid.tag, "route")})
 				}
 			} else if call, matched, err := g.childCall(n, kid); err != nil {
 				return nil, 0, err

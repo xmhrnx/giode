@@ -7,6 +7,7 @@ import (
 )
 
 func (r *Router) WebNode() dom.Node {
+	r.syncBrowser()
 	n := dom.El("div", nil)
 	if view := r.view(r.Current()); view != nil {
 		n = n.Add(view())
@@ -16,6 +17,6 @@ func (r *Router) WebNode() dom.Node {
 
 func (r *Router) Link(path, text string, st ...styles.Styles) elements.Element {
 	return dom.Alternative(r.nativeLink(path, text, st...), func() dom.Node {
-		return dom.Styled("a", styles.Merge(styles.Styles{}, st...), text).With("href", "#"+path).With("onclick", func() { r.Navigate(path) })
+		return dom.Styled("a", styles.Merge(styles.Styles{}, st...), text).With("href", "#"+path).With("onclick", func() { r.Push(path) })
 	})
 }

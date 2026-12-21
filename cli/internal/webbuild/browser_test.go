@@ -121,3 +121,7 @@ func localRelay(t *testing.T) string {
 	t.Cleanup(func() { srv.Close() })
 	return "turn:" + conn.Addr().String() + "?transport=tcp"
 }
+
+func TestBrowserViewport(t *testing.T) {
+	runBrowser(t, "viewport", "viewport")
+}

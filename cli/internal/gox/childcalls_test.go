@@ -90,3 +90,12 @@ func TestContextualChildErrors(t *testing.T) {
 		}
 	}
 }
+
+func TestNestedRouter(t *testing.T) {
+	out := compactChildCalls(t, `func view(){ r:=<NewRouter guard={allow}><route path="/team/:id"><route path="posts"><text>Posts</text></route></route></NewRouter>;u:=<box key="item">{r}</box> }`)
+	for _, part := range []string{"Children: []gox_giode.Route", "Guard(allow)", `Key("item")`} {
+		if !strings.Contains(out, part) {
+			t.Errorf("%q missing from %s", part, out)
+		}
+	}
+}

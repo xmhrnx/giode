@@ -94,7 +94,7 @@ type SortKey struct {
 //		datagrid.Column{Key: "value", Title: "Value", Align: giode.TextAlignEnd, Sortable: true},
 //	).Freeze(1).Checkboxes(true).OnActivate(openDeal)
 type DataGrid struct {
-	webStart int
+	web dom.Viewport
 	// Contextual gives it a context menu (Context), over the whole
 	// grid; RowMenu builds one per row.
 	elements.Contextual

@@ -50,3 +50,28 @@ giode.Box(giode.Styles{}, router.Link("/settings", "Settings"))
 
 Views are built only when their route is active. Stateful components used by a view must
 live outside the view closure.
+
+## Nested routes and browser history
+
+Keep the router across frames. Child paths are relative to their parent. A guard
+receives the old and requested paths. Returning false keeps the current view.
+Exact paths win, then dynamic patterns in declaration order. A final
+`*rest` captures the remaining path. Both `:id` and `{id}` match one segment.
+
+```gox
+var r *giode.Router
+r = <newRouter guard={func(from, to string) bool { return canLeave(from) }}>
+    <route path="/" view={home} />
+    <route path="/teams/:team">
+        <route path="messages/:id" view={func() giode.Element {
+            return <text>{r.Param("team") + " / " + r.Param("id")}</text>
+        }} />
+    </route>
+</newRouter>
+```
+
+A link to `#/teams/go/messages/42?tab=files` opens that view on the web.
+Read the query with `r.Query().Get("tab")`. Link and Push add history entries.
+Navigate replaces only the active entry. Browser back and forward follow the
+URL. Set `local={true}` on additional embedded routers to keep their navigation
+independent. Pass a path from a native deep-link callback to Push or Navigate.
