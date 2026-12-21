@@ -2,8 +2,9 @@ package sensors
 
 import (
 	"context"
-	"github.com/xmhrnx/giode/v2/internal/browser"
 	"time"
+
+	"github.com/xmhrnx/giode/v2/internal/browser"
 )
 
 func Read(ctx context.Context, kind Kind) (Sample, error) {

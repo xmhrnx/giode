@@ -66,7 +66,7 @@ type writer struct {
 
 var name = regexp.MustCompile("^[a-zA-Z][a-zA-Z0-9_.:-]*$")
 var empty = strings.Fields("area base br col embed hr img input link meta param source track wbr")
-var events = strings.Fields("onclick oninput onselect onchange onsubmit onblur onfocus onkeydown onkeyup ondblclick oncontextmenu onscroll ontoggle onload onerror ondragstart ondrop ondragend onresize onpointerdown onpointerup onpointermove onanimationend")
+var events = strings.Fields("onclick oninput onpinch onlongpress onselect onchange onsubmit onblur onfocus onkeydown onkeyup ondblclick oncontextmenu onscroll ontoggle onload onerror ondragstart ondrop ondragend onresize onpointerdown onpointerup onpointermove onanimationend")
 
 func Render(title string, view any) (Document, error) {
 	return render(title, view, nil)

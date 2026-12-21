@@ -15,6 +15,7 @@ import (
 	"unicode/utf8"
 
 	"gioui.org/font"
+	"gioui.org/io/system"
 	"gioui.org/layout"
 	"gioui.org/op"
 	"gioui.org/text"
@@ -41,6 +42,8 @@ func (s Span) IsBox() bool { return s.Box != (image.Point{}) }
 
 // RichParams are the paragraph-wide settings of rich text.
 type RichParams struct {
+	// Float reserves the leading edge of the first lines for an adjacent element.
+	Float           image.Point
 	Alignment       text.Alignment
 	LineHeight      unit.Sp
 	LineHeightScale float32
@@ -123,6 +126,9 @@ func richKey(gtx layout.Context, p RichParams, spans []Span) uint64 {
 	if p.Ellipsis {
 		w(1)
 	}
+	w(uint64(gtx.Locale.Direction))
+	w(uint64(p.Float.X))
+	w(uint64(p.Float.Y))
 	h.WriteString(gtx.Locale.Language)
 	for _, s := range spans {
 		h.WriteString(string(s.Font.Typeface))
@@ -273,6 +279,16 @@ func layoutRich(sh *text.Shaper, gtx layout.Context, p RichParams, in []Span) *R
 		lines, lastLine int
 		truncated       bool
 	)
+	rtl := gtx.Locale.Direction == system.RTL
+	inset := func() int {
+		if overall.Y < p.Float.Y {
+			return p.Float.X
+		}
+		return 0
+	}
+	if p.Float.X >= gtx.Constraints.Max.X {
+		overall.Y = p.Float.Y
+	}
 	// endLine places the line's segments, the line as tall as its text,
 	// or as its boxes where they reach past the text and its leading.
 	endLine := func() {
@@ -302,13 +318,14 @@ func layoutRich(sh *text.Shaper, gtx layout.Context, p RichParams, in []Span) *R
 		if len(line) > 0 {
 			last := line[len(line)-1]
 			lineWidth := last.Offset.X + last.Size.X
+			space := gtx.Constraints.Max.X - inset()
 			pad := 0
-			if lineWidth < gtx.Constraints.Max.X {
+			if lineWidth < space {
 				switch p.Alignment {
 				case text.Middle:
-					pad = (gtx.Constraints.Max.X - lineWidth) / 2
+					pad = (space - lineWidth) / 2
 				case text.End:
-					pad = gtx.Constraints.Max.X - lineWidth
+					pad = space - lineWidth
 				}
 			}
 			// Text keeps the line's top, as it always has; boxes sit on
@@ -319,7 +336,10 @@ func layoutRich(sh *text.Shaper, gtx layout.Context, p RichParams, in []Span) *R
 			}
 			lastLine = len(out.Segments)
 			for _, s := range line {
-				s.Offset.X += pad
+				s.Offset.X += pad + inset()
+				if rtl {
+					s.Offset.X = gtx.Constraints.Max.X - s.Offset.X - s.Size.X
+				}
 				if s.Box {
 					s.Offset.Y = base - s.Ascent
 				} else {
@@ -339,7 +359,11 @@ func layoutRich(sh *text.Shaper, gtx layout.Context, p RichParams, in []Span) *R
 			break
 		}
 		span := spans[i]
-		maxWidth := gtx.Constraints.Max.X - lineDims.X
+		maxWidth := gtx.Constraints.Max.X - lineDims.X - inset()
+		if lineDims.X == 0 && inset() > 0 && span.IsBox() && span.Box.X > maxWidth {
+			overall.Y = p.Float.Y
+			maxWidth = gtx.Constraints.Max.X
+		}
 		if span.IsBox() {
 			force := lineDims.X > 0 && span.Box.X > maxWidth
 			if !force {
@@ -353,7 +377,7 @@ func layoutRich(sh *text.Shaper, gtx layout.Context, p RichParams, in []Span) *R
 					Box:       true,
 				})
 				lineDims.X += span.Box.X
-				overall.X = max(overall.X, lineDims.X)
+				overall.X = max(overall.X, lineDims.X+inset())
 			}
 			if force || i == len(spans)-1 {
 				endLine()
@@ -363,7 +387,7 @@ func layoutRich(sh *text.Shaper, gtx layout.Context, p RichParams, in []Span) *R
 			}
 			continue
 		}
-		if lineDims.X == 0 && span.lines == nil && len(span.Content) > spanLinesMin {
+		if inset() == 0 && lineDims.X == 0 && span.lines == nil && len(span.Content) > spanLinesMin {
 			// At the start of a line, the span's lines are all full
 			// width: shape it once and take them in turn, rather than
 			// shaping what's left of it for every line.
@@ -381,6 +405,11 @@ func layoutRich(sh *text.Shaper, gtx layout.Context, p RichParams, in []Span) *R
 			// the line was shaped.
 			res.width = min(res.width, inkWidth(res.glyphs))
 		}
+		if inset() > 0 && lineDims.X == 0 && res.width > maxWidth {
+			overall.Y = p.Float.Y
+			i--
+			continue
+		}
 		forceToNextLine := lineDims.X > 0 && res.width > maxWidth
 		if !forceToNextLine {
 			line = append(line, Segment{
@@ -394,7 +423,7 @@ func layoutRich(sh *text.Shaper, gtx layout.Context, p RichParams, in []Span) *R
 			})
 			lineDims.X += res.width
 			lineDims.Y = max(lineDims.Y, res.height)
-			overall.X = max(overall.X, lineDims.X)
+			overall.X = max(overall.X, lineDims.X+inset())
 		}
 		if res.multiLine || res.endedWithNewline || i == len(spans)-1 || forceToNextLine {
 			endLine()
@@ -419,6 +448,11 @@ func layoutRich(sh *text.Shaper, gtx layout.Context, p RichParams, in []Span) *R
 	}
 	if truncated && p.Ellipsis {
 		ellipsize(sh, gtx, p, in, out, lastLine)
+	}
+	overall.Y = max(overall.Y, p.Float.Y)
+	overall.X = max(overall.X, p.Float.X)
+	if rtl && gtx.Constraints.Max.X < 1<<20 {
+		overall.X = gtx.Constraints.Max.X
 	}
 	out.Dims = layout.Dimensions{Size: gtx.Constraints.Constrain(overall)}
 	return out
@@ -498,7 +532,7 @@ func spanLines(sh *text.Shaper, gtx layout.Context, p RichParams, maxWidth int, 
 	// reused and only the text from there on is shaped.
 	key := streamKey{
 		font: span.Font, size: span.Size, pxPerSp: gtx.Metric.PxPerSp, width: maxWidth,
-		lineHeight: p.LineHeight, scale: p.LineHeightScale, lang: gtx.Locale.Language,
+		lineHeight: p.LineHeight, scale: p.LineHeightScale, lang: gtx.Locale.Language, direction: gtx.Locale.Direction,
 		head: span.Content[:streamHead],
 	}
 	now := frame.Load()
@@ -553,6 +587,7 @@ type streamKey struct {
 	lineHeight unit.Sp
 	scale      float32
 	lang       string
+	direction  system.TextDirection
 	head       string
 }
 

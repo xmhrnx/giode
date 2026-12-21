@@ -18,26 +18,24 @@ func (s *Scroll) WebNode() dom.Node {
 	if s.anchor == AnchorBottom && (!s.measured || s.following) || s.offset == unbounded {
 		n = n.With("data-g-bottom", "")
 	}
-	{
-		n = n.With("onscroll", func(value string) {
-			var y, x, h, w float32
-			if _, err := fmt.Sscan(value, &y, &x, &h, &w); err != nil {
-				return
-			}
-			s.offset = y
-			s.offsetX = x
-			s.pxPerDp = 1
-			if s.onScroll != nil {
-				s.onScroll(y, h)
-			}
-			bottom := y >= h-1
-			if bottom && !s.wasAtBottom && s.onReachBottom != nil {
-				s.onReachBottom()
-			}
-			s.wasAtBottom = bottom
-			s.measured = true
-			s.following = bottom && s.anchor == AnchorBottom
-		})
-	}
+	n = n.With("onscroll", func(value string) {
+		var y, x, h, w float32
+		if _, err := fmt.Sscan(value, &y, &x, &h, &w); err != nil {
+			return
+		}
+		s.offset = y
+		s.offsetX = x
+		s.pxPerDp = 1
+		if s.onScroll != nil {
+			s.onScroll(y, h)
+		}
+		bottom := y >= h-1
+		if bottom && !s.wasAtBottom && s.onReachBottom != nil {
+			s.onReachBottom()
+		}
+		s.wasAtBottom = bottom
+		s.measured = true
+		s.following = bottom && s.anchor == AnchorBottom
+	})
 	return n
 }

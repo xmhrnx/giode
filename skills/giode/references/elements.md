@@ -640,3 +640,85 @@ one platform (Windows system calls, a cgo library) goes in files Go builds only 
 named after the platform: `x_windows.go`, `x_darwin.go`, `x_linux.go`. Note that Go
 builds `_linux.go` files for Android too, and `_darwin.go` files for iOS too. Use a
 `//go:build linux && !android` or `//go:build darwin && !ios` line to keep them off phones.
+
+## Responsive styles and motion
+
+On a box, row, stack or grid, `at` maps minimum **window** widths in dp to
+style overrides. The largest matching width wins. Use Responsive when the
+available width of the parent should choose a different view.
+
+```gox
+<stack key="details" style={{Gap: 8, Padding: 12}}
+    at={map[int]giode.Styles{720: {Gap: 16, Padding: giode.UniformInset(24)}}}>
+    <box shared="cover" animate="cover-size" style={{
+        Width: coverWidth, Height: 128,
+        Transition: giode.StyleTransition{Duration: 300*time.Millisecond, Easing: giode.EaseSpring},
+    }}>
+        {cover}
+    </box>
+</stack>
+```
+
+Keep one shared ID per rendered element across routes. It animates a change
+of screen bounds. Animate interpolates style changes from the value currently
+shown, including a change of direction in flight. EaseSpring produces a
+damped spring curve over the transition duration. Use animation={timeline}
+for a reusable Keyframes sequence. Pausing, resuming and restarting work with
+the animation object. Respect the user's reduced-motion preference.
+
+A retained Zoomable supports two-finger pinch. Set onRotate to receive
+clockwise angles in radians. Nested controls can take a gesture first.
+In the browser a pinch belongs to the innermost zoomable, and moving more
+than eight CSS pixels cancels a pending Pressable long press.
+
+```gox
+photo := <zoomable onRotate={func(angle float32) { rotation.Set(angle) }}>
+    {content}
+</zoomable>
+```
+
+## Text around an element
+
+FloatStart reserves space beside the leading edge of a RichText paragraph
+until the floating element ends. The edge follows the reading direction.
+A spanElement can contain a button or another interactive element. Its text
+is the copy and accessibility alternative.
+
+```gox
+<richText floatStart={portrait} style={{Gap: 8}}>
+    <span>Read the latest update and </span>
+    <spanElement text="Reply"><button onClick={reply}>Reply</button></spanElement>
+</richText>
+```
+
+## Docked workspaces and maps
+
+Import `github.com/xmhrnx/giode/v2/ui/workspace` for resizable tab groups.
+Create the workspace once. A panel's View builds its content on demand.
+Dock(id, group) moves it to group 0 or 1. Detach(id) opens a portal and
+closing it returns the panel to the dock. Save and Restore use a settings
+store to preserve group membership, order, selection and split ratio.
+
+```gox
+desk := workspace.New(app,
+    workspace.Panel{ID: "inbox", Title: "Inbox", View: inbox},
+    workspace.Panel{ID: "files", Title: "Files", View: attachments},
+)
+desk.Restore(settings.Default, "desktop")
+<desk.View />
+```
+
+The optional `github.com/xmhrnx/giode/v2/ui/maps` package projects points
+and paths in Web Mercator. Supply your own tile provider and its attribution.
+The Tiles callback returns a cached image or nil. Load missing tiles outside
+the render loop, then request a redraw. Pan uses projected pixel deltas.
+ClusterRadius groups markers in screen cells. Track(point, true) moves the
+position marker and recenters. Use Overlay for custom geographic drawings.
+
+```gox
+model := &maps.Map{
+    Center: maps.Point{Latitude: 51.5, Longitude: -0.12},
+    Zoom: 12, Tiles: cachedTile, ClusterRadius: 40,
+}
+<model.View />
+```

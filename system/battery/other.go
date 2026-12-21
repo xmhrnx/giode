@@ -4,6 +4,7 @@ package battery
 
 import (
 	"context"
+
 	"github.com/xmhrnx/giode/v2/internal/platform"
 )
 

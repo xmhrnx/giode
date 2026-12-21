@@ -343,3 +343,25 @@ The cache deduplicates concurrent requests of the same size, limits parallel
 decodes to two and rejects oversized downloads and source dimensions.
 Thumbnail preserves aspect ratio. MemoryBytes bounds retained pixels, not
 temporary decode buffers. Web builds can leave Dir empty for in-memory reuse.
+
+## Conversation workload
+
+From the checkout, run `giode dev -C examples/conversations` or
+`giode run web -C examples/conversations`. The same GOX application builds
+100,000 synthetic history entries on demand and stores sent messages and
+attachments locally. Resize while following the last message, scroll back,
+send a message and restart. Check the Memory and Frames panels during repeated
+scrolls. Start the local audio test with headphones. It connects two WebRTC
+peers on this device and requires microphone permission. No server is needed.
+
+Run the opt-in regression checks on an idle machine from the repository root.
+
+```sh
+GIODE_PERF_BUDGET=1 go test -count=1 -v ./internal/perf ./cli/internal/webbuild -run '^(TestChatBudget|TestBuildOnlyCompiles)$'
+```
+
+The synthetic chat test allows 500 ms for initialization and the first layout,
+16.7 ms per warm layout on average, 1,000 allocations per frame and 128 MiB of
+live heap after GC. These measurements exclude display and GPU latency.
+The web check caps a stripped, gzip-compressed minimal app module at 8 MiB.
+Measure production apps separately with their real assets and workloads.

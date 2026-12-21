@@ -164,18 +164,28 @@ func TestHTMLBoundedList(t *testing.T) {
 	var rendered []int
 	l := virtuallist.NewGrid(func() int { return 1000000 }, 150, func(i int) Element { rendered = append(rendered, i); return Text("row") })
 	doc, err := webdom.Render("", l)
-	if err != nil || len(rendered) != 200 || !strings.Contains(doc.Body, "1–200 of 1000000") {
+	if err != nil || len(rendered) != 4 || !strings.Contains(doc.Body, "data-g-window") {
 		t.Fatal(err, len(rendered))
 	}
-	fn, ok := doc.Actions["/1"]["click"].(func())
-	if !ok {
-		t.Fatal("missing next page action")
+	var scroll func(string)
+	for _, events := range doc.Actions {
+		if fn, ok := events["scroll"].(func(string)); ok {
+			scroll = fn
+		}
 	}
-	fn()
+	if scroll == nil {
+		t.Fatal("missing viewport listener")
+	}
+	// The browser reports a 450x300 viewport. Three columns fit at 150px.
+	scroll("0 450 300 49999800")
+	if _, err = webdom.Render("", l); err != nil {
+		t.Fatal(err)
+	}
+	scroll("15000 450 300 49999800")
 	rendered = nil
 	doc, err = webdom.Render("", l)
-	if err != nil || len(rendered) != 200 || rendered[0] != 200 || !strings.Contains(doc.Body, "201–400 of 1000000") {
-		t.Fatal(err, len(rendered))
+	if err != nil || len(rendered) != 6 || rendered[0] != 300 || rendered[5] != 305 || !strings.Contains(doc.Body, "height:15000px") {
+		t.Fatal(err, rendered)
 	}
 }
 

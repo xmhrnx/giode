@@ -3,8 +3,9 @@ package offline
 import (
 	"context"
 	"errors"
-	"github.com/xmhrnx/giode/v2/system/storage"
 	"testing"
+
+	"github.com/xmhrnx/giode/v2/system/storage"
 )
 
 func TestRetryAfterReopen(t *testing.T) {

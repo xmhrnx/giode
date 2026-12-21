@@ -5,13 +5,14 @@ package inspect
 import (
 	"encoding/json"
 	"fmt"
-	"github.com/xmhrnx/giode/v2/ui/state"
 	"net/http"
 	"net/url"
 	"slices"
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/xmhrnx/giode/v2/ui/state"
 )
 
 type Field struct {

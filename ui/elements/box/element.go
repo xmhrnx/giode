@@ -11,7 +11,9 @@ import (
 // BoxElement is a container element: a flex container and a
 // containing block for absolutely positioned children.
 type BoxElement struct {
-	key string
+	shared      string
+	breakpoints *styleBreakpoints
+	key         string
 	// Contextual gives it a context menu (Context).
 	base.Contextual
 

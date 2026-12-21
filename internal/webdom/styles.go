@@ -156,6 +156,13 @@ func CSS(s styles.Styles, container bool) string {
 	dimension("height", int(s.Height), float64(s.HeightPct))
 	if s.FlexGrow > 0 {
 		set("flex-grow", fmt.Sprint(s.FlexGrow))
+		set("flex-basis", "0")
+		if s.MinHeight == 0 {
+			set("min-height", "0")
+		}
+		if s.MinWidth == 0 {
+			set("min-width", "0")
+		}
 	}
 	inset("padding", s.Padding)
 	inset("margin", s.Margin)
@@ -176,6 +183,25 @@ func CSS(s styles.Styles, container bool) string {
 	set("font-family", string(s.FontFamily))
 	set("font-style", string(s.FontStyle))
 	set("text-align", string(s.TextAlign))
+	if t := s.Transform; !t.IsIdentity() {
+		sx, sy := t.ScaleX, t.ScaleY
+		if sx == 0 {
+			sx = t.Scale
+		}
+		if sy == 0 {
+			sy = t.Scale
+		}
+		if sx == 0 {
+			sx = 1
+		}
+		if sy == 0 {
+			sy = 1
+		}
+		set("transform", fmt.Sprintf("translate(%dpx,%dpx) rotate(%gdeg) scale(%g,%g)", t.TranslateX, t.TranslateY, t.Rotate, sx, sy))
+		if t.OriginX != 0 || t.OriginY != 0 {
+			set("transform-origin", fmt.Sprintf("%g%% %g%%", t.OriginX*100, t.OriginY*100))
+		}
+	}
 	if s.Opacity != 0 {
 		set("opacity", fmt.Sprint(s.Opacity))
 	}

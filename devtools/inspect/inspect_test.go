@@ -1,10 +1,11 @@
 package inspect
 
 import (
-	"github.com/xmhrnx/giode/v2/ui/state"
 	"net/http"
 	"net/http/httptest"
 	"testing"
+
+	"github.com/xmhrnx/giode/v2/ui/state"
 )
 
 func TestInspect(t *testing.T) {

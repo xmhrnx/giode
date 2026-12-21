@@ -5,9 +5,10 @@ package realtime
 import (
 	"context"
 	"errors"
-	"github.com/coder/websocket"
 	"sync"
 	"time"
+
+	"github.com/coder/websocket"
 )
 
 type Client struct {

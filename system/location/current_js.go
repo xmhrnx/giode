@@ -2,8 +2,9 @@ package location
 
 import (
 	"context"
-	"github.com/xmhrnx/giode/v2/internal/browser"
 	"time"
+
+	"github.com/xmhrnx/giode/v2/internal/browser"
 )
 
 func Current(ctx context.Context) (Position, error) {

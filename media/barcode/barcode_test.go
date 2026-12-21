@@ -1,9 +1,10 @@
 package barcode
 
 import (
+	"testing"
+
 	"github.com/makiuchi-d/gozxing"
 	"github.com/makiuchi-d/gozxing/qrcode"
-	"testing"
 )
 
 func TestQR(t *testing.T) {

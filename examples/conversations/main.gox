@@ -1,0 +1,228 @@
+package main
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"log"
+	"os"
+	"strings"
+	"time"
+
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/services/rtc"
+	"github.com/xmhrnx/giode/v2/system/files"
+	"github.com/xmhrnx/giode/v2/system/storage"
+)
+
+const history = 100000
+
+type message struct{ Text, Attachment string }
+
+func main() {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	app := giode.New(giode.Config{Title: "Conversations", Resizable: true})
+	var messages []message
+	status := giode.NewState("Loading local messages…")
+	var db *storage.DB
+	var caller, callee *rtc.Call
+	var dialing bool
+	entry := <input>Write a message</input>
+	count := func() int { return history + len(messages) }
+	key := func(i int) any { return i }
+	item := func(i int) giode.Element {
+		if i < history {
+			return <row style={{Gap: 12, Padding: "6 12", Align: "center"}}>
+				       <text style={{Color: "theme.primary"}}>{fmt.Sprintf("#%d", i+1)}</text>
+				       <text>Archived message</text>
+			       </row>
+		}
+		m := messages[i-history]
+		if m.Attachment != "" {
+			save := func() {
+				go func() {
+					b, err := db.Get(ctx, m.Attachment)
+					if err == nil {
+						w, e := files.Save(ctx, app, m.Text)
+						err = e
+						if err == nil {
+							_, err = w.Write(b)
+							err = errors.Join(err, w.Close())
+						}
+					}
+					if err != nil {
+						status.Set(err.Error())
+					}
+				}()
+			}
+			return <button onClick={save}>Save {m.Text}</button>
+		}
+		return <box style={{Background: "theme.surface", Padding: 12, BorderRadius: 10}}>
+			       <text>{m.Text}</text>
+		       </box>
+	}
+	list := <lazyList count={count} key={key} item={item} anchor={giode.LazyAnchorBottom} style={{Height: "fill", Width: "fill", Gap: 4}} />
+	type send struct {
+		m    message
+		body []byte
+	}
+	out := make(chan send, 16)
+	go func() {
+		store, err := storage.Open(ctx, "conversations")
+		if err != nil {
+			status.Set(err.Error())
+			return
+		}
+		defer store.Close()
+		var saved []message
+		if err = store.Load(ctx, "messages", &saved); err != nil && !errors.Is(err, os.ErrNotExist) {
+			status.Set(err.Error())
+			return
+		}
+		app.Post(func() { db = store; messages = saved; status.Set("Local history ready") })
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case v := <-out:
+				if v.m.Attachment != "" {
+					if err := store.Put(ctx, v.m.Attachment, v.body); err != nil {
+						status.Set(err.Error())
+						continue
+					}
+				}
+				next := append(saved, v.m)
+				if err := store.Save(ctx, "messages", next); err != nil {
+					status.Set(err.Error())
+					continue
+				}
+				saved = next
+				app.Post(func() { messages = next; list.ScrollToBottom(); status.Set("Saved on this device") })
+			}
+		}
+	}()
+	submit := func() {
+		if db == nil {
+			return
+		}
+		text := strings.TrimSpace(entry.Text())
+		if text == "" {
+			return
+		}
+		select {
+		case out <- send{m: message{Text: text}}:
+			entry.SetText("")
+		default:
+			status.Set("Waiting for local storage")
+		}
+	}
+	attach := func() {
+		if db == nil {
+			return
+		}
+		go func() {
+			selected, err := files.Pick(ctx, app, files.PickOptions{})
+			if err != nil {
+				status.Set(err.Error())
+				return
+			}
+			if len(selected) == 0 {
+				return
+			}
+			f := selected[0]
+			defer f.Close()
+			b, err := io.ReadAll(io.LimitReader(f, 4<<20+1))
+			if err != nil {
+				status.Set(err.Error())
+				return
+			}
+			if len(b) > 4<<20 {
+				status.Set("Choose a file under 4 MiB")
+				return
+			}
+			select {
+			case out <- send{message{f.Name, fmt.Sprintf("file:%d", time.Now().UnixNano())}, b}:
+			case <-ctx.Done():
+			}
+		}()
+	}
+	call := func() {
+		if dialing {
+			return
+		}
+		if caller != nil {
+			caller.Close()
+			callee.Close()
+			caller, callee = nil, nil
+			status.Set("Call ended")
+			return
+		}
+		dialing = true
+		status.Set("Connecting local call…")
+		go func() {
+			a, b, err := connect(ctx, app)
+			app.Post(func() {
+				dialing = false
+				if err != nil {
+					status.Set(err.Error())
+					return
+				}
+				caller, callee = a, b
+				status.Set("Local test call · use headphones")
+			})
+		}()
+	}
+	sendButton := <button onClick={submit}>Send</button>
+	attachButton := <button onClick={attach}>Attach</button>
+	callButton := <button onClick={call}>Start or end test call</button>
+	if err := app.Run(func() giode.Element {
+		return <stack style={{Width: "fill", Height: "fill", Gap: 12, Padding: 12, Background: "theme.background"}} at={map[int]giode.Styles{800: {Padding: giode.UniformInset(24)}}}>
+			       <text style={{FontSize: 22, FontWeight: "semibold"}}>Conversations</text>
+			       <text>{status.Get()}</text>
+			       <box style={{FlexGrow: 1, Width: "fill"}}>{list}</box>
+			       <row style={{Width: "fill", Gap: 8, Align: "center"}}>
+				       <box style={{FlexGrow: 1}}>{entry}</box>
+				       {sendButton}
+			       </row>
+			       <row style={{Gap: 8, Wrap: "wrap"}}>
+				       {attachButton}
+				       {callButton}
+			       </row>
+		       </stack>
+	}); err != nil {
+		log.Print(err)
+	}
+	if caller != nil {
+		caller.Close()
+		callee.Close()
+	}
+}
+
+func connect(parent context.Context, app *giode.App) (*rtc.Call, *rtc.Call, error) {
+	ctx, cancel := context.WithTimeout(parent, 15*time.Second)
+	defer cancel()
+	a, err := rtc.New(ctx, app, rtc.Config{Microphone: true})
+	if err != nil {
+		return nil, nil, err
+	}
+	b, err := rtc.New(ctx, app, rtc.Config{Speaker: true})
+	if err != nil {
+		a.Close()
+		return nil, nil, err
+	}
+	offer, err := a.Offer(ctx)
+	if err == nil {
+		var answer string
+		if answer, err = b.Answer(ctx, offer); err == nil {
+			err = a.Accept(answer)
+		}
+	}
+	if err != nil {
+		a.Close()
+		b.Close()
+		return nil, nil, err
+	}
+	return a, b, nil
+}

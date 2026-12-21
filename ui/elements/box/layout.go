@@ -20,6 +20,20 @@ type boxBody struct{ b *BoxElement }
 // recorded last time until its hover or press state, its content's
 // state, its constraints or its direction change.
 func (b *BoxElement) Layout(gtx layout.Context) layout.Dimensions {
+	if b.breakpoints != nil {
+		st := b.resolveWidth(int(base.PxToDp(base.WindowSize().X)))
+		if st != b.st {
+			b.st = st
+			if b.cache != nil {
+				b.cache.Invalidate()
+			}
+		}
+	}
+	if b.shared != "" && !base.Measuring() {
+		dims := b.layoutShared(gtx)
+		b.AnchorContext(gtx, dims.Size)
+		return dims
+	}
 	if p := b.st.Position; p.StickyTop() || p.StickyStart() {
 		return b.layoutSticky(gtx)
 	}

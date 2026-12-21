@@ -3,6 +3,7 @@ package richedit
 import (
 	"encoding/json"
 	"fmt"
+
 	dom "github.com/xmhrnx/giode/v2/internal/webdom"
 	"github.com/xmhrnx/giode/v2/ui/richdoc"
 )

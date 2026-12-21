@@ -1,6 +1,7 @@
 package properties
 
 import (
+	"math"
 	"strconv"
 	"strings"
 	"time"
@@ -28,6 +29,7 @@ const (
 	// end.
 	Ease       Easing = "ease"
 	EaseLinear Easing = "linear"
+	EaseSpring Easing = "spring"
 	// EaseIn starts slowly and accelerates.
 	EaseIn Easing = "ease-in"
 	// EaseOut starts fast and decelerates.
@@ -45,6 +47,12 @@ const (
 func (e Easing) Apply(t float32) float32 {
 	t = max(0, min(1, t))
 	switch e {
+	case EaseSpring:
+		if t == 0 || t == 1 {
+			return t
+		}
+		x := float64(t)
+		return float32(1 - math.Exp(-7*x)*(math.Cos(12*x)+7.0/12*math.Sin(12*x)))
 	case EaseLinear:
 		return t
 	case Ease:

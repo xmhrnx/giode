@@ -6,11 +6,12 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"github.com/xmhrnx/giode/v2/system/connectivity"
-	"github.com/xmhrnx/giode/v2/system/storage"
 	"os"
 	"sync"
 	"time"
+
+	"github.com/xmhrnx/giode/v2/system/connectivity"
+	"github.com/xmhrnx/giode/v2/system/storage"
 )
 
 type Operation struct {

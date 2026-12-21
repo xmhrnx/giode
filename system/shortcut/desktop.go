@@ -5,8 +5,9 @@ package shortcut
 import (
 	"context"
 	"fmt"
-	"golang.design/x/hotkey"
 	"sync"
+
+	"golang.design/x/hotkey"
 )
 
 func register(ctx context.Context, parts []string, fn func()) (func(), error) {

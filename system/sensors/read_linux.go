@@ -2,13 +2,14 @@ package sensors
 
 import (
 	"context"
-	"github.com/xmhrnx/giode/v2/internal/platform"
 	"math"
 	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/xmhrnx/giode/v2/internal/platform"
 )
 
 func Read(ctx context.Context, kind Kind) (Sample, error) {

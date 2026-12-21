@@ -2,9 +2,10 @@ package battery
 
 import (
 	"context"
+	"unsafe"
+
 	"github.com/xmhrnx/giode/v2/internal/platform"
 	"golang.org/x/sys/windows"
-	"unsafe"
 )
 
 func Current(ctx context.Context) (Status, error) {

@@ -5,11 +5,12 @@ package storage
 import (
 	"bytes"
 	"context"
-	"github.com/xmhrnx/giode/v2/system/files"
-	bolt "go.etcd.io/bbolt"
 	"os"
 	"path/filepath"
 	"time"
+
+	"github.com/xmhrnx/giode/v2/system/files"
+	bolt "go.etcd.io/bbolt"
 )
 
 type backend struct{ db *bolt.DB }

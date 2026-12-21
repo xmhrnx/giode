@@ -1,9 +1,10 @@
 package session
 
 import (
-	"github.com/xmhrnx/giode/v2/internal/browser"
 	"sync"
 	"syscall/js"
+
+	"github.com/xmhrnx/giode/v2/internal/browser"
 )
 
 type player struct {

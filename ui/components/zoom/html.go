@@ -17,5 +17,19 @@ func (z *Zoom) WebNode() dom.Node {
 			}
 		}
 	}, z.onChange != nil))
-	return dom.El("div", dom.Attrs{"style": "overflow:auto"}, field, dom.El("div", dom.Attrs{"style": "transform-origin:top left;transform:scale(" + fmt.Sprint(z.scale) + ")"}, z.content()))
+	content := dom.El("div", dom.Attrs{"style": fmt.Sprintf("transform-origin:top left;transform:scale(%g)", z.scale)}, dom.El("div", dom.Attrs{"style": fmt.Sprintf("transform:rotate(%grad)", z.rotation)}, z.content()))
+	return dom.El("div", dom.Attrs{"style": "overflow:auto", "data-g-pinch": true, "onpinch": func(s string) {
+		var ratio, delta float32
+		if _, err := fmt.Sscan(s, &ratio, &delta); err != nil {
+			return
+		}
+		z.scale = clampf(z.scale*ratio, z.minScale, z.maxScale)
+		if z.onRotate != nil {
+			z.rotation += delta
+			z.onRotate(z.rotation)
+		}
+		if z.onChange != nil {
+			z.onChange(z.scale, z.offset)
+		}
+	}}, field, content)
 }

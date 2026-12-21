@@ -3,8 +3,9 @@
 package uitest
 
 import (
-	"gioui.org/gpu/headless"
 	"image"
+
+	"gioui.org/gpu/headless"
 )
 
 // Screenshot renders the last frame into a headless Gio window.

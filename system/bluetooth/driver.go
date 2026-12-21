@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"sync"
+
 	ble "tinygo.org/x/bluetooth"
 )
 

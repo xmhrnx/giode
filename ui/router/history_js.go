@@ -16,13 +16,21 @@ func (r *Router) syncBrowser() {
 		return
 	}
 	hash := js.Global().Get("location").Get("hash").String()
+	if r.waitingHash != "" {
+		if hash == r.waitingHash {
+			return
+		}
+		r.waitingHash = ""
+	}
 	if !r.browser {
 		r.browser = true
 		r.syncPath = func(mode string) {
 			if mode == "back" {
+				r.waitingHash = js.Global().Get("location").Get("hash").String()
 				h.Call("back")
 				return
 			}
+			r.waitingHash = ""
 			state := js.Global().Get("Object").Call("assign", js.Global().Get("Object").New(), h.Get("state"))
 			entries := make([]any, len(r.history))
 			for i, v := range r.history {

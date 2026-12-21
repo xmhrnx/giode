@@ -1,8 +1,9 @@
 package router
 
 import (
-	"github.com/xmhrnx/giode/v2/ui/elements"
 	"testing"
+
+	"github.com/xmhrnx/giode/v2/ui/elements"
 )
 
 func TestHistory(t *testing.T) {

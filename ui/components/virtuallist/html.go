@@ -12,6 +12,9 @@ func (l *List) WebNode() dom.Node {
 	l.n = count
 	l.viewportH = v.HeightOrDefault()
 	width := max(1, v.Width)
+	if v.Width == 0 {
+		width = max(1, int(l.minCellWidth))
+	}
 	cols, height := 1, max(1, int(l.itemH))
 	if l.minCellWidth > 0 {
 		l.gap = max(0, int(l.st.Gap))

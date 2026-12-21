@@ -1,8 +1,9 @@
 package base
 
 import (
-	"github.com/xmhrnx/giode/v2/ui/state"
 	"testing"
+
+	"github.com/xmhrnx/giode/v2/ui/state"
 )
 
 func TestWebMemoReads(t *testing.T) {

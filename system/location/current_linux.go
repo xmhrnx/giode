@@ -4,9 +4,10 @@ package location
 
 import (
 	"context"
+	"time"
+
 	"gioui.org/app"
 	"github.com/godbus/dbus/v5"
-	"time"
 )
 
 const bus = "org.freedesktop.GeoClue2"

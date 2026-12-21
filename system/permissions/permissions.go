@@ -4,6 +4,9 @@ package permissions
 
 import (
 	"context"
+	"runtime"
+	"sync"
+
 	"github.com/xmhrnx/giode/v2/app"
 	"github.com/xmhrnx/giode/v2/internal/apphost"
 	"github.com/xmhrnx/giode/v2/internal/platform"
@@ -11,8 +14,6 @@ import (
 	"github.com/xmhrnx/giode/v2/media/audio"
 	"github.com/xmhrnx/giode/v2/media/camera"
 	"github.com/xmhrnx/giode/v2/system/notification"
-	"runtime"
-	"sync"
 )
 
 type Kind string

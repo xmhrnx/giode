@@ -103,8 +103,15 @@
   }
   document.addEventListener("selectionchange", () => {
     const el = document.activeElement;
-    if (dispatch && el?.hasAttribute("data-g-rich") && !composing.has(el)) {
+    if (!dispatch || !el || composing.has(el) || !el.matches('[data-giode-events~="select"]')) return;
+    if (el.hasAttribute("data-g-rich")) {
       dispatch(el.dataset.giodeAction,"select",JSON.stringify(readSelection(el)),false,true);
+    } else if (el.selectionStart != null) {
+      // DOM positions count UTF-16 code units. Giode counts runes.
+      const start = Array.from(el.value.slice(0, el.selectionStart)).length;
+      const end = start + Array.from(el.value.slice(el.selectionStart, el.selectionEnd)).length;
+      const range = el.selectionDirection === "backward" ? [end, start] : [start, end];
+      dispatch(el.dataset.giodeAction, "select", JSON.stringify(range), false, true);
     }
   });
   const composing = new WeakSet();
@@ -143,9 +150,71 @@
     const template = document.createElement("template");
     template.innerHTML = html;
     next.append(template.content);
+    const before = new Map();
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      for (const el of root.querySelectorAll("[data-g-shared]")) {
+        before.set(el.dataset.gShared, el.getBoundingClientRect());
+      }
+    }
     patch(root, next);
+    if (before.size) for (const el of root.querySelectorAll("[data-g-shared]")) {
+      const rect = before.get(el.dataset.gShared);
+      if (!rect) continue;
+      const now = el.getBoundingClientRect();
+      if (!now.width || !now.height || (rect.x === now.x && rect.y === now.y && rect.width === now.width && rect.height === now.height)) continue;
+      el.giodeMotion?.cancel();
+      el.giodeMotion = el.animate([
+        {transformOrigin:"0 0",transform:"translate("+(rect.x-now.x)+"px,"+(rect.y-now.y)+"px) scale("+(rect.width/now.width)+","+(rect.height/now.height)+")"},
+        {transformOrigin:"0 0",transform:"none"}
+      ], {duration:Number(el.dataset.gDuration)||240,easing:"ease-in-out"});
+    }
     for (const el of root.querySelectorAll("[data-g-window]")) schedule(el);
   }
+
+  // A long press yields to a scroll or pinch. The innermost zoomable
+  // owns a pinch, while one-finger scrolling stays native.
+  const touches = new Map();
+  let hold, suppress;
+  function cancelHold() { clearTimeout(hold); }
+  function pair(el) {
+    const points = [...touches.values()].filter(p => p.zoom === el);
+    if (points.length !== 2) return;
+    const dx = points[1].x-points[0].x, dy = points[1].y-points[0].y;
+    return {angle:Math.atan2(dy,dx), distance:Math.hypot(dx,dy)};
+  }
+  root.addEventListener("pointerdown", e => {
+    cancelHold();
+    suppress = null;
+    const zoom = e.target.closest("[data-g-pinch]");
+    const held = e.target.closest("[data-g-hold]");
+    if (!zoom && !held) return;
+    touches.set(e.pointerId,{x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,zoom});
+    if (held && touches.size === 1 && e.button === 0) hold = setTimeout(() => {
+      if (held.isConnected && dispatch) {
+        suppress = held;
+        dispatch(held.dataset.giodeAction,"longpress","",false,false);
+      }
+    },500);
+  },true);
+  root.addEventListener("pointermove", e => {
+    const p = touches.get(e.pointerId);
+    if (!p) return;
+    if (Math.hypot(e.clientX-p.startX,e.clientY-p.startY)>8) cancelHold();
+    const before = p.zoom && pair(p.zoom);
+    p.x=e.clientX; p.y=e.clientY;
+    if (!before || !before.distance || !dispatch) return;
+    const after = pair(p.zoom);
+    const delta = after.angle-before.angle;
+    const value = (after.distance/before.distance)+" "+Math.atan2(Math.sin(delta),Math.cos(delta));
+    dispatch(p.zoom.dataset.giodeAction,"pinch",value,false,false);
+  },true);
+  for (const type of ["pointerup","pointercancel"]) window.addEventListener(type,e=>{
+    touches.delete(e.pointerId);
+    cancelHold();
+  },true);
+  root.addEventListener("click",e=>{
+    if (suppress?.contains(e.target)) {e.preventDefault();e.stopImmediatePropagation();suppress=null;}
+  },true);
 
   let pending = false;
   globalThis.giodeInvalidate = () => {
@@ -276,6 +345,11 @@
       if (element.hasAttribute("data-g-keyboard")) {
         if (type === "input") value = event.detail || "";
         if (type === "keydown") value = JSON.stringify([event.key,event.ctrlKey,event.shiftKey,event.altKey,event.metaKey]);
+      }
+      if (type === "keydown" && element.hasAttribute("data-g-submit-input")) {
+        if (event.key !== "Enter") return;
+        if (element.dataset.gSubmitInput === "2" && (event.shiftKey || matchMedia("(pointer: coarse)").matches)) return;
+        event.preventDefault();
       }
       if (type === "keydown" && element.hasAttribute("data-g-rich")) {
         if (event.key !== "Enter" || event.shiftKey || element.dataset.gSubmit === "2" && !event.ctrlKey && !event.metaKey) return;

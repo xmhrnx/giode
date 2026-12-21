@@ -109,3 +109,7 @@ button.g-outlined { border-color:currentColor }
 .g-progress::-webkit-progress-value { background:var(--g-progress,AccentColor) }
 .g-progress::-moz-progress-bar { background:var(--g-progress,AccentColor) }
 canvas[data-g-raw] { display: block; touch-action: none; }
+[data-g-pinch] { touch-action: pan-x pan-y; }
+.g-grid[style] > tbody > .g-row > td { padding-block:0; }
+.g-grid-cell { height:calc(var(--g-row-height) - 1px); display:flex; align-items:center; overflow:hidden; white-space:nowrap; }
+.g-grid-cell > input, .g-grid-cell > select { max-height:100%; padding-block:0; }

@@ -106,3 +106,12 @@ func TestComponentLifetime(t *testing.T) {
 		t.Fatal(out)
 	}
 }
+
+func TestMotionAndBreakpoints(t *testing.T) {
+	out := compactChildCalls(t, `func view(){_=<zoomable onRotate={rotate}><box shared="cover" at={overrides} animate="size"/></zoomable>}`)
+	for _, part := range []string{`Shared("cover")`, "At(overrides)", "OnRotate(rotate)"} {
+		if !strings.Contains(out, part) {
+			t.Fatal(out)
+		}
+	}
+}

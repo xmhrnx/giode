@@ -3,9 +3,10 @@ package contacts
 import (
 	"context"
 	"encoding/json"
+	"syscall/js"
+
 	"github.com/xmhrnx/giode/v2/app"
 	"github.com/xmhrnx/giode/v2/internal/browser"
-	"syscall/js"
 )
 
 func Pick(ctx context.Context, a *app.App) ([]Contact, error) {

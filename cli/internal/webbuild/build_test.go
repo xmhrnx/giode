@@ -30,7 +30,7 @@ func main() {
 	if err := os.WriteFile(src, []byte(program), 0600); err != nil {
 		t.Fatal(err)
 	}
-	o := Options{Output: filepath.Join(dir, "output with spaces"), Name: "<Inbox>", Package: src, Args: []string{"-buildvcs=false", "-tags=giode_html"}}
+	o := Options{Output: filepath.Join(dir, "output with spaces"), Name: "<Inbox>", Package: src, Args: []string{"-buildvcs=false", "-tags=giode_html", "-ldflags=-s -w"}}
 	if err := Build(o); err != nil {
 		t.Fatal(err)
 	}
@@ -45,6 +45,16 @@ func main() {
 		t.Fatal(err)
 	}
 	defer file.Close()
+	if os.Getenv("GIODE_PERF_BUDGET") != "" {
+		st, err := file.Stat()
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Logf("compressed web module %d bytes", st.Size())
+		if st.Size() > 8<<20 {
+			t.Errorf("minimal web app exceeds 8 MiB compressed budget")
+		}
+	}
 	gz, err := gzip.NewReader(file)
 	if err != nil {
 		t.Fatal(err)

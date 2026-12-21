@@ -5,6 +5,10 @@ package uitest
 import (
 	"errors"
 	"fmt"
+	"image"
+	"image/color"
+	"time"
+
 	"gioui.org/f32"
 	"gioui.org/io/input"
 	"gioui.org/io/pointer"
@@ -13,9 +17,6 @@ import (
 	"gioui.org/unit"
 	"github.com/xmhrnx/giode/v2/ui"
 	"github.com/xmhrnx/giode/v2/ui/elements"
-	"image"
-	"image/color"
-	"time"
 )
 
 type Harness struct {

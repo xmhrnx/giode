@@ -3,6 +3,7 @@ package playground
 
 import (
 	"fmt"
+
 	"github.com/xmhrnx/giode/v2/ui"
 	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )

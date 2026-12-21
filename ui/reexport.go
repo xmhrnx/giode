@@ -1385,6 +1385,7 @@ const (
 	EaseIn        = properties.EaseIn
 	EaseOut       = properties.EaseOut
 	EaseOutBack   = properties.EaseOutBack
+	EaseSpring    = properties.EaseSpring
 	EaseInBack    = properties.EaseInBack
 	EaseOutBounce = properties.EaseOutBounce
 )

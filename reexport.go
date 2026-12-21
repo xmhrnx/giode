@@ -1602,6 +1602,7 @@ const (
 	EaseIn                    = ui.EaseIn
 	EaseOut                   = ui.EaseOut
 	EaseOutBack               = ui.EaseOutBack
+	EaseSpring                = ui.EaseSpring
 	EaseInBack                = ui.EaseInBack
 	EaseOutBounce             = ui.EaseOutBounce
 )

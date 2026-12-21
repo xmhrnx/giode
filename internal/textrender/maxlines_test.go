@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"gioui.org/font"
+	"gioui.org/io/system"
 	"gioui.org/layout"
 	"gioui.org/op"
 	"gioui.org/unit"
@@ -47,5 +48,22 @@ func TestLayoutRich_MaxLines(t *testing.T) {
 	short := layoutRich(sh, gtx, RichParams{MaxLines: 2}, spans[:2])
 	if l := short.Segments[len(short.Segments)-1]; l.RuneStart == l.RuneEnd {
 		t.Error("an ellipsis on text that fits")
+	}
+}
+
+func TestLeadingFloatAndDirection(t *testing.T) {
+	sh := richComparisonShaper()
+	gtx := layout.Context{Ops: new(op.Ops), Metric: unit.Metric{PxPerDp: 1, PxPerSp: 1}, Constraints: layout.Constraints{Max: image.Pt(180, 800)}}
+	p := RichParams{Float: image.Pt(60, 44)}
+	spans := []Span{{Size: 15, Content: strings.Repeat("example word ", 12)}}
+	l := LayoutRich(sh, gtx, p, spans)
+	if len(l.Segments) < 4 || l.Segments[0].Offset.X != 60 || l.Segments[len(l.Segments)-1].Offset.X != 0 {
+		t.Fatal("float failed to release leading space")
+	}
+	gtx.Locale.Direction = system.RTL
+	r := LayoutRich(sh, gtx, p, spans)
+	first := r.Segments[0]
+	if r == l || first.Offset.X+first.Size.X > 120 {
+		t.Fatal("incorrect RTL leading edge")
 	}
 }

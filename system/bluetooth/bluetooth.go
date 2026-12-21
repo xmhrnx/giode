@@ -4,6 +4,7 @@ package bluetooth
 import (
 	"context"
 	"errors"
+
 	"github.com/xmhrnx/giode/v2/internal/platform"
 )
 

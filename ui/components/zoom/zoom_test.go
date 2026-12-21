@@ -187,3 +187,16 @@ func abs(v float32) float32 {
 	}
 	return v
 }
+
+func TestTwoFingerRotation(t *testing.T) {
+	h := newHarness(page)
+	var angle float32
+	h.z.OnRotate(func(a float32) { angle = a })
+	h.frame()
+	h.touch(pointer.Press, 1, 100, 100)
+	h.touch(pointer.Press, 2, 200, 100)
+	h.touch(pointer.Move, 2, 100, 200)
+	if angle < 1.56 || angle > 1.58 {
+		t.Fatal(angle)
+	}
+}

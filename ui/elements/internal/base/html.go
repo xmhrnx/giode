@@ -2,9 +2,10 @@ package base
 
 import (
 	"fmt"
+	"slices"
+
 	"github.com/xmhrnx/giode/v2/ui/state"
 	"github.com/xmhrnx/giode/v2/ui/styles/properties"
-	"slices"
 
 	dom "github.com/xmhrnx/giode/v2/internal/webdom"
 )

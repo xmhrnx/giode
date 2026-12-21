@@ -2,8 +2,9 @@ package lazylist
 
 import (
 	"fmt"
-	dom "github.com/xmhrnx/giode/v2/internal/webdom"
 	"sort"
+
+	dom "github.com/xmhrnx/giode/v2/internal/webdom"
 )
 
 // Use a sparse prefix sum of deviations from the estimated row height.

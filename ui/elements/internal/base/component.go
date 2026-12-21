@@ -3,6 +3,7 @@ package base
 import (
 	"context"
 	"fmt"
+
 	"gioui.org/layout"
 	dom "github.com/xmhrnx/giode/v2/internal/webdom"
 )
@@ -50,6 +51,9 @@ func (c *ComponentElement) render() Element {
 	return c.view()
 }
 func (c *ComponentElement) Layout(gtx layout.Context) layout.Dimensions {
+	if Measuring() {
+		return c.view().Layout(gtx)
+	}
 	return c.render().Layout(gtx)
 }
 func (c *ComponentElement) WebNode() dom.Node {

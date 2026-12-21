@@ -3,9 +3,10 @@
 package files
 
 import (
-	"gioui.org/app"
 	"os"
 	"path/filepath"
+
+	"gioui.org/app"
 )
 
 func dataRoot() (string, error) { return app.DataDir() }

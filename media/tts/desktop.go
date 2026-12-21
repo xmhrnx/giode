@@ -5,11 +5,12 @@ package tts
 import (
 	"context"
 	"encoding/json"
-	"github.com/xmhrnx/giode/v2/internal/platform"
 	"os"
 	"os/exec"
 	"runtime"
 	"strings"
+
+	"github.com/xmhrnx/giode/v2/internal/platform"
 )
 
 func engine() string {

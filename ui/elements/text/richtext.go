@@ -9,6 +9,7 @@ import (
 
 // RichTextElement is a wrapping paragraph of differently styled spans.
 type RichTextElement struct {
+	floatStart base.Element
 	// Contextual gives it a context menu (Context).
 	base.Contextual
 
@@ -69,3 +70,7 @@ func (r *RichTextElement) PlainText() string {
 // don't change once it's built, and on what caches already watch (the
 // theme, the selection, its input passes).
 func (*RichTextElement) CacheSafe() bool { return true }
+
+// FloatStart wraps paragraph lines around an element at the leading edge.
+// Gap controls the space between the element and text.
+func (r *RichTextElement) FloatStart(el base.Element) *RichTextElement { r.floatStart = el; return r }

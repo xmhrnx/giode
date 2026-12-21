@@ -3,12 +3,13 @@ package barcode
 
 import (
 	"errors"
+	"image"
+
 	"github.com/makiuchi-d/gozxing"
 	"github.com/makiuchi-d/gozxing/aztec"
 	"github.com/makiuchi-d/gozxing/datamatrix"
 	"github.com/makiuchi-d/gozxing/oned"
 	"github.com/makiuchi-d/gozxing/qrcode"
-	"image"
 )
 
 type Result struct{ Text, Format string }

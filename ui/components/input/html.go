@@ -2,9 +2,10 @@ package input
 
 import (
 	"encoding/json"
+	"strings"
+
 	"gioui.org/io/key"
 	"github.com/xmhrnx/giode/v2/internal/webdom"
-	"strings"
 )
 
 // WebNode describes the element for HTML rendering.
@@ -17,6 +18,12 @@ func (i *Input) WebNode() webdom.Node {
 	if label != "" {
 		attrs["aria-label"] = label
 	}
+	attrs["onselect"] = webdom.Bind(func(raw string) {
+		var selection [2]int
+		if json.Unmarshal([]byte(raw), &selection) == nil {
+			i.SetSelection(selection[0], selection[1])
+		}
+	}, false)
 	if !i.editor.ReadOnly {
 		attrs["oninput"] = webdom.Bind(i.ChangeText, i.onChange != nil)
 		if i.validateOnBlur != nil || i.onBlur != nil {
@@ -32,7 +39,8 @@ func (i *Input) WebNode() webdom.Node {
 		if i.onFocus != nil {
 			attrs["onfocus"] = i.onFocus
 		}
-		if i.onSubmit != nil {
+		if i.onSubmit != nil && i.submitOn != SubmitNever && (i.submitOn != SubmitDefault || i.editor.SingleLine) {
+			attrs["data-g-submit-input"] = int(i.submitOn)
 			attrs["onkeydown"] = func(key string) {
 				if key == "Enter" {
 					i.SubmitText()

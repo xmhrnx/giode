@@ -4,10 +4,11 @@ package contacts
 import (
 	"context"
 	"errors"
+	"io"
+
 	"github.com/emersion/go-vcard"
 	"github.com/xmhrnx/giode/v2/app"
 	"github.com/xmhrnx/giode/v2/system/files"
-	"io"
 )
 
 type Contact struct {

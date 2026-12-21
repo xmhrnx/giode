@@ -4,11 +4,12 @@ package battery
 
 import (
 	"context"
-	"github.com/xmhrnx/giode/v2/internal/platform"
 	"os/exec"
 	"regexp"
 	"strconv"
 	"strings"
+
+	"github.com/xmhrnx/giode/v2/internal/platform"
 )
 
 func Current(ctx context.Context) (Status, error) {

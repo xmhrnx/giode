@@ -2,9 +2,10 @@ package storage
 
 import (
 	"context"
-	"github.com/xmhrnx/giode/v2/internal/browser"
 	"os"
 	"syscall/js"
+
+	"github.com/xmhrnx/giode/v2/internal/browser"
 )
 
 type backend struct{ db js.Value }

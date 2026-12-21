@@ -4,9 +4,10 @@ package session
 
 import (
 	"fmt"
+	"os"
+
 	"github.com/godbus/dbus/v5"
 	"github.com/godbus/dbus/v5/prop"
-	"os"
 )
 
 const playerIF = "org.mpris.MediaPlayer2.Player"

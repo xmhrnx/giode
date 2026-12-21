@@ -31,7 +31,7 @@ func (g *DataGrid) WebNode() dom.Node {
 	height := max(1, g.rowH)
 	start := min(count, max(0, (v.Top-g.headerH)/height-4))
 	end := min(count, (v.Top+v.HeightOrDefault())/height+5)
-	table = table.With("aria-rowcount", count+1)
+	table = table.With("aria-rowcount", count+1).With("style", fmt.Sprintf("--g-row-height:%dpx", height))
 	body = body.Add(dom.Spacer(start*height, true))
 	forRow := func(i int) dom.Attrs {
 		return dom.Attrs{"aria-rowindex": i + 2, "data-g-key": i, "style": fmt.Sprintf("height:%dpx", height)}
@@ -43,7 +43,11 @@ func (g *DataGrid) WebNode() dom.Node {
 			body = body.Add(dom.El("tr", forRow(i), dom.El("th", dom.Attrs{"colspan": len(g.order) + 1}, dom.Button(fmt.Sprint(grp.value), func() { g.SetGroupOpen(grp.value, g.collapsed[grp.value]) }))))
 			continue
 		}
-		tr := dom.El("tr", forRow(i)).With("class", "g-row").With("aria-selected", g.Selected(row)).With("data-g-key", fmt.Sprint("row-", row))
+		var key any = row
+		if src, ok := g.src.(Keyer); ok {
+			key = src.Key(row)
+		}
+		tr := dom.El("tr", forRow(i)).With("class", "g-row").With("aria-selected", g.Selected(row)).With("data-g-key", fmt.Sprint("row-", key))
 		if g.checks {
 			tr = tr.Add(dom.El("td", nil, dom.El("input", dom.Attrs{"type": "checkbox", "checked": g.Selected(row), "aria-label": fmt.Sprint("Select row ", i+1), "onchange": dom.Bind(func() { g.toggle(i) }, g.onSelect != nil)})))
 		} else if g.onSelect != nil {
@@ -83,7 +87,7 @@ func (g *DataGrid) WebNode() dom.Node {
 				}
 				child = field
 			}
-			tr = tr.Add(dom.El("td", nil, child))
+			tr = tr.Add(dom.El("td", nil, dom.El("div", dom.Attrs{"class": "g-grid-cell"}, child)))
 		}
 		body = body.Add(tr)
 	}

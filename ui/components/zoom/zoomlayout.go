@@ -57,7 +57,7 @@ func (z *Zoom) layoutSelf(gtx layout.Context) layout.Dimensions {
 	// Zoom's own input sits under the content, which gets first pick.
 	event.Op(gtx.Ops, z)
 
-	tr := f32.Affine2D{}.Scale(f32.Point{}, f32.Pt(z.scale, z.scale)).Offset(z.offset)
+	tr := f32.Affine2D{}.Rotate(f32.Pt(float32(z.size.X)/2, float32(z.size.Y)/2), z.rotation).Scale(f32.Point{}, f32.Pt(z.scale, z.scale)).Offset(z.offset)
 	t := op.Affine(tr).Push(gtx.Ops)
 	z.content().Layout(cgtx)
 	t.Pop()

@@ -4,12 +4,13 @@ package calendar
 import (
 	"context"
 	"errors"
+	"io"
+	"time"
+
 	"github.com/emersion/go-ical"
 	"github.com/google/uuid"
 	"github.com/xmhrnx/giode/v2/app"
 	"github.com/xmhrnx/giode/v2/system/files"
-	"io"
-	"time"
 )
 
 type Event struct {

@@ -1,10 +1,11 @@
 package files
 
 import (
-	"gioui.org/app"
-	"github.com/xmhrnx/giode/v2/internal/platform/dirs"
 	"os"
 	"path/filepath"
+
+	"gioui.org/app"
+	"github.com/xmhrnx/giode/v2/internal/platform/dirs"
 )
 
 func privateDir(base string, err error) (string, error) {

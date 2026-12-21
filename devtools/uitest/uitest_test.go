@@ -1,9 +1,10 @@
 package uitest
 
 import (
-	"github.com/xmhrnx/giode/v2/ui"
 	"image"
 	"testing"
+
+	"github.com/xmhrnx/giode/v2/ui"
 )
 
 func TestButton(t *testing.T) {

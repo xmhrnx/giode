@@ -10,14 +10,15 @@ import (
 // Router is a stateful navigator. Create it once with New and lay it
 // out every frame; it renders the active route's view.
 type Router struct {
-	routes   []Route
-	guard    func(from, to string) bool
-	syncPath func(string)
-	browser  bool
-	local    bool
-	path     string
-	history  []string
-	notFound View
+	waitingHash string
+	routes      []Route
+	guard       func(from, to string) bool
+	syncPath    func(string)
+	browser     bool
+	local       bool
+	path        string
+	history     []string
+	notFound    View
 
 	linkClicks map[string]*widget.Clickable
 }

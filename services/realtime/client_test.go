@@ -2,12 +2,13 @@ package realtime
 
 import (
 	"context"
-	"github.com/coder/websocket"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/coder/websocket"
 )
 
 func TestEcho(t *testing.T) {
