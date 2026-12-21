@@ -65,6 +65,7 @@ func runBrowser(t *testing.T, pkg, script string) {
 
 	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
 	defer cancel()
+	// A Playwright adapter accepts the same command line on the manual browser matrix.
 	cmd := exec.CommandContext(ctx, browser, "--headless", "--disable-dev-shm-usage",
 		"--user-data-dir="+filepath.Join(t.TempDir(), "profile"), server.URL)
 	// Let Chromium finish writing the temporary profile before cleanup.
@@ -74,6 +75,7 @@ func runBrowser(t *testing.T, pkg, script string) {
 		}
 		return nil
 	}
+	cmd.Stderr = os.Stderr
 	cmd.WaitDelay = 3 * time.Second
 
 	if err := cmd.Start(); err != nil {

@@ -1745,3 +1745,9 @@ const (
 	SplitHorizontal = splitpane.Horizontal
 	SplitVertical   = splitpane.Vertical
 )
+
+// ComponentElement is a view with a cancellable lifetime.
+type ComponentElement = elements.ComponentElement
+
+// Component scopes mount, update and removal callbacks to a stable key.
+var Component = elements.Component

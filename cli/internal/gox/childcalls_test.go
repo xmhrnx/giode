@@ -99,3 +99,10 @@ func TestNestedRouter(t *testing.T) {
 		}
 	}
 }
+
+func TestComponentLifetime(t *testing.T) {
+	out := compactChildCalls(t, `func view(){_ = <component key="panel" onMount={mount} onUpdate={update} onUnmount={release}><text>Changes</text></component>}`)
+	if !strings.Contains(out, ".OnMount(mount).OnUpdate(update).OnUnmount(release)") {
+		t.Fatal(out)
+	}
+}

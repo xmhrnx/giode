@@ -241,6 +241,7 @@ var Constructors = []Constructor{
 	constructor("MaskInput", "pattern style?", "*PatternField", "Label OnChange OnComplete Password", "SetText ChangeText Focus"),
 	constructor("MaskedDateInput", "style?", "*PatternField", "Label OnChange OnComplete Password", "SetText ChangeText Focus"),
 	constructor("MatrixChart", "rows columns values", "*ChartElement", "Animate Categories Description Height Legend OnBrush OnSelect SetGauge SetHeatmap SetSeries Smooth Style Title X Y Y2 Zoomable", "AnchorContext Context ResetZoom"),
+	constructor("Component", "key view:content", "*ComponentElement", "OnMount OnUpdate OnUnmount", ""),
 	constructor("Memo", "key view:build ...deps", "Element", "", ""),
 	constructor("Mentions", "field", "*MentionsElement", "Format OnPick Trigger TriggerSource", ""),
 	constructor("Menu", "style?", "*MenuElement", "CheckItem Clear DisabledColor DisabledItem HoverColor IconItem IconSubMenu Item ItemPadding RadioItem Separator SeparatorColor Shortcut SubMenu", "Close OpenAt OpenAtClick OpenAtWindow OutOfFlow Toggle"),

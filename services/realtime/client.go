@@ -11,6 +11,7 @@ import (
 )
 
 type Client struct {
+	Trace     func(url, direction string, binary bool, size int)
 	URL       string
 	OnStatus  func(connected bool, err error)
 	OnMessage func(data []byte, binary bool)
@@ -35,7 +36,11 @@ func (c *Client) Send(ctx context.Context, b []byte, binary bool) error {
 	if binary {
 		kind = websocket.MessageBinary
 	}
-	return conn.Write(ctx, kind, b)
+	err := conn.Write(ctx, kind, b)
+	if err == nil && c.Trace != nil {
+		c.Trace(c.URL, "send", binary, len(b))
+	}
+	return err
 }
 func (c *Client) Run(ctx context.Context) error {
 	c.mu.Lock()
@@ -111,6 +116,9 @@ func (c *Client) session(parent context.Context) error {
 		kind, b, err := conn.Read(ctx)
 		if err != nil {
 			return err
+		}
+		if c.Trace != nil {
+			c.Trace(c.URL, "receive", kind == websocket.MessageBinary, len(b))
 		}
 		if c.OnMessage != nil {
 			c.OnMessage(b, kind == websocket.MessageBinary)

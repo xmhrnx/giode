@@ -39,6 +39,7 @@ func init() {
 		{"init", "add giode.toml to an existing project", initUsage, cmdInit},
 		{"build", "build packages for one or more platforms", buildUsage, cmdBuild},
 		{"dev", "watch a desktop app with the visual inspector and profiler", devUsage, cmdDev},
+		{"debug", "debug a desktop Go or GOX app with Delve", debugUsage, cmdDebug},
 		{"test", "run Go tests with GOX views", testUsage, cmdTest},
 		{"run", "build and run on this computer, a device, a simulator or the browser", runUsage, cmdRun},
 		{"fmt", "format GOX source files", fmtUsage, cmdFmt},

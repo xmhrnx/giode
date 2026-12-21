@@ -27,6 +27,7 @@ func init() {
 }
 
 func runDOM(a *App, view func() elements.Element) error {
+	defer elements.UnmountAll()
 	window := js.Global()
 	doc := window.Get("document")
 	a.viewMu.Lock()

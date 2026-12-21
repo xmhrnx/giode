@@ -133,6 +133,7 @@ func (a *App) RunRaw(view func(gtx layout.Context) layout.Dimensions) error {
 }
 
 func (a *App) runLoop(view func() elements.Element) error {
+	defer elements.UnmountAll()
 	var ops op.Ops
 	ready := false
 	var dev *DevTools

@@ -7,6 +7,7 @@
 | `giode init` | Adds `giode.toml` to an existing Go module. |
 | `giode build <target>...` | Builds into `dist/<platform>`. Targets: `android` (APK), `aab` (Play bundle), `ios` (IPA), `ios-sim`, `macos` (universal), `dmg`, `mas` (Mac App Store package), `windows`, `windows-installer` (setup program), `msix`, `winget`, `linux`, `deb`, `rpm`, `appimage`, `flatpak`, `snap`, `flathub` (a Flathub submission built from source), `web`, `desktop` (this computer) and `all` (every target this computer has the tools and settings for, within `app.platforms`; it lists what it skips and why). `-release` signs with your certificates. Each step shows live as it runs, with a summary at the end. |
 | `giode dev [-C directory]` | Watches the desktop project and opens Elements and Profiler in a separate window. |
+| `giode debug [-C directory] [-o binary]` | Compiles a desktop debug binary and launches Delve. With `-o`, only writes the binary. |
 | `giode test [-C directory] [Go test flags and packages]` | Runs Go tests with GOX translated through a temporary overlay. |
 | `giode run [target]` | Builds for a target and runs it: `desktop` (default: `go build`, then the program), `linux`, `windows` (Wine off Windows), `windows-installer`, `macos`, `android` (builds the device's architecture, installs, launches, follows the log), `ios` (a connected iPhone or iPad: builds, signs with `ios.profile`, installs and launches with the app's output, through Xcode 15's `devicectl`; `-device` picks one by name or UDID), `ios-sim`, `web` (serves `dist/web`). `-mcp` starts giode's MCP server so an AI agent can drive the app. |
 | `giode fmt [-w or -check] [file.gox or dir ...]` | Formats GOX. Prints the result by default. Use `-w` to rewrite files or `-check` to check formatting without rewriting. |
@@ -55,8 +56,9 @@ windows on a desktop app built with the DevTools-enabled Giode framework. In **E
 element at that point. The component tree expands to reveal the picked element. Click a chevron to fold a branch, or select a row to highlight its bounds in the app. The **Properties** pane shows the selection’s size and origin in pixels, plus its label, spacing and responsive breakpoint when available. Color and background values include a swatch beside the hex value. On narrow windows the properties move below the tree.
 
 In **Profiler**, click **Record**, interact with the app, then click **Stop recording**.
-Switch between three views of the same capture.
+Switch between four views of the same capture.
 
+- **Memory** shows process heap growth, live bytes after GC, objects, allocations and collections.
 - **Functions** ranks functions by total elapsed time. Each row gives the source file
   and line, call count, total, average and slowest call. Widen the window to see all columns.
 - **Calls** shows the latest 2,048 completed calls, newest first, with their start time
@@ -79,3 +81,34 @@ same reload behavior with just the app window.
 
 Use `giode build web` to produce `dist/web` or `giode run web` to serve the app locally.
 See [Web builds](../web.md) for renderer options and per-platform source files.
+
+### Source debugging and additional DevTools panels
+
+Run `giode debug` with `dlv` on PATH. At the Delve prompt, enter
+`break counter.gox:5`, then `continue`. The Go compiler receives line
+directives for GOX files via an overlay. Inlining and optimizations are
+disabled for this command. No generated source files are needed in the project.
+
+**Network** retains the latest 256 events. The development build wraps
+the default HTTP transport. For custom clients, wrap their transport with
+`inspect.Transport{Base: transport}`. Timing ends at response headers.
+Only the host, method, duration, status and declared length are collected.
+Set `Trace: inspect.Socket` on a realtime.Client for WebSocket direction,
+type and length. The panel excludes headers, query strings and bodies.
+
+**State** displays values explicitly registered with
+`release := inspect.State("draft", draft)` from
+`github.com/xmhrnx/giode/v2/devtools/inspect`. Edit the JSON value and
+press Enter. Call release when the component disappears. Exclude secrets.
+
+The optional devtools/playground package hosts stories with a View and
+Controls function returning Giode elements, including GOX. Create a gallery
+once with playground.New and pass its View to a dedicated development app.
+Adjust preview width, palette, light and dark mode and your own controls there.
+
+Use devtools/uitest.New with a viewport size and a view. Check Find for
+a semantic kind and label, Click or Tap, then Resize and check the result.
+On desktop with a compatible GPU driver, Screenshot renders a frame and
+Compare checks it against a reference with a per-channel tolerance. Close
+the harness at the end. The Browser compatibility workflow only runs
+when manually dispatched and checks Chromium, Firefox and WebKit.
