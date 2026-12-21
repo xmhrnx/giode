@@ -1,4 +1,4 @@
-//go:build !android && !darwin && !windows && !(linux && !android)
+//go:build !android && !darwin && !windows && !(linux && !android) && !js
 
 package printing
 

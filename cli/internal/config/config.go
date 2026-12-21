@@ -840,6 +840,8 @@ type Web struct {
 	// PWA makes the site an installable progressive web app that works
 	// offline: a manifest, icons and a service worker. Defaults to true for canvas.
 	PWA *bool `toml:"pwa"`
+	// VAPIDPublicKey enables Web Push through the app service worker.
+	VAPIDPublicKey string `toml:"vapid_public_key"`
 	// ShortName is the name under the home screen icon (app.name by
 	// default); ThemeColor and BackgroundColor CSS colors for the
 	// title bar and splash screen.

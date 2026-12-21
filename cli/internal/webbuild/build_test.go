@@ -34,8 +34,8 @@ func main() {
 	if err := Build(o); err != nil {
 		t.Fatal(err)
 	}
-	checkPage(t, o.Output, `<title>&lt;Inbox&gt;</title>`, `id="giode-root"`, `src="./wasm_exec.js"`, `src="./controls.js"`, `src="./giode.js"`)
-	for _, name := range []string{"wasm_exec.js", "giode.js", "controls.js", "giode.css"} {
+	checkPage(t, o.Output, `<title>&lt;Inbox&gt;</title>`, `id="giode-root"`, `src="./wasm_exec.js"`, `src="./browser.js"`, `src="./controls.js"`, `src="./giode.js"`)
+	for _, name := range []string{"wasm_exec.js", "browser.js", "giode.js", "controls.js", "giode.css"} {
 		if st, err := os.Stat(filepath.Join(o.Output, name)); err != nil || st.Size() == 0 {
 			t.Errorf("missing %s: %v", name, err)
 		}

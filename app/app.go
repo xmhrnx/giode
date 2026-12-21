@@ -1,13 +1,6 @@
 package app
 
 import (
-	"github.com/xmhrnx/giode/v2/internal/inspect"
-	"github.com/xmhrnx/giode/v2/internal/platform"
-	"github.com/xmhrnx/giode/v2/internal/platform/giopatch"
-	"github.com/xmhrnx/giode/v2/internal/platform/power"
-	"github.com/xmhrnx/giode/v2/internal/platform/window"
-	"github.com/xmhrnx/giode/v2/ui"
-
 	"context"
 	"fmt"
 	"image"
@@ -19,7 +12,12 @@ import (
 	"gioui.org/io/event"
 	"gioui.org/layout"
 	"gioui.org/op"
-
+	"github.com/xmhrnx/giode/v2/internal/inspect"
+	"github.com/xmhrnx/giode/v2/internal/platform"
+	"github.com/xmhrnx/giode/v2/internal/platform/giopatch"
+	"github.com/xmhrnx/giode/v2/internal/platform/power"
+	"github.com/xmhrnx/giode/v2/internal/platform/window"
+	"github.com/xmhrnx/giode/v2/ui"
 	"github.com/xmhrnx/giode/v2/ui/components/menu"
 	"github.com/xmhrnx/giode/v2/ui/elements"
 	"github.com/xmhrnx/giode/v2/ui/styles/properties"
@@ -34,6 +32,7 @@ func (a *App) SetContextMenu(m *menu.Menu) {
 
 // Only the HTML build installs a browser DOM event loop.
 var htmlInvalidate func()
+var htmlFullscreen func(bool)
 var htmlTitle func(string)
 var htmlRun func(*App, func() elements.Element) error
 

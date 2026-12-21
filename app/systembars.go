@@ -5,7 +5,6 @@ import (
 	"runtime"
 
 	"gioui.org/app"
-
 	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
@@ -54,7 +53,7 @@ func (a *App) systemBarColors() (status, nav color.NRGBA) {
 // or SetPalette changed the theme a token resolves against. The app
 // calls it once per frame.
 func (a *App) updateSystemBars() {
-	if !systemBarsSupported {
+	if !systemBarsSupported || a.window == nil {
 		return
 	}
 	status, nav := a.systemBarColors()

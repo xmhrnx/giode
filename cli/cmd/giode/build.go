@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"image"
+	_ "image/jpeg"
 	"image/png"
 	"io/fs"
 	"maps"
@@ -14,8 +15,6 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
-
-	_ "image/jpeg"
 
 	"github.com/xmhrnx/giode/v2/cli/internal/config"
 	"github.com/xmhrnx/giode/v2/cli/internal/giopatch"
@@ -456,12 +455,16 @@ func buildTargetUncached(c *config.Config, target string, o buildOpts) (string, 
 		}
 		progress.Logf("native debug symbols: %s (upload to the Play Console with the bundle)", relPath(zip))
 	}
-	pwaEnabled := !htmlBuild
+	pwaEnabled := !htmlBuild || c.App.ShareTarget || c.Web.VAPIDPublicKey != ""
 	if c.Web.PWA != nil {
 		pwaEnabled = *c.Web.PWA
 	}
+	if target == "web" && !pwaEnabled && c.Web.VAPIDPublicKey != "" {
+		return "", fmt.Errorf("web.vapid_public_key requires the PWA service worker, remove web.pwa = false")
+	}
 	if target == "web" && pwaEnabled {
 		err := pwa.Make(pwa.App{
+			VAPIDPublicKey: c.Web.VAPIDPublicKey, ShareTarget: c.App.ShareTarget,
 			Name: c.App.Name, ShortName: c.Web.ShortName, Description: c.App.Description, ID: c.App.ID,
 			Icon: c.Path(c.App.Icon), ThemeColor: c.Web.ThemeColor, BackgroundColor: c.Web.BackgroundColor,
 		}, g.Output)

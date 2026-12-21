@@ -80,8 +80,15 @@ in this conversation; the API is alpha and changes. Map:
   Dependencies must support js/wasm without cgo. Use platform files for native-only
   operations. A custom Gio layout gets an individual WebGL drawing surface. Set
   `[web]` `renderer = "canvas"` only for a full-window Gio surface.
-  Use `State.Set` and `app.Post` for background updates. Optional browser APIs
-  live in `github.com/xmhrnx/giode/v2/web`. See `references/web.md`.
+  Use `State.Set` and `app.Post` for background updates. Keep file dialogs,
+  clipboard, sharing, media, camera, audio, screen capture, WebRTC, notifications,
+  auth and passkeys in shared code. Use the same Giode packages and GOX handlers
+  across targets. Reserve `/web` for browser-specific operations. Use HTTPS,
+  request permissions from a user gesture and handle unsupported capabilities.
+  Browser paths are page-local. Leave the screen capture source empty. Use a
+  same-origin OAuth callback and keep secrets on the server. For Web Push set
+  `web.vapid_public_key`, then send the endpoint and keys to your server.
+  See `references/web.md` for browser limits and examples.
 - **Giode's documentation website** is a separate HTML, CSS and JavaScript site.
   From the repository root run `node web/build.mjs`, then `node --test web/test/*.test.mjs`.
   Serve `web/dist/site/` with a static server. Only the live gallery uses Giode.

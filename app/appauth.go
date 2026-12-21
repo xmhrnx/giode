@@ -3,7 +3,6 @@ package app
 import (
 	"context"
 	"errors"
-	"github.com/xmhrnx/giode/v2/system/securestore"
 	"net/url"
 	"runtime"
 	"strings"
@@ -11,7 +10,10 @@ import (
 
 	"github.com/xmhrnx/giode/v2/internal/platform/signin"
 	"github.com/xmhrnx/giode/v2/services/auth"
+	"github.com/xmhrnx/giode/v2/system/securestore"
 )
+
+var browserRedirect func() string
 
 // authState holds the app's sign-in sessions and the sign-ins waiting
 // for a link back to the app.
@@ -64,11 +66,14 @@ func (s *authState) waiting() bool {
 // the provider and in giode.toml. The redirect is handled before
 // Config.OnOpenURL sees it.
 //
-// Tokens are kept in package system/securestore. Sessions' methods block on the
-// network: call them off the UI goroutine.
+// Tokens use system/securestore on native platforms and memory in a browser.
+// Sessions wait on the network. Call them off the UI goroutine.
 func (a *App) Auth(p auth.Provider) *auth.Session {
 	if p.Name == "" {
 		p.Name = "default"
+	}
+	if browserRedirect != nil && p.RedirectURL == "" {
+		p.RedirectURL = browserRedirect()
 	}
 	if p.RedirectURL == "" && (runtime.GOOS == "android" || runtime.GOOS == "ios") {
 		if id, ok := strings.CutSuffix(p.ClientID, ".apps.googleusercontent.com"); ok && strings.Contains(p.AuthURL, "accounts.google.com") {
@@ -131,8 +136,18 @@ func (h appAuthHost) AuthSession(ctx context.Context, authURL, scheme string, ep
 }
 
 func (h appAuthHost) SecretGet(name string) ([]byte, error) { return securestore.Get(name) }
-func (h appAuthHost) SecretSet(name string, v []byte) error { return securestore.Set(name, v) }
+func (h appAuthHost) SecretSet(name string, v []byte) error {
+	// Session.save already retains the token in memory. Never put tokens
+	// in localStorage as a substitute for the native keychain.
+	if browserRedirect != nil {
+		return nil
+	}
+	return securestore.Set(name, v)
+}
 func (h appAuthHost) SecretDelete(name string) error {
+	if browserRedirect != nil {
+		return nil
+	}
 	err := securestore.Delete(name)
 	if errors.Is(err, securestore.ErrNotFound) {
 		return nil

@@ -12,7 +12,12 @@ type localBackend struct{}
 
 func defaultBackend() backend { return localBackend{} }
 
-func storage() js.Value {
+func storage() (value js.Value) {
+	defer func() {
+		if recover() != nil {
+			value = js.Undefined()
+		}
+	}()
 	ls := js.Global().Get("localStorage")
 	if ls.IsUndefined() || ls.IsNull() {
 		return js.Value{}

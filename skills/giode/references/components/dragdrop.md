@@ -152,7 +152,11 @@ application took it. Files are offered for copying; the app's own copy stays whe
 | macOS | An `NSDraggingSession` with file URLs and a string, showing the files' icons. |
 | Linux | An XDND source on X11 and `wl_data_device.start_drag` on Wayland, through the giode CLI's Gio patches (an app built with a plain `go build` keeps drags in the window). |
 
-Elsewhere (Android, iOS, the web), and for touch and keyboard drags, the drag stays in the
+The web DOM renderer supplies text and page-local files to the browser's
+drag data store. The browser decides which types an external app can receive.
+The export callback runs during drag start and must return immediately.
+
+Elsewhere (Android, iOS and the canvas renderer), and for touch and keyboard drags, the drag stays in the
 window. `giode.CanDragOut()` reports whether this build can export drags.
 
 ## Files from other applications

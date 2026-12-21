@@ -31,6 +31,85 @@ For example, run `giode build web -C examples/hello` from the Giode checkout
 to build the plain Go counter, or use `-C examples/gox` for the GOX counter.
 Neither app has a separate browser view.
 
+## Shared platform APIs
+
+Keep calls to Giode's platform packages in your shared Go or GOX code. The
+browser backend supplies the implementation. For example, the same attachment
+button works with the desktop dialog, the mobile document picker and the
+browser's file input.
+
+```gox tab="GOX"
+attach := <button onClick={choose}>Attach a file</button>
+```
+```go tab="Go"
+attach := giode.Button("Attach a file").OnClick(choose)
+```
+
+Define the handler before creating the button. Start the picker directly from
+the gesture. Keep the UI responsive by waiting in a goroutine.
+
+```go
+choose := func() {
+    go func() {
+        f, err := files.Open(context.Background(), app)
+        if err != nil {
+            if !errors.Is(err, giode.ErrCanceled) {
+                log.Print(err)
+            }
+            return
+        }
+        defer f.Close()
+        upload(f) // consume the reader before returning
+    }()
+}
+```
+
+Use HTTPS in production. Browsers restrict access to hardware and personal
+data. Start pickers, sharing, fullscreen, audio, screen capture and permission
+requests from a click or tap. A long delay or an unrelated network request
+can use up the browser's user activation. Check errors and capability methods
+even on a supported browser.
+
+| Shared API | Browser behavior |
+| --- | --- |
+| `system/files`, `Config.OnFileDrop` | Select one or multiple files, folders, photos and videos, or read dropped files. `files.Save` uses the browser's save dialog where available and downloads on close elsewhere. |
+| `system/open`, `system/share`, `system/printing` | Open links and preview supported file types in a new tab. Share text, links and files via Web Share. Print PDFs and raster images through the browser. |
+| `App.SetClipboard`, `App.ReadClipboard`, `App.ReadClipboardImage` | Async Clipboard API. The page may need focus and user permission. |
+| `media/camera`, `media/takephoto`, `media/gallery` | Live camera, capture, preview and analysis, photo selection and downloads. Camera selection, torch and focus depend on the device. |
+| `media/audio`, `media/sound`, `media` | PCM microphone and speaker streams, sounds and media playback. The browser selects supported codecs. Remote media needs CORS access for frame extraction. |
+| `media/screencap` | Leave `Source` empty. The browser asks the user to choose a display, window or tab on each capture. |
+| `media/dictate`, `media/ocr` | Speech recognition and text detection when the browser provides them. Recognition may send audio to the browser vendor. Check `ocr.Supported()` before offering OCR. |
+| `services/rtc` | WebRTC peer connections, ICE, audio, video and data channels. Keep your signaling server and STUN or TURN configuration. |
+| `App.Auth`, `services/passkey` | OAuth authorization code with PKCE and WebAuthn. See [Sign-in](auth.md) for origin and redirect requirements. |
+| `system/notification`, `services/push` | Permission requests, tagged notifications, clicks, supported actions, app badges and Web Push. See [Notifications](notifications.md). |
+| `system/power`, `system/haptic`, `system/device` | Screen Wake Lock, vibration where supported, form factor and approximate memory when exposed. |
+| `system/settings`, `ui/i18n` | Browser local storage for settings and the browser language for the default locale. |
+| `native`, `ui/components/webview` | Mounted DOM controls and iframe navigation. Browser embedding and same-origin rules apply. |
+
+### File lifetimes
+
+A browser file selection grants access to that selection only. Giode exposes
+paths under a page-local `/tmp` so `os.Open`, `os.ReadFile`, `os.ReadDir` and
+`os.CreateTemp` can feed existing code. A selected folder is a snapshot of its
+files. Changes to these paths stay in the page. Close readers and remove
+temporary files when done. Reloading the page drops this storage. Use
+`files.Save` or `files.SaveToDownloads` to give the user a copy.
+
+### Window and device limits
+
+The DOM backend follows theme, contrast, reduced motion, language direction, focus, visibility
+and fullscreen changes. `SafeArea()` reads CSS safe-area insets. Giode pads
+the app automatically unless `Config.EdgeToEdge` is set. Orientation locks
+depend on browser support and may take effect only in fullscreen. `OnReady` runs after the first frame. Page freeze and
+resume events feed `OnSuspend` and `OnResume` where supported. Save important
+changes as they happen. A tab can disappear without a shutdown callback.
+
+A browser cannot provide a device keychain, arbitrary filesystem access,
+file-manager selection, system tray, automatic login launch, unrestricted
+background execution or OS-level capture protection. Giode keeps those
+capability limits visible. Use passkeys for web authentication and keep
+secrets on your server.
+
 ## Publishing and platform limits
 
 Serve the entire output directory together over HTTP or HTTPS. It contains
@@ -65,8 +144,10 @@ pwa = false
 # template = "layout.html"
 ```
 
-Set `pwa = true` for a manifest, icons and an offline service worker. Offline
-caching defaults on with the full-window canvas renderer.
+Set `pwa = true` for a manifest, icons and an offline service worker. The CLI
+enables the worker by default for canvas, Web Push and share targets. Set
+`app.share_target = true` to receive text and files through
+`Config.OnShareReceived` in installed apps on supporting browsers.
 
 ## Optional page customization
 
@@ -141,7 +222,7 @@ shared native entry with `//go:build !js` followed by a blank line.
 
 ## Browser APIs
 
-Import `github.com/xmhrnx/giode/v2/web`. Call browser APIs from event handlers,
+Use `github.com/xmhrnx/giode/v2/web` for browser-specific operations. Call browser APIs from event handlers,
 or register `web.OnReady(func() { ... })` before `Run` for browser-only setup.
 This hook runs before the first view.
 

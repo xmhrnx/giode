@@ -1,19 +1,24 @@
 package native
 
 import (
+	"context"
 	"fmt"
 	"strconv"
 	"syscall/js"
 
 	"gioui.org/app"
+	"github.com/xmhrnx/giode/v2/internal/browser"
 	"github.com/xmhrnx/giode/v2/internal/platform"
 )
 
 type dom struct {
 	node     js.Value
+	label    js.Value
 	event    string
 	callback js.Func
 	kind     string
+	inline   bool
+	cancel   context.CancelFunc
 }
 
 func openDriver(h platform.Host, kind string, id uint64) (driver, error) {
@@ -21,6 +26,10 @@ func openDriver(h platform.Host, kind string, id uint64) (driver, error) {
 	if !ok {
 		return nil, platform.ErrNotSupported
 	}
+	return openDOM(host.Element, kind, id, false)
+}
+
+func openDOM(parent js.Value, kind string, id uint64, inline bool) (driver, error) {
 	tag, typ, event := "input", kind, "input"
 	switch kind {
 	case "button", "floating":
@@ -32,7 +41,7 @@ func openDriver(h platform.Host, kind string, id uint64) (driver, error) {
 		typ = "date"
 	case "slider":
 		typ = "range"
-	case "select":
+	case "segments", "select":
 		tag, event = "select", "change"
 	case "textarea":
 		tag = "textarea"
@@ -40,7 +49,7 @@ func openDriver(h platform.Host, kind string, id uint64) (driver, error) {
 		tag, event = "progress", ""
 	case "pdf":
 		tag, event = "iframe", ""
-	case "video":
+	case "video", "camera":
 		tag, event = "video", ""
 	default:
 		return nil, platform.ErrNotSupported
@@ -63,14 +72,33 @@ func openDriver(h platform.Host, kind string, id uint64) (driver, error) {
 		n.Call("setAttribute", "sandbox", "")
 	}
 	n.Get("style").Set("cssText", "display:none;position:fixed;box-sizing:border-box;z-index:1;margin:0")
-	d := &dom{node: n, kind: kind, event: event}
+	d := &dom{inline: inline, node: n, kind: kind, event: event}
+	if inline {
+		n.Get("style").Set("cssText", "display:block;width:100%;height:100%;min-width:0;box-sizing:border-box;margin:0")
+	}
+	if kind == "camera" {
+		ctx, cancel := context.WithCancel(context.Background())
+		d.cancel = cancel
+		go func() {
+			if _, err := browser.Await(ctx, "preview", n); err != nil && ctx.Err() == nil {
+				if v, ok := listeners.Load(id); ok {
+					s := v.(*slot)
+					s.host.Post(func() {
+						if s.driver == d {
+							s.fail(err)
+						}
+					})
+				}
+			}
+		}()
+	}
 	if event != "" {
 		d.callback = js.FuncOf(func(js.Value, []js.Value) any {
 			var value string
 			switch kind {
 			case "checkbox", "switch":
 				value = strconv.FormatBool(n.Get("checked").Bool())
-			case "select":
+			case "segments", "select":
 				value = strconv.Itoa(n.Get("selectedIndex").Int())
 			default:
 				value = n.Get("value").String()
@@ -80,7 +108,16 @@ func openDriver(h platform.Host, kind string, id uint64) (driver, error) {
 		})
 		n.Call("addEventListener", event, d.callback)
 	}
-	host.Element.Call("appendChild", n)
+	if inline && (kind == "switch" || kind == "checkbox") {
+		doc := js.Global().Get("document")
+		d.label = doc.Call("createElement", "label")
+		d.label.Get("style").Set("cssText", "display:flex;align-items:center;gap:.45em;height:100%")
+		n.Get("style").Set("cssText", "margin:0;flex:none")
+		d.label.Call("append", n, doc.Call("createTextNode", ""))
+		parent.Call("appendChild", d.label)
+	} else {
+		parent.Call("appendChild", n)
+	}
 	return d, nil
 }
 
@@ -111,7 +148,7 @@ func (d *dom) apply(p propertiesState, write bool) error {
 	switch p.Kind {
 	case "button", "floating":
 		n.Set("textContent", p.Label)
-	case "select":
+	case "segments", "select":
 		n.Set("textContent", "")
 		for _, s := range p.Options {
 			option := js.Global().Get("document").Call("createElement", "option")
@@ -122,6 +159,9 @@ func (d *dom) apply(p propertiesState, write bool) error {
 		n.Set("selectedIndex", index)
 	case "switch", "checkbox":
 		n.Set("checked", p.Value == "true")
+		if d.label.Truthy() {
+			d.label.Get("lastChild").Set("nodeValue", p.Label)
+		}
 	case "video", "pdf":
 		if write {
 			n.Set("src", p.Value)
@@ -135,6 +175,14 @@ func (d *dom) apply(p propertiesState, write bool) error {
 }
 
 func (d *dom) place(b Bounds) {
+	if d.inline {
+		node := d.node
+		if d.label.Truthy() {
+			node = d.label
+		}
+		node.Set("hidden", b.Clip.Empty())
+		return
+	}
 	s := d.node.Get("style")
 	if b.Clip.Empty() {
 		if d.kind == "video" {
@@ -157,6 +205,11 @@ func (d *dom) place(b Bounds) {
 func (d *dom) handle(func(uintptr)) error { return platform.ErrNotSupported }
 func (d *dom) focus() error               { d.node.Call("focus"); return nil }
 func (d *dom) close() {
+	if d.cancel != nil {
+		d.cancel()
+		browser.Call("stop", d.node.Get("srcObject"))
+		d.node.Set("srcObject", nil)
+	}
 	if d.event != "" {
 		d.node.Call("removeEventListener", d.event, d.callback)
 		d.callback.Release()
@@ -166,7 +219,11 @@ func (d *dom) close() {
 		d.node.Call("removeAttribute", "src")
 		d.node.Call("load")
 	}
-	d.node.Call("remove")
+	if d.label.Truthy() {
+		d.label.Call("remove")
+	} else {
+		d.node.Call("remove")
+	}
 }
 
 // WithElement borrows a live DOM node in a WebAssembly app.

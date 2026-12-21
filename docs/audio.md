@@ -41,7 +41,11 @@ front; `OpenInput` asks too, and returns `audio.ErrPermissionDenied` without it.
 | Windows | WASAPI | communications streams, which Windows 11's Voice Clarity or the audio driver's processing applies to |
 | Linux | PulseAudio or PipeWire | the sound server's echo-cancel filter, where it has one loaded |
 
-The web isn't supported. On Android the package adds `RECORD_AUDIO` to the manifest; on
+Browsers use Web Audio and AudioWorklet. Start audio from a user gesture over HTTPS.
+Device names may be hidden until permission is granted. Output device selection
+requires `AudioContext.setSinkId`.
+
+On Android the package adds `RECORD_AUDIO` to the manifest; on
 iOS and macOS set `ios.usage.microphone` in `giode.toml` (`NSMicrophoneUsageDescription`).
 
 `examples/voicememo` records, plays back and runs an echo test through voice streams.

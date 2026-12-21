@@ -6,8 +6,7 @@ a call, recording it, or remote support.
 ```go
 import "github.com/xmhrnx/giode/v2/media/screencap"
 
-srcs, err := screencap.Sources(ctx) // the displays
-c, err := screencap.Start(ctx, app, screencap.Options{Source: srcs[0].ID, FPS: 15},
+c, err := screencap.Start(ctx, app, screencap.Options{FPS: 15},
 	func(f screencap.Frame) {
 		encoder.Encode(f.Image) // *image.RGBA, the callback's to keep
 	})
@@ -33,12 +32,13 @@ show the frame.
 | macOS | ScreenCaptureKit (macOS 12.3 and later) | the user allows screen recording in System Settings, Privacy & Security; the first `Start` asks and returns `screencap.ErrPermissionDenied` until they do |
 | Linux | X11, per monitor | none; on Wayland only windows on Xwayland show |
 | Android | MediaProjection, held by a foreground service with an ongoing notification | Android asks the user on every `Start`; a refusal returns `ErrPermissionDenied` |
+| Web | `getDisplayMedia` with the browser's source picker | Start from a click or tap in a secure context. Leave `Source` empty. |
 | iOS | ReplayKit: the app's own screen | iOS asks the user |
 
 On Android the package declares its capture service and the `FOREGROUND_SERVICE_MEDIA_PROJECTION`
 permission in its `android_manifest.xml`, which the Giode CLI merges into the app's manifest.
-Only one capture runs at a time there. The web isn't supported; `Start` returns
-`giode.ErrNotSupported`.
+Only one capture runs at a time there. On the web, `Sources` returns an empty list when
+selection is supported. Only the browser can list the available capture targets.
 
 `examples/screenshare` picks a display and shows the capture live through a `video.Surface`
 (see [Video](video.md)).

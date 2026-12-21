@@ -14,15 +14,20 @@
 //   - Android: AudioRecord and AudioTrack; voice streams use the
 //     communication mode and the platform's echo canceler, noise
 //     suppressor and gain control.
+//
 //   - iOS and macOS: an audio unit, the voice-processing one for voice
 //     streams (echo cancellation, noise suppression and gain control).
+//
 //   - Windows: WASAPI; voice streams are communications streams, which
 //     the system's voice processing (Voice Clarity on Windows 11, or the
 //     driver's) applies to.
+//
 //   - Linux: PulseAudio or PipeWire; voice streams ask for the sound
 //     server's echo-cancel filter.
 //
-// The web isn't supported. Apps need the microphone permission: on
+//   - Web: Web Audio with AudioWorklet and getUserMedia.
+//
+// Apps need the microphone permission: on
 // Android the package adds RECORD_AUDIO to the manifest; on iOS and
 // macOS set ios.usage.microphone (NSMicrophoneUsageDescription).
 package audio
@@ -31,6 +36,7 @@ import (
 	"context"
 	"errors"
 	"math"
+	"runtime"
 	"sync"
 	"time"
 
@@ -122,10 +128,13 @@ type Input struct {
 // hand the work off. The samples are onData's to keep.
 func OpenInput(ctx context.Context, a *giode.App, opts Options, onData func(samples []int16)) (*Input, error) {
 	opts.defaults()
-	if ok, err := requestPermission(ctx, a); err != nil {
-		return nil, err
-	} else if !ok {
-		return nil, ErrPermissionDenied
+	// The browser requests permission while opening the selected device.
+	if runtime.GOOS != "js" {
+		if ok, err := requestPermission(ctx, a); err != nil {
+			return nil, err
+		} else if !ok {
+			return nil, ErrPermissionDenied
+		}
 	}
 	in := &Input{opts: opts, onData: onData}
 	if err := in.open(ctx, a); err != nil {

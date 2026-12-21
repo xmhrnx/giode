@@ -9,9 +9,7 @@ import (
 	"gioui.org/f32"
 	"gioui.org/io/pointer"
 	"gioui.org/x/explorer"
-
 	"github.com/xmhrnx/giode/v2/internal/apphost"
-
 	"github.com/xmhrnx/giode/v2/internal/platform"
 	"github.com/xmhrnx/giode/v2/internal/platform/a11y"
 )
@@ -38,8 +36,14 @@ func (h appHost) NativeHandle() uintptr     { return h.a.NativeHandle() }
 func (h appHost) NativeView() app.ViewEvent { return h.a.NativeView() }
 func (h appHost) Post(f func())             { h.a.Post(f) }
 func (h appHost) Window() *app.Window       { return h.a.window }
-func (h appHost) RunOnWindow(f func())      { h.a.window.Run(f) }
-func (h appHost) Title() string             { return h.a.Title() }
+func (h appHost) RunOnWindow(f func()) {
+	if h.a.window == nil {
+		h.a.Post(f)
+		return
+	}
+	h.a.window.Run(f)
+}
+func (h appHost) Title() string { return h.a.Title() }
 func (h appHost) Logf(level platform.Level, format string, args ...any) {
 	h.a.logf(LogLevel(level), format, args...)
 }

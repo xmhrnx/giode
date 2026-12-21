@@ -1,4 +1,4 @@
-//go:build !linux && !darwin && !windows
+//go:build !linux && !darwin && !windows && !js
 
 package camera
 
@@ -6,7 +6,6 @@ import (
 	"context"
 
 	"gioui.org/f32"
-
 	"github.com/xmhrnx/giode/v2"
 )
 

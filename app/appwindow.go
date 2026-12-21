@@ -9,8 +9,6 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/xmhrnx/giode/v2/ui/fonts"
-
 	"gioui.org/app"
 	"gioui.org/io/system"
 	"gioui.org/unit"
@@ -23,6 +21,7 @@ import (
 	"github.com/xmhrnx/giode/v2/internal/textrender"
 	"github.com/xmhrnx/giode/v2/ui/components/menu"
 	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/fonts"
 	"github.com/xmhrnx/giode/v2/ui/i18n"
 	"github.com/xmhrnx/giode/v2/ui/state"
 	"github.com/xmhrnx/giode/v2/ui/styles/properties"
@@ -285,6 +284,10 @@ func New(cfg Config) *App {
 
 // SetFullscreen switches the window in or out of fullscreen mode.
 func (a *App) SetFullscreen(v bool) {
+	if htmlFullscreen != nil {
+		htmlFullscreen(v)
+		return
+	}
 	if a.window == nil {
 		return
 	}

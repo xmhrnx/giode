@@ -28,6 +28,17 @@ func (n Node) Layout(layout.Context) layout.Dimensions { return layout.Dimension
 
 var Startup []func()
 
+// DragStart separates writing to the browser's short-lived DataTransfer
+// from the application's ordinary queued start callback.
+type DragStart struct {
+	Export func() (string, []string)
+	Start  func()
+}
+
+// Drop receives a list index and, for external files, page-local paths.
+// The return value indicates whether the target consumed the drop.
+type Drop func(index string, paths []string) bool
+
 type Provider interface{ WebNode() Node }
 
 type Document struct {
@@ -178,7 +189,8 @@ func (w *writer) node(n Node) error {
 				return fmt.Errorf("unsupported event %q", attr)
 			}
 			switch v.(type) {
-			case func(), func(string), func(bool):
+			case DragStart:
+			case func(), func(string), func(bool), Drop:
 				if reflect.ValueOf(v).IsNil() {
 					continue
 				}

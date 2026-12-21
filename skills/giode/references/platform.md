@@ -32,38 +32,41 @@ The clipboard, safe area, theme and window state stay on the App: `app.SetClipbo
 | | Android | iOS | macOS | Windows | Linux | Web |
 | --- | --- | --- | --- | --- | --- | --- |
 | `open.URL` | ✓ | ✓ | ✓ | ✓ | ✓ (`xdg-open`) | ✓ |
-| `SafeArea`, `EdgeToEdge` | ✓ | ✓ | no insets | no insets | no insets | no insets |
+| `SafeArea`, `EdgeToEdge` | ✓ | ✓ | no insets | no insets | no insets | CSS safe-area insets |
 | `FollowSystemTheme`, `SystemDarkMode` | ✓ | ✓ | ✓ | ✓ | ✓ (XDG portal) | ✓ |
-| `device.Get` | ✓ | ✓ | ✓ | ✓ | ✓ | OS only |
-| `haptic.Play` | ✓ | ✓ | – | – | – | – |
-| `notification.Notify` | ✓ | ✓ | ✓ | ✓ | ✓ | – |
-| `power.KeepScreenOn` | ✓ | ✓ | ✓ | ✓ | ✓ | – |
+| `device.Get` | ✓ | ✓ | ✓ | ✓ | ✓ | form factor, platform and approximate memory where exposed |
+| `haptic.Play` | ✓ | ✓ | – | – | – | Vibration API |
+| `notification.Notify` | ✓ | ✓ | ✓ | ✓ | ✓ | Notifications API |
+| `power.KeepScreenOn` | ✓ | ✓ | ✓ | ✓ | ✓ | Screen Wake Lock |
 | `power.KeepAlive` | manifest entry (see below) | ~30 s | ✓ | ✓ | ✓ (logind) | – |
 | `securestore` | Keystore | Keychain | Keychain | DPAPI | Secret Service | – |
 | `settings` package | ✓ | ✓ | ✓ | ✓ | ✓ | local storage |
 | `files.Pick` | ✓ | ✓ | ✓ | ✓ | ✓ (portal) | ✓ |
-| `PickedFile.Path` | – | – | ✓ | ✓ | ✓ | – |
-| `files.PickFolder` | – | – | ✓ | ✓ | ✓ (portal, zenity, kdialog) | – |
+| `PickedFile.Path` | – | – | ✓ | ✓ | ✓ | page-local |
+| `files.PickFolder` | – | – | ✓ | ✓ | ✓ (portal, zenity, kdialog) | directory selection |
 | `elevate.Restart` | – | – | admin prompt | UAC | pkexec | – |
-| `files.PickPhoto` / `takephoto.Take` | ✓ / ✓ | ✓ / Info.plist key | file / – | file / – | file / – | file / – |
-| `files.PickPhotos` (several) | ✓ | ✓ (iOS 14+) | files | files | files | – |
-| `files.PickMedia` (originals) | ✓ (Photo Picker) | ✓ (iOS 14+) | files | files | files | – |
-| `gallery.Save` | Pictures (Android 10+) | Photos, Info.plist key | ~/Pictures | Pictures | XDG Pictures | – |
-| `camera` package (live preview) | Camera2 | AVFoundation, Info.plist key | AVFoundation | Media Foundation | Video4Linux | – |
-| `audio` package (streams) | AudioRecord, AudioTrack | audio units, Info.plist key | audio units | WASAPI | PulseAudio, PipeWire | – |
-| `ocr` package | ML Kit (CLI builds) | Vision | Vision | Windows.Media.Ocr | Tesseract (installed) | – |
+| `files.PickPhoto` / `takephoto.Take` | ✓ / ✓ | ✓ / Info.plist key | file / – | file / – | file / – | file / capture hint |
+| `files.PickPhotos` (several) | ✓ | ✓ (iOS 14+) | files | files | files | files |
+| `files.PickMedia` (originals) | ✓ (Photo Picker) | ✓ (iOS 14+) | files | files | files | files |
+| `gallery.Save` | Pictures (Android 10+) | Photos, Info.plist key | ~/Pictures | Pictures | XDG Pictures | download |
+| `camera` package (live preview) | Camera2 | AVFoundation, Info.plist key | AVFoundation | Media Foundation | Video4Linux | getUserMedia |
+| `audio` package (streams) | AudioRecord, AudioTrack | audio units, Info.plist key | audio units | WASAPI | PulseAudio, PipeWire | Web Audio |
+| `ocr` package | ML Kit (CLI builds) | Vision | Vision | Windows.Media.Ocr | Tesseract (installed) | TextDetector where available |
 | `biometric` package | BiometricPrompt (9+) | Face ID / Touch ID | Touch ID | Windows Hello | fprintd | – |
-| `printing` package | print service (PDF) | print panel | print panel | Print verb | print portal (PDF), `lp` | – |
-| `dictate.Start` | ✓ | Info.plist keys | – | – | – | – |
-| `share.Share` (`share.Files` too) | share sheet | share sheet | share picker | share sheet | reveal / clipboard | share sheet for text and links when supported |
+| `printing` package | print service (PDF) | print panel | print panel | Print verb | print portal (PDF), `lp` | browser print dialog |
+| `dictate.Start` | ✓ | Info.plist keys | – | – | – | SpeechRecognition where available |
+| `share.Share` (`share.Files` too) | share sheet | share sheet | share picker | share sheet | reveal / clipboard | Web Share, including files where supported |
 | `ReadClipboardImage` | ✓ | ✓ | ✓ | ✓ | `wl-paste` or `xclip` | ✓ (async clipboard) |
 | `sound.Play` | AudioTrack | AVAudioPlayer | NSSound | PlaySound (one at a time) | `pw-play`, `paplay` or `aplay` | Web Audio |
-| `OnShareReceived` (share target) | `app.share_target` | share extension, `app.share_target` | – | – | – | – |
-| `files.SaveToDownloads` | Download (Android 10+) | Documents, in Files | Downloads | Downloads | XDG Downloads | – |
+| `OnShareReceived` (share target) | `app.share_target` | share extension, `app.share_target` | – | – | – | installed PWA with `app.share_target` |
+| `files.SaveToDownloads` | Download (Android 10+) | Documents, in Files | Downloads | Downloads | XDG Downloads | download |
 | `files.OpenDownloads` / `open.Folder` | ✓ / – | Files app | Finder | Explorer | `xdg-open` | – |
 | `open.Reveal` | – | – | select in Finder | select in Explorer | select item or open folder | – |
-| `open.With` | `ACTION_VIEW` | "Open in…" menu | default app | default app | OpenURI portal or `xdg-open` | – |
+| `open.With` | `ACTION_VIEW` | "Open in…" menu | default app | default app | OpenURI portal or `xdg-open` | supported previews in a new tab |
 | `multicast` package | Wi-Fi multicast lock | not needed | not needed | not needed | not needed | – |
+
+See [Shared platform APIs](web.md#shared-platform-apis) for browser permission,
+origin, file lifetime and device requirements.
 
 "–" means the call returns `ErrNotSupported` (or, for `haptic.Play`, does nothing). The iOS
 code is compiled in CI but hasn't run on a device.
@@ -259,8 +262,10 @@ photo, err := files.PickPhoto(ctx, app, files.PhotoOptions{Source: files.PhotoLi
 `PickedFile` is an `io.ReadCloser` with `Name`, `MIME` (from the extension, or sniffed from
 the content) and `Size` (-1 when unknown). On desktops `Path` is the file's absolute path,
 for work that needs the file rather than a stream (a disk image read at random offsets); on
-iOS it's the picker's copy in the app's temporary directory; it's empty on Android and the
-web. On iOS and Android `files.Pick` (and `files.OpenMany`) uses the system document picker,
+iOS it's the picker's copy in the app's temporary directory; it's empty on Android.
+On the web the path points to a page-local file. `files.PickFolder` can return a
+snapshot of a directory and `files.Save` opens a save dialog or downloads the result.
+See [Shared platform APIs](web.md#shared-platform-apis). On iOS and Android `files.Pick` (and `files.OpenMany`) uses the system document picker,
 with several files at once when `Multiple` is set.
 
 `files.PickMedia` picks photos and videos, several at once, and returns the original files (HEIC,
@@ -300,6 +305,7 @@ the order picked, each an upright JPEG scaled to `MaxSide`:
 pages, err := files.PickPhotos(ctx, app, files.PhotoOptions{MaxSide: 2400}, 0)
 ```
 
+Browsers decode selected images with the available image codecs and return JPEGs.
 On desktops both decode the file in Go and turn it upright by its EXIF orientation, as the
 phones' pickers do.
 
@@ -403,7 +409,7 @@ ShellExecute on Windows (which asks with "Open with" when the type has no app), 
 Linux the desktop portal's OpenURI, which Flatpak and Snap apps need: the file is handed
 over as an open descriptor, so a sandboxed app's files open too, and `open.With` waits for
 the portal's answer, returning `ErrCanceled` when the user dismisses its app chooser.
-Without a portal it runs `xdg-open`. The web returns `ErrNotSupported`.
+Without a portal it runs `xdg-open`. Browsers can preview text, PDF, raster images, audio and video in a new tab.
 
 `open.URL` refuses `file:` URLs on purpose, so links in untrusted content can't open local
 files; `open.With` is the way to open a file the app chose.
@@ -525,7 +531,7 @@ the languages whose OCR pack is installed (Settings, Time & language, Language),
 to the user's languages. Linux uses Tesseract, loaded when the app runs: the user installs
 `tesseract-ocr` and a language's data (`tesseract-ocr-deu`...); a language that isn't installed
 reads as English, and without Tesseract `Supported()` is false. `RecognizeData` takes JPEG or
-PNG bytes. On the web it returns `ErrNotSupported`.
+PNG bytes. The web backend uses `TextDetector` where available. Check `ocr.Supported()`.
 
 ## Biometric unlock
 
@@ -564,8 +570,8 @@ err := printing.Print(ctx, app, "scan.pdf", printing.Options{JobName: "Receipts"
 It opens the system's print dialog: Android's print service (PDFs), the print panel on iOS
 and macOS (PDFs and images), and on Windows the file's default app's Print command. On Linux
 a PDF goes through the desktop portal's print dialog (GNOME's, KDE's); other files, and PDFs
-without a portal, go to CUPS's `lp` on the default printer, without a dialog. The web returns
-`ErrNotSupported`.
+without a portal, go to CUPS's `lp` on the default printer, without a dialog. Browser builds open a print preview for
+PDFs and raster images when the browser's built-in viewer permits printing.
 
 ## Administrator rights
 
@@ -745,7 +751,8 @@ recorded.
 ## Push notifications
 
 The `push` package receives remote notifications: Firebase Cloud Messaging on Android,
-APNs on iOS and macOS, WNS on Windows and UnifiedPush on Linux.
+APNs on iOS and macOS, WNS on Windows, UnifiedPush on Linux and
+[Web Push](notifications.md#browser-notifications-and-web-push) in browsers.
 
 ```go
 import "github.com/xmhrnx/giode/v2/services/push"

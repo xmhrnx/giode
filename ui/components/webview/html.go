@@ -1,3 +1,5 @@
+//go:build !js
+
 package webview
 
 import dom "github.com/xmhrnx/giode/v2/internal/webdom"

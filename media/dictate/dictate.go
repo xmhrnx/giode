@@ -18,7 +18,8 @@
 // to the manifest) and iOS (SFSpeechRecognizer; set
 // ios.usage.microphone and ios.usage.speech in giode.toml, the
 // Info.plist's NSMicrophoneUsageDescription and
-// NSSpeechRecognitionUsageDescription) are supported; elsewhere Start
+// NSSpeechRecognitionUsageDescription) and browsers with SpeechRecognition
+// are supported. Elsewhere Start
 // returns giode.ErrNotSupported.
 package dictate
 
@@ -59,7 +60,11 @@ func Start(ctx context.Context, a *app.App, lang string) (<-chan Transcript, err
 	go func() {
 		defer close(out)
 		for r := range in {
-			out <- Transcript{Text: r.Text, Final: r.Final, Err: r.Err}
+			select {
+			case out <- Transcript{Text: r.Text, Final: r.Final, Err: r.Err}:
+			case <-ctx.Done():
+				return
+			}
 		}
 	}()
 	return out, nil

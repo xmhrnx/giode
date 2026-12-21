@@ -1,6 +1,6 @@
 (() => {
   const root = document.getElementById("giode-root");
-  let dispatch;
+  let dispatch, dragging = false;
 
   // Patch text and attributes in place so an input keeps its selection,
   // native focus, composition state and browser-managed undo history.
@@ -28,6 +28,7 @@
       if (responsive && attr.name === "hidden") continue;
       if (old.getAttribute(attr.name) !== attr.value) old.setAttribute(attr.name, attr.value);
     }
+    if (next.hasAttribute("data-g-host")) return;
     if (old.matches("input[value],textarea") && old.value !== next.value) old.value = next.value;
     if (old.matches('input[type="checkbox"],input[type="radio"]') && old.hasAttribute("data-giode-action")) old.checked = next.checked;
     for (let i = 0; i < next.childNodes.length; i++) {
@@ -142,12 +143,18 @@
       if (!dispatch || !element || (!event.bubbles && element !== event.target)) return;
       if (type === "submit" || type === "drop" || type === "contextmenu" ||
           (type === "click" && element.matches("a"))) event.preventDefault();
-      if (type === "dragstart") event.dataTransfer?.setData("text/plain", element.innerText);
+      if (type === "dragstart") {
+        dragging = true;
+        event.dataTransfer?.setData("text/plain", element.innerText);
+      }
+      if (type === "drop" && dragging) event.giodeInternal = true;
+      if (type === "dragend") dragging = false;
       let value = event.key ?? element.value ?? "";
       if (type === "input" && element.isContentEditable) value = element.innerHTML;
       if (type === "scroll") value = [element.scrollTop, element.scrollLeft,
         element.scrollHeight - element.clientHeight, element.scrollWidth - element.clientWidth].join(" ");
       if (type === "resize") value = event.detail;
+      if (type === "dragend") value = event.dataTransfer?.dropEffect || "none";
       if (type === "drop") value = event.target.closest("[data-drop-index]")?.dataset.dropIndex ?? "-1";
       if (type.startsWith("pointer")) value = event.offsetX + " " + event.offsetY;
       if (type === "click" && element.hasAttribute("data-g-pages")) {
@@ -160,7 +167,7 @@
       // Passive edits still synchronize the Go value, without redrawing
       // the whole view for each keystroke in a browser-managed input.
       const passive = !element.dataset.giodeLive?.split(" ").includes(type);
-      update(dispatch(element.dataset.giodeAction, type, String(value), checked, passive));
+      update(dispatch(element.dataset.giodeAction, type, String(value), checked, passive, event.dataTransfer));
     }, true);
   }
   window.addEventListener("resize", globalThis.giodeInvalidate);

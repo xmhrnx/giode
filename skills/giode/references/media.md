@@ -47,6 +47,11 @@ layouts, `Surface()` is the `video.Surface` the frames go to.
 | Linux | GStreamer, loaded when a player opens | whatever plugins are installed; `gstreamer1.0-plugins-good` and `-libav` cover most |
 
 Linux builds need nothing extra: without GStreamer, `Open` returns an error naming the
-packages. The web isn't supported (`media.ErrUnsupported`).
+packages.
+
+On the web the browser handles playback and codec selection. Pass a picked
+file's temporary path, a relative asset URL or an HTTPS URL. Cross-origin
+servers must permit CORS so Giode can read video frames. Start playback with
+a user gesture if the browser blocks autoplay.
 
 `examples/player` opens files, URLs and caption files.

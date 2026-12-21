@@ -104,9 +104,9 @@ corresponding Go packages live under `github.com/xmhrnx/giode/v2/native/`.
 | iOS | UIKit controls. Checkbox uses UISwitch. Give the wheel selector and inline calendar extra height. |
 | Linux | GTK 3 on X11 or XWayland. Build with the current Giode CLI for safe X11 window teardown. Plain `go build`, older CLI builds, native Wayland and missing GTK use the fallback. The time control uses hour and minute spinners. |
 | Android | Android views, date and time dialogs, and a circular button for the floating action. The CLI includes the Java helper when this package is imported. |
-| WebAssembly | DOM controls in the Giode canvas host. Calendar uses the browser date input. |
+| WebAssembly | Live DOM controls in both renderers. Calendar uses the browser date input and segments use a select menu. |
 
-Segmented controls use a Giode replacement outside Apple platforms. The
+Segmented controls use a Giode replacement outside Apple platforms and browsers. The
 portable floating action button uses a regular button outside Android.
 Platform-specific tags use the fallback on other systems.
 
@@ -117,7 +117,7 @@ Platform-specific tags use the fallback on other systems.
 | `<native.Map latitude={lat} longitude={lon} />` | `native.Map(lat, lon)` | MapKit on macOS and iOS. Coordinates are degrees. |
 | `<native.PDF url={document} />` | `native.PDF(document)` | Apple PDFKit for local `file:///` URLs. On the web a sandboxed frame depends on browser PDF support and embedding policy. |
 | `<native.Video url={source} />` | `native.Video(source)` | AVKit on Apple, Android VideoView, or HTML video. Use an absolute URL allowed by the platform. |
-| `<native.Camera />` | `native.Camera()` | Apple and Android preview. Obtain camera permission before mounting. |
+| `<native.Camera />` | `native.Camera()` | Apple, Android and browser preview. On the web the browser asks permission when mounted and releases the camera on removal. |
 
 Declare the camera usage description or Android camera permission in the
 [mobile configuration](../mobile.md). The preview does not request access

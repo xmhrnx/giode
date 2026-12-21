@@ -61,7 +61,8 @@ runtime, platform files and browser APIs.
 [web]
 # renderer = "canvas"         # optional full-window Gio in place of the default DOM
 port = 8080
-pwa = false                   # offline caching defaults on for canvas, off for DOM
+# pwa = true                  # service worker and offline cache, automatic with canvas, push or share target
+# vapid_public_key = "..."    # base64url Web Push public key, requires the service worker
 # stylesheet = "styles.css"   # optional project CSS
 # script = "main.js"          # optional browser module
 # template = "layout.html"    # optional HTML with {{giode.head}} and {{giode.body}}

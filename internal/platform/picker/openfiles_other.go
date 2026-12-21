@@ -1,4 +1,4 @@
-//go:build !windows && !darwin && !android
+//go:build !windows && !darwin && !android && !js
 
 package picker
 
@@ -8,7 +8,7 @@ import (
 	"github.com/xmhrnx/giode/v2/internal/platform"
 )
 
-// OpenFiles: Linux and the web use Gio's explorer.
+// OpenFiles: Linux uses Gio's explorer.
 func OpenFiles(h platform.Host, exts []string, multiple bool) ([]io.ReadCloser, error) {
 	return nil, ErrUseFallback
 }

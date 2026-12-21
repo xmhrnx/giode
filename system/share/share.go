@@ -10,7 +10,7 @@
 //
 // On desktops, Text copies the text to the clipboard and File shows the
 // file in the file manager. On iOS it opens the share sheet (a popover
-// on iPad). Web browsers with Web Share support can share text and links.
+// on iPad). Web browsers with Web Share support can share text, links and supported files.
 //
 // Start web shares from a click or tap while browser activation is current.
 // Sharing a large file on native platforms may require a goroutine.

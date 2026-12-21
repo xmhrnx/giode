@@ -282,7 +282,7 @@ func (s *slot) mount(r *renderer) {
 	var err error
 	n := s.n
 	switch {
-	case n.target != "" && n.target != runtime.GOOS:
+	case n.target != "" && n.target != runtime.GOOS && !(runtime.GOOS == "js" && n.target == "web"):
 		err = platform.ErrNotSupported
 	case n.props.Kind == "custom":
 		if n.widget == nil || reflect.ValueOf(n.widget).Kind() != reflect.Pointer || reflect.ValueOf(n.widget).IsNil() {

@@ -1,4 +1,4 @@
-//go:build !android && !darwin && !(linux && !android) && !windows
+//go:build !android && !darwin && !(linux && !android) && !windows && !js
 
 package ocr
 

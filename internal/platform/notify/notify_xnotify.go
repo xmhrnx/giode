@@ -1,4 +1,4 @@
-//go:build !darwin
+//go:build !darwin && !js
 
 package notify
 
@@ -6,7 +6,6 @@ import (
 	"sync"
 
 	gionotify "gioui.org/x/notify"
-
 	"github.com/xmhrnx/giode/v2/internal/bridge"
 )
 

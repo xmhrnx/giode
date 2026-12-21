@@ -6,26 +6,35 @@ package pwa
 import (
 	"bytes"
 	"crypto/sha256"
+	_ "embed"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"html"
 	"image"
+	_ "image/jpeg"
 	"image/png"
 	"os"
 	"path/filepath"
 	"sort"
 	"strings"
 
-	_ "image/jpeg"
-
 	"golang.org/x/image/draw"
 )
+
+//go:embed events.js
+var events string
+
+//go:embed share.js
+var share string
 
 // App describes the web app.
 type App struct {
 	Name, ShortName, Description string
 	// ID is the app's ID, used as the manifest's id.
-	ID string
+	ID             string
+	VAPIDPublicKey string
+	ShareTarget    bool
 	// Icon is a square PNG or JPEG (optional).
 	Icon string
 	// ThemeColor and BackgroundColor are CSS colors; Display is
@@ -72,7 +81,7 @@ func Make(a App, dir string) error {
 			return err
 		}
 	}
-	manifest, err := json.MarshalIndent(map[string]any{
+	fields := map[string]any{
 		"id":               "./?app=" + a.ID,
 		"name":             a.Name,
 		"short_name":       a.ShortName,
@@ -83,14 +92,21 @@ func Make(a App, dir string) error {
 		"theme_color":      a.ThemeColor,
 		"background_color": a.BackgroundColor,
 		"icons":            icons,
-	}, "", "  ")
+	}
+	if a.ShareTarget {
+		fields["share_target"] = map[string]any{
+			"action": "./?giode-share", "method": "POST", "enctype": "multipart/form-data",
+			"params": map[string]any{"title": "title", "text": "text", "url": "url", "files": []map[string]any{{"name": "files", "accept": []string{"*/*"}}}},
+		}
+	}
+	manifest, err := json.MarshalIndent(fields, "", "  ")
 	if err != nil {
 		return err
 	}
 	if err := os.WriteFile(filepath.Join(dir, "manifest.webmanifest"), manifest, 0o644); err != nil {
 		return err
 	}
-	if err := writeServiceWorker(dir); err != nil {
+	if err := writeServiceWorker(dir, a.ShareTarget); err != nil {
 		return err
 	}
 	return patchIndex(filepath.Join(dir, "index.html"), a, len(icons) > 0)
@@ -99,7 +115,7 @@ func Make(a App, dir string) error {
 // writeServiceWorker writes sw.js caching every file of the site, under
 // a cache named after their content: a new build gets a new cache, and
 // the old one is dropped once it takes over.
-func writeServiceWorker(dir string) error {
+func writeServiceWorker(dir string, shareTarget bool) error {
 	var files []string
 	h := sha256.New()
 	err := filepath.WalkDir(dir, func(p string, d os.DirEntry, err error) error {
@@ -149,7 +165,10 @@ self.addEventListener("fetch", (e) => {
 	e.respondWith(caches.match(e.request, {ignoreSearch: true}).then((r) => r || fetch(e.request)));
 });
 `
-	return os.WriteFile(filepath.Join(dir, "sw.js"), []byte(sw), 0o644)
+	if shareTarget {
+		sw += share
+	}
+	return os.WriteFile(filepath.Join(dir, "sw.js"), []byte(sw+events), 0o644)
 }
 
 // patchIndex adds the manifest, theme color, touch icon and service
@@ -166,6 +185,9 @@ func patchIndex(path string, a App, icons bool) error {
 	head := "\t\t<link rel=\"manifest\" href=\"manifest.webmanifest\">\n" +
 		"\t\t<meta name=\"theme-color\" content=\"" + a.ThemeColor + "\">\n" +
 		"\t\t<meta name=\"apple-mobile-web-app-capable\" content=\"yes\">\n"
+	if a.VAPIDPublicKey != "" {
+		head += `<meta name="giode-vapid-public-key" content="` + html.EscapeString(a.VAPIDPublicKey) + `">` + "\n"
+	}
 	if icons {
 		head += "\t\t<link rel=\"apple-touch-icon\" href=\"apple-touch-icon.png\">\n"
 	}

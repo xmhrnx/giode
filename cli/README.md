@@ -344,7 +344,8 @@ plugs = ["desktop", "wayland", "x11", "opengl", "network", "network-bind", "home
 [web]
 # renderer = "canvas"         # optional full-window Gio in place of the default DOM
 port = 8080
-pwa = false                   # offline caching defaults on for canvas, off for DOM
+# pwa = true                  # service worker and offline cache, automatic with canvas, push or share target
+# vapid_public_key = "..."    # base64url Web Push public key, requires the service worker
 # stylesheet = "styles.css"   # optional project CSS
 # script = "main.js"          # optional browser module
 # template = "layout.html"    # optional HTML with {{giode.head}} and {{giode.body}}
@@ -635,7 +636,8 @@ simulator, also restart it) to see the new one.
 ## Share target
 
 `share_target = true` puts the app in the system share sheet for any files and text,
-received by `giode.Config.OnShareReceived`. Android gets an activity registered for
+received by `giode.Config.OnShareReceived`. On supporting browsers, install
+the app as a PWA. Its worker handles incoming shares locally. Android gets an activity registered for
 `ACTION_SEND` and `ACTION_SEND_MULTIPLE`. iOS gets a share extension, `Share.appex` with
 bundle ID `<app.id>.share`, built, signed and embedded in the app, sharing the App Group
 `group.<app.id>` (`ios.app_group`) with it. For device builds, register the extension's

@@ -14,7 +14,8 @@ var ErrNotificationsOff = app.ErrNotificationsOff
 
 // Notify shows a system notification with title and body - to tell
 // the user a transfer arrived or a download finished. It works on
-// Android, iOS, macOS, Windows and Linux.
+// Android, iOS, macOS, Windows, Linux and browsers with notification
+// permission. On the web, call RequestPermission from a user gesture first.
 //
 // On Android 13 and later, iOS and macOS, the app needs the user's
 // permission. The first Notify of a run asks for it when it's missing,
@@ -35,7 +36,7 @@ func Notify(a *app.App, title, body string) error {
 
 // RequestPermission asks the user to allow the app's
 // notifications, where the platform asks (Android 13 and later, iOS,
-// macOS), and reports whether they're allowed. The system shows its
+// macOS and web browsers), and reports whether they're allowed. The system shows its
 // prompt only while the user hasn't decided; later calls just report.
 // It blocks until the user answers: call it from a goroutine. Elsewhere
 // it reports true.

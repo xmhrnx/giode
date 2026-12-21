@@ -12,6 +12,8 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+
+	"github.com/xmhrnx/giode/v2/internal/browser"
 )
 
 //go:embed client.js
@@ -70,7 +72,25 @@ func writePage(o Options, driver, wasm string) error {
 			return err
 		}
 	}
+	// Load the same platform drivers the canvas packager finds in Go packages.
+	entries, err := browser.Assets.ReadDir(".")
+	if err != nil {
+		return err
+	}
+	var drivers strings.Builder
+	for _, entry := range entries {
+		data, err := browser.Assets.ReadFile(entry.Name())
+		if err != nil {
+			return err
+		}
+		drivers.Write(data)
+		drivers.WriteByte('\n')
+	}
+	if err := write("browser.js", []byte(drivers.String())); err != nil {
+		return err
+	}
 	script := `<script defer src="./wasm_exec.js"></script>
+<script defer src="./browser.js"></script>
 <script defer src="./controls.js"></script>
 <script defer src="./giode.js"></script>`
 	if o.Stylesheet != "" {
@@ -87,7 +107,7 @@ func writePage(o Options, driver, wasm string) error {
 	}
 	head := fmt.Sprintf(`<meta charset="utf-8">
 <meta name="generator" content="Giode">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>%s</title>
 <meta name="description" content="%s">
 <link rel="stylesheet" href="./giode.css">
