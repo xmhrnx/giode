@@ -12,7 +12,7 @@ var Features = []struct {
 }{
 	{Icon: "style", Title: "Styled like CSS", Text: "Padding, gaps, flexbox, borders, radii, shadows, gradients and hover states - 40+ properties on every element, with eight light and dark themes and matching native window colors.", Wide: true, Demo: "props"},
 	{Icon: "gpu", Title: "Native and fast", Text: "Gio draws widgets directly on the GPU. Add a native WebView only where you need web content."},
-	{Icon: "platforms", Title: "Every screen", Text: "Share views across Windows, macOS, Linux, Android and iOS. Publish HTML and CSS for the web with optional Go islands."},
+	{Icon: "platforms", Title: "Every screen", Text: "Share views across Windows, macOS, Linux, Android, iOS and the web. In a browser, Giode renders the same components as HTML controls."},
 	{Icon: "components", Title: "Components included", Text: "Buttons, inputs, menus, dialogs, sheets, tabs, toasts, tree views, virtual and lazy lists, title bars and more - all restylable."},
 	{Icon: "state", Title: "State that just works", Text: "Plain Go variables, keyed per-item state, and observable State values any goroutine can write - the window redraws itself."},
 	{Icon: "services", Title: "Platform services", Text: "Notifications, push, in-app purchases, tray icons, file pickers, sharing, secure storage, auto-update and crash reports."},

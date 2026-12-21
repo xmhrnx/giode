@@ -3,8 +3,8 @@
   "configurations": [
     {
       "name": "docs",
-      "runtimeExecutable": "giode",
-      "runtimeArgs": ["run", "web", "-C", "web"],
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "8080", "--directory", "web/dist/site"],
       "port": 8080
     }
   ]

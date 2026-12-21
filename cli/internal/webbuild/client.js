@@ -1,8 +1,6 @@
 (() => {
   const root = document.getElementById("giode-root");
-  let dispatch, loading;
-  const queue = [];
-  const bindings = new Map();
+  let dispatch;
 
   // Patch text and attributes in place so an input keeps its selection,
   // native focus, composition state and browser-managed undo history.
@@ -16,8 +14,18 @@
       return;
     }
     if (old.isContentEditable && old === document.activeElement) return;
-    for (const attr of [...old.attributes]) if (!next.hasAttribute(attr.name)) old.removeAttribute(attr.name);
+    // Gio owns the backing store and size of a custom drawing surface.
+    if (old.matches("canvas[data-g-raw]") && next.matches("canvas[data-g-raw]")) {
+      old.dataset.gRaw = next.dataset.gRaw;
+      return;
+    }
+    const responsive = old.parentElement?.hasAttribute("data-g-responsive");
+    for (const attr of [...old.attributes]) {
+      if (responsive && attr.name === "hidden") continue;
+      if (!next.hasAttribute(attr.name)) old.removeAttribute(attr.name);
+    }
     for (const attr of next.attributes) {
+      if (responsive && attr.name === "hidden") continue;
       if (old.getAttribute(attr.name) !== attr.value) old.setAttribute(attr.name, attr.value);
     }
     if (old.matches("input[value],textarea") && old.value !== next.value) old.value = next.value;
@@ -30,62 +38,64 @@
     if (old.matches("select")) old.selectedIndex = next.selectedIndex;
   }
 
-  function update(html, target) {
+  function update(html) {
     if (html == null) return;
     const next = root.cloneNode(false);
     const template = document.createElement("template");
     template.innerHTML = html;
     next.append(template.content);
-    const island = target?.closest("[data-island][id]");
-    if (island) {
-      const region = next.querySelector("#" + CSS.escape(island.id));
-      if (region) return patch(island, region);
-    }
     patch(root, next);
   }
 
-  function send({element, args}) { update(dispatch(...args), element); }
   let pending = false;
   globalThis.giodeInvalidate = () => {
     if (!dispatch || pending) return;
     pending = true;
     requestAnimationFrame(() => {
       pending = false;
-      update(dispatch());
+      if (dispatch) update(dispatch());
     });
   };
-  globalThis.giodeReady = (callback, html) => {
+  globalThis.giodeReady = (callback, html, head, raw) => {
+    if (head) document.head.insertAdjacentHTML("beforeend", head);
     dispatch = callback;
-    if (!queue.length && !bindings.size) update(html);
-    for (const event of bindings.values()) dispatch(...event.args);
-    bindings.clear();
-    for (const event of queue.splice(0)) send(event);
+    if (raw) {
+      for (const type of ["pointerdown", "pointerup", "pointermove", "pointercancel", "pointerleave"]) {
+        root.addEventListener(type, event => {
+          const canvas = event.target;
+          if (!dispatch || !canvas.matches("canvas[data-g-raw]")) return;
+          if (type === "pointerdown") canvas.setPointerCapture(event.pointerId);
+          raw(event);
+        }, true);
+      }
+    }
+    update(html);
+    // Fragment navigation ran before the app mounted. Revisit an actual
+    // target so deep links scroll into view and CSS :target takes effect.
+    if (location.hash && document.getElementById(location.hash.slice(1))) location.replace(location.href);
+    return update;
   };
 
   async function start() {
-    const script = document.createElement("script");
-    script.src = "./wasm_exec.js";
-    const ready = new Promise((resolve, reject) => {
-      script.onload = resolve;
-      script.onerror = reject;
-    });
-    document.head.append(script);
-    const [response] = await Promise.all([fetch("./giode.wasm.bin"), ready]);
+    const response = await fetch("./giode.wasm.bin");
     if (!response.ok) throw new Error("Could not load Giode WebAssembly");
     const go = new Go();
     const bytes = response.body.pipeThrough(new DecompressionStream("gzip"));
     const module = new Response(bytes, {headers: {"Content-Type":"application/wasm"}});
     const { instance } = await WebAssembly.instantiateStreaming(module, go.importObject);
+    go.exit = code => {
+      if (code) failure(new Error("Giode exited with status " + code));
+    };
     await go.run(instance);
   }
-  function load() {
-    loading ??= start().catch(error => {
-      loading = undefined;
-      queue.length = 0;
-      console.error(error);
-      root.dispatchEvent(new CustomEvent("giode-error", {detail: error}));
-    });
+
+  function failure(error) {
+    dispatch = undefined;
+    console.error(error);
+    root.textContent = "Could not run this app. Check the browser console for details.";
+    root.dispatchEvent(new CustomEvent("giode-error", {detail: error}));
   }
+
   const resize = new ResizeObserver(entries => {
     for (const { target } of entries) {
       const parent = target.parentElement;
@@ -129,7 +139,7 @@
   for (const type of events) {
     root.addEventListener(type, event => {
       const element = event.target.closest?.(`[data-giode-events~="${type}"]`);
-      if (!element || (!event.bubbles && element !== event.target)) return;
+      if (!dispatch || !element || (!event.bubbles && element !== event.target)) return;
       if (type === "submit" || type === "drop" || type === "contextmenu" ||
           (type === "click" && element.matches("a"))) event.preventDefault();
       if (type === "dragstart") event.dataTransfer?.setData("text/plain", element.innerText);
@@ -147,20 +157,12 @@
       }
       const checked = type === "toggle" ? element.open : element.hasAttribute("data-g-toggle")
         ? element.getAttribute("aria-pressed") !== "true" : !!element.checked;
-      const args = [element.dataset.giodeAction, type, String(value), checked];
-      const item = {element, args};
-      if (!element.dataset.giodeLive?.split(" ").includes(type)) {
-        // The browser owns this edit. Sync Go state without repainting the control.
-        args.push(true);
-        if (dispatch) dispatch(...args);
-        else if (loading) queue.push(item);
-        else bindings.set(args[0] + type, item);
-      } else if (dispatch) send(item);
-      else {
-        queue.push(item);
-        load();
-      }
+      // Passive edits still synchronize the Go value, without redrawing
+      // the whole view for each keystroke in a browser-managed input.
+      const passive = !element.dataset.giodeLive?.split(" ").includes(type);
+      update(dispatch(element.dataset.giodeAction, type, String(value), checked, passive));
     }, true);
   }
-  if (document.currentScript.hasAttribute("data-start")) load();
+  window.addEventListener("resize", globalThis.giodeInvalidate);
+  start().catch(failure);
 })();

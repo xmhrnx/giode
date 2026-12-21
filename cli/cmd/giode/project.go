@@ -26,6 +26,22 @@ func loadProject(dir string) (*config.Config, error) {
 	return config.Load(p)
 }
 
+// Explicit web builds can also target a plain main package. A project file,
+// when present, always takes precedence, including its validation errors.
+func loadTargetProject(dir string, targets ...string) (*config.Config, error) {
+	if len(targets) != 1 || canonical(targets[0]) != "web" {
+		return loadProject(dir)
+	}
+	if file, err := config.Find(dir); err == nil {
+		return config.Load(file)
+	}
+	abs, err := filepath.Abs(dir)
+	if err != nil {
+		return nil, err
+	}
+	return config.WebProject(abs), nil
+}
+
 // binaryName is the app name as a file name: "My Notes" gives
 // "MyNotes".
 func binaryName(c *config.Config) string {

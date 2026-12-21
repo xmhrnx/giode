@@ -2,7 +2,7 @@ import { detectOS } from "../download.js";
 import { observeReveal } from "./examples.js";
 import { selectTab } from "../widgets.js";
 
-// The first visit already has the prerendered Giode view.
+// Keep the initial HTML for navigation back to the home page.
 const title = document.title;
 const initial = document.getElementById("view").cloneNode(true);
 export function renderHome(view) {
@@ -25,7 +25,7 @@ function wirePreview(view) {
 		count.classList.remove("bump");
 		void count.offsetWidth;
 		count.classList.add("bump");
-		preview.querySelector(".preview-hint").textContent = n === 1 ? "That's a Giode button, in HTML" : `${n} clicks`;
+		preview.querySelector(".preview-hint").textContent = n === 1 ? "One click" : `${n} clicks`;
 	});
 	preview.querySelector(".preview-mode").addEventListener("click", () => {
 		preview.dataset.mode = preview.dataset.mode === "dark" ? "light" : "dark";

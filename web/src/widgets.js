@@ -10,7 +10,7 @@ export function selectTab(group, index, root) {
 	});
 }
 
-// Clone a Giode view without parsing user input as markup.
+// Clone an HTML template without parsing user input as markup.
 export function fragment(id) {
 	return document.getElementById(id).content.cloneNode(true);
 }

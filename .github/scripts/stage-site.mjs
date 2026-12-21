@@ -15,7 +15,7 @@ function projects(html) {
 	return html.match(/<a class="(?:show-card|card-link)" href="[^"]+"|src="examples\/[^"]+\/icon.png"/g) || [];
 }
 
-// Use the current GOX switcher even for releases predating it.
+// Use the current version switcher even for releases predating it.
 const nextHTML = await readFile(join(nextBuild, "index.html"), "utf8");
 const switcher = /<template id="version-nav">([\s\S]*?)<\/template>/;
 const template = nextHTML.match(switcher)?.[1];
@@ -40,7 +40,7 @@ for (const [build, destination, channel, other, href] of [
 			}
 		}
 		await cp(join(nextBuild, "docs/privacy.md"), join(destination, "docs/privacy.md"));
-		// GOX releases load prerendered articles. Legacy sites render Markdown.
+		// Keep the article and its searchable Markdown in sync.
 		const notice = join(destination, "docs/privacy.html");
 		if (existsSync(notice)) await cp(join(nextBuild, "docs/privacy.html"), notice);
 		if (html.includes("fonts.googleapis.com")) {

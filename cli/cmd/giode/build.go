@@ -62,7 +62,7 @@ no target it builds for this computer's platform, like desktop:
 	          without it (Linux only)
 	flathub   a Flathub submission: a manifest building the app from its
 	          git tag offline, with every Go module as a source (from any OS)
-	web       HTML with optional Go islands or a WebAssembly canvas (dist/web)
+	web       browser DOM with Go WebAssembly (dist/web)
 	desktop   this computer's platform
 	all       every target this computer can build for app.platforms (all
 	          platforms when empty), skipping, with the reason, those it lacks
@@ -117,7 +117,7 @@ func cmdBuild(args []string) error {
 	if err != nil {
 		return err
 	}
-	c, err := loadProject(*dir)
+	c, err := loadTargetProject(*dir, targets...)
 	if err != nil {
 		if len(targets) == 0 {
 			fs.Usage()
@@ -318,11 +318,7 @@ func buildableTargets(c *config.Config, release bool) (targets, skipped []string
 	add("appimage", linux && has("appimagetool"), map[bool]string{true: "needs appimagetool", false: "needs Linux"}[linux])
 	add("flatpak", linux && has("flatpak-builder"), map[bool]string{true: "needs flatpak-builder", false: "needs Linux"}[linux])
 	add("snap", linux && has("snapcraft"), map[bool]string{true: "needs snapcraft", false: "needs Linux"}[linux])
-	html, err := htmlRenderer(c)
-	if html {
-		_, err = webbuild.NodeVersion()
-	}
-	if err != nil {
+	if _, err := htmlRenderer(c); err != nil {
 		add("web", false, err.Error())
 	} else {
 		add("web", true, "")
@@ -446,7 +442,6 @@ func buildTargetUncached(c *config.Config, target string, o buildOpts) (string, 
 		err = webbuild.Build(webbuild.Options{
 			Name: c.App.Name, Description: c.App.Description, Package: pkg, Output: g.Output, Args: args,
 			Stylesheet: c.Path(c.Web.Stylesheet), Script: c.Path(c.Web.Script), Template: c.Path(c.Web.Template),
-			Prerender: c.Path(c.Web.Prerender),
 		})
 		if err != nil {
 			return "", err
@@ -1145,22 +1140,14 @@ func pathOrEmpty(c *config.Config, p string) string {
 	return c.Path(p)
 }
 
-// A dedicated web entry opts into HTML. Existing shared apps stay on
-// canvas until they choose a renderer.
+// The target selects the DOM backend regardless of source file names.
 func htmlRenderer(c *config.Config) (bool, error) {
 	switch c.Web.Renderer {
-	case "html":
+	case "", "dom", "html":
 		return true, nil
 	case "canvas":
 		return false, nil
-	case "":
-		for _, name := range []string{"web.gox", "web.go"} {
-			if _, err := os.Stat(filepath.Join(c.Path(pkgPath(c)), name)); err == nil {
-				return true, nil
-			}
-		}
-		return false, nil
 	default:
-		return false, fmt.Errorf("web.renderer must be html or canvas, got %q", c.Web.Renderer)
+		return false, fmt.Errorf("web.renderer must be dom, html or canvas, got %q", c.Web.Renderer)
 	}
 }

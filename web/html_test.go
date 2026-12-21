@@ -82,7 +82,7 @@ func TestBrowserAPIsOutsideBrowser(t *testing.T) {
 		t.Skip("browser")
 	}
 	if web.Fullscreen() || web.HasFocus() || web.DarkMode() || web.ReducedMotion() {
-		t.Fatal("browser settings available during prerender")
+		t.Fatal("browser settings available outside the browser")
 	}
 	if width, height := web.Viewport(); width != 0 || height != 0 {
 		t.Fatal("invalid viewport")
@@ -96,12 +96,5 @@ func TestBrowserAPIsOutsideBrowser(t *testing.T) {
 	}
 	if web.Download("../file", "", nil) == nil || web.ReadClipboard(nil) == nil {
 		t.Fatal("missing validation")
-	}
-}
-
-func TestPrerenderDataUnavailable(t *testing.T) {
-	var dst any
-	if err := web.PrerenderData(&dst); !errors.Is(err, web.ErrUnavailable) {
-		t.Fatalf("expected no build data on native targets, got %v", err)
 	}
 }

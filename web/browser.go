@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-// ErrUnavailable means there is no browser, for example during prerendering.
+// ErrUnavailable means there is no browser on this platform.
 var ErrUnavailable = errors.New("web: browser unavailable")
 
 // Storage represents a browser storage area scoped to the current origin.
@@ -35,7 +35,7 @@ func read(object, property string) string {
 	return v
 }
 
-// Available is false during the build and in native apps.
+// Available is false in native apps.
 func Available() bool             { return available() }
 func Title() string               { return read("document", "title") }
 func SetTitle(title string) error { return call("document", "=", "title", title) }

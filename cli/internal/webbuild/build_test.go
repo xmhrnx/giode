@@ -1,7 +1,6 @@
 package webbuild
 
 import (
-	"bytes"
 	"compress/gzip"
 	"io"
 	"os"
@@ -10,228 +9,106 @@ import (
 	"testing"
 )
 
-// Compile and prerender a real GOOS=js application. The second build
-// exercises the switch from an interactive page to a static one.
-func TestPrerender(t *testing.T) {
+func TestBuildOnlyCompiles(t *testing.T) {
 	if testing.Short() {
 		t.Skip("builds WebAssembly")
-	}
-	if _, err := NodeVersion(); err != nil {
-		t.Skip(err)
 	}
 	dir := t.TempDir()
 	src := filepath.Join(dir, "main.go")
-	out := filepath.Join(dir, "out")
-	opts := Options{Output: out, Package: src, Args: []string{"-buildvcs=false", "-tags=giode_html"}}
-	build := func(attrs string) string {
-		t.Helper()
-		code := `package main
- import "github.com/xmhrnx/giode/v2/web"
- func main(){
- if err:=web.Run("<Demo>",func()web.Element{
- return web.Island("demo",web.Tag("button",map[string]any{` + attrs + `},"Count & save"))
- });err!=nil{panic(err)}
- }`
-		if err := os.WriteFile(src, []byte(code), 0600); err != nil {
-			t.Fatal(err)
-		}
-		if err := Build(opts); err != nil {
-			t.Fatal(err)
-		}
-		html, err := os.ReadFile(filepath.Join(out, "index.html"))
-		if err != nil {
-			t.Fatal(err)
-		}
-		for _, expected := range []string{"<title>&lt;Demo&gt;</title>", "Count &amp; save", "<button"} {
-			if !bytes.Contains(html, []byte(expected)) {
-				t.Errorf("missing %q in %s", expected, html)
-			}
-		}
-		return string(html)
-	}
-	page := build(`"onClick":func(){}`)
-	if !strings.Contains(page, `data-giode-action="demo/0"`) || !strings.Contains(page, "giode.js") {
-		t.Fatal(page)
-	}
-	func() {
-		f, err := os.Open(filepath.Join(out, "giode.wasm.bin"))
-		if err != nil {
-			t.Fatal(err)
-		}
-		defer f.Close()
-		z, err := gzip.NewReader(f)
-		if err != nil {
-			t.Fatal(err)
-		}
-		defer z.Close()
-		var magic [4]byte
-		if _, err := io.ReadFull(z, magic[:]); err != nil || string(magic[:]) != "\x00asm" {
-			t.Fatalf("invalid module %q (%v)", magic, err)
-		}
-	}()
-	if page := build(""); strings.Contains(page, "<script") {
-		t.Fatal(page)
-	}
-	files, err := os.ReadDir(out)
-	if err != nil || len(files) != 2 {
-		t.Fatalf("static files %v (%v)", files, err)
-	}
-}
+	// Executing the program at build time would fail. Both interactive and
+	// initially static views can start goroutines and need a persistent runtime.
+	program := `package main
 
-func TestPageAssets(t *testing.T) {
-	dir := t.TempDir()
-	out := filepath.Join(dir, "out")
-	o := Options{Output: out, Stylesheet: filepath.Join(dir, "site.css"), Script: filepath.Join(dir, "site.js")}
-	for file, contents := range map[string]string{o.Stylesheet: "body { color: teal }", o.Script: "export {}"} {
-		if err := os.WriteFile(file, []byte(contents), 0600); err != nil {
-			t.Fatal(err)
-		}
+import "github.com/xmhrnx/giode/v2"
+
+func main() {
+	app := giode.New(giode.Config{OnStartup: func() { panic("browser only") }})
+	if err := app.Run(func() giode.Element { return giode.Button("Add") }); err != nil {
+		panic(err)
 	}
-	if err := writePage(o, page{Body: "<main>Hi</main>"}, "", ""); err != nil {
+}`
+	if err := os.WriteFile(src, []byte(program), 0600); err != nil {
 		t.Fatal(err)
 	}
-	for file, want := range map[string]string{"app.css": "body { color: teal }", "app.js": "export {}", "index.html": `<script type="module" src="./app.js">`} {
-		got, err := os.ReadFile(filepath.Join(out, file))
-		if err != nil || !strings.Contains(string(got), want) {
-			t.Errorf("%s: got %s (%v)", file, got, err)
+	o := Options{Output: filepath.Join(dir, "output with spaces"), Name: "<Inbox>", Package: src, Args: []string{"-buildvcs=false", "-tags=giode_html"}}
+	if err := Build(o); err != nil {
+		t.Fatal(err)
+	}
+	checkPage(t, o.Output, `<title>&lt;Inbox&gt;</title>`, `id="giode-root"`, `src="./wasm_exec.js"`, `src="./controls.js"`, `src="./giode.js"`)
+	for _, name := range []string{"wasm_exec.js", "giode.js", "controls.js", "giode.css"} {
+		if st, err := os.Stat(filepath.Join(o.Output, name)); err != nil || st.Size() == 0 {
+			t.Errorf("missing %s: %v", name, err)
 		}
+	}
+	file, err := os.Open(filepath.Join(o.Output, "giode.wasm.bin"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer file.Close()
+	gz, err := gzip.NewReader(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer gz.Close()
+	var magic [4]byte
+	if _, err := io.ReadFull(gz, magic[:]); err != nil || string(magic[:]) != "\x00asm" {
+		t.Fatalf("invalid WebAssembly header %q: %v", magic, err)
+	}
+	if _, err := io.Copy(io.Discard, gz); err != nil {
+		t.Fatal(err)
 	}
 }
 
-// A value read while composing a view needs a Go update even if the control
-// has no explicit callback. Reading it only on submit must stay lazy.
-func TestNativeAndDerivedControls(t *testing.T) {
-	if testing.Short() {
-		t.Skip("builds WebAssembly")
+func checkPage(t *testing.T, dir string, expected ...string) {
+	t.Helper()
+	page, err := os.ReadFile(filepath.Join(dir, "index.html"))
+	if err != nil {
+		t.Fatal(err)
 	}
-	if _, err := NodeVersion(); err != nil {
-		t.Skip(err)
-	}
-	root := t.TempDir()
-	src := filepath.Join(root, "main.go")
-	out := filepath.Join(root, "out")
-	opts := Options{Output: out, Package: src, Args: []string{"-buildvcs=false", "-tags=giode_html"}}
-	for _, tc := range []struct {
-		label, expr string
-		wantGo      bool
-	}{
-		{"derived", "check.Checked()", true},
-		{"native", "false", false},
-	} {
-		t.Run(tc.label, func(t *testing.T) {
-			code := `package main
- import (
- "github.com/xmhrnx/giode/v2/ui"
- "github.com/xmhrnx/giode/v2/web"
- )
- func main(){
- check:=ui.Checkbox("Option")
- slider:=ui.Slider()
- if err:=web.Run("Test",func()web.Element{
- return web.Tag("main",nil,check,slider,ui.Pagination(5),web.Tag("output",nil,` + tc.expr + `))
- });err!=nil{panic(err)}
- }`
-			if err := os.WriteFile(src, []byte(code), 0600); err != nil {
-				t.Fatal(err)
-			}
-			if err := Build(opts); err != nil {
-				t.Fatal(err)
-			}
-			page, err := os.ReadFile(filepath.Join(out, "index.html"))
-			if err != nil {
-				t.Fatal(err)
-			}
-			if strings.Contains(string(page), `data-giode-live="change"`) != tc.wantGo || !bytes.Contains(page, []byte("controls.js")) {
-				t.Fatalf("unexpected scripts or bindings: %s", page)
-			}
-			for _, file := range []string{"giode.wasm.bin", "wasm_exec.js", "giode.js"} {
-				_, err := os.Stat(filepath.Join(out, file))
-				if (tc.wantGo && err != nil) || (!tc.wantGo && !os.IsNotExist(err)) {
-					t.Errorf("unexpected %s state: %v", file, err)
-				}
-			}
-		})
+	for _, want := range expected {
+		if !strings.Contains(string(page), want) {
+			t.Errorf("missing %s in %s", want, page)
+		}
 	}
 }
 
 func TestOptionalTemplate(t *testing.T) {
 	dir := t.TempDir()
-	o := Options{Template: filepath.Join(dir, "layout.html"), Output: filepath.Join(dir, "out")}
+	file := func(name, content string) string {
+		t.Helper()
+		p := filepath.Join(dir, name)
+		if err := os.WriteFile(p, []byte(content), 0600); err != nil {
+			t.Fatal(err)
+		}
+		return p
+	}
 	const layout = `<!doctype html><html lang="de"><head>{{giode.head}}</head><body><main>{{giode.body}}</main></body></html>`
-	if err := os.WriteFile(o.Template, []byte(layout), 0600); err != nil {
+	o := Options{Name: "{{giode.body}}", Template: file("layout.html", layout), Output: filepath.Join(dir, "out"), Script: file("custom.js", "alert(1)"), Stylesheet: file("custom.css", "body{}")}
+	driver, wasm := file("driver", "runtime"), file("wasm", "\x00asm")
+	if err := writePage(o, driver, wasm); err != nil {
 		t.Fatal(err)
 	}
-	p := page{Title: "<Title>", Head: `<meta name="theme-color" content="#fff">`, Body: "{{giode.head}} &amp; {{giode.body}}", Controls: true}
-	if err := writePage(o, p, "", ""); err != nil {
-		t.Fatal(err)
-	}
-	contents, err := os.ReadFile(filepath.Join(o.Output, "index.html"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, want := range []string{`<html lang="de">`, `<title>&lt;Title&gt;</title>`, p.Head, `src="./controls.js"`, `<main><div id="giode-root">` + p.Body + `</div></main>`} {
-		if !strings.Contains(string(contents), want) {
-			t.Errorf("missing %s in %s", want, contents)
+	checkPage(t, o.Output, `<html lang="de">`, `<title>{{giode.body}}</title>`, `href="./app.css"`, `src="./app.js"`, `<main><div id="giode-root">`)
+	for name, want := range map[string]string{"app.js": "alert(1)", "app.css": "body{}"} {
+		if data, err := os.ReadFile(filepath.Join(o.Output, name)); err != nil || string(data) != want {
+			t.Errorf("%s: %s (%v)", name, data, err)
 		}
 	}
 	for _, bad := range []string{"{{giode.head}}", "{{giode.body}}", layout + "{{giode.body}}", layout + "{{giode.head}}"} {
-		if err := os.WriteFile(o.Template, []byte(bad), 0600); err != nil {
-			t.Fatal(err)
-		}
-		if err := writePage(o, p, "", ""); err == nil || !strings.Contains(err.Error(), "web.template") {
+		file("layout.html", bad)
+		if err := writePage(o, driver, wasm); err == nil || !strings.Contains(err.Error(), "web.template") {
 			t.Errorf("template %q: %v", bad, err)
 		}
 	}
 }
 
-func TestPrerenderModule(t *testing.T) {
-	if testing.Short() {
-		t.Skip("builds WebAssembly")
-	}
-	if _, err := NodeVersion(); err != nil {
-		t.Skip(err)
-	}
-	root := t.TempDir()
-	src := filepath.Join(root, "main.go")
-	hook := filepath.Join(root, "page content.mjs")
-	out := filepath.Join(root, "output with spaces")
-	const program = `package main
-
-import "github.com/xmhrnx/giode/v2/web"
-
-func main() {
-	var content struct{ Text string }
-	if err := web.PrerenderData(&content); err != nil { panic(err) }
-	if err := web.Run("Site",func() web.Element{
-		return web.Tag("main", nil, content.Text)
-	}); err != nil { panic(err) }
-}
-`
-	const module = `import { writeFileSync, existsSync } from "node:fs";
-import { join } from "node:path";
-
-export default async ({render, outDir, giode}) => {
-	if (!existsSync(giode)) throw new Error("missing CLI path");
-	const page = await render({text:"Go & GOX"});
-	writeFileSync(join(outDir,"extra.txt"),page.Title);
-	return page;
-};`
-	for file, source := range map[string]string{src: program, hook: module} {
-		if err := os.WriteFile(file, []byte(source), 0600); err != nil {
-			t.Fatal(err)
-		}
-	}
-	opts := Options{Package: src, Output: out, Prerender: hook, Args: []string{"-buildvcs=false", "-tags=giode_html"}}
-	if err := Build(opts); err != nil {
+func TestRejectLibraryArchive(t *testing.T) {
+	dir := t.TempDir()
+	src := filepath.Join(dir, "lib.a")
+	if err := os.WriteFile(src, []byte("!<arch>\n"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	for file, want := range map[string]string{"index.html": "<main>Go &amp; GOX</main>", "extra.txt": "Site"} {
-		got, err := os.ReadFile(filepath.Join(out, file))
-		if err != nil || !strings.Contains(string(got), want) {
-			t.Fatalf("%s: %s (%v)", file, got, err)
-		}
-	}
-	if _, err := os.Stat(filepath.Join(out, "giode.wasm.bin")); !os.IsNotExist(err) {
-		t.Fatal("build data triggered browser Wasm")
+	if err := compressModule(filepath.Join(dir, "giode.wasm.bin"), src); err == nil || !strings.Contains(err.Error(), "main package") {
+		t.Fatalf("unexpected build result: %v", err)
 	}
 }

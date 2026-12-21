@@ -81,7 +81,7 @@ func cmdRun(args []string) error {
 		}
 		return watchDesktop(*dir, appArgs, false, *mcp)
 	}
-	c, err := loadProject(*dir)
+	c, err := loadTargetProject(*dir, target)
 	if err != nil {
 		return err
 	}
@@ -335,7 +335,7 @@ func runWeb(c *config.Config) error {
 	return nil
 }
 
-// noCache makes browsers fetch a rebuilt main.wasm.
+// noCache makes browsers fetch rebuilt application assets.
 func noCache(h http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")

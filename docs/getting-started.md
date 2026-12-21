@@ -88,7 +88,7 @@ with **Space**, continue with **Enter**:
   [ ] Linux  builds on Linux
 ❯ [x] Android  needs the Android SDK and NDK
   [ ] iOS  builds on a Mac with Xcode
-  [ ] Web  HTML with Node.js 22+ or WebAssembly canvas
+  [ ] Web  Browser DOM with Go WebAssembly
 ```
 
 Then the folder, app name, app ID, version, Go module path, publisher, description and
@@ -112,7 +112,7 @@ giode dev              # desktop app with watch mode and DevTools
 giode test ./...       # test the starter
 giode run android      # on a connected phone or emulator: builds, installs, launches, shows the log
 giode run ios-sim      # in the iOS simulator (macOS)
-giode run web          # in the browser (HTML builds require Node.js 22+)
+giode run web          # in the browser
 ```
 
 ## 5. Read the code

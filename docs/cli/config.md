@@ -53,17 +53,16 @@ libraries = ["libs/vendor.aar"]   # local .aar and .jar files built in
 
 ## Web
 
-New projects with the web target selected use HTML. With no renderer setting,
-a main package containing `web.go` or `web.gox` selects HTML. Other projects use
-canvas. See [Web builds](../web.md) for platform files, Go islands and browser APIs.
+`giode build web` uses the DOM backend for both shared and web-specific entry
+points. The entire section is optional. See [Web builds](../web.md) for the
+runtime, platform files and browser APIs.
 
 ```toml
 [web]
-renderer = "html"             # "canvas" for the full Gio renderer
+# renderer = "canvas"         # optional full-window Gio in place of the default DOM
 port = 8080
-pwa = false                   # offline caching defaults on for canvas, off for HTML
+pwa = false                   # offline caching defaults on for canvas, off for DOM
 # stylesheet = "styles.css"   # optional project CSS
 # script = "main.js"          # optional browser module
 # template = "layout.html"    # optional HTML with {{giode.head}} and {{giode.body}}
-# prerender = "site.mjs"      # optional build-time module for data and static files
 ```

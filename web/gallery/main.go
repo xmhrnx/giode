@@ -1,32 +1,29 @@
-// Command gallery renders each preview as an independent HTML island.
+// Command gallery runs the demo selected by the gallery URL.
 package main
 
 import (
 	"log"
+	"strings"
 
 	"github.com/xmhrnx/giode/v2"
 	"github.com/xmhrnx/giode/v2/web"
 )
 
 func main() {
-	demos := []struct {
-		id   string
-		view func() giode.Element
-	}{
-		{"dialog", dialogView()},
-		{"filters", filtersView()},
-		{"breakdown", breakdownView()},
-		{"themes", themesView()},
-		{"autocomplete", autocompleteView()},
-		{"datagrid", datagridView()},
+	demos := map[string]func() func() giode.Element{
+		"dialog":       dialogView,
+		"filters":      filtersView,
+		"breakdown":    breakdownView,
+		"themes":       themesView,
+		"autocomplete": autocompleteView,
+		"datagrid":     datagridView,
 	}
-	if err := web.Run("Live Giode component", func() []web.Element {
-		parts := make([]web.Element, 0, len(demos))
-		for _, demo := range demos {
-			parts = append(parts, web.Island(demo.id, demo.view()))
-		}
-		return parts
-	}); err != nil {
+	demo := demos[strings.TrimPrefix(web.Hash(), "#")]
+	if demo == nil {
+		demo = dialogView
+	}
+	app := giode.New(giode.Config{Title: "Live Giode component"})
+	if err := app.Run(demo()); err != nil {
 		log.Fatal(err)
 	}
 }

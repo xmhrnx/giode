@@ -411,7 +411,9 @@ func TestHTMLRenderer(t *testing.T) {
 			t.Fatalf("htmlRenderer = %v, %v; want %v", got, err, want)
 		}
 	}
-	check(false)
+	check(true)
+	c.Web.Renderer = "dom"
+	check(true)
 	c.Web.Renderer = "html"
 	check(true)
 	for _, file := range []string{"web.go", "web.gox"} {
@@ -430,5 +432,25 @@ func TestHTMLRenderer(t *testing.T) {
 	c.Web.Renderer = "unknown"
 	if _, err := htmlRenderer(c); err == nil {
 		t.Error("unknown renderer accepted")
+	}
+}
+
+func TestWebProjectWithoutConfig(t *testing.T) {
+	dir := t.TempDir()
+	c, err := loadTargetProject(dir, "web")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.Dir != dir || c.Web.Port != 8080 || c.App.Output != "dist" {
+		t.Fatalf("unexpected web defaults: %+v", c)
+	}
+	if _, err := loadTargetProject(dir, "desktop"); err == nil {
+		t.Error("missing desktop config ignored")
+	}
+	if err := os.WriteFile(filepath.Join(dir, "giode.toml"), []byte("[invalid\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := loadTargetProject(dir, "web"); err == nil {
+		t.Error("malformed web config ignored")
 	}
 }

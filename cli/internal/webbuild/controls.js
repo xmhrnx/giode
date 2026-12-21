@@ -1,4 +1,4 @@
-// Small browser-only enhancements. Loaded only when a control asks for one.
+// Browser behaviors shared by Giode controls.
 (() => {
   const root = document.getElementById("giode-root");
   function select(button, attr) {

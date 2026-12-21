@@ -9,8 +9,9 @@
 
 **Giode is CSS-style styling and ready-made components for [Gio](https://gioui.org), Go's GPU-drawn UI toolkit.**
 Lay out with flex, gap and padding, then style with radius, gradients, shadows and themes,
-all as plain Go structs. You get one native binary for Windows, macOS, Linux, Android, iOS
-and the web. Gio draws the UI directly on the GPU. Add optional
+all as plain Go structs. Gio draws the UI on the GPU on Windows, macOS, Linux, Android and iOS.
+Run `giode build web` on the same app for browser controls and CSS with your Go
+logic running in WebAssembly. Add optional
 [native widgets](docs/components/native.md) for system controls such as
 `<native.TextInput />`, or a [WebView](docs/components/webview.md) for a page
 inside your window.
@@ -174,7 +175,7 @@ components.
 The full documentation is in [`docs/`](docs/index.md), also published as a website:
 
 - [Getting started](docs/getting-started.md)
-- [Web builds](docs/web.md) — platform files, HTML component rendering, browser APIs and on-demand Go islands.
+- [Web builds](docs/web.md) — the DOM backend, platform files and optional browser APIs.
 - [GOX views](docs/gox.md) — JSX-like, case-insensitive tags in `.gox` files. Run or build the app with the Giode CLI.
 - [Window configuration](docs/window.md): config fields, files, sharing, Back button,
   background and foreground

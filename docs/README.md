@@ -1,9 +1,9 @@
 # Documentation site
 
 This folder (`docs/`) holds the documentation source: one Markdown file per page, with
-`components/` and `cli/` for those sections. The website lives in [`../web`](../web), where
-Giode prerenders each article in [GOX](../web/site/docs_web.gox). Run `giode run web` from
-`web/` to serve the site or `giode build web` to publish to `web/dist/web/`.
+`components/` and `cli/` for those sections. The website lives in [`../web`](../web), and uses
+HTML, CSS and JavaScript. From the repository root run `node web/build.mjs` to
+build the site into `web/dist/site/`.
 See [the website guide](../web/README.md) for how to run it.
 
 ## Adding a page

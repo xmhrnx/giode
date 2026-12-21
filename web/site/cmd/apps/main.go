@@ -2,7 +2,11 @@
 package main
 
 import (
+	"encoding/json"
+	"flag"
 	"fmt"
+	"log"
+	"os"
 	"slices"
 	"strings"
 
@@ -10,6 +14,18 @@ import (
 )
 
 func main() {
+	asJSON := flag.Bool("json", false, "write the complete site catalog as JSON")
+	flag.Parse()
+	if *asJSON {
+		if err := json.NewEncoder(os.Stdout).Encode(map[string]any{
+			"Projects": catalog.Projects, "Platforms": catalog.Platforms,
+			"Install": catalog.Install, "Features": catalog.Features, "Samples": catalog.Samples,
+			"Gallery": catalog.Gallery, "Navigation": catalog.Navigation,
+		}); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
 	for _, app := range catalog.Projects {
 		var names []string
 		for _, platform := range catalog.Platforms {

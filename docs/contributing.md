@@ -44,20 +44,16 @@ the CLI archives on the same GitHub release.
 
 ## Writing docs
 
-The [website](https://github.com/xmhrnx/giode/tree/main/web) is a Giode project.
-Its GOX views render the Markdown files in [`docs/`](https://github.com/xmhrnx/giode/tree/main/docs).
-Use Node.js 22 or newer for Giode's HTML renderer. Start at the repository root
-and install the CLI from the same checkout.
+The [website](https://github.com/xmhrnx/giode/tree/main/web) uses HTML, CSS and
+JavaScript. Its articles come from [Markdown](https://github.com/xmhrnx/giode/tree/main/docs).
+Use Go and Node.js 22.18 or newer to build and check the site from the repository root.
+Only the live component previews run as a Giode app.
 
 ```sh
-go install ./cli/cmd/giode
-cd web
-giode run web
+node web/build.mjs
+node --test web/test/*.test.mjs
+python3 -m http.server --directory web/dist/site 8080
 ```
-
-Open `http://127.0.0.1:8080/`. Stop the server with Ctrl+C. Run `giode build web`
-to rebuild the static files in `dist/web/`, then `node --test test/*.test.mjs`
-to check the published pages and code examples.
 
 Add a new page to `Navigation` in `web/site/catalog/navigation.go`.
 

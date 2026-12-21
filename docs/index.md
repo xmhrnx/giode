@@ -90,7 +90,6 @@ their own:
 
 ## About this documentation
 
-Giode renders these Markdown files with GOX views in `web/site/`. From the repository's
-`web/` directory, run `giode run web` to preview the site or `giode build web` to
-build it. See [README.md](README.md) for the structure and how to add pages.
+Run `node web/build.mjs` from the repository root to build the documentation
+website from Markdown. Serve `web/dist/site/` with a static file server. See [README.md](README.md) for the structure and how to add pages.
 

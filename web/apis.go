@@ -83,7 +83,7 @@ type Event struct {
 }
 
 // Listen observes a window or document event. Call the returned function to
-// unsubscribe. Call this in OnReady or a user handler, never during prerender.
+// unsubscribe. Register this once in OnReady or a user handler.
 func Listen(name string, fn func(Event)) (func(), error) {
 	if fn == nil || strings.TrimSpace(name) == "" {
 		return nil, errors.New("web: event and listener required")

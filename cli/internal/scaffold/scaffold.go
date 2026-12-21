@@ -59,7 +59,7 @@ var Platforms = []Platform{
 	{ID: "linux", Name: "Linux", BuildsOn: []string{"linux"}, Needs: "builds on Linux"},
 	{ID: "android", Name: "Android", Needs: "needs the Android SDK and NDK"},
 	{ID: "ios", Name: "iOS", BuildsOn: []string{"darwin"}, Needs: "builds on a Mac with Xcode"},
-	{ID: "web", Name: "Web", Needs: "HTML with Node.js 22+ or WebAssembly canvas"},
+	{ID: "web", Name: "Web", Needs: "Browser DOM with Go WebAssembly"},
 }
 
 // data is what the templates see.

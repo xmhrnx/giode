@@ -18,7 +18,7 @@ in this conversation; the API is alpha and changes. Map:
 | Need | Read |
 | --- | --- |
 | GOX tags, events, and formatting | `references/gox.md`, `references/editors.md` |
-| HTML output, browser APIs, Go islands and platform files | `references/web.md` |
+| DOM rendering, browser APIs and platform files | `references/web.md` |
 | First app, project layout | `references/getting-started.md`, `references/recipes.md` |
 | Box/Row/Stack/Text/Table/Canvas/Responsive | `references/elements.md` |
 | Every style property, colors, themes, `Mix` | `references/styles.md` |
@@ -73,32 +73,22 @@ in this conversation; the API is alpha and changes. Map:
 - **Platform files** can share exported names in `dock/ios.gox`, `dock/android.go`,
   `dock/windows.gox`, `dock/linux.go`, `dock/macos.gox` and `dock/web.gox`. Use the Giode CLI
   to select the target. Both extensions work on all six platforms.
-- **Build for browsers** with `giode build web`. Set `renderer = "html"` in `[web]` for
-  prerendered HTML (Node.js 22+) or `"canvas"` for custom drawing and the full Gio UI.
-  Start with Go and GOX alone. Giode generates the document, styles and scripts in
-  `dist/web/`. Use `<web.head>` or `web.Head` for static meta and link elements. Set
-  `[web]` options `stylesheet`, `script` or `template` for custom files. An optional
-  HTML template needs `{{giode.head}}` and `{{giode.body}}` once each.
-  For optional static assets and build-only data, set `web.prerender` to a
-  trusted ES module. It calls `render(data)` once, writes files under `outDir`
-  and returns the page. Read that data with `web.PrerenderData(&dst)` during
-  prerendering. It is unavailable when Go starts in the browser.
-  For the Giode website, install the checkout's CLI with `go install ./cli/cmd/giode`
-  at the repository root. From `web/`, use `giode run web` to preview and
-  `giode build web` to produce `dist/web/`. Check the build with
-  `node --test test/*.test.mjs`. No frontend package installation is needed.
+- **Build for browsers** with `giode build web` or serve locally with `giode run web`.
+  Keep the existing `main`, `App.Run`, GOX or Go view, state and callbacks. The default
+  DOM backend uses HTML controls and CSS. Go starts once per page load in WebAssembly.
+  No web entry point, web config, Node.js or additional source files are required.
+  Dependencies must support js/wasm without cgo. Use platform files for native-only
+  operations. A custom Gio layout gets an individual WebGL drawing surface. Set
+  `[web]` `renderer = "canvas"` only for a full-window Gio surface.
+  Use `State.Set` and `app.Post` for background updates. Optional browser APIs
+  live in `github.com/xmhrnx/giode/v2/web`. See `references/web.md`.
+- **Giode's documentation website** is a separate HTML, CSS and JavaScript site.
+  From the repository root run `node web/build.mjs`, then `node --test web/test/*.test.mjs`.
+  Serve `web/dist/site/` with a static server. Only the live gallery uses Giode.
   The homepage, Examples and apps release use `web/site/catalog/projects.go`.
   Check app websites against their published homepages and platforms against
   their `giode.toml`. Keep the README app table and icons in sync. Both site
   versions use the current catalog at deployment.
-  Use shared Giode components or import `github.com/xmhrnx/giode/v2/web` for
-  `web.Run`, semantic tags like `<web.nav>` and `<web.island id="cart">`. The browser
-  handles plain fields and disclosures without Wasm. Go callbacks and derived
-  values load one shared module on the first event that needs Go. Keep stateful
-  widgets outside the view and make the initial render deterministic.
-  Use storage, clipboard, downloads and fullscreen in browser handlers.
-  `web.OnReady` starts Go on page load. Unsubscribe from `web.Listen` when done.
-  See `references/web.md` for browser behavior, permissions and runtime costs.
 - **Embed web content** with `<webview url={address} style={{Width: "fill", FlexGrow: 1}} />`
   or `html={trustedDocument}`. GOX imports the package on demand. Go uses
   `webview.New` from `github.com/xmhrnx/giode/v2/ui/components/webview`.

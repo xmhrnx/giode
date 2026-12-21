@@ -43,33 +43,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Build the Giode CLI from main
-        run: go build -o "$RUNNER_TEMP/giode" ./cli/cmd/giode
       - name: Build and test the development website
-        working-directory: web
         run: |
-          export PATH="$RUNNER_TEMP:$PATH"
-          giode build web
-          node --test test/*.test.mjs
-      - name: Use the current app catalog on the release site
-        run: |
-          cp web/site/catalog/projects.go released/web/site/catalog/
-          cp web/site/examples_web.gox released/web/site/
-          cp -R web/public/examples/. released/web/public/examples/
-      - name: Build the released website
-        working-directory: released/web
-        run: |
-          export PATH="$RUNNER_TEMP:$PATH"
-          if [ -f giode.toml ]; then
-            giode build web
-          else
-            node ../../.github/scripts/legacy-site.mjs
-            giode build web -C gallery -o "$PWD/dist/web/preview"
-          fi
+          node web/build.mjs
+          node --test web/test/*.test.mjs
+      - name: Build the release docs and gallery with the current site and catalog
+        run: node web/build.mjs released
       - name: Stage both versions
         env:
           RELEASE: ${{ steps.release.outputs.tag }}
-        run: node .github/scripts/stage-site.mjs released/web/dist/web web/dist/web "$RELEASE" site
+        run: node .github/scripts/stage-site.mjs released/web/dist/site web/dist/site "$RELEASE" site
       - name: Test and build the Pages uploader
         working-directory: .github/scripts/pages
         run: |

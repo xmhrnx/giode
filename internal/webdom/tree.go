@@ -35,22 +35,22 @@ type Document struct {
 	Head        string
 	Body        string
 	Interactive bool
-	Startup     bool
-	Controls    bool
-	Actions     map[string]map[string]any `json:"-"`
+	drawings    []Native
+	Actions     map[string]map[string]any
 }
 
 type writer struct {
 	head     strings.Builder
 	metadata bool
 	strings.Builder
-	actions               map[string]map[string]any
-	scope                 string
-	ids                   map[*ID]string
-	interactive, controls bool
-	observed              map[any]bool
-	reactive              bool
-	counts                map[string]int
+	actions     map[string]map[string]any
+	scope       string
+	ids         map[*ID]string
+	interactive bool
+	drawings    []Native
+	observed    map[any]bool
+	reactive    bool
+	counts      map[string]int
 }
 
 var name = regexp.MustCompile("^[a-zA-Z][a-zA-Z0-9_.:-]*$")
@@ -66,7 +66,7 @@ func render(title string, view any, observed map[any]bool) (Document, error) {
 	if err := w.child(view); err != nil {
 		return Document{}, err
 	}
-	return Document{Title: title, Head: w.head.String(), Body: w.String(), Interactive: w.interactive, Controls: w.controls, Actions: w.actions}, nil
+	return Document{Title: title, Head: w.head.String(), Body: w.String(), Interactive: w.interactive, Actions: w.actions, drawings: w.drawings}, nil
 }
 
 func (w *writer) child(value any) error {
@@ -91,10 +91,15 @@ func (w *writer) child(value any) error {
 		return w.node(v.WebNode())
 	case Node:
 		return w.node(v)
-	case interface {
-		Layout(layout.Context) layout.Dimensions
-	}:
-		return fmt.Errorf("no HTML representation for %T; use a web-specific component or the canvas renderer", v)
+	case Native:
+		if w.observed == nil {
+			return fmt.Errorf("no HTML representation for %T; custom Gio layouts require a running app", v)
+		}
+		// Only a custom Layout needs Gio drawing. Its parent, siblings
+		// and the rest of the application remain ordinary HTML.
+		i := len(w.drawings)
+		w.drawings = append(w.drawings, v)
+		return w.node(El("canvas", Attrs{"data-g-raw": i}))
 	default:
 		r := reflect.ValueOf(value)
 		if r.Kind() == reflect.Slice || r.Kind() == reflect.Array {
@@ -196,9 +201,6 @@ func (w *writer) node(n Node) error {
 		}
 		if !name.MatchString(key) || key == "srcdoc" || strings.HasPrefix(key, "data-giode-") {
 			return fmt.Errorf("invalid HTML attribute %q", attr)
-		}
-		if strings.HasPrefix(key, "data-g-") {
-			w.controls = true
 		}
 		if id, ok := v.(*ID); ok {
 			if w.ids[id] == "" {

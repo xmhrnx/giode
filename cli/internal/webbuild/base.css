@@ -108,3 +108,4 @@ button.g-outlined { border-color:currentColor }
 .g-progress { accent-color:#2856c7; width:100% }
 .g-progress::-webkit-progress-value { background:var(--g-progress,AccentColor) }
 .g-progress::-moz-progress-bar { background:var(--g-progress,AccentColor) }
+canvas[data-g-raw] { display: block; touch-action: none; }

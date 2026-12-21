@@ -3,7 +3,6 @@
 package web
 
 import (
-	"encoding/json"
 	"fmt"
 	"syscall/js"
 )
@@ -42,15 +41,4 @@ func browser(object, method string, args ...any) (text string, found bool, err e
 		return "", false, nil
 	}
 	return js.Global().Get("String").Invoke(value).String(), true, nil
-}
-
-func prerenderData(dst any) error {
-	if js.Global().Get("giodePublish").Type() != js.TypeFunction {
-		return ErrUnavailable
-	}
-	data := js.Global().Get("giodePrerenderData")
-	if data.Type() != js.TypeString {
-		return ErrUnavailable
-	}
-	return json.Unmarshal([]byte(data.String()), dst)
 }

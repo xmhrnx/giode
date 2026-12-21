@@ -12,7 +12,7 @@ const root = resolve(import.meta.dirname, "../..");
 const read = (file) => readFileSync(file, "utf8");
 
 const docs = buildDocs(join(root, "docs"));
-const out = join(root, "web/dist/web");
+const out = join(root, "web/dist/site");
 const shell = read(join(out, "index.html"));
 const articles = new Map();
 for (const [file, source] of docs) {
@@ -21,9 +21,9 @@ for (const [file, source] of docs) {
 	articles.set(article, read(join(out, "docs", article)));
 }
 
-test("the Giode web build renders the website and every article", () => {
+test("the standalone site build renders the website and every article", () => {
 	assert.match(shell, /^<!doctype html>/);
-	assert.match(shell, /<meta name="generator" content="Giode">/);
+	assert.ok(shell.includes('src="./src/main.js"'));
 	assert.match(shell, /<head>[\s\S]*property="og:title"[\s\S]*<\/head>/);
 	assert.match(shell, /<header class="topbar">/);
 	assert.match(shell, /<h1>Native apps/);
@@ -40,7 +40,7 @@ test("the Giode web build renders the website and every article", () => {
 	assert.match(forms, /&lt;input /);
 });
 
-test("the CLI publishes every module, icon and gallery asset", () => {
+test("the site publishes every module, icon and gallery asset", () => {
 	const seen = new Set();
 	function checkModule(file) {
 		if (seen.has(file)) return;
@@ -50,14 +50,17 @@ test("the CLI publishes every module, icon and gallery asset", () => {
 			checkModule(resolve(file, "..", specifier));
 		}
 	}
-	checkModule(join(out, "app.js"));
+	checkModule(join(out, "src/main.js"));
 	assert.ok(seen.size > 1);
-	for (const [, file] of shell.matchAll(/(?:href|src)="((?:examples|\.\/(?:fonts|favicon|giode|app))[^"]*)"/g)) {
+	for (const [, file] of shell.matchAll(/(?:href|src)="((?:examples|\.\/(?:fonts|favicon|src))[^"]*)"/g)) {
 		assert.ok(readFileSync(join(out, file)).length, file);
 	}
 	const preview = read(join(out, "preview/index.html"));
+	assert.match(preview, /id="giode-root"/);
+	assert.match(preview, /src="\.\/giode\.js"/);
+	const gallery = read(join(root, "web/gallery/main.go"));
 	for (const [, id] of shell.matchAll(/src="\.\/preview\/index.html#([^"]+)"/g)) {
-		assert.ok(preview.includes(`id="${id}"`), id);
+		assert.ok(gallery.includes(`"${id}"`), id);
 	}
 	assert.ok(readFileSync(join(out, "preview/giode.wasm.bin")).length);
 });

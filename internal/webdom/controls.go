@@ -32,8 +32,8 @@ func (n Node) With(key string, value any) Node {
 
 func (n Node) Add(children ...any) Node { n.Children = append(n.Children, children...); return n }
 
-// Bind keeps the Go value in sync when another control needs Go, without
-// requiring a runtime just to edit an otherwise native browser control.
+// Bind keeps the Go value in sync without
+// redrawing the view on each edit of an independent control.
 type binding struct{ handler any }
 
 func Bind(handler any, required bool) any {
@@ -43,8 +43,8 @@ func Bind(handler any, required bool) any {
 	return binding{handler}
 }
 
-// IDs are assigned per render, so linked controls have the same names at
-// build time and when the browser runs the view again.
+// IDs are assigned per render, so linked controls have the same names
+// when the browser runs the view again.
 type ID struct{ unique byte }
 
 func NewID() *ID { return new(ID) }
@@ -128,7 +128,7 @@ func Panels(st styles.Styles, labels, panels []any, selected int, required bool,
 	return Styled("div", st, nav, body).With("data-g-tabs", true)
 }
 
-// Page bounds prerender work for very large virtual data sources. Smaller
+// Page bounds DOM work for very large virtual data sources. Smaller
 // lists rely on content-visibility to skip layout outside the viewport.
 func Page(start *int, count int) (int, int, any) {
 	const size = 200

@@ -3,7 +3,6 @@ package main
 import (
 	"github.com/xmhrnx/giode/v2/cli/internal/config"
 	"github.com/xmhrnx/giode/v2/cli/internal/gogio"
-	"github.com/xmhrnx/giode/v2/cli/internal/webbuild"
 
 	"fmt"
 	"os"
@@ -315,11 +314,8 @@ func checkWindowsPackaging() []check {
 // asks for in giode.toml.
 func checkProject(c *config.Config) []check {
 	var checks []check
-	if html, err := htmlRenderer(c); err != nil {
+	if _, err := htmlRenderer(c); err != nil {
 		checks = append(checks, check{area: "Web", name: "renderer", fix: err.Error()})
-	} else if html {
-		v, err := webbuild.NodeVersion()
-		checks = append(checks, check{area: "Web", name: "Node.js", detail: v, ok: err == nil, fix: "Install Node.js 22 or newer for HTML prerendering."})
 	}
 	if w := c.Windows; w.CC != "" {
 		area := "Windows cgo (giode.toml windows.cc)"

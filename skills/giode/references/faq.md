@@ -32,7 +32,7 @@ every Giode element is a Gio widget.
 
 ## Which platforms does it support?
 
-Windows, macOS, Linux (Wayland and X11), Android, iOS and the [web](web.md) (HTML with optional Go islands or a WebAssembly canvas). The
+Windows, macOS, Linux (Wayland and X11), Android, iOS and the [web](web.md) (DOM controls and Go WebAssembly). The
 [CLI](cli/index.md) builds packages for each: setup programs, MSIX, DMG, deb, rpm,
 AppImage, Flatpak, APK, AAB, IPA and a PWA.
 

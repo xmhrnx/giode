@@ -1,4 +1,4 @@
-// Package web provides HTML elements, browser APIs and interactive Go islands.
+// Package web provides optional browser APIs and DOM elements for Giode apps.
 package web
 
 import "github.com/xmhrnx/giode/v2/internal/webdom"
@@ -19,7 +19,7 @@ func Tag(name string, attrs map[string]any, children ...any) Element {
 // Return it alongside the view's body elements. In GOX use <web.head>.
 func Head(elements ...Element) Element { return Tag("head", nil, elements) }
 
-// Island marks an independently updated region. IDs must be unique and stable.
+// Island groups elements under a stable event ID. IDs must be unique and stable.
 func Island(id string, children ...any) Element {
 	return Tag("div", map[string]any{"id": id, "data-island": true}, children...)
 }
@@ -38,14 +38,8 @@ func Render(root any) (string, error) {
 	return doc.Body, nil
 }
 
-// OnReady registers browser-only startup work before Run. The HTML build
-// loads the Go runtime immediately for pages that request this hook.
+// OnReady registers browser startup work to run before the first view.
 func OnReady(fn func()) { webdom.Startup = append(webdom.Startup, fn) }
 
 // Invalidate requests a DOM update after asynchronous work.
 func Invalidate() { webdom.Invalidate() }
-
-// PrerenderData decodes the JSON data supplied by the project's optional
-// prerender module into dst. It returns ErrUnavailable in the browser, on
-// native targets and when the build supplied no data.
-func PrerenderData(dst any) error { return prerenderData(dst) }

@@ -102,7 +102,7 @@ func TestWebStarterHasNoFrontendFiles(t *testing.T) {
 		t.Fatal(err)
 	}
 	toml, err := os.ReadFile(filepath.Join(dir, "giode.toml"))
-	if err != nil || !strings.Contains(string(toml), `renderer = "html"`) {
-		t.Fatalf("missing HTML renderer (%v): %s", err, toml)
+	if err != nil || strings.Contains(string(toml), "\nrenderer =") || strings.Contains(string(toml), "Node.js") {
+		t.Fatalf("expected default web backend (%v): %s", err, toml)
 	}
 }

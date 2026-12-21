@@ -1,51 +1,37 @@
 # Giode website
 
-[The GOX entry point](site/web.gox) defines the page, head metadata and version
-switcher. Giode generates the complete HTML document. Edit the [Go catalog](site/catalog/)
-to change the site's content. The [project list](site/catalog/projects.go) controls
-both sets of example cards and the apps release workflow.
+The documentation site uses [HTML](index.html), [CSS](src/style.css) and
+[JavaScript](src/main.js). Only the [live component gallery](gallery/) runs a
+Giode app. For building your own app, see [Web builds](../docs/web.md).
 
-## Run and build
+## Build and preview
 
-Use the Go toolchain from the repository's `go.mod` and Node.js 22 or newer.
-The HTML renderer runs Node during the build. No frontend packages or
-separate development server are needed. Install the CLI from this checkout
-so it understands the project's prerender setting.
+Use Go from the repository's `go.mod` and Node.js 22.18 or newer. The site uses
+standard library modules. Run these commands at the repository root.
 
 ```sh
-# From the repository root, with the Go bin directory on PATH
-go install ./cli/cmd/giode
-cd web
-giode run web
+node web/build.mjs
+node --test web/test/*.test.mjs
+python3 -m http.server --directory web/dist/site 8080
 ```
 
-Open **http://127.0.0.1:8080/**. Stop with Ctrl+C and rerun to pick up edits.
-To build and test without starting the server, run these commands from `web/`.
-
-```sh
-giode build web
-node --test test/*.test.mjs
-```
-
-The publishable site is in `dist/web/`. The CLI reads `giode.toml`, compiles
-`./site`, and runs the build-only module `prerender.mjs`. It prepares the
-Markdown and example code, passes the data to Go in memory, writes individual
-articles under `docs/` in the output, and builds `gallery/` into `preview/`.
-Browser scripts use standard ES module imports. The homepage runs without
-WebAssembly. Gallery previews load Go only when an interaction needs it.
+Publish the contents of `web/dist/site/`. The build reads the Go catalog,
+renders the Markdown and code samples, copies browser assets and builds the
+separate gallery app in `preview/` with the checkout's Giode CLI. The home,
+docs and Examples pages load without WebAssembly.
 
 ## Layout
 
 | File | What it is |
 | --- | --- |
-| `site/*.gox` | Navigation, footer, home page, docs layout, gallery and examples. |
+| `index.html`, `site/home.mjs`, `site/icons.mjs` | Navigation, footer, home page, docs layout, gallery and examples. |
 | `site/catalog/content.go` | Install commands, feature text, sample descriptions and gallery entries. |
 | `site/catalog/navigation.go` | Sidebar sections, search pages and previous/next order. |
 | `site/catalog/projects.go` | Example apps, platform labels, redirects and release repositories. |
-| `giode.toml`, `prerender.mjs` | Web target, article preparation, static files and gallery build. |
+| `build.mjs` | Web target, article preparation, static files and gallery build. |
 | `src/main.js` | The hash router (`#/`, `#/docs/<page>`, `#/examples/<slug>`), theme toggle, copy buttons and tabs. Old links like `#/styles` redirect to `#/docs/styles`. |
 | `src/pages/home.js` | Home page interactions. GOX and Go samples come from the programs in `snippets/home/`. |
-| `src/pages/docs.js` | Load prerendered articles and handle search and scrolling. |
+| `src/pages/docs.js` | Load article HTML and handle search and scrolling. |
 | `gallery/`, `src/pages/gallery.js` | Live component previews and their Go and GOX source at `#/gallery`. |
 | `src/pages/examples.js` | Resolve legacy example routes from the rendered cards. |
 | `src/download.js` | Detect the visitor's platform for the install command. |
@@ -71,7 +57,7 @@ Browsers load only the subsets needed for the page.
 ## Writing code examples
 
 A fenced `go` example on the website opens in GOX. Readers can switch to Go or
-copy the visible sample. The prerender module runs `cli/internal/cmd/docvariants` once for all the
+copy the visible sample. The site build runs `cli/internal/cmd/docvariants` once for all the
 Markdown sources and generates GOX for recognized Giode expressions. Ordinary
 Go statements can be used verbatim in either file type.
 
@@ -91,8 +77,7 @@ Check the platforms against the app's `giode.toml` and update the
 [README app table](../README.md#apps-built-with-giode) in the same order.
 The website tests compare both sets of cards and the release data with that table.
 
-To reorder cards, move the entries in that Go slice. `Cards` in
-[site/examples_web.gox](site/examples_web.gox) uses the same order for the
+To reorder cards, move the entries in that Go slice. [The build](build.mjs) uses the same order for the
 homepage and Examples. The Examples page appends “Your app here” last.
 
 ## Deploy to giode.dev
@@ -104,10 +89,10 @@ The version link on each site opens the same URL hash on the other version.
 The [release workflow](../.github/workflows/release.yml) deploys both sites after
 it publishes the CLI archives. To update Next between releases, select **Deploy docs
 to giode.dev → Run workflow** in GitHub Actions. Branch and tag pushes do not deploy.
-The [deployment workflow](../.github/workflows/deploy-site.yml) builds the CLI
-from main and runs `giode build web` in each checkout. The compatibility step
-for `v2.0.32-alpha.1` uses that tag's original Giode article renderer until a
-release includes `web/giode.toml`. Each version keeps its own framework docs.
+The [deployment workflow](../.github/workflows/deploy-site.yml) builds both
+versions using the website and project catalog from main. The release version
+uses the selected tag's docs, code samples and gallery. Each version keeps
+its own framework docs.
 Both builds use the project catalog, example cards and app icons from `main`
 so project changes reach both sites on the next deployment. Staging uses the current privacy notice
 for both versions and replaces Google Fonts links in older releases with local
@@ -123,7 +108,9 @@ working checkout, then run these commands from the working repository root. Give
 staging script a new output directory. Set `RELEASE` to the tag used for the release build.
 
 ```sh
-node .github/scripts/stage-site.mjs ../giode-release/web/dist/web web/dist/web "$RELEASE" /tmp/giode-pages
+node web/build.mjs
+node web/build.mjs ../giode-release
+node .github/scripts/stage-site.mjs ../giode-release/web/dist/site web/dist/site "$RELEASE" /tmp/giode-pages
 python3 -m http.server --directory /tmp/giode-pages 8000
 ```
 

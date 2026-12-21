@@ -10,5 +10,3 @@ func element(string, string) error                              { return ErrUnav
 func listen(string, func(Event)) (func(), error)                { return nil, ErrUnavailable }
 func promise(string, string, func(string, error), ...any) error { return ErrUnavailable }
 func download(string, string, []byte) error                     { return ErrUnavailable }
-
-func prerenderData(any) error { return ErrUnavailable }

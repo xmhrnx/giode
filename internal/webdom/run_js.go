@@ -3,7 +3,6 @@
 package webdom
 
 import (
-	"encoding/json"
 	"fmt"
 	"syscall/js"
 
@@ -12,7 +11,7 @@ import (
 
 // Track controls read by the view itself. A value used to compute another
 // element needs Go on change, even without an explicit OnChange callback.
-// The browser and build-time js/wasm hosts each run one view at a time.
+// The browser runs one view at a time.
 var reads map[any]bool
 
 func Observe(control any) {
@@ -30,39 +29,54 @@ func renderView(title string, view func() any) (Document, error) {
 	return render(title, root, observed)
 }
 
-// Run publishes the initial tree at build time. In a browser, only Go
-// event handlers and the regions they update need the live runtime.
+// Run mounts the first frame after startup. All subsequent frames and event
+// handlers share this same Go process and the application's existing state.
 func Run(title string, view func() any) error {
-	render := func() (Document, error) { return renderView(title, view) }
-	doc, err := render()
-	if err != nil {
-		return err
-	}
-	if publish := js.Global().Get("giodePublish"); publish.Type() == js.TypeFunction {
-		doc.Startup = len(Startup) > 0
-		doc.Interactive = doc.Interactive || doc.Startup
-		data, err := json.Marshal(doc)
-		if err != nil {
-			return err
-		}
-		publish.Invoke(string(data))
-		return nil
-	}
+	return RunFrames(title, view, nil)
+}
+
+// RunFrames finishes each frame after mounting its DOM and Gio content.
+func RunFrames(title string, view func() any, endFrame func()) error {
 	ready := js.Global().Get("giodeReady")
 	if ready.Type() != js.TypeFunction {
-		return fmt.Errorf("use giode build web with the html renderer")
+		return fmt.Errorf("the DOM backend requires giode build web")
+	}
+	if title != "" {
+		js.Global().Get("document").Set("title", title)
 	}
 	state.SetInvalidator(Invalidate)
 	for _, fn := range Startup {
 		fn()
 	}
-	if len(Startup) > 0 {
-		doc, err = render()
+	var doc Document
+	var update js.Value
+	var surface drawings
+	raw := js.FuncOf(func(_ js.Value, args []js.Value) any {
+		surface.event(args[0])
+		return nil
+	})
+	defer raw.Release()
+	defer surface.close()
+	var dispatch js.Func
+	render := func() error {
+		if endFrame != nil {
+			defer endFrame()
+		}
+		next, err := renderView(title, view)
 		if err != nil {
 			return err
 		}
+		// Callbacks may change even when the markup stays the same.
+		changed := next.Body != doc.Body
+		doc = next
+		if update.IsUndefined() {
+			update = ready.Invoke(dispatch, doc.Body, doc.Head, raw)
+		} else if changed {
+			update.Invoke(doc.Body)
+		}
+		return surface.paint(doc.drawings)
 	}
-	dispatch := js.FuncOf(func(this js.Value, args []js.Value) any {
+	dispatch = js.FuncOf(func(this js.Value, args []js.Value) any {
 		if len(args) > 0 {
 			handler := doc.Actions[args[0].String()][args[1].String()]
 			switch f := handler.(type) {
@@ -80,16 +94,15 @@ func Run(title string, view func() any) error {
 				return nil
 			}
 		}
-		next, err := render()
-		if err != nil {
+		if err := render(); err != nil {
 			js.Global().Get("console").Call("error", err.Error())
-			return nil
 		}
-		doc = next
-		return doc.Body
+		return nil
 	})
 	defer dispatch.Release()
-	ready.Invoke(dispatch, doc.Body)
+	if err := render(); err != nil {
+		return err
+	}
 	select {}
 }
 
