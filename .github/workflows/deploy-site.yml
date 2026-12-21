@@ -51,6 +51,11 @@ jobs:
           export PATH="$RUNNER_TEMP:$PATH"
           giode build web
           node --test test/*.test.mjs
+      - name: Use the current app catalog on the release site
+        run: |
+          cp web/site/catalog/projects.go released/web/site/catalog/
+          cp web/site/examples_web.gox released/web/site/
+          cp -R web/public/examples/. released/web/public/examples/
       - name: Build the released website
         working-directory: released/web
         run: |

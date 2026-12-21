@@ -5,13 +5,13 @@ import { renderGallery } from "./pages/gallery.js";
 import { selectTab, missing } from "./widgets.js";
 
 // The site is one page routed by the URL hash, so it works from any
-// static host (GitHub Pages) and every page has a shareable link:
+// static host and every page has a shareable link:
 //
 //	#/                      home
 //	#/docs/<page>[#section] a docs page (Markdown under ../docs)
 //	#/gallery/<component>   live component and source
 //	#/examples              apps built with Giode
-//	#/examples/<slug>       redirects to that app's own website
+//	#/examples/<slug>       redirects to the app website or repository
 
 try {
 	const theme = localStorage.getItem("theme");

@@ -51,7 +51,7 @@ WebAssembly. Gallery previews load Go only when an interaction needs it.
 | `src/download.js` | Detect the visitor's platform for the install command. |
 | `markdown.mjs` | The Markdown renderer and syntax highlighter. |
 | `src/style.css` | The design: tokens for dark and light, then each page. |
-| `public/` | The favicon and the examples' icons and screenshots. |
+| `public/` | The favicon, fonts and example app icons. |
 | `snippets/` | Go and GOX source for the home page and Go source for the recipes. Matching section comments in both home programs identify each sample. |
 
 ## Website privacy
@@ -84,8 +84,12 @@ and tab labels.
 ## Adding an example app
 
 Add an entry to `Projects` in [site/catalog/projects.go](site/catalog/projects.go)
-and put a 256px square `icon.png` in `public/examples/<slug>/`. Set `Website` to
-the URL for the card and keep old slugs in `Aliases` so existing links work.
+and put a square `icon.png` in `public/examples/<slug>/`. Use the app's canonical
+`Website` URL when it has one. Otherwise leave it empty to link to the GitHub
+repository in `Repo`. Keep old slugs in `Aliases` so existing links work.
+Check the platforms against the app's `giode.toml` and update the
+[README app table](../README.md#apps-built-with-giode) in the same order.
+The website tests compare both sets of cards and the release data with that table.
 
 To reorder cards, move the entries in that Go slice. `Cards` in
 [site/examples_web.gox](site/examples_web.gox) uses the same order for the
@@ -103,8 +107,9 @@ to giode.dev → Run workflow** in GitHub Actions. Branch and tag pushes do not 
 The [deployment workflow](../.github/workflows/deploy-site.yml) builds the CLI
 from main and runs `giode build web` in each checkout. The compatibility step
 for `v2.0.32-alpha.1` uses that tag's original Giode article renderer until a
-release includes `web/giode.toml`. Each version keeps its own
-docs, navigation, examples and assets. Staging uses the current privacy notice
+release includes `web/giode.toml`. Each version keeps its own framework docs.
+Both builds use the project catalog, example cards and app icons from `main`
+so project changes reach both sites on the next deployment. Staging uses the current privacy notice
 for both versions and replaces Google Fonts links in older releases with local
 files. The `apps` release collects application
 downloads and does not supply a documentation version. Both sites ship together

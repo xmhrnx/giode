@@ -69,6 +69,10 @@ when a new Giode framework release is published.
 
 Built something with Giode? Add a `Project` to `Projects` in
 `web/site/catalog/projects.go` and a square icon at `web/public/examples/<slug>/icon.png`.
-Both the homepage and Examples page follow the order of the Go slice. Each card
-opens its `Website` URL. The apps release workflow uses the same entry's `Repo` and
-`Platforms` fields.
+Use the project's current `Website` address or omit it to link to the GitHub
+repository in `Repo`. Keep previous slugs in `Aliases` for old links. Match
+`Platforms` to the app's build configuration and update the app table in the
+repository README. The apps release workflow reads `Repo` and `Platforms`.
+
+The homepage and Examples page follow the order of the Go slice. Both Release
+and Next use the catalog from `main` on the next website deployment.

@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
 
+import { docLink } from "../src/pages/doc-links.js";
 import { buildDocs } from "../doc-variants.mjs";
 
 const root = resolve(import.meta.dirname, "../..");
@@ -61,12 +62,73 @@ test("the CLI publishes every module, icon and gallery asset", () => {
 	assert.ok(readFileSync(join(out, "preview/giode.wasm.bin")).length);
 });
 
-test("home and Examples cards follow Go catalog order", () => {
+test("catalog order, websites and release metadata match the documented projects", () => {
+	const projects = execFileSync("go", ["run", "./web/site/cmd/apps"], {cwd: root, encoding: "utf8"})
+		.trim().split("\n").map(row => row.split("\t"));
+	const slugs = projects.map(([slug]) => slug);
 	const icons = Array.from(shell.matchAll(/src="examples\/([^/]+)\/icon\.png"/g), m => m[1]);
-	const slugs = execFileSync("go", ["run", "./web/site/cmd/apps"], {cwd: root, encoding: "utf8"})
-		.trim().split("\n").map(row => row.split("\t")[0]);
-	assert.ok(slugs.length);
 	assert.deepEqual(icons, [...slugs, ...slugs]);
+	assert.deepEqual(readdirSync(join(root, "web/public/examples")).sort(), slugs.toSorted());
+
+	const table = read(join(root, "README.md")).split("## Apps built with Giode")[1].split("\n## ")[0];
+	const rows = [...table.matchAll(/^\| \[([^\]]+)\]\(https:\/\/github.com\/([^)]+)\) \| .+? \| ([^|]+) \| \[(?:Website|Repository)\]\(([^)]+)\) \|$/gm)];
+	assert.ok(rows.length);
+	assert.deepEqual(projects.map(row => row.slice(1)), rows.map(row => row.slice(1, 4)));
+	const urls = rows.map(row => row[4]);
+	for (const name of ["show-card", "card-link"]) {
+		const links = Array.from(shell.matchAll(new RegExp('<a class="' + name + '" href="([^"]+)"', "g")), m => m[1]);
+		assert.deepEqual(links, urls, name);
+	}
+	const aliases = new Map();
+	for (const [, names, slug] of shell.matchAll(/data-aliases="([^"]*)" data-slug="([^"]+)"/g)) {
+		for (const name of [slug, ...names.split(" ").filter(Boolean)]) {
+			assert.ok(!aliases.has(name), "duplicate project route " + name);
+			aliases.set(name, slug);
+		}
+	}
+	for (const [name, slug] of Object.entries({doclens: "goscan", middlelan: "middleman", remanence: "datadoc", remanance: "datadoc"})) {
+		assert.equal(aliases.get(name), slug);
+	}
+	assert.equal(new Set(urls).size, projects.length);
+	assert.doesNotMatch(shell, /xmhrnx\.github\.io/i);
+	for (const [i, url] of urls.entries()) {
+		const [slug, , repo] = projects[i];
+		assert.equal(new URL(url).protocol, "https:");
+		if (url.startsWith("https://github.com/")) assert.equal(url, "https://github.com/" + repo);
+		if (new URL(url).hostname.endsWith(".giode.dev")) assert.equal(url, "https://" + slug + ".giode.dev/");
+	}
+});
+
+test("navigation and search cover every guide and internal documentation links resolve", () => {
+	const routes = new Map();
+	for (const [file, page] of articles) {
+		const path = file.replace(/\.html$/, "").replace(/\/README$/, "");
+		routes.set(path, new Set(Array.from(page.matchAll(/ id="([^"]+)"/g), m => m[1])));
+	}
+	const nav = Array.from(shell.matchAll(/class="side-link" href="#\/docs\/([^"]+)"/g), m => m[1]);
+	assert.deepEqual(nav.sort(), [...routes.keys()].filter(path => path !== "README").sort());
+	function check(href, from) {
+		if (!href.startsWith("#/docs/")) return;
+		const [path, id] = href.slice("#/docs/".length).split("#");
+		assert.ok(routes.has(path) && (!id || routes.get(path).has(id)), from + " → " + href);
+	}
+	for (const [, href] of shell.matchAll(/href="([^"]+)"/g)) check(href, "site");
+	for (const [file, html] of articles) {
+		for (const [, href] of html.matchAll(/<a\b[^>]* href="([^"]+)"/g)) {
+			check(docLink(href, file.slice(0, -5)).href, file);
+		}
+	}
+});
+
+test("deployment rejects a release site with stale project links", (t) => {
+	const dir = mkdtempSync(join(tmpdir(), "giode-catalog-"));
+	t.after(() => rmSync(dir, { recursive: true, force: true }));
+	const release = join(dir, "release");
+	mkdirSync(release);
+	writeFileSync(join(release, "index.html"), shell.replace(/class="show-card" href="[^"]+"/, 'class="show-card" href="https://old.example/"'));
+	assert.throws(() => execFileSync(process.execPath, [
+		join(root, ".github/scripts/stage-site.mjs"), release, out, "v2.0.32-alpha.1", join(dir, "site"),
+	], { stdio: "pipe" }), /same app catalog/);
 });
 
 test("older releases and Next publish the current notice and self-hosted fonts", (t) => {

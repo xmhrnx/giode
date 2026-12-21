@@ -106,7 +106,7 @@ func Home() []web.Element {
 			<web.div class="section-head reveal">
 				<web.span class="eyebrow">Showcase</web.span>
 				<web.h2>Built with Giode.</web.h2>
-				<web.p class="lead">Open-source apps you can download today - and read the code of.</web.p>
+				<web.p class="lead">Explore the apps and see how they work in the source code.</web.p>
 			</web.div>
 			<web.div class="showcase">
 				{Cards(true)}

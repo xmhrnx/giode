@@ -238,7 +238,11 @@ export function render(text) {
 			const raw = h[2].trim();
 			const id = slug(raw);
 			if (level === 2 || level === 3) toc.push({ level, id, text: raw.replace(/`/g, "") });
-			const anchor = level > 1 ? `<a class="anchor" href="#${id}" aria-label="Link to this section">#</a>` : "";
+			// Keep existing site URLs and accept Markdown links that omit
+			// periods in names such as Info.plist.
+			const alias = slug(raw.replaceAll(".", ""));
+			const altID = alias && alias !== id ? ` id="${alias}"` : "";
+			const anchor = level > 1 ? `<a class="anchor"${altID} href="#${id}" aria-label="Link to this section">#</a>` : "";
 			out.push(`<h${level} id="${id}">${inline(raw)}${anchor}</h${level}>`);
 			i++;
 			continue;

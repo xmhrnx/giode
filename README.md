@@ -15,8 +15,8 @@ and the web. Gio draws the UI directly on the GPU. Add optional
 `<native.TextInput />`, or a [WebView](docs/components/webview.md) for a page
 inside your window.
 
-The app above is [`examples/tour`](examples/tour/main.go), about 150 lines. The
-[18 apps built with Giode](#apps-built-with-giode) are ready to download.
+The app above is [`examples/tour`](examples/tour/main.go), about 150 lines. See the
+[apps built with Giode](#apps-built-with-giode) for larger projects.
 
 Save this counter as `main.gox` and run it with the development CLI (`giode run`). The website shows
 GOX and Go side by side. A component such as `<Pagination total={20} onChange={loadPage} />`
@@ -90,31 +90,37 @@ Mobile builds can also use Gio's `gogio` tool directly; see [docs/mobile.md](doc
 
 ## Apps built with Giode
 
-Eighteen apps ship on Giode, each with its own website. Their installers and packages are
-collected in the [**Apps release**](https://github.com/xmhrnx/giode/releases/tag/apps) and
-refreshed every week, so you can try one without installing Go. Each app's own releases have
-the full history; [Giode's website](https://giode.dev/#/examples) has screenshots.
+Browse [all example apps](https://giode.dev/#/examples) or open a project below.
+The weekly [Apps release](https://github.com/xmhrnx/giode/releases/tag/apps)
+collects available installers and packages. Each repository has its own release history.
 
-| App | What it does | Platforms | Website |
+| App | What it does | Platforms | Project |
 | --- | --- | --- | --- |
-| [GoPlay](https://github.com/xmhrnx/goplay) | A video player for people who just want to watch something. | Windows, macOS, Linux | [Website](https://xmhrnx.github.io/goplay/) |
-| [TouchUp](https://github.com/xmhrnx/touchup) | Upscale images, video and audio with AI engines that run on your own computer. | Windows, macOS, Linux | [Website](https://xmhrnx.github.io/touchup/) |
-| [Sonora](https://github.com/xmhrnx/sonora) | A speech studio — text to speech and speech to text — with no code and no setup. | Windows, macOS, Linux, Android, iOS | [Website](https://xmhrnx.github.io/sonora/) |
-| [Pocket Agent](https://github.com/xmhrnx/pocket-agent) | A private AI workspace for Android, iPhone and iPad. | Android, iOS | [Website](https://xmhrnx.github.io/pocket-agent/) |
-| [AnyFile](https://github.com/xmhrnx/anyfile) | Tells you what any file really is, and lets you explore everything inside it. | Windows, macOS, Linux | [Website](https://xmhrnx.github.io/anyfile/) |
-| [Silicon DB](https://github.com/xmhrnx/silicondb) | The specifications of every processing chip, from every manufacturer and era. | Android, iOS | [Website](https://xmhrnx.github.io/silicondb/) |
-| [DataDoc](https://github.com/xmhrnx/remanance) | Free, open-source data recovery, plus tools for disk space, duplicates, sync and renaming. | Windows, macOS, Linux, Android, iOS | [Website](https://xmhrnx.github.io/remanance/) |
-| [GoEncode](https://github.com/xmhrnx/goencode) | Remux, encode and transcode media in batches with ffmpeg. | Windows, macOS, Linux, Android, iOS | [Website](https://xmhrnx.github.io/goencode/) |
-| [Serverus](https://github.com/xmhrnx/serverus) | Manage remote servers: SSH terminals, files, monitoring, services and Docker in one app. | Windows, macOS, Linux, Android, iOS | [Website](https://xmhrnx.github.io/serverus/) |
-| [MiddleMan](https://github.com/xmhrnx/middlelan) | See every connection, know every device: a network monitor for your computer and your LAN. | Windows, macOS, Linux, Android, iOS | [Website](https://xmhrnx.github.io/middlelan/) |
-| [GoCode](https://github.com/xmhrnx/gocode) | A coding agent that doesn't eat your RAM. | Windows, macOS, Linux | [Website](https://xmhrnx.github.io/gocode/) |
-| [EasySend](https://github.com/xmhrnx/easysend) | Send files, folders and text between any devices — nearby, across the internet, or to someone without the app. | Windows, macOS, Linux, Android, iOS | [Website](https://xmhrnx.github.io/easysend/) |
-| [GoScan](https://github.com/xmhrnx/doclens) | A document scanner that finds the page, flattens it and makes it searchable. | Android, iOS | [Website](https://xmhrnx.github.io/doclens/) |
-| [NoiseFree](https://github.com/xmhrnx/noisefree) | Real-time AI noise removal for your microphone, on any GPU and any CPU. | Windows, macOS, Linux | [Website](https://xmhrnx.github.io/noisefree/) |
-| [GoPDF](https://github.com/xmhrnx/GoPDF) | A fast, native PDF editor: annotate, organize, merge, split and protect PDFs. | Windows, macOS, Linux | [Website](https://xmhrnx.github.io/GoPDF/) |
-| [Orchard](https://github.com/xmhrnx/orchard) | Keep every git repository on your computer up to date and in good shape. | Windows, macOS, Linux | [Website](https://xmhrnx.github.io/orchard/) |
-| [Gedanken](https://github.com/xmhrnx/gedanken) | Physics from motion to black holes, with the math and the history. | Android, iOS | [Website](https://xmhrnx.github.io/gedanken/) |
-| [Profile Manager](https://github.com/xmhrnx/profilemanager) | Switch sign-ins between accounts for CLIs and desktop apps. | Windows, macOS, Linux | [Website](https://xmhrnx.github.io/ProfileManager/) |
+| [GoPlay](https://github.com/xmhrnx/goplay) | A video player for people who just want to watch something. | Windows, macOS, Linux | [Website](https://goplay.giode.dev/) |
+| [TouchUp](https://github.com/xmhrnx/touchup) | Upscale images, video and audio with AI engines that run on your own computer. | Windows, macOS, Linux | [Website](https://touchup.giode.dev/) |
+| [Sonora](https://github.com/xmhrnx/sonora) | A speech studio — text to speech and speech to text — with no code and no setup. | Windows, macOS, Linux, Android, iOS | [Website](https://sonora.giode.dev/) |
+| [Pocket Agent](https://github.com/xmhrnx/pocket-agent) | A private AI workspace for Android, iPhone and iPad. | Android, iOS | [Website](https://pocket-agent.giode.dev/) |
+| [AnyFile](https://github.com/xmhrnx/anyfile) | Tells you what any file really is, and lets you explore everything inside it. | Windows, macOS, Linux | [Website](https://anyfile.giode.dev/) |
+| [Silicon DB](https://github.com/xmhrnx/silicondb) | The specifications of every processing chip, from every manufacturer and era. | Android, iOS | [Website](https://silicondb.giode.dev/) |
+| [DataDoc](https://github.com/xmhrnx/remanance) | Free, open-source data recovery, plus tools for disk space, duplicates, sync and renaming. | Windows, macOS, Linux, Android, iOS | [Website](https://datadoc.giode.dev/) |
+| [GoEncode](https://github.com/xmhrnx/goencode) | Remux, encode and transcode media in batches with ffmpeg. | Windows, macOS, Linux, Android | [Website](https://goencode.giode.dev/) |
+| [Serverus](https://github.com/xmhrnx/serverus) | Manage remote servers: SSH terminals, files, monitoring, services and Docker in one app. | Windows, macOS, Linux, Android | [Website](https://serverus.giode.dev/) |
+| [MiddleMan](https://github.com/xmhrnx/middlelan) | See every connection, know every device: a network monitor for your computer and your LAN. | Windows, macOS, Linux, Android | [Website](https://middleman.giode.dev/) |
+| [GoCode](https://github.com/xmhrnx/gocode) | A coding agent that doesn't eat your RAM. | Windows, macOS, Linux, Android, iOS | [Website](https://gocode.giode.dev/) |
+| [EasySend](https://github.com/xmhrnx/easysend) | Send files, folders and text between any devices — nearby, across the internet, or to someone without the app. | Windows, macOS, Linux, Android, iOS | [Website](https://easysend.giode.dev/) |
+| [GoScan](https://github.com/xmhrnx/doclens) | A document scanner that finds the page, flattens it and makes it searchable. | Android, iOS | [Website](https://goscan.giode.dev/) |
+| [NoiseFree](https://github.com/xmhrnx/noisefree) | Real-time AI noise removal for your microphone, on any GPU and any CPU. | Windows, macOS, Linux | [Website](https://noisefree.giode.dev/) |
+| [GoPDF](https://github.com/xmhrnx/GoPDF) | A fast, native PDF editor: annotate, organize, merge, split and protect PDFs. | Windows, macOS, Linux | [Website](https://gopdf.giode.dev/) |
+| [Orchard](https://github.com/xmhrnx/orchard) | Keep every git repository on your computer up to date and in good shape. | Windows, macOS, Linux | [Website](https://orchard.giode.dev/) |
+| [Gedanken](https://github.com/xmhrnx/gedanken) | Physics from motion to black holes, with the math and the history. | Android, iOS | [Website](https://gedanken.giode.dev/) |
+| [Profile Manager](https://github.com/xmhrnx/ProfileManager) | Switch sign-ins between accounts for CLIs and desktop apps. | Windows, macOS, Linux | [Website](https://profilemanager.giode.dev/) |
+| [Coffer](https://github.com/xmhrnx/coffer) | Store signing certificates, provisioning profiles and CI secrets in an encrypted project vault. | Windows, macOS, Linux | [Website](https://coffer.giode.dev/) |
+| [Crucible](https://github.com/xmhrnx/crucible) | Generate images and video locally with models that run on your own hardware. | Windows, macOS, Linux, Android, iOS | [Website](https://crucible.giode.dev/) |
+| [Design Tool](https://github.com/xmhrnx/DesignTool) | Design interfaces, build interactive prototypes and export layouts to code. | Windows, macOS, Linux | [Website](https://designtool.giode.dev/) |
+| [GoDownload](https://github.com/xmhrnx/GoDownload) | Manage downloads, torrents and video streams, and play files while they download. | Windows, macOS, Linux | [Website](https://godownload.giode.dev/) |
+| [ModMan](https://github.com/xmhrnx/ModMan) | Organize game mods, track versions and manage dependencies. | Windows, macOS, Linux | [Repository](https://github.com/xmhrnx/ModMan) |
+| [Mssg](https://github.com/xmhrnx/Mssg) | Send private messages and make encrypted peer-to-peer calls without an account. | Windows, macOS, Linux, Android, iOS | [Repository](https://github.com/xmhrnx/Mssg) |
+| [Reliquary](https://github.com/xmhrnx/reliquary) | Protect photos, files and notes in an encrypted vault on your phone. | Android, iOS | [Repository](https://github.com/xmhrnx/reliquary) |
 
 ## Features
 

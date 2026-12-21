@@ -1,3 +1,4 @@
+import { docLink } from "./doc-links.js";
 import { detectOS } from "../download.js";
 import { selectTab, missing, fragment } from "../widgets.js";
 
@@ -33,26 +34,6 @@ async function fetchDoc(path) {
 
 export async function hasDoc(path) {
 	return pages.some((p) => p.path === path) || (await fetchDoc(path)) !== null;
-}
-
-// resolve turns a link in a doc into a site link: other docs become
-// #/docs/..., anchors stay on the page, the rest opens in a new tab.
-function resolve(href, current) {
-	if (!href) return null;
-	if (href.startsWith("#/")) return { href };
-	if (href.startsWith("#")) return { href: `#/docs/${current}${href}` };
-	if (/^[a-z]+:/i.test(href)) return { href, external: true };
-	let [path, frag] = href.split("#");
-	path = path.replace(/\.md$/, "").replace(/\/README$/, "").replace(/\/$/, "");
-	const dir = current.includes("/") ? current.slice(0, current.lastIndexOf("/")) : "";
-	const parts = (dir ? dir.split("/") : []);
-	for (const seg of path.split("/")) {
-		if (seg === "..") parts.pop();
-		else if (seg && seg !== ".") parts.push(seg);
-	}
-	let target = parts.join("/") || "index";
-	if (path === "") target = current;
-	return { href: `#/docs/${target}${frag ? "#" + frag : ""}` };
 }
 
 let searchIndex = null;
@@ -182,12 +163,16 @@ export async function renderDocs(view, path) {
 	const tocEl = view.querySelector(".docs-toc");
 	main.replaceChildren(fragment("doc-loading"));
 	const article = document.createElement("template");
+	let source;
 	for (const file of [path, path + "/README", path + "/index"]) {
 		if (!/^[a-z0-9_-]+(?:\/[a-z0-9_-]+)*$/i.test(file)) break;
 		const response = await fetch("docs/" + file + ".html");
 		if (!response.ok) continue;
 		article.innerHTML = await response.text();
-		if (article.content.querySelector(".docs-main[data-title]")) break;
+		if (article.content.querySelector(".docs-main[data-title]")) {
+			source = file;
+			break;
+		}
 	}
 	if (main !== view.querySelector(".docs-main") || currentPath !== path) return;
 	const page = article.content.querySelector(".docs-main[data-title]");
@@ -199,7 +184,7 @@ export async function renderDocs(view, path) {
 	main.replaceChildren(...page.childNodes);
 	tocEl.replaceChildren(...article.content.querySelector(".docs-toc").childNodes);
 	main.querySelectorAll(".prose a[href]").forEach((a) => {
-		const r = resolve(a.getAttribute("href"), path);
+		const r = docLink(a.getAttribute("href"), source);
 		if (!r) return;
 		a.setAttribute("href", r.href);
 		if (r.external) {

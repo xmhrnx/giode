@@ -1,11 +1,17 @@
 // Bridge v2.0.32-alpha.1 until the next framework release. Its Giode app
 // already renders the full document and articles, but assumed a separate
-// packaging step. Use the tag's own entry point and browser sources.
+// packaging step. Keep its docs and entry point with the corrected navigation.
 import { cpSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const root = process.cwd();
+const current = resolve(import.meta.dirname, "../../web");
+for (const file of ["site/catalog/navigation.go", "src/pages/docs.js", "src/pages/doc-links.js",
+	"src/pages/examples.js", "src/style.css"]) {
+	cpSync(join(current, file), join(root, file));
+}
+cpSync(join(current, "markdown.mjs"), join(root, "src/markdown.js"));
 const load = file => import(pathToFileURL(join(root, file)));
 const { buildSite } = await load("build-site.mjs");
 const { buildDocs } = await load("doc-variants.mjs");

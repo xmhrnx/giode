@@ -87,6 +87,10 @@ in this conversation; the API is alpha and changes. Map:
   at the repository root. From `web/`, use `giode run web` to preview and
   `giode build web` to produce `dist/web/`. Check the build with
   `node --test test/*.test.mjs`. No frontend package installation is needed.
+  The homepage, Examples and apps release use `web/site/catalog/projects.go`.
+  Check app websites against their published homepages and platforms against
+  their `giode.toml`. Keep the README app table and icons in sync. Both site
+  versions use the current catalog at deployment.
   Use shared Giode components or import `github.com/xmhrnx/giode/v2/web` for
   `web.Run`, semantic tags like `<web.nav>` and `<web.island id="cart">`. The browser
   handles plain fields and disclosures without Wasm. Go callbacks and derived

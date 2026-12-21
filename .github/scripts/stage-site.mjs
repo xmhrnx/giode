@@ -9,6 +9,12 @@ if (!output || !/^v\d+\.\d+\.\d+(?:[-+][\w.+-]+)?$/.test(tag)) {
 	throw new Error("Usage: stage-site.mjs RELEASE_DIST NEXT_DIST VERSION_TAG NEW_OUTPUT_DIR");
 }
 
+// The app catalog is independent of the framework version. Fail before
+// upload if the release checkout rendered stale cards or lacks an icon.
+function projects(html) {
+	return html.match(/<a class="(?:show-card|card-link)" href="[^"]+"|src="examples\/[^"]+\/icon.png"/g) || [];
+}
+
 // Use the current GOX switcher even for releases predating it.
 const nextHTML = await readFile(join(nextBuild, "index.html"), "utf8");
 const switcher = /<template id="version-nav">([\s\S]*?)<\/template>/;
@@ -25,6 +31,14 @@ for (const [build, destination, channel, other, href] of [
 	// The notice describes the deployed site, even when the framework tag
 	// predates the notice or still requests fonts from Google.
 	if (destination === output) {
+		if (html.includes('id="examples-page"')) {
+			if (projects(html).join("\n") !== projects(nextHTML).join("\n")) {
+				throw new Error("Release and Next must use the same app catalog");
+			}
+			for (const [, icon] of html.matchAll(/src="(examples\/[^"]+\/icon.png)"/g)) {
+				if (!existsSync(join(destination, icon))) throw new Error("Missing app icon " + icon);
+			}
+		}
 		await cp(join(nextBuild, "docs/privacy.md"), join(destination, "docs/privacy.md"));
 		// GOX releases load prerendered articles. Legacy sites render Markdown.
 		const notice = join(destination, "docs/privacy.html");

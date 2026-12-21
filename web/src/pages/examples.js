@@ -4,12 +4,12 @@ export function renderExamples(view) {
 	const page = document.getElementById("examples-page");
 	document.title = page.dataset.title;
 	view.replaceChildren(page.content.cloneNode(true));
-	observeReveal(view);
 }
 
 // openProject sends links to the old per-app pages (#/examples/<slug>,
-// or a slug the app had before it was renamed) to the app's website.
+// or a slug the app had before it was renamed) to the current project URL.
 export function openProject(view, slug) {
+	slug = slug.toLowerCase();
 	const cards = document.getElementById("examples-page").content.querySelectorAll("[data-slug]");
 	const p = [...cards].find(card => card.dataset.slug === slug || card.dataset.aliases.split(" ").includes(slug));
 	if (p) {
