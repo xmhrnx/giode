@@ -24,6 +24,7 @@ type giodeDevWindow struct {
 	frames      []app.DevFrame
 	functions   []profile.Function
 	calls       []profile.Call
+	memory      []profile.Memory
 }
 
 func init() {
@@ -245,6 +246,8 @@ func (w *giodeDevWindow) newTable() *giode.VirtualListElement {
 	}
 	count := func() int {
 		switch w.page {
+		case "Memory":
+			return len(w.memory)
 		case "Frames":
 			return len(w.frames)
 		case "Calls":
@@ -259,13 +262,14 @@ func (w *giodeDevWindow) newTable() *giode.VirtualListElement {
 func (w *giodeDevWindow) profiler() giode.Element {
 	st, frames := w.Frames()
 	w.frames = frames
+	w.memory = w.Calls.MemoryHistory()
 	var count uint64
 	count, w.functions, w.calls = w.Calls.Snapshot(w.page == "Calls")
 	slices.SortFunc(w.functions, func(a, b profile.Function) int {
 		return cmp.Or(cmp.Compare(b.Total, a.Total), cmp.Compare(a.Name, b.Name), cmp.Compare(a.Source, b.Source))
 	})
 	var tabs []giode.Element
-	for _, page := range []string{"Functions", "Calls", "Frames"} {
+	for _, page := range []string{"Functions", "Calls", "Frames", "Memory"} {
 		tabs = append(tabs, w.control(page, page, w.page == page, func() {
 			w.page = page
 			w.table = w.newTable()
@@ -292,6 +296,14 @@ func (w *giodeDevWindow) profiler() giode.Element {
 			title, detail = "Calls", fmt.Sprintf("Latest %d of %d, newest first", len(w.calls), count)
 			columns = []string{"Start", "Duration"}
 		}
+		if w.page == "Memory" {
+			title, detail = "Memory", "Go heap, live after GC, object count and cumulative GC cycles"
+			columns = []string{"Heap", "Live", "Objects", "GC"}
+			if n := len(w.memory); n > 0 {
+				last, first := w.memory[0], w.memory[n-1]
+				detail = fmt.Sprintf("Heap %+.2f MiB   ·   %d allocations   ·   %.2f MiB allocated", (float64(last.Heap)-float64(first.Heap))/(1<<20), last.Allocations-first.Allocations, float64(last.Allocated-first.Allocated)/(1<<20))
+			}
+		}
 		if w.page == "Frames" {
 			title, detail = "Frame history", fmt.Sprintf("Latest %d, newest first", len(frames))
 			columns = []string{"Build", "Render", "Total"}
@@ -299,7 +311,7 @@ func (w *giodeDevWindow) profiler() giode.Element {
 		content = <stack style={{Width: "fill", Height: "fill"}}>
 			          <visible if={w.page == "Frames"}>{w.timeline(st)}</visible>
 			          {w.header(title, detail)}
-			          {w.columns("Function", "", columns, true)}
+			          {w.columns(map[bool]string{true: "Elapsed", false: "Function"}[w.page == "Memory"], "", columns, true)}
 			          <box style={{Width: "fill", FlexGrow: 1}}>{w.table}</box>
 		          </stack>
 	}
@@ -332,6 +344,10 @@ func (w *giodeDevWindow) duration(d time.Duration) string {
 func (w *giodeDevWindow) tableRow(i int) giode.Element {
 	t := w.duration
 	switch w.page {
+	case "Memory":
+		m := w.memory[i]
+		mib := func(v uint64) string { return fmt.Sprintf("%.1f MiB", float64(v)/(1<<20)) }
+		return w.columns(t(m.At), "", []string{mib(m.Heap), mib(m.Live), fmt.Sprint(m.Objects), fmt.Sprint(m.Collections)}, false)
 	case "Frames":
 		f := w.frames[i]
 		return w.columns(fmt.Sprint(w.FrameNumber-i), "", []string{t(f.Build), t(f.Render), t(f.Build + f.Render)}, false)

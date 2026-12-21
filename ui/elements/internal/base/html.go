@@ -2,12 +2,35 @@ package base
 
 import (
 	"fmt"
+	"github.com/xmhrnx/giode/v2/ui/state"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+	"slices"
 
 	dom "github.com/xmhrnx/giode/v2/internal/webdom"
 )
 
 func (m *memoEl) WebNode() dom.Node {
-	return dom.El("div", dom.Attrs{"style": "display:contents"}, m.build())
+	c := webMemos[m.key]
+	if c == nil {
+		c = &webMemo{}
+		webMemos[m.key] = c
+	}
+	theme, epoch := properties.ThemeVersion(), cacheEpoch.Load()
+	if c.reads == nil || c.reads.Changed() || !depsEqual(c.deps, m.deps) || theme != c.theme || epoch != c.epoch {
+		c.reads = state.Track()
+		defer c.reads.Stop()
+		c.retain = nil
+		defer pushRetainScope(&c.retain)()
+		c.deps = slices.Clone(m.deps)
+		c.theme, c.epoch = theme, epoch
+		c.child = m.build()
+	} else {
+		for _, touch := range c.retain {
+			touch()
+		}
+	}
+	c.alive = frameNumber
+	return dom.El("div", dom.Attrs{"style": "display:contents", "data-g-key": fmt.Sprint(m.key)}, c.child)
 }
 
 func (a accessible) WebNode() dom.Node {
@@ -37,3 +60,13 @@ func semanticWeb(s SemanticNode, el Element) dom.Node {
 	}
 	return n
 }
+
+type webMemo struct {
+	reads               *state.Tracker
+	deps                []any
+	retain              []func()
+	child               Element
+	alive, theme, epoch uint64
+}
+
+var webMemos = map[any]*webMemo{}

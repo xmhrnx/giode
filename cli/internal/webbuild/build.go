@@ -110,6 +110,7 @@ func writePage(o Options, driver, wasm string) error {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>%s</title>
 <meta name="description" content="%s">
+<link rel="preload" as="fetch" href="./giode.wasm.bin" crossorigin>
 <link rel="stylesheet" href="./giode.css">
 %s`, html.EscapeString(o.Name), html.EscapeString(o.Description), script)
 	body := `<div id="giode-root"><noscript>This app needs JavaScript and WebAssembly.</noscript></div>`
@@ -184,7 +185,11 @@ func compressModule(dst, src string) error {
 	if err != nil {
 		return err
 	}
-	compressed := gzip.NewWriter(out)
+	compressed, err := gzip.NewWriterLevel(out, gzip.BestCompression)
+	if err != nil {
+		out.Close()
+		return err
+	}
 	_, err = io.Copy(compressed, in)
 	return errors.Join(err, compressed.Close(), out.Close())
 }

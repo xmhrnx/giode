@@ -42,6 +42,11 @@ func EndFrame() {
 			delete(memos, k)
 		}
 	}
+	for k, c := range webMemos {
+		if c.alive != frameNumber {
+			delete(webMemos, k)
+		}
+	}
 	sweepKeyed()
 	if frameNumber%60 == 0 {
 		sweepAnchors()

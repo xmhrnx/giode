@@ -170,6 +170,7 @@
       }
     }
     update(html);
+    requestAnimationFrame(() => performance.mark("giode:first-frame"));
     // Fragment navigation ran before the app mounted. Revisit an actual
     // target so deep links scroll into view and CSS :target takes effect.
     if (location.hash && document.getElementById(location.hash.slice(1))) location.replace(location.href);
@@ -186,6 +187,7 @@
     go.exit = code => {
       if (code) failure(new Error("Giode exited with status " + code));
     };
+    performance.mark("giode:instantiated");
     await go.run(instance);
   }
 

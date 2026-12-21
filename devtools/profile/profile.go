@@ -30,6 +30,7 @@ const historySize = 2048
 
 // Recording retains per-function totals and a bounded list of individual calls.
 type Recording struct {
+	samples   []Memory
 	start     time.Time
 	mu        sync.Mutex
 	functions map[Site]Function
