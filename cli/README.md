@@ -45,9 +45,15 @@ when moving from the standalone CLI to change the source of future updates. Or, 
 go install github.com/xmhrnx/giode/v2/cli/cmd/giode@main
 ```
 
-which puts `giode` in `$(go env GOPATH)/bin`. `giode self-update` updates a release
-install. Building apps needs Go 1.26 or later; `giode doctor` lists what else each
-target needs, and `giode doctor install <target>` sets it up.
+which puts `giode` in `$(go env GOPATH)/bin`. Building apps needs Go 1.26 or
+later. Run `giode doctor` to list what each target needs and
+`giode doctor install <target>` to set it up.
+
+CLI binaries from GitHub release archives check for updates at most once
+every six hours. They verify the download against GitHub’s SHA-256 digest
+and replace the executable for the next invocation. Store installs only
+check. CI and source builds skip automatic updates. Set `GIODE_NO_UPDATE=1`
+to opt out, or use `giode self-update` to request an update manually.
 
 ## Building GOX views
 

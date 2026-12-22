@@ -15,6 +15,8 @@ import (
 	"path/filepath"
 	"runtime"
 	"time"
+
+	"github.com/xmhrnx/giode/autoupdate"
 )
 
 // releaseRepo is where releases are published.
@@ -29,6 +31,9 @@ install instead? Run go install github.com/xmhrnx/giode/v2/cli/cmd/giode@main.
 `
 
 func cmdSelfUpdate(args []string) error {
+	if autoupdate.Managed() {
+		return errors.New("updates are managed by your store")
+	}
 	fs := flags("self-update", selfUpdateUsage)
 	force := fs.Bool("force", false, "reinstall even when already up to date")
 	pos, err := parse(fs, args)

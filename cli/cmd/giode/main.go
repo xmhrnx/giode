@@ -86,6 +86,12 @@ func main() {
 		usage()
 		os.Exit(2)
 	}
+	// Check alongside the command so a slow network cannot delay its start.
+	updated := make(chan struct{})
+	go func() {
+		defer close(updated)
+		automaticUpdate(c.name)
+	}()
 	useFoundJDK()
 	start := time.Now()
 	if err := c.run(args); err != nil {
@@ -102,6 +108,7 @@ func main() {
 	if timedCommands[c.name] {
 		fmt.Printf("Done in %s.\n", since(start))
 	}
+	<-updated
 }
 
 func find(name string) (subcommand, bool) {
