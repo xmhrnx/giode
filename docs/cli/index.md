@@ -72,7 +72,7 @@ giode doctor install android   # install what a platform needs
 | `flatpak` | Linux | as `linux`; with `flatpak-builder` a `.flatpak` bundle, without it the manifest |
 | `snap` | Linux | as `linux`; with `snapcraft` a `.snap`, without it the snapcraft project |
 | `flathub` | Linux, macOS | git and Go: a manifest building the app from its git tag, for a Flathub submission |
-| `web` | anywhere | nothing extra |
+| [`web`](../web.md) | anywhere | Go with the built-in js/wasm target |
 
 `giode doctor` checks all of these, and `giode doctor install <target>` installs them, except
 Xcode, which comes from Apple, and appimagetool, flatpak-builder and snapcraft.

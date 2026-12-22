@@ -712,6 +712,9 @@
 					"value": "linear"
 				},
 				{
+					"value": "spring"
+				},
+				{
 					"value": "ease-in",
 					"doc": "EaseIn starts slowly and accelerates."
 				},

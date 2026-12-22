@@ -130,7 +130,7 @@ the app starts.
 | `flatpak` | Linux | as `linux`; with `flatpak-builder` a `.flatpak` bundle, without it the manifest |
 | `snap` | Linux | as `linux`; with `snapcraft` a `.snap`, without it the snapcraft project |
 | `flathub` | Linux, macOS | git and Go: a manifest building the app from its git tag, for a Flathub submission |
-| `web` | anywhere | nothing extra |
+| [`web`](../docs/web.md) | anywhere | Go with the built-in js/wasm target |
 
 `giode doctor` checks all of these, and `giode doctor install <target>` installs them, except
 Xcode, which comes from Apple, and appimagetool, flatpak-builder and snapcraft.
@@ -348,8 +348,13 @@ plugs = ["desktop", "wayland", "x11", "opengl", "network", "network-bind", "home
 # grade = "stable"; channel = "stable"
 
 [web]
+# renderer = "canvas"         # optional full-window Gio in place of the default DOM
 port = 8080
-pwa = true                    # installable, works offline (default)
+# pwa = true                  # service worker and offline cache, automatic with canvas, push or share target
+# vapid_public_key = "..."    # base64url Web Push public key, requires the service worker
+# stylesheet = "styles.css"   # optional project CSS
+# script = "main.js"          # optional browser module
+# template = "layout.html"    # optional HTML with {{giode.head}} and {{giode.body}}
 short_name = "Agent"          # under the home screen icon
 theme_color = "#111827"
 background_color = "#111827"
@@ -637,7 +642,8 @@ simulator, also restart it) to see the new one.
 ## Share target
 
 `share_target = true` puts the app in the system share sheet for any files and text,
-received by `giode.Config.OnShareReceived`. Android gets an activity registered for
+received by `giode.Config.OnShareReceived`. On supporting browsers, install
+the app as a PWA. Its worker handles incoming shares locally. Android gets an activity registered for
 `ACTION_SEND` and `ACTION_SEND_MULTIPLE`. iOS gets a share extension, `Share.appex` with
 bundle ID `<app.id>.share`, built, signed and embedded in the app, sharing the App Group
 `group.<app.id>` (`ios.app_group`) with it. For device builds, register the extension's

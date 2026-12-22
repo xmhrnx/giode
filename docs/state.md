@@ -96,3 +96,19 @@ l.rows = giode.NewKeyedCache[string, *giode.PressableElement]().Retain(120).
 
 row := l.rows.Get(f.ID, func() *giode.PressableElement { ... })
 ```
+
+## Component lifetime
+
+Give a component a stable, unique comparable key. OnMount receives a
+context canceled when the keyed component leaves the rendered tree.
+OnUpdate runs on subsequent renders. OnUnmount runs once after cancellation.
+Use these callbacks for subscriptions and worker cleanup. Virtualized rows
+leave the tree when they scroll outside the rendered range.
+
+```gox
+<component key="inbox"
+    onMount={func(ctx context.Context) { go watchInbox(ctx) }}
+    onUnmount={release}>
+    <text>{unread.Get()}</text>
+</component>
+```

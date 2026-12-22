@@ -1,0 +1,43 @@
+package main
+
+import (
+	"context"
+	"image"
+	"testing"
+	"time"
+
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/devtools/playground"
+	"github.com/xmhrnx/giode/v2/devtools/uitest"
+	"github.com/xmhrnx/giode/v2/ui/maps"
+	"github.com/xmhrnx/giode/v2/ui/workspace"
+)
+
+func TestSharedViews(t *testing.T) {
+	var mounted context.Context
+	release := func() {}
+	model := &maps.Map{Center: maps.Point{Latitude: 15, Longitude: 24}, Zoom: 4, Markers: []maps.Marker{{Label: "Office"}}}
+	view := func() giode.Element {
+		return <component key="screen" onMount={func(ctx context.Context) { mounted = ctx }} onUnmount={release}>
+			       <stack at={map[int]giode.Styles{600: {Gap: 18}}}>
+				       <box shared="cover" animate="card" style={{Transition: giode.StyleTransition{Duration: 200 * time.Millisecond, Easing: giode.EaseSpring}}}>
+					       <model.View />
+				       </box>
+				       <richText floatStart={<box style={{Width: 24, Height: 24}} />}>
+					       <span>Hello</span>
+					       <spanElement text="Open">
+						       <button>Open</button>
+					       </spanElement>
+				       </richText>
+			       </stack>
+		       </component>
+	}
+	desk := workspace.New(nil, workspace.Panel{ID: "team", Title: "Team", View: view})
+	gallery := playground.New(playground.Story{Name: "Office", View: func() giode.Element { return <desk.View /> }})
+	h := uitest.New(image.Pt(800, 700), func() giode.Element { return <gallery.View /> })
+	h.Resize(image.Pt(400, 600))
+	h.Close()
+	if mounted == nil || mounted.Err() == nil {
+		t.Fatal("expected component cleanup")
+	}
+}

@@ -1,6 +1,7 @@
 package webview
 
 import (
+	"fmt"
 	"image"
 	"strconv"
 	"syscall/js"
@@ -11,6 +12,7 @@ import (
 
 type iframe struct {
 	node   js.Value
+	inline bool
 	loaded js.Func
 	emit   func(event)
 	op     action
@@ -22,10 +24,15 @@ func newDriver(h platform.Host, emit func(event)) (driver, error) {
 	if !ok {
 		return nil, platform.ErrNotSupported
 	}
+	return openFrame(host.Element, emit, false), nil
+}
+
+func openFrame(parent js.Value, emit func(event), inline bool) *iframe {
 	node := js.Global().Get("document").Call("createElement", "iframe")
 	node.Set("title", "Web content")
+	node.Set("referrerPolicy", "no-referrer")
 	node.Get("style").Set("cssText", "position:fixed;display:none;border:0;z-index:1")
-	v := &iframe{node: node, emit: emit}
+	v := &iframe{inline: inline, node: node, emit: emit}
 	v.loaded = js.FuncOf(func(this js.Value, args []js.Value) any {
 		address := node.Get("src").String()
 		if node.Call("hasAttribute", "srcdoc").Bool() {
@@ -34,13 +41,17 @@ func newDriver(h platform.Host, emit func(event)) (driver, error) {
 		emit(event{url: address, loaded: true})
 		return nil
 	})
-	host.Element.Call("appendChild", node)
+	parent.Call("appendChild", node)
 	node.Call("addEventListener", "load", v.loaded)
-	return v, nil
+	return v
 }
 
 func (v *iframe) place(r image.Rectangle, scale float32) {
 	style := v.node.Get("style")
+	if v.inline {
+		style.Set("cssText", "width:100%;height:100%;border:0")
+		return
+	}
 	if r.Empty() {
 		style.Set("display", "none")
 		return
@@ -65,10 +76,12 @@ func (v *iframe) command(op action, value string) (err error) {
 	}
 	switch op {
 	case navigate:
+		v.node.Call("removeAttribute", "sandbox")
 		v.node.Call("removeAttribute", "srcdoc")
 		v.node.Set("src", value)
 		v.emit(event{url: value})
 	case loadHTML:
+		v.node.Call("setAttribute", "sandbox", "")
 		v.node.Call("removeAttribute", "src")
 		v.node.Set("srcdoc", value)
 		v.emit(event{url: "about:srcdoc"})
@@ -93,4 +106,24 @@ func (v *iframe) close() {
 	v.node.Call("removeEventListener", "load", v.loaded)
 	v.node.Call("remove")
 	v.loaded.Release()
+}
+
+// Only pages sharing the app's origin permit access to their script context.
+// Sandboxed HTML and cross-origin pages never expose a contentDocument.
+func (v *iframe) evaluate(script string, done func(string, error)) (err error) {
+	if !v.node.Get("contentDocument").Truthy() || v.node.Call("hasAttribute", "sandbox").Bool() {
+		return platform.ErrNotSupported
+	}
+	defer func() {
+		if failure := recover(); failure != nil {
+			done("", fmt.Errorf("webview: %v", failure))
+		}
+	}()
+	value := v.node.Get("contentWindow").Call("eval", script)
+	if value.Type() != js.TypeString {
+		done("", fmt.Errorf("webview: expected a string result"))
+		return nil
+	}
+	done(value.String(), nil)
+	return nil
 }

@@ -83,3 +83,26 @@ func TestCreate_Platforms(t *testing.T) {
 		t.Errorf("README:\n%s", readme)
 	}
 }
+
+func TestWebStarterHasNoFrontendFiles(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "site")
+	if err := Create(Project{Dir: dir, Name: "Site", Module: "example.com/site", AppID: "com.example.site", Platforms: []string{"web"}}); err != nil {
+		t.Fatal(err)
+	}
+	if err := filepath.Walk(dir, func(path string, info os.FileInfo, err error) error {
+		if err != nil {
+			return err
+		}
+		switch filepath.Ext(path) {
+		case ".html", ".js", ".css", ".mjs":
+			t.Errorf("unexpected web source %s", path)
+		}
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	toml, err := os.ReadFile(filepath.Join(dir, "giode.toml"))
+	if err != nil || strings.Contains(string(toml), "\nrenderer =") || strings.Contains(string(toml), "Node.js") {
+		t.Fatalf("expected default web backend (%v): %s", err, toml)
+	}
+}

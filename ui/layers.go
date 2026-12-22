@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"fmt"
 	"image"
 	"time"
 
@@ -10,6 +11,7 @@ import (
 	"gioui.org/layout"
 	"gioui.org/op/clip"
 	"gioui.org/unit"
+	dom "github.com/xmhrnx/giode/v2/internal/webdom"
 	"github.com/xmhrnx/giode/v2/ui/components/kit"
 	"github.com/xmhrnx/giode/v2/ui/elements"
 	"github.com/xmhrnx/giode/v2/ui/styles"
@@ -17,6 +19,10 @@ import (
 
 // Portal draws the children in the window's overlay pass.
 func Portal(st Styles, children ...Element) Element {
+	return dom.Alternative(nativePortal(st, children...), func() dom.Node { return dom.Styled("div", st, children).With("class", "g-portal") })
+}
+
+func nativePortal(st Styles, children ...Element) Element {
 	return Raw(func(gtx Context) Dimensions {
 		if !elements.Measuring() {
 			kit.MarkLive()
@@ -28,6 +34,12 @@ func Portal(st Styles, children ...Element) Element {
 
 // Affix positions content a fixed distance from the window's upper left.
 func Affix(x, y int, content Element) Element {
+	return dom.Alternative(nativeAffix(x, y, content), func() dom.Node {
+		return dom.El("div", dom.Attrs{"style": fmt.Sprintf("position:fixed;left:%dpx;top:%dpx", x, y)}, content)
+	})
+}
+
+func nativeAffix(x, y int, content Element) Element {
 	return Raw(func(gtx Context) Dimensions {
 		if !elements.Measuring() {
 			kit.MarkLive()
@@ -40,6 +52,12 @@ func Affix(x, y int, content Element) Element {
 
 // ActionBar floats a group of actions at the bottom of the window.
 func ActionBar(open bool, st Styles, children ...Element) Element {
+	return dom.Alternative(nativeActionBar(open, st, children...), func() dom.Node {
+		return dom.Styled("div", st, children).With("role", "toolbar").With("class", "g-group").With("hidden", !open)
+	})
+}
+
+func nativeActionBar(open bool, st Styles, children ...Element) Element {
 	if !open {
 		return Raw(func(Context) Dimensions { return Dimensions{} })
 	}
@@ -55,7 +73,7 @@ func Overlay(visible bool, content Element, st ...Styles) Element {
 func LoadingOverlay(visible bool, content Element, st ...Styles) Element {
 	return cover(visible, content, Loader(), st)
 }
-func cover(visible bool, content, indicator Element, st []Styles) Element {
+func nativeCover(visible bool, content, indicator Element, st []Styles) Element {
 	if !visible {
 		return content
 	}
@@ -76,6 +94,10 @@ func cover(visible bool, content, indicator Element, st []Styles) Element {
 
 // Collapsible removes hidden content from layout and input.
 func Collapsible(open bool, content Element) Element {
+	return dom.Alternative(nativeCollapsible(open, content), func() dom.Node { return dom.El("div", dom.Attrs{"hidden": !open}, content) })
+}
+
+func nativeCollapsible(open bool, content Element) Element {
 	if open {
 		return content
 	}
@@ -85,6 +107,10 @@ func Collapsible(open bool, content Element) Element {
 // FocusTrap restricts Tab traversal and restores focus on deactivation.
 // Keep the returned element mounted while changing active.
 func FocusTrap(active *bool, content Element) Element {
+	return dom.Alternative(nativeFocusTrap(active, content), func() dom.Node { return dom.El("div", dom.Attrs{"data-g-trap": active != nil && *active}, content) })
+}
+
+func nativeFocusTrap(active *bool, content Element) Element {
 	var scope kit.FocusScope
 	return Raw(func(gtx Context) Dimensions {
 		if elements.Measuring() {
@@ -105,6 +131,12 @@ func FocusTrap(active *bool, content Element) Element {
 
 // Toolbar supports arrow navigation between focusable children.
 func Toolbar(st Styles, children ...Element) Element {
+	return dom.Alternative(nativeToolbar(st, children...), func() dom.Node {
+		return dom.Styled("div", st, children).With("role", "toolbar").With("class", "g-group")
+	})
+}
+
+func nativeToolbar(st Styles, children ...Element) Element {
 	body := Group(st, children...)
 	var tags []any
 	return AccessibleGroup(SemanticNode{Kind: SemanticToolbar}, Raw(func(gtx Context) Dimensions {
@@ -142,6 +174,7 @@ func Toolbar(st Styles, children ...Element) Element {
 
 // PopoverElement anchors a floating panel to its trigger.
 type PopoverElement struct {
+	webTrigger  Element
 	trigger     *PressableElement
 	button      interface{ Activations() uint64 }
 	outside     int
@@ -153,7 +186,7 @@ type PopoverElement struct {
 
 // Popover toggles a floating panel when the trigger is activated.
 func Popover(trigger, content Element, st ...Styles) *PopoverElement {
-	p := &PopoverElement{content: Paper(styles.Merge(panelDefaults(), st...), content)}
+	p := &PopoverElement{webTrigger: trigger, content: Paper(styles.Merge(panelDefaults(), st...), content)}
 	p.trigger = Pressable(func(PressState) Element { return trigger })
 	if b, ok := trigger.(interface{ Activations() uint64 }); ok {
 		p.button = b
@@ -181,7 +214,10 @@ func (p *PopoverElement) SetOpen(v bool) {
 		p.changed(v)
 	}
 }
-func (p *PopoverElement) Opened() bool                           { return p.open }
+func (p *PopoverElement) Opened() bool {
+	dom.Observe(p)
+	return p.open
+}
 func (p *PopoverElement) OnChange(fn func(bool)) *PopoverElement { p.changed = fn; return p }
 func (p *PopoverElement) Layout(gtx Context) Dimensions {
 	origin := elements.AbsolutePosition()
@@ -245,7 +281,7 @@ func ComboboxPopover(options []ComboOption, onSelect func(ComboOption), trigger 
 	var list ComboboxList
 	list.SetItems(options)
 	panel := Raw(func(gtx Context) Dimensions { return list.Layout(gtx, min(gtx.Dp(280), gtx.Constraints.Max.X)) })
-	p := Popover(trigger, panel)
+	p := Popover(trigger, webOptionList(panel, &list))
 	list.OnPick = func(o ComboOption) {
 		p.SetOpen(false)
 		if onSelect != nil {
@@ -277,6 +313,10 @@ func EmojiPickerInput(placeholder string, onChange func(string), st ...Styles) E
 
 // ColorInput combines a color string field with a picker.
 func ColorInput(value string, onChange func(string), st ...Styles) Element {
+	return dom.Alternative(nativeColorInput(value, onChange, st...), func() dom.Node { return ColorPicker(value, st...).OnChange(onChange).WebNode() })
+}
+
+func nativeColorInput(value string, onChange func(string), st ...Styles) Element {
 	field := Input.Text("Color", Styles{FlexGrow: 1})
 	picker := ColorPicker(value)
 	field.SetText(value)
@@ -298,6 +338,12 @@ func ColorInput(value string, onChange func(string), st ...Styles) Element {
 
 // Spoiler clips tall content until the reader expands it.
 func Spoiler(maxHeight int, content Element, st ...Styles) Element {
+	return dom.Alternative(nativeSpoiler(maxHeight, content, st...), func() dom.Node {
+		return dom.Styled("div", styles.Merge(Styles{}, st...), dom.El("div", dom.Attrs{"style": fmt.Sprintf("max-height:%dpx;overflow:hidden", maxHeight)}, content), dom.Button("Show more", nil).With("aria-expanded", false).With("data-g-spoiler", maxHeight))
+	})
+}
+
+func nativeSpoiler(maxHeight int, content Element, st ...Styles) Element {
 	expanded := false
 	button := Button("Show more").Variant(VariantGhost).OnClick(func() { expanded = !expanded })
 	return Raw(func(gtx Context) Dimensions {
@@ -340,6 +386,10 @@ func Scroller(st Styles, children ...Element) Element {
 
 // OverflowList fits the leading children and moves the rest into a popover.
 func OverflowList(st Styles, children ...Element) Element {
+	return dom.Alternative(nativeOverflowList(st, children...), func() dom.Node { return dom.Styled("div", st, children).With("class", "g-group g-overflow") })
+}
+
+func nativeOverflowList(st Styles, children ...Element) Element {
 	var hidden []Element
 	more := Popover(Text("More …", Styles{Color: "theme.primary"}), Raw(func(gtx Context) Dimensions { return Stack(Styles{Gap: 6}, hidden...).Layout(gtx) }))
 	return Raw(func(gtx Context) Dimensions {
@@ -368,6 +418,12 @@ func OverflowList(st Styles, children ...Element) Element {
 
 // FloatingWindow creates a movable panel with a title bar.
 func FloatingWindow(title string, st Styles, children ...Element) Element {
+	return dom.Alternative(nativeFloatingWindow(title, st, children...), func() dom.Node {
+		return dom.Styled("section", st, dom.El("header", dom.Attrs{"data-g-move": true}, title), children).With("class", "g-floating")
+	})
+}
+
+func nativeFloatingWindow(title string, st Styles, children ...Element) Element {
 	pos, base := image.Pt(20, 20), image.Point{}
 	handle := Pressable(func(PressState) Element {
 		return Text(title, Styles{FontWeight: "semibold", Width: -1, Padding: UniformInset(8)})

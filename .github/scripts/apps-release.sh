@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Collects the newest release files of the apps built with Giode (the
-# examples pages' list, web/src/projects.js) into this repository's
+# examples pages' list, web/site/catalog/projects.go) into this repository's
 # "apps" release, so visitors can try them without a toolchain. Run by
-# .github/workflows/apps-release.yml; needs gh, jq and node, and
+# .github/workflows/apps-release.yml; needs gh, jq and Go, and
 # GH_TOKEN with write access to this repository's releases. APPS_TOKEN,
 # when set, reads the apps' repositories instead (for private ones).
 set -uo pipefail
@@ -18,6 +18,10 @@ work="$(mktemp -d)"
 notes="$work/notes.md"
 uploaded="$work/uploaded"
 : >"$uploaded"
+
+# Fail before touching any release if the catalog cannot be read.
+go run ./web/site/cmd/apps >"$work/projects.tsv" || exit 1
+test -s "$work/projects.tsv" || exit 1
 
 # Files that are never the app itself: checksums, signatures, debug
 # symbols, store bundles (as on the website's download buttons).
@@ -82,15 +86,7 @@ while IFS=$'\t' read -r slug name app platforms; do
 	fi
 	echo "| [$name](https://github.com/$app) | [$version]($url) | $platforms |" >>"$notes"
 	echo "$name $version: $count file(s)"
-done < <(node -e '
-	const names = {windows: "Windows", macos: "macOS", linux: "Linux", android: "Android", ios: "iOS"};
-	import(process.cwd() + "/web/src/projects.js").then(({PROJECTS}) => {
-		for (const p of PROJECTS) {
-			const platforms = Object.keys(names).filter((k) => p.platforms.includes(k)).map((k) => names[k]).join(", ");
-			console.log([p.slug, p.name, p.repo, platforms].join("\t"));
-		}
-	});
-')
+done <"$work/projects.tsv"
 
 # Files a previous run uploaded that no app has any more.
 gh api "repos/$repo/releases/tags/$tag" --jq '.assets[] | [.id, .name] | @tsv' |

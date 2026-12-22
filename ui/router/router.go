@@ -10,10 +10,15 @@ import (
 // Router is a stateful navigator. Create it once with New and lay it
 // out every frame; it renders the active route's view.
 type Router struct {
-	routes   []Route
-	path     string
-	history  []string
-	notFound View
+	waitingHash string
+	routes      []Route
+	guard       func(from, to string) bool
+	syncPath    func(string)
+	browser     bool
+	local       bool
+	path        string
+	history     []string
+	notFound    View
 
 	linkClicks map[string]*widget.Clickable
 }
@@ -22,11 +27,11 @@ type Router struct {
 // shown initially.
 func New(routes ...Route) *Router {
 	r := &Router{
-		routes:     routes,
+		routes:     flatten("", routes),
 		linkClicks: make(map[string]*widget.Clickable),
 	}
-	if len(routes) > 0 {
-		r.path = routes[0].Path
+	if len(r.routes) > 0 {
+		r.path = r.routes[0].Path
 	}
 	return r
 }
@@ -46,44 +51,40 @@ func (r *Router) Current() string {
 // Navigate switches to path, replacing the current entry in the
 // history.
 func (r *Router) Navigate(path string) {
-	if r.path == path {
+	if !r.allowed(path) {
 		return
 	}
-	if len(r.history) > 0 {
-		r.history[len(r.history)-1] = path
-	} else {
-		r.history = append(r.history, path)
-	}
 	r.path = path
+	r.write("replace")
 }
 
 // Push navigates to path, pushing the current path onto the history
 // stack so Back returns to it.
 func (r *Router) Push(path string) {
-	if r.path == path {
+	if !r.allowed(path) {
 		return
 	}
 	r.history = append(r.history, r.path)
 	r.path = path
+	r.write("push")
 }
 
 // Back pops the history stack. It reports whether there was anywhere
 // to go back to.
 func (r *Router) Back() bool {
-	if len(r.history) == 0 {
+	if len(r.history) == 0 || !r.allowed(r.history[len(r.history)-1]) {
 		return false
 	}
 	r.path = r.history[len(r.history)-1]
 	r.history = r.history[:len(r.history)-1]
+	r.write("back")
 	return true
 }
 
 // view returns the view for a path.
 func (r *Router) view(path string) View {
-	for _, rt := range r.routes {
-		if rt.Path == path {
-			return rt.View
-		}
+	if v, _, ok := r.match(path); ok {
+		return v
 	}
 	return r.notFound
 }
@@ -100,4 +101,17 @@ func (r *Router) Layout(gtx layout.Context) layout.Dimensions {
 		return layout.Dimensions{}
 	}
 	return v().Layout(gtx)
+}
+
+// History returns a copy of the back stack, oldest first.
+func (r *Router) History() []string { return append([]string(nil), r.history...) }
+
+// Restore reinstates saved history and location before first render.
+func (r *Router) Restore(path string, history []string) {
+	if path != r.path && !r.allowed(path) {
+		return
+	}
+	r.path = path
+	r.history = append([]string(nil), history...)
+	r.write("replace")
 }

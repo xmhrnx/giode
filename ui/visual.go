@@ -15,6 +15,7 @@ import (
 	"gioui.org/op/clip"
 	"gioui.org/unit"
 	"github.com/skip2/go-qrcode"
+	dom "github.com/xmhrnx/giode/v2/internal/webdom"
 	"github.com/xmhrnx/giode/v2/ui/components/kit"
 	"github.com/xmhrnx/giode/v2/ui/elements"
 	"github.com/xmhrnx/giode/v2/ui/styles"
@@ -69,6 +70,12 @@ func arcMeter(value float32, semi bool, st []Styles) Element {
 
 // Skeleton reserves a loading placeholder. Motion follows reduced-motion settings.
 func Skeleton(st ...Styles) Element {
+	return dom.Alternative(nativeSkeleton(st...), func() dom.Node {
+		return dom.Styled("span", styles.Merge(Styles{}, st...)).With("class", "g-skeleton").With("aria-hidden", true)
+	})
+}
+
+func nativeSkeleton(st ...Styles) Element {
 	s := styles.Merge(Styles{Width: -1, Height: 16, BorderRadius: 6, Background: "theme.border"}, st...)
 	return Raw(func(gtx Context) Dimensions {
 		draw := s
@@ -186,6 +193,8 @@ func (r *RollingNumberElement) Layout(gtx Context) Dimensions {
 
 // TrackElement supplies a single normalized value or two ordered endpoints.
 type TrackElement struct {
+	webBefore, webAfter  image.Image
+	webHue               bool
 	hit                  *PressableElement
 	st                   Styles
 	low, high            float32
@@ -295,6 +304,7 @@ func (t *TrackElement) changeThumb(v float32) {
 	}
 }
 func (t *TrackElement) Value() float32 {
+	dom.Observe(t)
 	if t.circular {
 		return t.low * 360
 	}
@@ -314,7 +324,10 @@ func (t *TrackElement) Change(v float32) {
 	}
 }
 func (t *TrackElement) OnChange(fn func(float32)) *TrackElement { t.changed = fn; return t }
-func (t *TrackElement) Range() (float32, float32)               { return t.low, t.high }
+func (t *TrackElement) Range() (float32, float32) {
+	dom.Observe(t)
+	return t.low, t.high
+}
 func (t *TrackElement) SetRange(low, high float32) {
 	low, high = unitValue(low), unitValue(high)
 	t.low, t.high = min(low, high), max(low, high)
@@ -367,6 +380,7 @@ func AlphaSlider(color string, st ...Styles) *TrackElement { return gradientTrac
 func gradientTrack(color string, st []Styles) *TrackElement {
 	t := newTrack(Styles{Width: -1, Height: 26}, st)
 	t.hit.Label("Hue")
+	t.webHue = color == ""
 	if color != "" {
 		t.hit.Label("Opacity")
 	}
@@ -430,6 +444,7 @@ func CompareSlider(before, after image.Image, st ...Styles) *TrackElement {
 	t := newTrack(Styles{Width: -1, Height: 240, Color: "#ffffff"}, st)
 	t.low = .5
 	t.hit.Label("Compare")
+	t.webBefore, t.webAfter = before, after
 	t.draw = func(p *Painter) {
 		w, h := p.Width(), p.Height()
 		x := t.low * w
@@ -451,6 +466,12 @@ func CompareSlider(before, after image.Image, st ...Styles) *TrackElement {
 
 // Marquee scrolls one child across a clipped viewport at speed dp per second.
 func Marquee(speed float32, content Element, st ...Styles) Element {
+	return dom.Alternative(nativeMarquee(speed, content, st...), func() dom.Node {
+		return dom.Styled("div", styles.Merge(Styles{}, st...), dom.El("div", dom.Attrs{"style": fmt.Sprintf("animation-duration:%gs", 800/max(1, speed))}, content)).With("class", "g-marquee")
+	})
+}
+
+func nativeMarquee(speed float32, content Element, st ...Styles) Element {
 	return Box(styles.Merge(Styles{Width: -1, Overflow: OverflowHidden}, st...), Raw(func(gtx Context) Dimensions {
 		w := gtx.Constraints.Max.X
 		if elements.IsUnbounded(w) {
@@ -482,6 +503,12 @@ func Marquee(speed float32, content Element, st ...Styles) Element {
 
 // Tilt tilts content in response to pointer movement.
 func Tilt(content Element, st ...Styles) Element {
+	return dom.Alternative(nativeTilt(content, st...), func() dom.Node {
+		return dom.Styled("div", styles.Merge(Styles{}, st...), content).With("class", "g-tilt")
+	})
+}
+
+func nativeTilt(content Element, st ...Styles) Element {
 	var tag int
 	var angle float32
 	var size image.Point
@@ -510,4 +537,10 @@ func Tilt(content Element, st ...Styles) Element {
 		}
 		return dims
 	})
+}
+
+// Range returns the low and high ends of the selected interval.
+func (r *RangeSliderElement) Range() (float32, float32) {
+	dom.Observe(r)
+	return r.TrackElement.Range()
 }

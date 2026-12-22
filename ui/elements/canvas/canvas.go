@@ -24,7 +24,7 @@ import (
 // Coordinates and lengths are in dp from the canvas's top-left corner;
 // colors are any Color, theme tokens included, and "" or
 // "currentColor" is the inherited text color.
-func Canvas(st styles.Styles, draw func(p *Painter)) base.Element {
+func nativeCanvas(st styles.Styles, draw func(p *Painter)) base.Element {
 	return box.Box(st, raw.Raw(func(gtx layout.Context) layout.Dimensions {
 		size := gtx.Constraints.Max
 		if size.X >= unboundedPx {

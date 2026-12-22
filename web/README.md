@@ -1,36 +1,43 @@
-# Website (Vite)
+# Giode website
 
-Giode's website: the home page, the live component gallery, the examples pages and the documentation, which renders
-the Markdown in [`../docs`](../docs). Plain JavaScript powers the site. Gallery previews run Giode in WebAssembly.
+The documentation site uses [HTML](index.html), [CSS](src/style.css) and
+[JavaScript](src/main.js). Only the [live component gallery](gallery/) runs a
+Giode app. For building your own app, see [Web builds](../docs/web.md).
 
-## Run it
+## Build and preview
 
-Use Node 22 or newer and the Go version specified in the root `go.mod`. Both the development server and the production build compile the gallery for the browser.
+Use Go from the repository's `go.mod` and Node.js 22.18 or newer. The site uses
+standard library modules. Run these commands at the repository root.
 
 ```sh
-npm install
-npm run dev       # http://localhost:5173
-npm test          # checks the renderer and every documentation example
-npm run build     # dist/, including both syntax variants in the docs
-npm run preview   # serves dist/
+node web/build.mjs
+node --test web/test/*.test.mjs
+python3 -m http.server --directory web/dist/site 8080
 ```
+
+Publish the contents of `web/dist/site/`. The build reads the Go catalog,
+renders the Markdown and code samples, copies browser assets and builds the
+separate gallery app in `preview/` with the checkout's Giode CLI. The home,
+docs and Examples pages load without WebAssembly.
 
 ## Layout
 
 | File | What it is |
 | --- | --- |
-| `index.html` | The shell: top bar, footer, theme bootstrap. |
+| `index.html`, `site/home.mjs`, `site/icons.mjs` | Navigation, footer, home page, docs layout, gallery and examples. |
+| `site/catalog/content.go` | Install commands, feature text, sample descriptions and gallery entries. |
+| `site/catalog/navigation.go` | Sidebar sections, search pages and previous/next order. |
+| `site/catalog/projects.go` | Example apps, platform labels, redirects and release repositories. |
+| `build.mjs` | Web target, article preparation, static files and gallery build. |
 | `src/main.js` | The hash router (`#/`, `#/docs/<page>`, `#/examples/<slug>`), theme toggle, copy buttons and tabs. Old links like `#/styles` redirect to `#/docs/styles`. |
-| `src/pages/home.js` | The home page. Its GOX and Go samples come from the two programs in `snippets/home/`. |
-| `src/pages/docs.js` | Docs: navigation, search, table of contents, previous/next, edit links. |
+| `src/pages/home.js` | Home page interactions. GOX and Go samples come from the programs in `snippets/home/`. |
+| `src/pages/docs.js` | Load article HTML and handle search and scrolling. |
 | `gallery/`, `src/pages/gallery.js` | Live component previews and their Go and GOX source at `#/gallery`. |
-| `src/pages/examples.js` | The examples list and each app's page with its downloads. |
-| `src/nav.js` | The docs' navigation. |
-| `src/projects.js` | The apps on the examples pages. |
-| `src/download.js` | Detects the visitor's system and picks the right file from the app's latest GitHub release. |
-| `src/markdown.js` | The Markdown renderer and syntax highlighter. |
+| `src/pages/examples.js` | Resolve legacy example routes from the rendered cards. |
+| `src/download.js` | Detect the visitor's platform for the install command. |
+| `markdown.mjs` | The Markdown renderer and syntax highlighter. |
 | `src/style.css` | The design: tokens for dark and light, then each page. |
-| `public/` | The favicon and the examples' icons and screenshots. |
+| `public/` | The favicon, fonts and example app icons. |
 | `snippets/` | Go and GOX source for the home page and Go source for the recipes. Matching section comments in both home programs identify each sample. |
 
 ## Website privacy
@@ -50,7 +57,7 @@ Browsers load only the subsets needed for the page.
 ## Writing code examples
 
 A fenced `go` example on the website opens in GOX. Readers can switch to Go or
-copy the visible sample. Vite runs `cli/internal/cmd/docvariants` once for all the
+copy the visible sample. The site build runs `cli/internal/cmd/docvariants` once for all the
 Markdown sources and generates GOX for recognized Giode expressions. Ordinary
 Go statements can be used verbatim in either file type.
 
@@ -62,11 +69,16 @@ and tab labels.
 
 ## Adding an example app
 
-Add an entry to `src/projects.js` and put a 256px square `icon.png` (and screenshots, as
-`.webp`) in `public/examples/<slug>/`. Downloads need nothing more: the app's page reads
-the repository's latest release and offers the file for the visitor's system, matching
-file names (`.dmg`, `-setup.exe`, `.msix`, `.AppImage`, `.deb`, `.rpm`, `.apk`, and
-archives named for a system).
+Add an entry to `Projects` in [site/catalog/projects.go](site/catalog/projects.go)
+and put a square `icon.png` in `public/examples/<slug>/`. Use the app's canonical
+`Website` URL when it has one. Otherwise leave it empty to link to the GitHub
+repository in `Repo`. Keep old slugs in `Aliases` so existing links work.
+Check the platforms against the app's `giode.toml` and update the
+[README app table](../README.md#apps-built-with-giode) in the same order.
+The website tests compare both sets of cards and the release data with that table.
+
+To reorder cards, move the entries in that Go slice. [The build](build.mjs) uses the same order for the
+homepage and Examples. The Examples page appends “Your app here” last.
 
 ## Deploy to giode.dev
 
@@ -77,19 +89,28 @@ The version link on each site opens the same URL hash on the other version.
 The [release workflow](../.github/workflows/release.yml) deploys both sites after
 it publishes the CLI archives. To update Next between releases, select **Deploy docs
 to giode.dev → Run workflow** in GitHub Actions. Branch and tag pushes do not deploy.
-The [deployment workflow](../.github/workflows/deploy-site.yml) builds each checkout with its own
-docs, navigation, examples and assets. Staging uses the current privacy notice
+The [deployment workflow](../.github/workflows/deploy-site.yml) builds both
+versions using the website and project catalog from main. The release version
+uses the selected tag's docs, code samples and gallery. Each version keeps
+its own framework docs.
+Both builds use the project catalog, example cards and app icons from `main`
+so project changes reach both sites on the next deployment. Staging uses the current privacy notice
 for both versions and replaces Google Fonts links in older releases with local
 files. The `apps` release collects application
 downloads and does not supply a documentation version. Both sites ship together
 because Cloudflare Pages replaces the previous deployment with each upload.
+A separate [Go uploader](../.github/scripts/pages) uses the Pages Direct Upload
+API and waits for deployment status. Only the deployment step receives the
+Cloudflare credentials.
 
 To check the combined site locally, build the website in a release checkout and your
 working checkout, then run these commands from the working repository root. Give the
-staging script a new output directory and the tag used for the release build.
+staging script a new output directory. Set `RELEASE` to the tag used for the release build.
 
 ```sh
-node .github/scripts/stage-site.mjs ../giode-release/web/dist web/dist v2.0.11-alpha.1 /tmp/giode-pages
+node web/build.mjs
+node web/build.mjs ../giode-release
+node .github/scripts/stage-site.mjs ../giode-release/web/dist/site web/dist/site "$RELEASE" /tmp/giode-pages
 python3 -m http.server --directory /tmp/giode-pages 8000
 ```
 

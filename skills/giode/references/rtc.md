@@ -1,6 +1,7 @@
 # Calls (WebRTC)
 
-The `rtc` package connects two peers over WebRTC, on [pion](https://github.com/pion/webrtc):
+The `rtc` package connects two peers over WebRTC, using [Pion](https://github.com/pion/webrtc)
+on native platforms and the browser's `RTCPeerConnection` on the web. It supports
 voice calls from the microphone to the speaker with the platform's echo cancellation, video
 calls from the camera or a screen capture, and data channels. It works with browsers and any
 other WebRTC endpoint.
@@ -98,4 +99,10 @@ Screen sharing sends `screencap` frames the same way (see [Screen capture](scree
 Android builds need the linker flag `-checklinkname=0` for pion's network interface listing;
 the Giode CLI passes it. With upstream gogio, add `-ldflags "-checklinkname=0"`.
 
-The browser build isn't supported yet: `New` returns `rtc.ErrUnsupported` there.
+Browser builds use the same signaling calls, ICE settings, data channels,
+microphone and remote video surface. The browser negotiates and runs its own
+codecs. Codec lists express preferences by MIME type when supported. Go codec
+implementations run on native targets. For manual audio, choose `SendAudio`
+with `Microphone` off and pass 48 kHz mono samples to `WriteAudio`. Received
+PCM uses the same format. Choose the speaker through the browser or OS.
+Start calls from a user gesture so playback is allowed.

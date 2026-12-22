@@ -6,6 +6,7 @@ import (
 	"gioui.org/io/key"
 	"gioui.org/layout"
 
+	dom "github.com/xmhrnx/giode/v2/internal/webdom"
 	"github.com/xmhrnx/giode/v2/ui/components/iconbutton"
 	"github.com/xmhrnx/giode/v2/ui/components/input"
 	"github.com/xmhrnx/giode/v2/ui/components/kit"
@@ -96,7 +97,10 @@ func (p *DatePicker) Disabled(fn func(day time.Time) bool) *DatePicker {
 func (p *DatePicker) OnChange(fn func(day time.Time)) *DatePicker { p.onChange = fn; return p }
 
 // Value returns the date, the start of its day; zero when empty.
-func (p *DatePicker) Value() time.Time { return p.value }
+func (p *DatePicker) Value() time.Time {
+	dom.Observe(p)
+	return p.value
+}
 
 // SetValue sets the date without calling OnChange; zero empties it.
 func (p *DatePicker) SetValue(day time.Time) { p.set(day, false) }
@@ -283,7 +287,10 @@ func (r *DateRangePicker) OnChange(fn func(start, end time.Time)) *DateRangePick
 }
 
 // Value returns the range; either end may be zero.
-func (r *DateRangePicker) Value() (start, end time.Time) { return r.start.Value(), r.end.Value() }
+func (r *DateRangePicker) Value() (start, end time.Time) {
+	dom.Observe(r)
+	return r.start.Value(), r.end.Value()
+}
 
 // SetValue sets the range without calling OnChange.
 func (r *DateRangePicker) SetValue(start, end time.Time) {

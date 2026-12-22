@@ -15,6 +15,7 @@ import (
 	"gioui.org/unit"
 	"gioui.org/widget"
 
+	dom "github.com/xmhrnx/giode/v2/internal/webdom"
 	"github.com/xmhrnx/giode/v2/ui/components/input"
 	"github.com/xmhrnx/giode/v2/ui/components/kit"
 	"github.com/xmhrnx/giode/v2/ui/elements"
@@ -86,6 +87,7 @@ func (n *NumberInput) fieldStyles() styles.Styles {
 
 // Value returns the current value.
 func (n *NumberInput) Value() float64 {
+	dom.Observe(n)
 	return n.value
 }
 

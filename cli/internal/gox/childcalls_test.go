@@ -90,3 +90,28 @@ func TestContextualChildErrors(t *testing.T) {
 		}
 	}
 }
+
+func TestNestedRouter(t *testing.T) {
+	out := compactChildCalls(t, `func view(){ r:=<NewRouter guard={allow}><route path="/team/:id"><route path="posts"><text>Posts</text></route></route></NewRouter>;u:=<box key="item">{r}</box> }`)
+	for _, part := range []string{"Children: []gox_giode.Route", "Guard(allow)", `Key("item")`} {
+		if !strings.Contains(out, part) {
+			t.Errorf("%q missing from %s", part, out)
+		}
+	}
+}
+
+func TestComponentLifetime(t *testing.T) {
+	out := compactChildCalls(t, `func view(){_ = <component key="panel" onMount={mount} onUpdate={update} onUnmount={release}><text>Changes</text></component>}`)
+	if !strings.Contains(out, ".OnMount(mount).OnUpdate(update).OnUnmount(release)") {
+		t.Fatal(out)
+	}
+}
+
+func TestMotionAndBreakpoints(t *testing.T) {
+	out := compactChildCalls(t, `func view(){_=<zoomable onRotate={rotate}><box shared="cover" at={overrides} animate="size"/></zoomable>}`)
+	for _, part := range []string{`Shared("cover")`, "At(overrides)", "OnRotate(rotate)"} {
+		if !strings.Contains(out, part) {
+			t.Fatal(out)
+		}
+	}
+}

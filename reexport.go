@@ -1602,6 +1602,7 @@ const (
 	EaseIn                    = ui.EaseIn
 	EaseOut                   = ui.EaseOut
 	EaseOutBack               = ui.EaseOutBack
+	EaseSpring                = ui.EaseSpring
 	EaseInBack                = ui.EaseInBack
 	EaseOutBounce             = ui.EaseOutBounce
 )
@@ -1926,6 +1927,12 @@ const (
 	SplitHorizontal = ui.SplitHorizontal
 	SplitVertical   = ui.SplitVertical
 )
+
+// ComponentElement is a view with a cancellable lifetime.
+type ComponentElement = ui.ComponentElement
+
+// Component scopes mount, update and removal callbacks to a stable key.
+var Component = ui.Component
 
 // Schedule displays events in month, week, day and agenda modes.
 var Schedule = ui.Schedule

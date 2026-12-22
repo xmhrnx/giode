@@ -1,7 +1,7 @@
 // Package push receives remote push notifications: Firebase Cloud
 // Messaging (FCM) on Android, the Apple Push Notification service
 // (APNs) on iOS and macOS, the Windows Push Notification Services (WNS)
-// on Windows, and UnifiedPush on Linux. Elsewhere its functions return
+// on Windows, UnifiedPush on Linux and Web Push in browsers. Elsewhere its functions return
 // giode.ErrNotSupported.
 //
 // The app hands Token's result to its server, which sends messages to
@@ -25,6 +25,8 @@
 //     channel URI, and the server sends to it with the listing's
 //     credentials. Toasts arriving while the app isn't running are shown
 //     by Windows.
+//   - Web: set web.vapid_public_key, serve over HTTPS, request permission
+//     and send Token and Keys to your server.
 //   - Linux: a UnifiedPush distributor on the user's desktop (KDE's
 //     KUnifiedPush, ntfy...). Token is the app's endpoint URL; the server
 //     posts messages to it, encrypted with Keys (Web Push, RFC 8291).
@@ -107,7 +109,7 @@ func Listen(a *giode.App, h Handlers) error {
 
 // Token returns the device's push token: the FCM registration token on
 // Android, the APNs device token (hex) on iOS and macOS, the WNS channel
-// URI on Windows, the UnifiedPush endpoint URL on Linux. It registers
+// URI on Windows, the endpoint URL on Linux and the web. It registers
 // the device with the push service the first time, which needs a
 // network connection.
 func Token(ctx context.Context) (string, error) {
@@ -121,9 +123,9 @@ func RequestPermission(ctx context.Context, a *giode.App) (bool, error) {
 	return requestPermission(ctx, a)
 }
 
-// Keys returns the device's Web Push keys (Linux), which the server
-// encrypts messages with; the package decrypts them. Messages that
-// aren't encrypted arrive as they are. Elsewhere it returns
+// Keys returns the device's Web Push keys on Linux and the web.
+// On the web call Token first. The browser decrypts incoming messages.
+// Elsewhere it returns
 // giode.ErrNotSupported.
 func Keys() (WebPushKeys, error) {
 	return keys()

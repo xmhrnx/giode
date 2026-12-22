@@ -12,7 +12,6 @@ import (
 	"sync/atomic"
 
 	"gioui.org/font"
-	"gioui.org/font/gofont"
 	"gioui.org/font/opentype"
 	"gioui.org/text"
 
@@ -94,7 +93,7 @@ func UseGofont() {
 	mu.Lock()
 	replaced = false
 	mu.Unlock()
-	register(gofont.Collection(), nil)
+	register(defaultCollection(), nil)
 }
 
 // Shaper returns the text shaper. With no fonts registered it loads the
@@ -149,7 +148,7 @@ func RegisterFont(files ...File) error {
 	faces := append([]font.FontFace(nil), Collection()...)
 	if shaper.Load() == nil {
 		// Beside the default Go fonts.
-		faces = gofont.Collection()
+		faces = defaultCollection()
 	}
 	var added []alias
 	for _, f := range files {

@@ -277,7 +277,6 @@ func (e *gstEngine) run() {
 	defer e.wg.Done()
 	var (
 		ready    bool
-		lastBuf  unsafe.Pointer
 		info     C.giode_map_info
 		buf      unsafe.Pointer
 		w, h     C.int
@@ -298,18 +297,16 @@ func (e *gstEngine) run() {
 			preroll = 1
 		}
 		if s := C.giode_gst_pull(e.sink, preroll, C.uint64_t(50*time.Millisecond), &info, &buf, &w, &h); s != nil {
-			// Paused, the preroll frame comes back until it changes.
-			if buf != lastBuf || playing {
-				lastBuf = buf
-				size := image.Pt(int(w), int(h))
-				pix := unsafe.Slice((*byte)(unsafe.Pointer(info.data)), int(info.size))
-				if len(pix) >= size.X*size.Y*4 {
-					e.p.surface.Push(&image.RGBA{Pix: pix, Stride: size.X * 4, Rect: image.Rectangle{Max: size}})
-				}
-				if size != lastSize {
-					lastSize = size
-					e.p.setVideoSize(size)
-				}
+			// Pulling preroll consumes it. A seek can recycle the address of
+			// the last released buffer for a completely different frame.
+			size := image.Pt(int(w), int(h))
+			pix := unsafe.Slice((*byte)(unsafe.Pointer(info.data)), int(info.size))
+			if len(pix) >= size.X*size.Y*4 {
+				e.p.surface.Push(&image.RGBA{Pix: pix, Stride: size.X * 4, Rect: image.Rectangle{Max: size}})
+			}
+			if size != lastSize {
+				lastSize = size
+				e.p.setVideoSize(size)
 			}
 			C.giode_gst_release(s, buf, &info)
 		} else if !playing {

@@ -7,6 +7,7 @@ import (
 	"gioui.org/layout"
 	"gioui.org/widget"
 
+	dom "github.com/xmhrnx/giode/v2/internal/webdom"
 	"github.com/xmhrnx/giode/v2/ui/components/kit"
 	"github.com/xmhrnx/giode/v2/ui/elements"
 	"github.com/xmhrnx/giode/v2/ui/styles"
@@ -68,6 +69,7 @@ func (a *Accordion) SingleOpen(v bool) *Accordion {
 
 // Expanded reports whether section i is open.
 func (a *Accordion) Expanded(i int) bool {
+	dom.Observe(a)
 	if i < 0 || i >= len(a.items) {
 		return false
 	}

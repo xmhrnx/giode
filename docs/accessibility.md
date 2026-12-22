@@ -205,3 +205,13 @@ let it wrap or grow rather than fix its height.
 ## Motion
 
 The system's reduce-motion setting is followed; see [styles.md](styles.md#animation).
+
+## Automated checks
+
+Use the optional `devtools/uitest` harness to assert semantic labels and
+actions at multiple widths. For example, call
+`h.Find(giode.SemanticButton, "Save")` before `h.Click("Save")`. Check the
+resulting tree after `h.Resize(image.Pt(390, 844))`. Run a single harness at
+a time and call `h.Close()`. These tests exercise the framework tree. Test
+focus, announcements and spoken feedback separately with each platform's
+screen reader using the form above.

@@ -39,6 +39,19 @@ block on the network, so call them off the UI goroutine.
 Tokens are stored in `securestore` (the Keychain, the Android Keystore, the Secret
 Service or DPAPI) under `auth.<name>`, so a signed-in user stays signed in across restarts.
 
+## Browser sign-in
+
+Register the app's HTTPS callback URL with the provider. Use a public client
+without a client secret. Start sign-in from a user gesture and supply the
+authorization and token endpoints ahead of time if discovery would delay the
+popup. The token endpoint must allow your origin through CORS. Popup blocking,
+cross-origin opener isolation and providers that require private clients can
+prevent this flow. Browsers cannot force an ephemeral sign-in session.
+
+The session keeps tokens in memory until the page closes or reloads. The
+browser has no device keychain. For persistent sessions, use a server-managed
+session with secure, HttpOnly cookies.
+
 ## Providers
 
 ```go
@@ -98,8 +111,8 @@ The redirect reaches the waiting sign-in before `Config.OnOpenURL`, which never 
 |---|---|
 | iOS, macOS | `ASWebAuthenticationSession`: a sheet over the app sharing Safari's cookies and passkeys. https redirects open the browser and come back as a universal link |
 | Android | A Custom Tab over the app, with the browser's cookies and passwords; it closes when the redirect brings the app back |
+| Web | Authorization popup using PKCE. Leave `RedirectURL` empty to use the current page's origin and path, or supply an explicit same-origin callback URL. |
 | Windows, Linux | The default browser; the loopback redirect, or the app's scheme passed to the running instance (keep `SingleInstance` on) |
-| Web | Not supported: a page signs in through its own server, or a JavaScript library |
 
 ## Passkeys
 
@@ -134,7 +147,8 @@ so a server's web endpoints serve the app unchanged. A `{"publicKey": ...}` wrap
 | iOS 15+, macOS 12+ | iCloud Keychain and other passkey apps; a phone nearby; security keys |
 | Android 14+ | Google Password Manager and other credential providers (Credential Manager) |
 | Windows 10 1903+ | Windows Hello; security keys; a phone nearby on Windows 11 |
-| Linux, the web, Android before 14 | `auth.ErrUnsupported` |
+| Web | WebAuthn on a secure origin matching the relying party. The browser handles the authenticator and user verification. |
+| Linux, Android before 14 | `auth.ErrUnsupported` |
 
 The platforms only let an app use passkeys for domains it's associated with. List the
 relying party's domain (its `rp.id`) under `app.passkeys` in `giode.toml`:

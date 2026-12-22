@@ -126,11 +126,6 @@ func cmdRelease(args []string) error {
 	if err != nil {
 		return err
 	}
-	cleanupViews, err := prepareViews(c)
-	if err != nil {
-		return err
-	}
-	defer cleanupViews()
 	if c.Update.PublicKey == "" {
 		return errors.New("no update.public_key in giode.toml; run giode update-key")
 	}
@@ -160,7 +155,7 @@ func cmdRelease(args []string) error {
 	for _, t := range ts {
 		fmt.Printf("Building %s…\n", t)
 		start := time.Now()
-		built, err := buildTarget(c, t, buildOpts{release: true})
+		built, err := buildWithViews(c, t, buildOpts{release: true})
 		if err != nil {
 			return fmt.Errorf("%s: %w", t, err)
 		}

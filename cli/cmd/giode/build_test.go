@@ -397,3 +397,60 @@ func TestRewriteMovedGiodeImports(t *testing.T) {
 		t.Errorf("got:\n%s", got)
 	}
 }
+
+func TestHTMLRenderer(t *testing.T) {
+	c := &config.Config{Dir: t.TempDir(), App: config.App{Package: "cmd/demo"}}
+	dir := c.Path(c.App.Package)
+	if err := os.MkdirAll(dir, 0755); err != nil {
+		t.Fatal(err)
+	}
+	check := func(want bool) {
+		t.Helper()
+		got, err := htmlRenderer(c)
+		if err != nil || got != want {
+			t.Fatalf("htmlRenderer = %v, %v; want %v", got, err, want)
+		}
+	}
+	check(true)
+	c.Web.Renderer = "dom"
+	check(true)
+	c.Web.Renderer = "html"
+	check(true)
+	for _, file := range []string{"web.go", "web.gox"} {
+		path := filepath.Join(dir, file)
+		if err := os.WriteFile(path, []byte("package main"), 0644); err != nil {
+			t.Fatal(err)
+		}
+		c.Web.Renderer = ""
+		check(true)
+		c.Web.Renderer = "canvas"
+		check(false)
+		if err := os.Remove(path); err != nil {
+			t.Fatal(err)
+		}
+	}
+	c.Web.Renderer = "unknown"
+	if _, err := htmlRenderer(c); err == nil {
+		t.Error("unknown renderer accepted")
+	}
+}
+
+func TestWebProjectWithoutConfig(t *testing.T) {
+	dir := t.TempDir()
+	c, err := loadTargetProject(dir, "web")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.Dir != dir || c.Web.Port != 8080 || c.App.Output != "dist" {
+		t.Fatalf("unexpected web defaults: %+v", c)
+	}
+	if _, err := loadTargetProject(dir, "desktop"); err == nil {
+		t.Error("missing desktop config ignored")
+	}
+	if err := os.WriteFile(filepath.Join(dir, "giode.toml"), []byte("[invalid\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := loadTargetProject(dir, "web"); err == nil {
+		t.Error("malformed web config ignored")
+	}
+}

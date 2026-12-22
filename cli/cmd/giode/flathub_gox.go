@@ -39,7 +39,7 @@ func taggedGOX(moduleDir, commit string) (bool, error) {
 		return false, err
 	}
 	for name := range strings.SplitSeq(files, "\x00") {
-		if filepath.Ext(name) == gox.Ext {
+		if filepath.Ext(name) == gox.Ext || gox.PlatformFile(name) != "" {
 			return true, nil
 		}
 	}

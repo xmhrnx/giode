@@ -1,0 +1,7 @@
+[app]
+name = "Giode Gallery"
+id = "dev.giode.gallery"
+
+[web]
+stylesheet = "gallery.css"
+pwa = false

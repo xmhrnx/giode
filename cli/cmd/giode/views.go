@@ -7,25 +7,34 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"strings"
 
 	"github.com/xmhrnx/giode/v2/cli/internal/config"
 	"github.com/xmhrnx/giode/v2/cli/internal/gox"
 )
 
-// prepareViews makes one overlay available to Go subprocesses for this command.
-func prepareViews(c *config.Config) (func(), error) {
-	return prepareOverlay(c, nil)
+func prepareOverlay(c *config.Config, extend func(string) error) (func(), error) {
+	return targetOverlay(c, runtime.GOOS, extend)
 }
 
-func prepareOverlay(c *config.Config, extend func(string) error) (func(), error) {
+func targetOverlay(c *config.Config, target string, extend func(string) error) (func(), error) {
+	target = targetPlatform(target)
+	switch target {
+	case "desktop":
+		target = runtime.GOOS
+	case "web":
+		target = "js"
+	case "macos":
+		target = "darwin"
+	}
 	root := moduleRoot(c.Dir)
 	work, err := os.MkdirTemp("", "giode-gox-")
 	if err != nil {
 		return nil, err
 	}
 	cleanup := func() { os.RemoveAll(work) }
-	overlay, err := gox.Overlay(root, work, schemaFor(root))
+	overlay, err := gox.OverlayFor(root, work, schemaFor(root), target)
 	if err != nil {
 		cleanup()
 		return nil, err

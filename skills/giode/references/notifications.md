@@ -49,6 +49,29 @@ presses. The handler runs on its own goroutine. Ask for permission with
 `App.RequestNotificationPermission` (Android 13 and later, iOS, macOS); without it `Show`
 returns `giode.ErrNotificationsOff`.
 
+## Browser notifications and Web Push
+
+Serve over HTTPS. Call `notification.RequestPermission(ctx, app)` from a click
+or tap, then use `Notify` or `Show`. A running page can receive clicks. A PWA
+service worker can also show action buttons and reopen the app after a click.
+OS and browser support varies for actions and badges. Inline replies and
+Android notification channels have no portable browser equivalent.
+
+For remote delivery, set the **public** VAPID key from your push server.
+
+```toml
+[web]
+pwa = true
+vapid_public_key = "YOUR_BASE64URL_PUBLIC_KEY"
+```
+
+Call `push.Listen` early, request permission and call `push.Token(ctx)` before
+`push.Keys()`. Send the subscription endpoint, `p256dh` and `auth` to your
+server. Keep the VAPID private key there. Send standard Web Push payloads with
+`id`, `title`, `body` and `data`. The generated service worker shows a visible
+notification and delivers the message to open app windows. Tapping it focuses
+or opens the app. Use `push.Unregister()` to unsubscribe.
+
 ## What each system does
 
 | | Android | iOS, macOS | Windows | Linux |

@@ -32,6 +32,8 @@ import (
 // Create it once and lay it out every frame. Its methods are for the UI
 // goroutine.
 type Zoom struct {
+	rotation float32
+	onRotate func(float32)
 	// Contextual gives it a context menu (Context).
 	elements.Contextual
 
@@ -125,12 +127,28 @@ func (z *Zoom) ZoomIn() { z.SetScale(z.target().scale * 1.25) }
 func (z *Zoom) ZoomOut() { z.SetScale(z.target().scale / 1.25) }
 
 // Reset returns to scale 1, centred, animated.
-func (z *Zoom) Reset() { z.SetScale(1) }
+func (z *Zoom) Reset() { z.rotation = 0; z.SetScale(1) }
 
 // ToView converts a point in the content's own (unscaled) coordinates to
 // the view's.
-func (z *Zoom) ToView(p f32.Point) f32.Point { return z.offset.Add(p.Mul(z.scale)) }
+func (z *Zoom) ToView(p f32.Point) f32.Point {
+	return z.offset.Add(z.rotate(p, z.rotation).Mul(z.scale))
+}
 
 // ToContent converts a point in the view to the content's own
 // coordinates: where a tap on the view lands on the page.
-func (z *Zoom) ToContent(p f32.Point) f32.Point { return p.Sub(z.offset).Div(z.scale) }
+func (z *Zoom) ToContent(p f32.Point) f32.Point {
+	return z.rotate(p.Sub(z.offset).Div(z.scale), -z.rotation)
+}
+
+// OnRotate enables two-finger rotation. The angle is clockwise in radians.
+func (z *Zoom) OnRotate(fn func(float32)) *Zoom { z.onRotate = fn; return z }
+func (z *Zoom) Rotation() float32               { return z.rotation }
+
+func (z *Zoom) rotate(p f32.Point, radians float32) f32.Point {
+	if radians == 0 {
+		return p
+	}
+	center := f32.Pt(float32(z.size.X)/2, float32(z.size.Y)/2)
+	return f32.Affine2D{}.Rotate(center, radians).Transform(p)
+}

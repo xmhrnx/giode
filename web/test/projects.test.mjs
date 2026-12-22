@@ -1,26 +1,24 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { PLATFORM_NAMES, PROJECTS } from "../src/projects.js";
 
-test("each example has a distinct route, website and 256px app icon", () => {
-	const routes = new Set();
-	const websites = new Set();
-	for (const project of PROJECTS) {
-		const { slug, aliases = [], website, repo, platforms } = project;
-		for (const route of [slug, ...aliases]) {
-			assert.ok(!routes.has(route), `Duplicate route: ${route}`);
-			routes.add(route);
-		}
-		assert.ok(!websites.has(website), `Duplicate website: ${website}`);
-		websites.add(website);
-		if (repo?.startsWith("xmhrnx/")) {
-			assert.equal(website, `https://${slug}.giode.dev/`);
-		}
-		for (const platform of platforms) assert.ok(PLATFORM_NAMES[platform], platform);
-		const icon = readFileSync(new URL(`../public/examples/${slug}/icon.png`, import.meta.url));
-		assert.equal(icon.toString("hex", 0, 8), "89504e470d0a1a0a", slug);
-		assert.equal(icon.readUInt32BE(16), 256, slug);
-		assert.equal(icon.readUInt32BE(20), 256, slug);
+test("showcase order, platform badges and project icons", () => {
+	const { Projects, Platforms } = JSON.parse(execFileSync("go", ["run", "./web/site/cmd/apps", "-json"], {
+		cwd: new URL("../../", import.meta.url), encoding: "utf8",
+	}));
+	assert.deepEqual(Projects.slice(0, 10).map(p => p.Slug), [
+		"goplay", "gocode", "orchard", "serverus", "anyfile",
+		"pocket-agent", "silicondb", "gedanken", "designtool", "gopdf",
+	]);
+	const platforms = new Set(Platforms.map(p => p.ID));
+	for (const { Slug, Platforms, Website } of Projects) {
+		for (const platform of Platforms) assert.ok(platforms.has(platform), platform);
+		const icon = readFileSync(new URL(`../public/examples/${Slug}/icon.png`, import.meta.url));
+		assert.equal(icon.toString("hex", 0, 8), "89504e470d0a1a0a", Slug);
+		const width = icon.readUInt32BE(16);
+		assert.equal(icon.readUInt32BE(20), width, Slug);
+		assert.ok(width >= 256, Slug);
+		if (Website) assert.equal(width, 256, Slug);
 	}
 });

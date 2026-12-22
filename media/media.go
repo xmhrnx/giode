@@ -1,7 +1,7 @@
 // Package media plays audio and video files and streams on each
 // platform's own engine: AVPlayer on iOS and macOS, MediaPlayer on
 // Android, Media Foundation's media engine on Windows and GStreamer on
-// Linux (loaded when a player opens; nothing is needed to build).
+// Linux. Web builds use the browser's media element and codecs.
 //
 //	p, err := media.Open(ctx, app, "talk.mp4", media.Options{Autoplay: true})
 //	...

@@ -8,6 +8,7 @@ import (
 	"gioui.org/io/key"
 	"gioui.org/layout"
 
+	dom "github.com/xmhrnx/giode/v2/internal/webdom"
 	"github.com/xmhrnx/giode/v2/ui/components/chip"
 	"github.com/xmhrnx/giode/v2/ui/components/input"
 	"github.com/xmhrnx/giode/v2/ui/components/kit"
@@ -95,10 +96,14 @@ func (m *MultiSelect) OnChange(fn func([]Option)) *MultiSelect {
 }
 
 // Values are the picked options, in order.
-func (m *MultiSelect) Values() []Option { return append([]Option(nil), m.values...) }
+func (m *MultiSelect) Values() []Option {
+	dom.Observe(m)
+	return append([]Option(nil), m.values...)
+}
 
 // Strings are the picked values.
 func (m *MultiSelect) ValueStrings() []string {
+	dom.Observe(m)
 	out := make([]string, len(m.values))
 	for i, v := range m.values {
 		out[i] = v.Value
@@ -120,7 +125,10 @@ func (m *MultiSelect) SetValues(vals ...Option) {
 func (m *MultiSelect) Input() *input.Input { return m.field }
 
 // Opened reports whether the option list shows.
-func (m *MultiSelect) Opened() bool { return m.open }
+func (m *MultiSelect) Opened() bool {
+	dom.Observe(m)
+	return m.open
+}
 
 func (m *MultiSelect) has(v string) bool {
 	for _, x := range m.values {

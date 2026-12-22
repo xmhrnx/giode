@@ -93,7 +93,7 @@ type Config struct {
 // library (e.g. Right/Bottom-anchored Box children) only supports a
 // nonzero offset from the far edge, since Go's int zero value can't
 // distinguish "flush" from "not set" the way it can for Left/Top.
-func New(cfg Config, st ...styles.Styles) elements.Element {
+func nativeShell(cfg Config, st ...styles.Styles) elements.Element {
 	root := styles.Merge(styles.Styles{Width: -1, Height: -1}, first(st))
 
 	return elements.Raw(func(gtx layout.Context) layout.Dimensions {

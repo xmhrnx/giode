@@ -1,5 +1,5 @@
 // Package rtc makes audio and video calls and data connections over
-// WebRTC, on pion. It doesn't do signaling: the app carries the offer,
+// WebRTC, using Pion on native targets and RTCPeerConnection on the web. It doesn't do signaling: the app carries the offer,
 // the answer and the candidates between the peers, over its own server.
 //
 //	c, _ := rtc.New(ctx, app, rtc.Config{
@@ -12,7 +12,8 @@
 //	c.Accept(answer)           // their answer
 //	c.AddCandidate(candidate)  // each of theirs
 //
-// Audio is G.711 (PCMU, PCMA) out of the box, which every WebRTC peer
+// Browsers negotiate their own codecs and accept 48 kHz mono PCM.
+// On native targets audio is G.711 (PCMU, PCMA) out of the box, which every WebRTC peer
 // speaks; Config.AudioCodecs adds others, such as Opus. Video needs a
 // VideoCodec: frames go out through SendVideo and arrive on
 // RemoteVideo.

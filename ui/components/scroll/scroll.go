@@ -141,6 +141,8 @@ func (s *Scroll) ScrollToBottom() {
 
 // ScrollTo sets the vertical offset in pixels.
 func (s *Scroll) ScrollTo(v float32) {
+	s.following = false
+	s.measured = true
 	s.offset = v
 }
 
@@ -164,7 +166,7 @@ func (s *Scroll) ScrollToDp(v float32) {
 	if scale <= 0 {
 		scale = elements.DisplayScale()
 	}
-	s.offset = v * scale
+	s.ScrollTo(v * scale)
 }
 
 // ScrollBy moves the content by dx, dy pixels, as a wheel or drag

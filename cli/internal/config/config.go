@@ -827,13 +827,21 @@ func (c *Config) LinuxID() string {
 	return c.App.ID
 }
 
-// Web configures WebAssembly builds.
+// Web configures browser builds.
 type Web struct {
+	// Renderer defaults to the browser DOM. "canvas" selects full-window Gio.
+	Renderer string `toml:"renderer"`
+	// Optional browser-native assets, relative to the project directory.
+	Stylesheet string `toml:"stylesheet"`
+	Script     string `toml:"script"`
+	Template   string `toml:"template"`
 	// Port is where giode run web serves the app, 8080 by default.
 	Port int `toml:"port"`
 	// PWA makes the site an installable progressive web app that works
-	// offline: a manifest, icons and a service worker. True by default.
+	// offline: a manifest, icons and a service worker. Defaults to true for canvas.
 	PWA *bool `toml:"pwa"`
+	// VAPIDPublicKey enables Web Push through the app service worker.
+	VAPIDPublicKey string `toml:"vapid_public_key"`
 	// ShortName is the name under the home screen icon (app.name by
 	// default); ThemeColor and BackgroundColor CSS colors for the
 	// title bar and splash screen.
@@ -859,6 +867,14 @@ func Find(dir string) (string, error) {
 		}
 		dir = parent
 	}
+}
+
+// WebProject lets a standalone Go main package run in the browser without
+// creating giode.toml or modifying the module.
+func WebProject(dir string) *Config {
+	c := &Config{Dir: dir, App: App{Name: filepath.Base(dir)}}
+	c.setDefaults()
+	return c
 }
 
 // Load reads and checks a giode.toml file.

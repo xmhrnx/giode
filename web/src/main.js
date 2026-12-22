@@ -1,20 +1,29 @@
-import "./style.css";
 import { renderHome } from "./pages/home.js";
 import { renderDocs, hasDoc } from "./pages/docs.js";
 import { renderExamples, openProject } from "./pages/examples.js";
 import { renderGallery } from "./pages/gallery.js";
-import { selectTab } from "./widgets.js";
+import { selectTab, missing } from "./widgets.js";
 
 // The site is one page routed by the URL hash, so it works from any
-// static host (GitHub Pages) and every page has a shareable link:
+// static host and every page has a shareable link:
 //
 //	#/                      home
 //	#/docs/<page>[#section] a docs page (Markdown under ../docs)
 //	#/gallery/<component>   live component and source
 //	#/examples              apps built with Giode
-//	#/examples/<slug>       redirects to that app's own website
+//	#/examples/<slug>       redirects to the app website or repository
 
+try {
+	const theme = localStorage.getItem("theme");
+	if (theme) document.documentElement.dataset.theme = theme;
+} catch {}
+document.documentElement.classList.add("js");
 const view = document.getElementById("view");
+document.querySelector(".skip").addEventListener("click", (event) => {
+	event.preventDefault();
+	view.focus();
+	view.scrollIntoView();
+});
 
 // parseHash splits "#/docs/window#drawing" into the route and the
 // section to scroll to.
@@ -56,8 +65,7 @@ async function route() {
 		location.replace("#/docs/" + path + (section ? "#" + section : ""));
 		return;
 	} else {
-		view.innerHTML = `<section class="notfound"><h1>404</h1><p>There's nothing at <code>${path.replace(/</g, "&lt;")}</code>.</p><a class="btn btn-primary" href="#/">Go home</a></section>`;
-		document.title = "Not found - Giode";
+		missing(view, "missing-route", path);
 	}
 	if (section) {
 		requestAnimationFrame(() => scrollToSection(section));
@@ -81,16 +89,14 @@ function setActiveNav(name) {
 // --- Theme -------------------------------------------------------------------
 
 const themeBtn = document.getElementById("theme-btn");
-const SUN = '<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg>';
-const MOON = '<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>';
-
 function currentTheme() {
 	return document.documentElement.dataset.theme ||
 		(matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
 }
 
 function paintThemeButton() {
-	themeBtn.innerHTML = currentTheme() === "dark" ? SUN : MOON;
+	themeBtn.querySelector(".theme-sun").hidden = currentTheme() !== "dark";
+	themeBtn.querySelector(".theme-moon").hidden = currentTheme() === "dark";
 }
 
 themeBtn.addEventListener("click", () => {

@@ -3,6 +3,7 @@
 package pagination
 
 import (
+	dom "github.com/xmhrnx/giode/v2/internal/webdom"
 	"github.com/xmhrnx/giode/v2/ui/components/kit"
 	"strconv"
 
@@ -52,6 +53,7 @@ func New(total int, st ...styles.Styles) *Pagination {
 
 // Current returns the current page (1-indexed).
 func (p *Pagination) Current() int {
+	dom.Observe(p)
 	return p.current
 }
 

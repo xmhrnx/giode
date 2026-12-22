@@ -61,3 +61,36 @@ func TestMake(t *testing.T) {
 		t.Errorf("maskable padding %v, want the corner color", mimg.At(5, 5))
 	}
 }
+
+func TestBrowserServices(t *testing.T) {
+	for _, enabled := range []bool{false, true} {
+		dir := t.TempDir()
+		if err := os.WriteFile(filepath.Join(dir, "index.html"), []byte("<html><head></head><body></body></html>"), 0644); err != nil {
+			t.Fatal(err)
+		}
+		a := App{Name: "Notes", ShareTarget: enabled}
+		if enabled {
+			a.VAPIDPublicKey = "abc-def_ghi"
+		}
+		if err := Make(a, dir); err != nil {
+			t.Fatal(err)
+		}
+		read := func(name string) string {
+			data, err := os.ReadFile(filepath.Join(dir, name))
+			if err != nil {
+				t.Fatal(err)
+			}
+			return string(data)
+		}
+		for file, marker := range map[string]string{"manifest.webmanifest": `"share_target"`, "index.html": `name="giode-vapid-public-key" content="abc-def_ghi"`, "sw.js": "giode-share"} {
+			if strings.Contains(read(file), marker) != enabled {
+				t.Errorf("enabled=%t: unexpected %s", enabled, file)
+			}
+		}
+		for _, event := range []string{"notificationclick", "push"} {
+			if !strings.Contains(read("sw.js"), `addEventListener("`+event+`"`) {
+				t.Errorf("missing %s handler", event)
+			}
+		}
+	}
+}

@@ -8,6 +8,7 @@ import (
 	"gioui.org/gesture"
 	"gioui.org/io/key"
 	"gioui.org/unit"
+	dom "github.com/xmhrnx/giode/v2/internal/webdom"
 	"github.com/xmhrnx/giode/v2/ui/components/kit"
 	"github.com/xmhrnx/giode/v2/ui/elements"
 	"github.com/xmhrnx/giode/v2/ui/styles"
@@ -31,6 +32,7 @@ import (
 // stateful controls by item key with Keyed so they keep their state
 // when they leave the viewport.
 type List struct {
+	web dom.Viewport
 	// vclip is its viewport, for drop targets in its rows.
 	vclip elements.VisibleClip
 	// Contextual gives it a context menu (Context).

@@ -17,6 +17,7 @@ import (
 	"gioui.org/gesture"
 	"gioui.org/layout"
 
+	dom "github.com/xmhrnx/giode/v2/internal/webdom"
 	"github.com/xmhrnx/giode/v2/ui/components/input"
 	"github.com/xmhrnx/giode/v2/ui/components/kit"
 	"github.com/xmhrnx/giode/v2/ui/components/menu"
@@ -93,6 +94,7 @@ type SortKey struct {
 //		datagrid.Column{Key: "value", Title: "Value", Align: giode.TextAlignEnd, Sortable: true},
 //	).Freeze(1).Checkboxes(true).OnActivate(openDeal)
 type DataGrid struct {
+	web dom.Viewport
 	// Contextual gives it a context menu (Context), over the whole
 	// grid; RowMenu builds one per row.
 	elements.Contextual
@@ -452,6 +454,7 @@ func (g *DataGrid) SortKeys() []SortKey {
 
 // Selected reports whether row is selected.
 func (g *DataGrid) Selected(row int) bool {
+	dom.Observe(g)
 	return g.sel.has(g.keyOf(row))
 }
 
@@ -459,6 +462,7 @@ func (g *DataGrid) Selected(row int) bool {
 // selected that's every row, so prefer AllSelected and Unselected for
 // large sources.
 func (g *DataGrid) SelectedRows() []int {
+	dom.Observe(g)
 	var out []int
 	for i := range g.src.Len() {
 		if g.Selected(i) {
@@ -487,7 +491,10 @@ func (g *DataGrid) Unselected() []any {
 }
 
 // SelectedCount returns how many rows are selected.
-func (g *DataGrid) SelectedCount() int { return g.sel.count(g.src.Len()) }
+func (g *DataGrid) SelectedCount() int {
+	dom.Observe(g)
+	return g.sel.count(g.src.Len())
+}
 
 // SelectAll selects every row, or none.
 func (g *DataGrid) SelectAll(on bool) {

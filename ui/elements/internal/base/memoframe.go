@@ -36,10 +36,21 @@ func BeginFrame() {
 // EndFrame finishes a frame, releasing keyed memos (see Memo) that
 // weren't laid out during it. The app calls it after every frame.
 func EndFrame() {
+	for _, fn := range placed {
+		fn()
+	}
+	clear(placed)
+	placed = placed[:0]
+	sweepComponents(false)
 	defer textrender.FrameDone()
 	for k, c := range memos {
 		if c.alive != frameNumber {
 			delete(memos, k)
+		}
+	}
+	for k, c := range webMemos {
+		if c.alive != frameNumber {
+			delete(webMemos, k)
 		}
 	}
 	sweepKeyed()
@@ -47,3 +58,8 @@ func EndFrame() {
 		sweepAnchors()
 	}
 }
+
+// OnPlaced runs after parent layouts have resolved all child positions.
+func OnPlaced(fn func()) { placed = append(placed, fn) }
+
+var placed []func()

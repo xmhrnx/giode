@@ -8,6 +8,7 @@ import (
 	"gioui.org/text"
 	"gioui.org/widget"
 
+	dom "github.com/xmhrnx/giode/v2/internal/webdom"
 	"github.com/xmhrnx/giode/v2/ui/elements"
 	"github.com/xmhrnx/giode/v2/ui/state"
 	"github.com/xmhrnx/giode/v2/ui/styles"
@@ -83,6 +84,7 @@ func New(placeholder string, st ...styles.Styles) *Input {
 
 // Text returns the current content.
 func (i *Input) Text() string {
+	dom.Observe(i)
 	return i.editor.Text()
 }
 

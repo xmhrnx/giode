@@ -1,0 +1,14 @@
+[app]
+name = "Conversations"
+id = "org.giode.example.conversations"
+version = "0.1.0"
+platforms = ["linux", "macos", "windows", "android", "ios", "web"]
+
+[android]
+permissions = ["network", "microphone"]
+
+[ios.plist]
+NSMicrophoneUsageDescription = "Use the microphone for a local test call."
+
+[macos.plist]
+NSMicrophoneUsageDescription = "Use the microphone for a local test call."

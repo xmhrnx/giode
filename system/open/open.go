@@ -47,7 +47,7 @@ func URL(ctx context.Context, a *app.App, rawURL string) error {
 //     macOS; on Linux the desktop portal's OpenURI, which Flatpak and
 //     Snap apps need, else xdg-open). It waits for the portal's answer:
 //     giode.ErrCanceled when the user dismisses its app chooser.
-//   - The web returns giode.ErrNotSupported.
+//   - Browsers open supported media, PDF and text files in a new tab.
 //
 // Call it from a goroutine: on Android it may copy the file.
 func With(ctx context.Context, a *app.App, path string) error {

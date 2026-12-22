@@ -17,7 +17,6 @@ import (
 	"gioui.org/f32"
 	"gioui.org/io/pointer"
 	"gioui.org/op"
-
 	"github.com/xmhrnx/giode/v2/ui/elements/internal/base"
 )
 
@@ -230,7 +229,9 @@ func SetExporter(fn Exporter) { exporter = fn }
 
 // CanExport reports whether drags can leave the window on this
 // platform.
-func CanExport() bool { return exporter != nil }
+func CanExport() bool { return exporter != nil || browserDrag }
+
+var browserDrag bool
 
 // export hands the drag to the operating system, if its source exports
 // something. It reports whether it did: the in-app drag is then over,

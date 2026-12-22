@@ -7,6 +7,12 @@ doesn't link the WebView package or start a browser.
 A WebView can share a window with [native widgets](native.md). Give each
 a separate layout area so their platform views do not overlap.
 
+The [HTML renderer](../web.md) uses an iframe. A remote site can block
+embedding. Inline HTML previews use a sandbox with scripts disabled. The
+controller supports navigation and reload. History and stop require a
+same-origin document. Evaluation also requires the page's security policy to
+permit it.
+
 ## Embed a page
 
 Give the browser a bounded area. This example leaves a toolbar at the top and
@@ -69,8 +75,8 @@ page := "<h1>Invoice preview</h1><p>Nothing due.</p>"
 preview := webview.New(giode.Styles{Width: -1, Height: 320}).HTML(page)
 ```
 
-Only pass trusted HTML. Scripts can run, and on the web the preview shares the
-app's origin. For a URL, supply an absolute HTTP or HTTPS address. Use the
+Only pass trusted HTML. Native engines can run scripts. Browser previews
+use a sandboxed frame with a separate origin and scripts disabled. For a URL, supply an absolute HTTP or HTTPS address. Use the
 [system browser](../platform.md#links) to open external links and the
 [authentication service](../auth.md) for sign-in.
 
@@ -94,7 +100,7 @@ app's origin. For a URL, supply an absolute HTTP or HTTPS address. Use the
 Call `Controller.Evaluate(script, done)` on the UI goroutine to run
 app-supplied JavaScript that returns a string. The callback receives the
 result on the UI goroutine. The method requires a visible browser and
-supports WebKitGTK, WebView2 and WKWebView. Pass data as encoded JavaScript
+supports WebKitGTK, WebView2, WKWebView and permitted same-origin browser frames. Pass data as encoded JavaScript
 arguments and keep executable source under the app's control.
 
 ## Platforms

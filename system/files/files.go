@@ -19,13 +19,11 @@ package files
 
 import (
 	"context"
-	"errors"
 	"io"
 	"strings"
 
 	"github.com/xmhrnx/giode/v2/app"
 	"github.com/xmhrnx/giode/v2/internal/apphost"
-	"github.com/xmhrnx/giode/v2/internal/platform/picker"
 )
 
 // ErrCanceled is returned when the user closes a dialog or picker
@@ -67,7 +65,7 @@ func extensions(filters []Filter) []string {
 func Open(ctx context.Context, a *app.App, filter ...Filter) (io.ReadCloser, error) {
 	exts := extensions(filter)
 	return apphost.Await(ctx, func() (io.ReadCloser, error) {
-		fs, err := chooseFiles(apphost.Of(a), exts, false)
+		fs, err := chooseFiles(ctx, apphost.Of(a), exts, false)
 		if err != nil {
 			return nil, err
 		}
@@ -79,7 +77,7 @@ func Open(ctx context.Context, a *app.App, filter ...Filter) (io.ReadCloser, err
 func OpenMany(ctx context.Context, a *app.App, filter ...Filter) ([]io.ReadCloser, error) {
 	exts := extensions(filter)
 	return apphost.Await(ctx, func() ([]io.ReadCloser, error) {
-		return chooseFiles(apphost.Of(a), exts, true)
+		return chooseFiles(ctx, apphost.Of(a), exts, true)
 	}, func(fs []io.ReadCloser) {
 		for _, f := range fs {
 			f.Close()
@@ -92,25 +90,8 @@ func OpenMany(ctx context.Context, a *app.App, filter ...Filter) ([]io.ReadClose
 // Android that's the system's "create document" picker.
 func Save(ctx context.Context, a *app.App, name string) (io.WriteCloser, error) {
 	return apphost.Await(ctx, func() (io.WriteCloser, error) {
-		return apphost.Of(a).Explorer().CreateFile(name)
+		return createFile(ctx, apphost.Of(a), name)
 	}, closeFile[io.WriteCloser])
 }
 
 func closeFile[T io.Closer](f T) { f.Close() }
-
-// chooseFiles shows the platform's open dialog: its own where it has
-// one, else Gio's explorer.
-func chooseFiles(h apphost.Host, exts []string, multiple bool) ([]io.ReadCloser, error) {
-	files, err := picker.OpenFiles(h, exts, multiple)
-	if !errors.Is(err, picker.ErrUseFallback) {
-		return files, err
-	}
-	if !multiple {
-		f, err := h.Explorer().ChooseFile(exts...)
-		if err != nil {
-			return nil, err
-		}
-		return []io.ReadCloser{f}, nil
-	}
-	return h.Explorer().ChooseFiles(exts...)
-}

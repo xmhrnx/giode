@@ -1,17 +1,18 @@
 # Documentation site
 
 This folder (`docs/`) holds the documentation source: one Markdown file per page, with
-`ui/components/` and `cli/` for those sections. The website lives in [`../web`](../web), a
-Vite app that renders these files next to its home and examples pages; see
-`../web/README.md` for how to run it.
+`components/` and `cli/` for those sections. The website lives in [`../web`](../web), and uses
+HTML, CSS and JavaScript. From the repository root run `node web/build.mjs` to
+build the site into `web/dist/site/`.
+See [the website guide](../web/README.md) for how to run it.
 
 ## Adding a page
 
 1. Create `docs/<name>.md` (or `docs/<section>/<name>.md`).
-2. Add an entry to `NAV` in `web/src/nav.js`.
+2. Add an entry to `Navigation` in `web/site/catalog/navigation.go`.
 
 Markdown links between pages are relative to the current file (`[button](button.md)`
-inside `ui/components/README.md`); the site resolves them, including `#section` anchors.
+inside `components/README.md`); the site resolves them, including `#section` anchors.
 
 ## Supported Markdown
 

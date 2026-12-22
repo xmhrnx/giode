@@ -1,0 +1,4 @@
+#giode-root { min-height:100%; font-size:15px }
+img { max-height:236px; object-fit:contain }
+.g-track { display:grid; gap:.25rem; height:auto !important }
+.g-track input { margin:0 }

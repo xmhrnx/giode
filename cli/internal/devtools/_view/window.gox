@@ -4,6 +4,8 @@ package devwindow
 import (
 	"cmp"
 	"fmt"
+	"github.com/xmhrnx/giode/v2/devtools/inspect"
+	"net/http"
 	"slices"
 	"time"
 
@@ -15,6 +17,11 @@ import (
 type giodeDevWindow struct {
 	*app.DevTools
 	page        string
+	panel       string
+	issue       string
+	network     []inspect.Event
+	data        []*inspect.Field
+	rows        *giode.VirtualListElement
 	narrow      bool
 	visible     []int
 	details     *giode.LazyListElement
@@ -24,9 +31,11 @@ type giodeDevWindow struct {
 	frames      []app.DevFrame
 	functions   []profile.Function
 	calls       []profile.Call
+	memory      []profile.Memory
 }
 
 func init() {
+	http.DefaultTransport = inspect.Transport{Base: http.DefaultTransport}
 	app.RegisterDevTools(func(d *app.DevTools) func() giode.Element {
 		w := &giodeDevWindow{DevTools: d, page: "Functions"}
 		w.tree = <virtualList count={func() int { return len(w.visible) }} itemHeight={32} item={w.treeRow} />
@@ -81,17 +90,21 @@ func (w *giodeDevWindow) action() giode.Element {
 func (w *giodeDevWindow) view(narrow bool) giode.Element {
 	w.narrow = narrow
 	var content giode.Element
-	if w.Profiler {
+	if w.panel != "" {
+		content = w.diagnostics()
+	} else if w.Profiler {
 		content = w.profiler()
 	} else {
 		content = w.inspector()
 	}
 	return <stack style={{Width: "fill", Height: "fill", Background: "#ffffff", Color: "#14233c"}}>
-		       <row style={{Width: "fill", Height: 54, Align: "center", Padding: "0 12", Background: "#f1f4f9", Gap: 4, Wrap: "nowrap"}}>
-			       {w.control("elements", "Elements", !w.Profiler, func() { w.ShowProfiler(false) })}
-			       {w.control("profiler", "Profiler", w.Profiler, func() { w.ShowProfiler(true) })}
+		       <row style={{Width: "fill", Align: "center", Padding: "8 12", Background: "#f1f4f9", Gap: 4, Wrap: "wrap"}}>
+			       {w.control("elements", "Elements", w.panel == "" && !w.Profiler, func() { w.panel = ""; w.ShowProfiler(false) })}
+			       {w.control("profiler", "Profiler", w.panel == "" && w.Profiler, func() { w.panel = ""; w.ShowProfiler(true) })}
 			       <box style={{FlexGrow: 1}} />
-			       {w.action()}
+			       {w.control("net", "Network", w.panel == "Network", func() { w.selectPanel("Network") })}
+			       {w.control("state", "State", w.panel == "State", func() { w.selectPanel("State") })}
+			       <visible if={w.panel == ""}>{w.action()}</visible>
 		       </row>
 		       <box style={{Width: "fill", Height: 1, Background: "#dfe5ef"}} />
 		       <box style={{Width: "fill", FlexGrow: 1}}>{content}</box>
@@ -245,6 +258,8 @@ func (w *giodeDevWindow) newTable() *giode.VirtualListElement {
 	}
 	count := func() int {
 		switch w.page {
+		case "Memory":
+			return len(w.memory)
 		case "Frames":
 			return len(w.frames)
 		case "Calls":
@@ -259,13 +274,14 @@ func (w *giodeDevWindow) newTable() *giode.VirtualListElement {
 func (w *giodeDevWindow) profiler() giode.Element {
 	st, frames := w.Frames()
 	w.frames = frames
+	w.memory = w.Calls.MemoryHistory()
 	var count uint64
 	count, w.functions, w.calls = w.Calls.Snapshot(w.page == "Calls")
 	slices.SortFunc(w.functions, func(a, b profile.Function) int {
 		return cmp.Or(cmp.Compare(b.Total, a.Total), cmp.Compare(a.Name, b.Name), cmp.Compare(a.Source, b.Source))
 	})
 	var tabs []giode.Element
-	for _, page := range []string{"Functions", "Calls", "Frames"} {
+	for _, page := range []string{"Functions", "Calls", "Frames", "Memory"} {
 		tabs = append(tabs, w.control(page, page, w.page == page, func() {
 			w.page = page
 			w.table = w.newTable()
@@ -292,6 +308,14 @@ func (w *giodeDevWindow) profiler() giode.Element {
 			title, detail = "Calls", fmt.Sprintf("Latest %d of %d, newest first", len(w.calls), count)
 			columns = []string{"Start", "Duration"}
 		}
+		if w.page == "Memory" {
+			title, detail = "Memory", "Go heap, live after GC, object count and cumulative GC cycles"
+			columns = []string{"Heap", "Live", "Objects", "GC"}
+			if n := len(w.memory); n > 0 {
+				last, first := w.memory[0], w.memory[n-1]
+				detail = fmt.Sprintf("Heap %+.2f MiB   ·   %d allocations   ·   %.2f MiB allocated", (float64(last.Heap)-float64(first.Heap))/(1<<20), last.Allocations-first.Allocations, float64(last.Allocated-first.Allocated)/(1<<20))
+			}
+		}
 		if w.page == "Frames" {
 			title, detail = "Frame history", fmt.Sprintf("Latest %d, newest first", len(frames))
 			columns = []string{"Build", "Render", "Total"}
@@ -299,7 +323,7 @@ func (w *giodeDevWindow) profiler() giode.Element {
 		content = <stack style={{Width: "fill", Height: "fill"}}>
 			          <visible if={w.page == "Frames"}>{w.timeline(st)}</visible>
 			          {w.header(title, detail)}
-			          {w.columns("Function", "", columns, true)}
+			          {w.columns(map[bool]string{true: "Elapsed", false: "Function"}[w.page == "Memory"], "", columns, true)}
 			          <box style={{Width: "fill", FlexGrow: 1}}>{w.table}</box>
 		          </stack>
 	}
@@ -332,6 +356,10 @@ func (w *giodeDevWindow) duration(d time.Duration) string {
 func (w *giodeDevWindow) tableRow(i int) giode.Element {
 	t := w.duration
 	switch w.page {
+	case "Memory":
+		m := w.memory[i]
+		mib := func(v uint64) string { return fmt.Sprintf("%.1f MiB", float64(v)/(1<<20)) }
+		return w.columns(t(m.At), "", []string{mib(m.Heap), mib(m.Live), fmt.Sprint(m.Objects), fmt.Sprint(m.Collections)}, false)
 	case "Frames":
 		f := w.frames[i]
 		return w.columns(fmt.Sprint(w.FrameNumber-i), "", []string{t(f.Build), t(f.Render), t(f.Build + f.Render)}, false)
@@ -413,4 +441,73 @@ func (w *giodeDevWindow) timeline(st app.FrameStats) giode.Element {
 		       {phase("Build", st.Build)}
 		       {phase("Render", st.Render)}
 	       </stack>
+}
+
+func (w *giodeDevWindow) selectPanel(panel string) {
+	w.panel = panel
+	w.issue = ""
+	count := func() int {
+		if w.panel == "Network" {
+			return len(w.network)
+		}
+		return len(w.data)
+	}
+	w.rows = <virtualList count={count} itemHeight={64} item={w.diagnosticRow} />
+	w.Refresh()
+}
+func (w *giodeDevWindow) diagnostics() giode.Element {
+	w.network = inspect.Network()
+	w.data = inspect.Fields()
+	detail := "Latest 256 events · time to response headers"
+	if w.panel == "State" {
+		detail = "Registered values · edit JSON and press Enter"
+	}
+	var body giode.Element = w.rows
+	if w.panel == "State" && len(w.data) == 0 {
+		body = w.hint("Register a value with inspect.State to edit it here.")
+	}
+	if w.panel == "Network" && len(w.network) == 0 {
+		body = w.hint("Waiting for HTTP requests and traced WebSocket messages.")
+	}
+	return <stack style={{Width: "fill", Height: "fill"}}>
+		       {w.header(w.panel, detail)}
+		       <visible if={w.issue != ""}>
+			       <text style={{Color: "#b32d45"}}>{w.issue}</text>
+		       </visible>
+		       <box style={{FlexGrow: 1, Width: "fill"}}>{body}</box>
+	       </stack>
+}
+func (w *giodeDevWindow) diagnosticRow(i int) giode.Element {
+	if w.panel == "Network" {
+		event := w.network[i]
+		size := "unknown length"
+		if event.Bytes >= 0 {
+			size = fmt.Sprintf("%d bytes", event.Bytes)
+		}
+		return <stack style={{Padding: "8 16", Width: "fill", Gap: 4}}>
+			       <text style={{FontSize: 14, FontWeight: "semibold"}}>{event.Method + "  " + event.Host}</text>
+			       <text style={{FontSize: 12, Color: "#566782"}}>{event.Status + "   ·   " + size + "   ·   " + w.duration(event.Elapsed)}</text>
+		       </stack>
+	}
+	f := w.data[i]
+	field := giode.Keyed(w, f, func() *giode.InputElement {
+		input := <input submit={func(raw string) {
+			         w.issue = ""
+			         if err := f.Write(raw); err != nil {
+				         w.issue = err.Error()
+			         }
+			         w.Refresh()
+		         }}>
+			         {f.Name}
+		         </input>
+		input.SetText(f.Read())
+		return input
+	})
+	return <row style={{Width: "fill", Align: "center", Gap: 8, Padding: "8 16"}}>
+		       <stack style={{FlexGrow: 1}}>
+			       <text>{f.Name}</text>
+			       <text style={{FontSize: 12, Color: "#566782"}}>{f.Read()}</text>
+		       </stack>
+		       <box style={{Width: 180}}>{field}</box>
+	       </row>
 }

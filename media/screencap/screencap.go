@@ -1,8 +1,7 @@
 // Package screencap captures the screen, for sharing it in a call or
 // recording it: a stream of frames from a display.
 //
-//	srcs, _ := screencap.Sources(ctx)
-//	c, err := screencap.Start(ctx, app, screencap.Options{Source: srcs[0].ID, FPS: 15},
+//	c, err := screencap.Start(ctx, app, screencap.Options{FPS: 15},
 //		func(f screencap.Frame) { encoder.Encode(f.Image) })
 //	...
 //	c.Stop()
@@ -11,7 +10,8 @@
 // later; the user allows screen recording in System Settings), Linux on
 // X11 (on Wayland, through Xwayland, only X11 windows show), Android
 // (MediaProjection: the user confirms each time) and iOS (ReplayKit:
-// the app's own screen). Elsewhere Start returns giode.ErrNotSupported.
+// the app's own screen). Browsers with getDisplayMedia show their own
+// picker on Start. Leave Source empty and start from a click or tap.
 package screencap
 
 import (

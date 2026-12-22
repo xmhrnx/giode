@@ -181,8 +181,9 @@ On the web, `share.Text` opens the browser’s share sheet for text or a single 
 Use `item.Available()` to decide whether to show the share action, and start the share from
 a direct click or tap while browser activation is still current. Start it in a goroutine
 if the app needs to stay interactive while the share sheet is open. For browsers without Web
-Share, offer a Copy link action with `app.SetClipboard(link)`. File sharing returns
-`giode.ErrNotSupported` on the web. Dismissing the sheet returns `context.Canceled`.
+Share, offer a Copy link action with `app.SetClipboard(link)`. Browsers with file sharing also accept
+`share.File` and `share.Files` with picked or temporary paths. Unsupported
+payloads return `giode.ErrNotSupported`. Dismissing the sheet returns `giode.ErrCanceled`.
 
 ## Background and foreground
 

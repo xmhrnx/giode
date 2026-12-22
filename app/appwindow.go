@@ -9,8 +9,6 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/xmhrnx/giode/v2/ui/fonts"
-
 	"gioui.org/app"
 	"gioui.org/io/system"
 	"gioui.org/unit"
@@ -23,6 +21,7 @@ import (
 	"github.com/xmhrnx/giode/v2/internal/textrender"
 	"github.com/xmhrnx/giode/v2/ui/components/menu"
 	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/fonts"
 	"github.com/xmhrnx/giode/v2/ui/i18n"
 	"github.com/xmhrnx/giode/v2/ui/state"
 	"github.com/xmhrnx/giode/v2/ui/styles/properties"
@@ -216,11 +215,6 @@ func New(cfg Config) *App {
 	a.secure.Store(cfg.SecureWindow)
 	a.title.Store(&cfg.Title)
 	currentApp.Store(a)
-	// The idle sweep runs on the UI goroutine, before one frame.
-	textrender.SetUIRunner(a.Post)
-	a.platformInit()
-	a.styleFrameEarly()
-	a.watchCapture()
 	if cfg.Locale != "" {
 		i18n.SetLocale(cfg.Locale)
 	} else {
@@ -236,6 +230,14 @@ func New(cfg Config) *App {
 		elements.InvalidateCaches()
 		a.invalidate()
 	})
+	if htmlRun != nil {
+		return a
+	}
+	// The idle sweep runs on the UI goroutine, before one frame.
+	textrender.SetUIRunner(a.Post)
+	a.platformInit()
+	a.styleFrameEarly()
+	a.watchCapture()
 	if cfg.SingleInstanceLock == nil {
 		// Restarted by an update: let the old process finish first.
 		host.WaitForUpdate()
@@ -282,6 +284,13 @@ func New(cfg Config) *App {
 
 // SetFullscreen switches the window in or out of fullscreen mode.
 func (a *App) SetFullscreen(v bool) {
+	if htmlFullscreen != nil {
+		htmlFullscreen(v)
+		return
+	}
+	if a.window == nil {
+		return
+	}
 	if v {
 		a.window.Option(app.Fullscreen.Option())
 	} else {
@@ -294,6 +303,10 @@ func (a *App) SetFullscreen(v bool) {
 // Config.Title is the first. Safe to call from any goroutine.
 func (a *App) SetTitle(title string) {
 	a.title.Store(&title)
+	if htmlTitle != nil {
+		htmlTitle(title)
+		return
+	}
 	a.window.Option(app.Title(title))
 }
 
@@ -308,16 +321,25 @@ func (a *App) Title() string {
 
 // Minimize minimizes the window.
 func (a *App) Minimize() {
+	if a.window == nil {
+		return
+	}
 	a.window.Perform(system.ActionMinimize)
 }
 
 // Maximize maximizes the window.
 func (a *App) Maximize() {
+	if a.window == nil {
+		return
+	}
 	a.window.Perform(system.ActionMaximize)
 }
 
 // Unmaximize restores the window from its maximized state.
 func (a *App) Unmaximize() {
+	if a.window == nil {
+		return
+	}
 	a.window.Perform(system.ActionUnmaximize)
 }
 
@@ -327,6 +349,9 @@ func (a *App) Unmaximize() {
 // automation can shrink a desktop app to a phone's size; a window
 // that isn't Resizable stays locked, at the new size.
 func (a *App) SetSize(w, h int) {
+	if a.window == nil {
+		return
+	}
 	opts := []app.Option{app.Windowed.Option(), app.Size(unit.Dp(w), unit.Dp(h))}
 	if !a.cfg.Resizable {
 		a.cfg.MinSize, a.cfg.MaxSize = image.Pt(w, h), image.Pt(w, h)
@@ -349,6 +374,9 @@ func (a *App) SetSize(w, h int) {
 
 // Center centers the window on the screen.
 func (a *App) Center() {
+	if a.window == nil {
+		return
+	}
 	a.window.Perform(system.ActionCenter)
 }
 
@@ -361,6 +389,9 @@ func (a *App) Center() {
 // launch does, see SingleInstanceLock); otherwise the taskbar button
 // flashes instead.
 func (a *App) Raise() {
+	if a.window == nil {
+		return
+	}
 	if a.raiseNative() {
 		return
 	}
@@ -374,6 +405,9 @@ func (a *App) Raise() {
 // goroutine (Gio's Perform isn't safe elsewhere), which Post reaches
 // even while the window is hidden.
 func (a *App) Close() {
+	if a.window == nil {
+		return
+	}
 	a.quitting.Store(true)
 	a.Post(func() { a.window.Perform(system.ActionClose) })
 }

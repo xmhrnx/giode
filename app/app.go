@@ -1,13 +1,6 @@
 package app
 
 import (
-	"github.com/xmhrnx/giode/v2/internal/inspect"
-	"github.com/xmhrnx/giode/v2/internal/platform"
-	"github.com/xmhrnx/giode/v2/internal/platform/giopatch"
-	"github.com/xmhrnx/giode/v2/internal/platform/power"
-	"github.com/xmhrnx/giode/v2/internal/platform/window"
-	"github.com/xmhrnx/giode/v2/ui"
-
 	"context"
 	"fmt"
 	"image"
@@ -19,7 +12,12 @@ import (
 	"gioui.org/io/event"
 	"gioui.org/layout"
 	"gioui.org/op"
-
+	"github.com/xmhrnx/giode/v2/internal/inspect"
+	"github.com/xmhrnx/giode/v2/internal/platform"
+	"github.com/xmhrnx/giode/v2/internal/platform/giopatch"
+	"github.com/xmhrnx/giode/v2/internal/platform/power"
+	"github.com/xmhrnx/giode/v2/internal/platform/window"
+	"github.com/xmhrnx/giode/v2/ui"
 	"github.com/xmhrnx/giode/v2/ui/components/menu"
 	"github.com/xmhrnx/giode/v2/ui/elements"
 	"github.com/xmhrnx/giode/v2/ui/styles/properties"
@@ -32,6 +30,12 @@ func (a *App) SetContextMenu(m *menu.Menu) {
 	a.ctxMenu = m
 }
 
+// Only the HTML build installs a browser DOM event loop.
+var htmlInvalidate func()
+var htmlFullscreen func(bool)
+var htmlTitle func(string)
+var htmlRun func(*App, func() elements.Element) error
+
 // Run drives the event loop and renders view every frame until the
 // window closes. view runs on every frame: build the UI from scratch,
 // but reuse stateful components created before Run.
@@ -41,6 +45,9 @@ func (a *App) SetContextMenu(m *menu.Menu) {
 // terminates the process. Any window close error is printed to
 // stderr.
 func (a *App) Run(view func() elements.Element) error {
+	if htmlRun != nil {
+		return htmlRun(a, view)
+	}
 	if a.rendererErr != nil {
 		return a.rendererErr
 	}
@@ -126,6 +133,7 @@ func (a *App) RunRaw(view func(gtx layout.Context) layout.Dimensions) error {
 }
 
 func (a *App) runLoop(view func() elements.Element) error {
+	defer elements.UnmountAll()
 	var ops op.Ops
 	ready := false
 	var dev *DevTools

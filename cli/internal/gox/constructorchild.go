@@ -5,6 +5,9 @@ import "strings"
 // Some children describe values passed to a constructor, such as breakpoints.
 // Keep these in the child list so interpolated values retain their position.
 func (g *gen) constructorChild(parent, kid *node) (string, bool, error) {
+	if strings.EqualFold(parent.tag, "route") && strings.EqualFold(kid.tag, "route") {
+		parent = &node{tag: "newRouter", at: parent.at}
+	}
 	spec, _, ok := g.catalogTag(parent.tag, parent.at)
 	if !ok {
 		return "", false, nil
@@ -84,6 +87,24 @@ func (g *gen) constructorChild(parent, kid *node) (string, bool, error) {
 		}
 		fields = append(fields, field+":"+g.expr(a.part))
 		view = view || field == "View"
+	}
+	if typ == "Route" {
+		var nested []string
+		views := kid.children[:0]
+		for _, c := range kid.children {
+			if c.nestedRoute {
+				nested = append(nested, c.code)
+			} else {
+				views = append(views, c)
+			}
+		}
+		kid.children = views
+		if len(nested) > 0 {
+			fields = append(fields, "Children:[]"+giodeName+".Route{"+strings.Join(nested, ",")+"}")
+			if len(views) == 0 {
+				view = true
+			}
+		}
 	}
 	lazy := typ == "Breakpoint" || typ == "Route"
 	if combo && len(kid.children) > 0 {

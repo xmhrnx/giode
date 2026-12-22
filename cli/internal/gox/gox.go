@@ -156,10 +156,15 @@ func Check(name string, src []byte, schema *Schema) ([]byte, []error, error) {
 }
 
 func check(name string, src []byte, schema *Schema, resolve bool, sourceName string) ([]byte, []error, error) {
+	return checkFor(name, src, schema, resolve, sourceName, PlatformFile(name))
+}
+
+func checkFor(name string, src []byte, schema *Schema, resolve bool, sourceName, goos string) ([]byte, []error, error) {
 	if schema == nil {
 		schema = builtinSchema()
 	}
 	g := newGen(name, src, schema, sourceName)
+	g.goos = goos
 	body, end, err := g.goCode(0, false)
 	if err != nil {
 		return nil, nil, err
@@ -223,6 +228,7 @@ func (g *gen) format(body string) ([]byte, []error, error) {
 }
 
 type gen struct {
+	goos         string
 	catalog      *catalogScope
 	inForm       bool
 	probe        *tagProbe
@@ -465,9 +471,10 @@ const (
 // part is an attribute's value or a child: its kind, its Go code (or
 // text) and where it starts.
 type part struct {
-	kind partKind
-	code string
-	at   int
+	nestedRoute bool
+	kind        partKind
+	code        string
+	at          int
 	// sugar marks style={{...}}: code holds the Styles fields.
 	sugar  bool
 	direct []entry // style properties written directly on a framework tag
@@ -550,6 +557,16 @@ func (g *gen) parse(i int) (*node, int, error) {
 			break
 		}
 		name, j := g.ident(i)
+		if _, _, ok := g.htmlTag(tag); ok {
+			for j < len(src) && src[j] == '-' {
+				suffix, k := g.ident(j + 1)
+				if suffix == "" {
+					break
+				}
+				name += "-" + suffix
+				j = k
+			}
+		}
 		if name == "" {
 			return nil, 0, g.errorf(i, "expected an attribute, /> or >")
 		}
@@ -642,7 +659,7 @@ func (g *gen) parse(i int) (*node, int, error) {
 				return nil, 0, err
 			} else if matched {
 				if arg != "" {
-					n.children = append(n.children, part{kind: elemPart, code: arg, at: i})
+					n.children = append(n.children, part{kind: elemPart, code: arg, at: i, nestedRoute: strings.EqualFold(kid.tag, "route")})
 				}
 			} else if call, matched, err := g.childCall(n, kid); err != nil {
 				return nil, 0, err
@@ -970,6 +987,9 @@ func (g *gen) configured(n *node, ctor string) (string, error) {
 
 // emit returns the Go code of an element.
 func (g *gen) emit(n *node) (string, error) {
+	if alias, tag, ok := g.htmlTag(n.tag); ok {
+		return g.htmlElement(n, alias, tag)
+	}
 	if g.inForm {
 		if code, matched, err := g.formChild(n); matched || err != nil {
 			return code, err

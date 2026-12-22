@@ -1,55 +1,22 @@
-import { PROJECTS, PLATFORM_NAMES } from "../projects.js";
-import { escapeHtml } from "../markdown.js";
-import { platformIcon, icon } from "./icons.js";
-
-function asset(p, file) {
-	return `examples/${p.slug}/${file}`;
-}
-
-function platformChips(list) {
-	return `<div class="chips">${list.map((pl) => `<span class="chip">${platformIcon(pl)}${PLATFORM_NAMES[pl]}</span>`).join("")}</div>`;
-}
+import { missing } from "../widgets.js";
 
 export function renderExamples(view) {
-	document.title = "Examples - Giode";
-	view.innerHTML = `<section class="page-hero">
-		<div class="container">
-			<span class="eyebrow">Built with Giode</span>
-			<h1>Real apps, <span class="grad">one Go codebase</span> each.</h1>
-			<p class="lead">From a GPU video player to on-device AI on phones. Every one is open source: open its website to see it and download it.</p>
-		</div>
-	</section>
-	<section class="container examples-grid">
-		${PROJECTS.map((p, i) => `
-		<article class="example-card reveal" style="--accent:${p.accent}; --i:${i}">
-			<div class="example-top">
-				<img class="app-icon" src="${asset(p, "icon.png")}" alt="" width="64" height="64" loading="lazy">
-				<span class="category">${escapeHtml(p.category)}</span>
-			</div>
-			<h2><a class="card-link" href="${p.website}" target="_blank" rel="noopener">${escapeHtml(p.name)}</a></h2>
-			<p>${escapeHtml(p.tagline)}</p>
-			${platformChips(p.platforms)}
-			<span class="more">Visit website ${icon("external", 14)}</span>
-		</article>`).join("")}
-		<a class="example-card add" href="#/docs/contributing">
-			<div class="plus" aria-hidden="true">+</div>
-			<h2>Your app here</h2>
-			<p>Built something with Giode? Add it to this page with a pull request.</p>
-			<span class="more">How to add it <span aria-hidden="true">→</span></span>
-		</a>
-	</section>`;
-	observeReveal(view);
+	const page = document.getElementById("examples-page");
+	document.title = page.dataset.title;
+	view.replaceChildren(page.content.cloneNode(true));
 }
 
 // openProject sends links to the old per-app pages (#/examples/<slug>,
-// or a slug the app had before it was renamed) to the app's website.
+// or a slug the app had before it was renamed) to the current project URL.
 export function openProject(view, slug) {
-	const p = PROJECTS.find((x) => x.slug === slug || (x.aliases || []).includes(slug));
+	slug = slug.toLowerCase();
+	const cards = document.getElementById("examples-page").content.querySelectorAll("[data-slug]");
+	const p = [...cards].find(card => card.dataset.slug === slug || card.dataset.aliases.split(" ").includes(slug));
 	if (p) {
-		location.replace(p.website);
+		location.replace(p.querySelector(".card-link").href);
 		return;
 	}
-	view.innerHTML = `<section class="notfound"><h1>Not found</h1><p>No example called <code>${escapeHtml(slug)}</code>.</p><a class="btn btn-primary" href="#/examples">All examples</a></section>`;
+	missing(view, "missing-project", slug);
 }
 
 // observeReveal fades elements in as they scroll into view.

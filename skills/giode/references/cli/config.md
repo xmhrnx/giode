@@ -49,3 +49,21 @@ keystore_pass_env = "GIODE_KEYSTORE_PASS"
 google_services = "google-services.json"   # from the Firebase console, for giode/services/push
 dependencies = ["com.squareup.okhttp3:okhttp:4.12.0"]  # Maven libraries built in
 libraries = ["libs/vendor.aar"]   # local .aar and .jar files built in
+```
+
+## Web
+
+`giode build web` uses the DOM backend for both shared and web-specific entry
+points. The entire section is optional. See [Web builds](../web.md) for the
+runtime, platform files and browser APIs.
+
+```toml
+[web]
+# renderer = "canvas"         # optional full-window Gio in place of the default DOM
+port = 8080
+# pwa = true                  # service worker and offline cache, automatic with canvas, push or share target
+# vapid_public_key = "..."    # base64url Web Push public key, requires the service worker
+# stylesheet = "styles.css"   # optional project CSS
+# script = "main.js"          # optional browser module
+# template = "layout.html"    # optional HTML with {{giode.head}} and {{giode.body}}
+```

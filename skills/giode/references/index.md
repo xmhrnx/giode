@@ -59,6 +59,7 @@ and the [FAQ](faq.md) answers the common questions.
 - [Elements](elements.md)
 - [Style properties](styles.md)
 - [Views in .gox files](gox.md)
+- [Web builds, browser APIs and platform files](web.md)
 - [Accessibility](accessibility.md)
 - [Components](components/)
 - [Global state](state.md)
@@ -89,6 +90,6 @@ their own:
 
 ## About this documentation
 
-The pages you are reading are Markdown files in this folder, rendered by a Vite site in
-the `web/` directory. See [README.md](README.md) for the structure and how to add pages.
+Run `node web/build.mjs` from the repository root to build the documentation
+website from Markdown. Serve `web/dist/site/` with a static file server. See [README.md](README.md) for the structure and how to add pages.
 

@@ -1,4 +1,4 @@
-//go:build !android && !ios
+//go:build !android && !ios && !js
 
 package picker
 
@@ -9,7 +9,7 @@ import (
 	"github.com/xmhrnx/giode/v2/internal/platform"
 )
 
-// Desktops and the web pick photos and media with the file picker.
+// Desktops pick photos and media with the file picker.
 
 func PickPhoto(ctx context.Context, h platform.Host, maxSide int, camera bool) (Photo, error) {
 	return Photo{}, ErrUseFallback

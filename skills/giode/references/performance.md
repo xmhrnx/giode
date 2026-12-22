@@ -302,3 +302,66 @@ the same test sequence, 2,000 incoming chat messages left 22.6 MB on the heap, d
 from 31.8 MB. The next 1,500 frames of long messages left 46.8 MB, down from 63.1 MB.
 The idle test settled at about 20 MB in both runs. Process memory also includes the
 Go runtime, native libraries and other memory outside the live Go heap.
+
+## DOM and memory budgets
+
+Keep expensive construction inside Memo. State reads in the builder are tracked
+on the GPU and DOM backends. Supply other changing inputs as explicit deps.
+The browser still walks retained elements to refresh handlers and controls.
+
+```gox
+<Memo key="summary" build={func() giode.Element {
+    return <text>{summary.Get()}</text>
+}} />
+```
+
+In giode dev, select Profiler, Record and Memory. Compare live bytes after GC
+with current heap, object count and cumulative allocations. Samples cover up
+to 240 renders at least 250 ms apart. For allocation sites, write a profile
+with `profile.WriteHeap(w)` and inspect it with `go tool pprof`.
+Import `github.com/xmhrnx/giode/v2/devtools/profile` in test or diagnostic code.
+Use `profile.Budget{Frame: 16*time.Millisecond, BinaryBytes: 8<<20}` and call
+`limit.Check(measured)` with the same struct populated from measurements.
+Zero limits are disabled. Startup, HeapBytes and Allocations are also available.
+Browser performance marks include `giode:instantiated` and `giode:first-frame`.
+HTML text uses browser fonts. Raw drawing in HTML builds includes Go Regular
+by default. Register any additional faces needed for custom drawing.
+
+## Image cache
+
+Import `github.com/xmhrnx/giode/v2/media/images` only where needed.
+Share one cache per account. Set Dir to a private native cache folder to
+enable disk reuse. Use a separate directory per account and clear it on logout.
+Load in a worker and publish the result to a State.
+
+```go
+cache := images.New(images.Options{MemoryBytes: 32 << 20, Dir: cacheDir})
+thumb, err := cache.Load(ctx, url, image.Pt(320, 240))
+```
+
+The cache deduplicates concurrent requests of the same size, limits parallel
+decodes to two and rejects oversized downloads and source dimensions.
+Thumbnail preserves aspect ratio. MemoryBytes bounds retained pixels, not
+temporary decode buffers. Web builds can leave Dir empty for in-memory reuse.
+
+## Conversation workload
+
+From the checkout, run `giode dev -C examples/conversations` or
+`giode run web -C examples/conversations`. The same GOX application builds
+100,000 synthetic history entries on demand and stores sent messages and
+attachments locally. Resize while following the last message, scroll back,
+send a message and restart. Check the Memory and Frames panels during repeated
+scrolls. Start the local audio test with headphones. It connects two WebRTC
+peers on this device and requires microphone permission. No server is needed.
+
+Run the opt-in regression checks on an idle machine from the repository root.
+
+```sh
+GIODE_PERF_BUDGET=1 go test -count=1 -v ./internal/perf ./cli/internal/webbuild -run '^(TestChatBudget|TestBuildOnlyCompiles)$'
+```
+
+The synthetic chat test allows 500 ms for initialization and the first layout,
+16.7 ms per warm layout on average, 1,000 allocations per frame and 128 MiB of
+live heap after GC. These measurements exclude display and GPU latency.
+The web check caps a stripped, gzip-compressed minimal app module at 8 MiB.
+Measure production apps separately with their real assets and workloads.

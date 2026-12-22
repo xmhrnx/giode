@@ -33,7 +33,11 @@ func cmdTest(args []string) error {
 		return errors.New("test directory does not exist: " + dir)
 	}
 	c := &config.Config{Dir: dir}
-	cleanup, err := prepareViews(c)
+	target := os.Getenv("GOOS")
+	if target == "" {
+		target = "desktop"
+	}
+	cleanup, err := targetOverlay(c, target, nil)
 	if err != nil {
 		return err
 	}

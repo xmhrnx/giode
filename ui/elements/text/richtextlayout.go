@@ -81,7 +81,7 @@ func (r *RichTextElement) layoutSelf(gtx layout.Context) layout.Dimensions {
 		}
 		spans = append(spans, rs)
 	}
-	if len(spans) == 0 {
+	if len(spans) == 0 && r.floatStart == nil {
 		return layout.Dimensions{}
 	}
 
@@ -138,6 +138,25 @@ func (r *RichTextElement) layoutSelf(gtx layout.Context) layout.Dimensions {
 	if pst.LineHeight != 0 {
 		// LineHeight is the baseline distance, as for Text.
 		rp.LineHeightScale = 1
+	}
+	if r.floatStart != nil {
+		fg := gtx
+		fg.Constraints.Min = image.Point{}
+		size := base.Measure(fg, r.floatStart).Size
+		off := image.Point{}
+		if kit.RTL(gtx) {
+			off.X = max(0, gtx.Constraints.Max.X-size.X)
+		}
+		tr := op.Offset(off).Push(gtx.Ops)
+		pop := base.PushOffset(off)
+		fg.Constraints = layout.Exact(size)
+		r.floatStart.Layout(fg)
+		pop()
+		tr.Pop()
+		rp.Float = image.Pt(size.X+max(0, int(pst.Gap)), size.Y)
+		if len(spans) == 0 {
+			return layout.Dimensions{Size: gtx.Constraints.Constrain(size)}
+		}
 	}
 	laid := textrender.LayoutRich(shaper, gtx, rp, trSpans)
 

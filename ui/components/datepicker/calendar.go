@@ -21,6 +21,7 @@ import (
 	"gioui.org/op/paint"
 	"gioui.org/unit"
 
+	dom "github.com/xmhrnx/giode/v2/internal/webdom"
 	"github.com/xmhrnx/giode/v2/ui/components/iconbutton"
 	"github.com/xmhrnx/giode/v2/ui/components/kit"
 	"github.com/xmhrnx/giode/v2/ui/datetime"
@@ -200,7 +201,10 @@ func (c *DateCalendar) day(t time.Time) time.Time {
 }
 
 // Selected returns the picked day, zero if none.
-func (c *DateCalendar) Selected() time.Time { return c.selected }
+func (c *DateCalendar) Selected() time.Time {
+	dom.Observe(c)
+	return c.selected
+}
 
 // SetSelected picks day without calling OnSelect, and shows its month.
 func (c *DateCalendar) SetSelected(day time.Time) {
@@ -212,7 +216,7 @@ func (c *DateCalendar) SetSelected(day time.Time) {
 
 // SelectedRange returns the picked range; end is zero while only the
 // start is picked.
-func (c *DateCalendar) SelectedRange() (start, end time.Time) { return c.start, c.end }
+func (c *DateCalendar) SelectedRange() (start, end time.Time) { dom.Observe(c); return c.start, c.end }
 
 // SetRange picks a range without calling OnRange.
 func (c *DateCalendar) SetRange(start, end time.Time) {

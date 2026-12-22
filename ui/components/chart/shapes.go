@@ -347,7 +347,7 @@ func (c *Chart) layoutHeatmap(gtx layout.Context, r image.Rectangle, pal palette
 // Sparkline is a small line of values without axes, for tables and
 // stat cards: its area shaded, the last value dotted. Styles set its
 // size (Width, Height; 120 by 32 dp by default) and Color.
-func Sparkline(values []float64, st ...styles.Styles) elements.Element {
+func nativeSparkline(values []float64, st ...styles.Styles) elements.Element {
 	var s styles.Styles
 	if len(st) > 0 {
 		s = st[0]

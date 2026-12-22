@@ -16,6 +16,7 @@ import (
 
 // gestureStart is what a pinch or pan is measured from.
 type gestureStart struct {
+	angle    float64
 	scale    float32
 	offset   f32.Point
 	centroid f32.Point
@@ -89,6 +90,15 @@ func (z *Zoom) drag(gtx layout.Context, e pointer.Event) {
 	c, d := z.centroid()
 	switch {
 	case len(z.touches) >= 2:
+		if z.onRotate != nil && len(z.touches) == 2 {
+			angle := z.angle()
+			delta := math.Remainder(angle-z.start.angle, 2*math.Pi)
+			z.start.angle = angle
+			if delta != 0 {
+				z.rotation += float32(delta)
+				z.onRotate(z.rotation)
+			}
+		}
 		scale := clampf(z.start.scale*d/max(z.start.dist, 1), z.minScale, z.maxScale)
 		// Keep the content point that was under the fingers' midpoint
 		// under it, wherever the midpoint moves.
@@ -152,7 +162,7 @@ func (z *Zoom) wheel(gtx layout.Context, e pointer.Event) {
 // finger added or lifted doesn't make the content jump.
 func (z *Zoom) restart() {
 	c, d := z.centroid()
-	z.start = gestureStart{scale: z.scale, offset: z.offset, centroid: c, dist: d}
+	z.start = gestureStart{angle: z.angle(), scale: z.scale, offset: z.offset, centroid: c, dist: d}
 }
 
 // centroid returns the touches' midpoint and their mean distance from it.
@@ -170,4 +180,24 @@ func (z *Zoom) centroid() (f32.Point, float32) {
 		d += float32(math.Hypot(float64(p.X-c.X), float64(p.Y-c.Y)))
 	}
 	return c, d / float32(len(z.touches))
+}
+
+func (z *Zoom) angle() float64 {
+	if len(z.touches) != 2 {
+		return 0
+	}
+	var first pointer.ID
+	var a f32.Point
+	have := false
+	for id, p := range z.touches {
+		if !have {
+			a, first, have = p, id, true
+			continue
+		}
+		if id < first {
+			p, a = a, p
+		}
+		return math.Atan2(float64(p.Y-a.Y), float64(p.X-a.X))
+	}
+	return 0
 }

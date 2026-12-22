@@ -2,11 +2,11 @@ package shell
 
 import (
 	"context"
-	"errors"
-	"fmt"
 	"net/url"
+	"os"
 	"syscall/js"
 
+	"github.com/xmhrnx/giode/v2/internal/browser"
 	"github.com/xmhrnx/giode/v2/internal/platform"
 )
 
@@ -17,7 +17,11 @@ func OpenURL(ctx context.Context, h platform.Host, u string) error {
 }
 
 func OpenWith(ctx context.Context, h platform.Host, path, mime string) error {
-	return platform.ErrNotSupported
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	_, err := browser.Call("openFile", path, mime)
+	return err
 }
 
 func OpenFolder(ctx context.Context, h platform.Host, path string) error {
@@ -25,7 +29,14 @@ func OpenFolder(ctx context.Context, h platform.Host, path string) error {
 }
 
 func SaveToDownloads(ctx context.Context, path, mime, folder string) (string, error) {
-	return "", platform.ErrNotSupported
+	if err := ctx.Err(); err != nil {
+		return "", err
+	}
+	v, err := browser.Call("download", path, mime)
+	if err != nil {
+		return "", err
+	}
+	return v.String(), nil
 }
 
 func OpenDownloads(ctx context.Context, h platform.Host, folder string) error {
@@ -55,49 +66,23 @@ func CanShareText(text, subject, title string) bool {
 	return browserCanShare(shareData(text, subject, title))
 }
 
-func ShareText(ctx context.Context, h platform.Host, text, subject, title string) (err error) {
-	if err = ctx.Err(); err != nil {
-		return err
-	}
-	data := shareData(text, subject, title)
-	if !browserCanShare(data) {
-		return platform.ErrNotSupported
-	}
-	defer func() {
-		if r := recover(); r != nil {
-			if e, ok := r.(js.Error); ok {
-				err = e
-				return
-			}
-			panic(r)
-		}
-	}()
-	p := js.Global().Get("navigator").Call("share", data)
-	result := make(chan error, 1)
-	var yes, no js.Func
-	finish := func(err error) { result <- err; yes.Release(); no.Release() }
-	yes = js.FuncOf(func(js.Value, []js.Value) any { finish(nil); return nil })
-	no = js.FuncOf(func(_ js.Value, args []js.Value) any {
-		var cause error = errors.New("browser refused the share request")
-		if len(args) > 0 && args[0].Type() == js.TypeObject {
-			if args[0].Get("name").String() == "AbortError" {
-				cause = context.Canceled
-			} else {
-				cause = fmt.Errorf("web share: %s", args[0].Get("message").String())
-			}
-		}
-		finish(cause)
-		return nil
-	})
-	p.Call("then", yes, no)
-	select {
-	case err := <-result:
-		return err
-	case <-ctx.Done():
-		return ctx.Err()
-	}
+func ShareText(ctx context.Context, h platform.Host, text, subject, title string) error {
+	_, err := browser.Await(ctx, "share", shareData(text, subject, title))
+	return err
 }
 
 func ShareFiles(ctx context.Context, h platform.Host, files []File, mime, title string) error {
-	return platform.ErrNotSupported
+	items := make([]any, 0, len(files))
+	for _, f := range files {
+		if _, err := os.Stat(f.Path); err != nil {
+			return err
+		}
+		file, err := browser.Call("file", f.Path, f.MIME)
+		if err != nil {
+			return err
+		}
+		items = append(items, file)
+	}
+	_, err := browser.Await(ctx, "share", map[string]any{"files": items, "title": title})
+	return err
 }

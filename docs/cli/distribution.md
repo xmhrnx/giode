@@ -231,7 +231,8 @@ simulator, also restart it) to see the new one.
 ## Share target
 
 `share_target = true` puts the app in the system share sheet for any files and text,
-received by `giode.Config.OnShareReceived`. Android gets an activity registered for
+received by `giode.Config.OnShareReceived`. On supporting browsers, install
+the app as a PWA. Its worker handles incoming shares locally. Android gets an activity registered for
 `ACTION_SEND` and `ACTION_SEND_MULTIPLE`. iOS gets a share extension, `Share.appex` with
 bundle ID `<app.id>.share`, built, signed and embedded in the app, sharing the App Group
 `group.<app.id>` (`ios.app_group`) with it. For device builds, register the extension's

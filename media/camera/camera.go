@@ -19,7 +19,8 @@
 // barcode reading) on its own goroutine.
 //
 // Android (Camera2), iOS and macOS (AVFoundation), Windows (Media
-// Foundation) and Linux (Video4Linux) are supported; elsewhere Open
+// Foundation), Linux (Video4Linux) and browsers with getUserMedia
+// are supported. Elsewhere Open
 // returns giode.ErrNotSupported. The app needs the
 // camera permission: on Android the package adds it to the manifest;
 // on iOS set ios.usage.camera in giode.toml (NSCameraUsageDescription).
@@ -30,6 +31,7 @@ import (
 	"errors"
 	"image"
 	"log"
+	"runtime"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -40,7 +42,6 @@ import (
 	"gioui.org/op"
 	"gioui.org/op/clip"
 	"gioui.org/op/paint"
-
 	"github.com/xmhrnx/giode/v2"
 )
 
@@ -127,6 +128,7 @@ type Camera struct {
 // rawFrame is a frame from the platform, already copied out of its
 // buffers.
 type rawFrame struct {
+	rgba *image.RGBA // already converted by the browser
 	// Android: YUV 4:2:0 planes.
 	y, u, v               []byte
 	w, h                  int
@@ -173,12 +175,15 @@ func Open(ctx context.Context, a *giode.App, opts Options) (*Camera, error) {
 	if opts.AnalysisRate <= 0 {
 		opts.AnalysisRate = 15
 	}
-	ok, err := requestPermission(ctx, a)
-	if err != nil {
-		return nil, err
-	}
-	if !ok {
-		return nil, ErrPermissionDenied
+	// The browser requests permission while opening the selected device.
+	if runtime.GOOS != "js" {
+		ok, err := requestPermission(ctx, a)
+		if err != nil {
+			return nil, err
+		}
+		if !ok {
+			return nil, ErrPermissionDenied
+		}
 	}
 	c := &Camera{app: a, opts: opts, latest: -1, showing: -1, raw: make(chan rawFrame, 1)}
 	go c.convert()
@@ -284,7 +289,9 @@ func (c *Camera) convert() {
 		i := c.nextBuffer()
 		c.mu.Unlock()
 		var img *image.RGBA
-		if f.bgra != nil {
+		if f.rgba != nil {
+			img = f.rgba
+		} else if f.bgra != nil {
 			img = bgraToRGBA(c.bufs[i], f.bgra, f.w, f.h, f.stride)
 		} else {
 			img = yuvToRGBA(c.bufs[i], f)
@@ -295,7 +302,9 @@ func (c *Camera) convert() {
 		c.size = img.Rect.Size()
 		c.frames++
 		c.mu.Unlock()
-		c.app.Invalidate()
+		if c.app != nil {
+			c.app.Invalidate()
+		}
 
 		if c.opts.OnFrame == nil || c.opts.AnalysisSize < 0 {
 			continue
@@ -305,7 +314,7 @@ func (c *Camera) convert() {
 		}
 		c.lastAn = now
 		var gray *image.Gray
-		if f.bgra != nil {
+		if f.bgra != nil || f.rgba != nil {
 			gray = grayFromRGBA(img, c.opts.AnalysisSize)
 		} else {
 			gray = grayFromY(f, c.opts.AnalysisSize)

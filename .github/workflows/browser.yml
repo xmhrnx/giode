@@ -1,0 +1,29 @@
+name: Browser compatibility
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          python -m pip install playwright==1.55.0
+          python -m playwright install --with-deps ${{ matrix.browser }}
+      - name: Test the shared app and virtual collections
+        env:
+          GIODE_TEST_CHROME: ${{ github.workspace }}/.github/scripts/browser.py
+          GIODE_BROWSER: ${{ matrix.browser }}
+        run: go test -count=1 -v ./cli/internal/webbuild -run '^Test(DOMBrowser|BrowserViewport)$'

@@ -11,6 +11,9 @@ import (
 // BoxElement is a container element: a flex container and a
 // containing block for absolutely positioned children.
 type BoxElement struct {
+	shared      string
+	breakpoints *styleBreakpoints
+	key         string
 	// Contextual gives it a context menu (Context).
 	base.Contextual
 
@@ -77,3 +80,7 @@ func (b *BoxElement) ZIndex() int {
 
 // HasPercent reports whether the element needs its parent's full size.
 func (b *BoxElement) HasPercent(axis layout.Axis) bool { return b.st.HasPercent(axis) }
+
+// Key identifies this container across sibling insertions and reorders.
+// Use a stable ID, unique among siblings.
+func (b *BoxElement) Key(id string) *BoxElement { b.key = id; return b }

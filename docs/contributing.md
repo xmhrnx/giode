@@ -44,23 +44,31 @@ the CLI archives on the same GitHub release.
 
 ## Writing docs
 
-The docs are the Markdown files in [`docs/`](https://github.com/xmhrnx/giode/tree/main/docs);
-the website renders them. Run the site locally with:
+The [website](https://github.com/xmhrnx/giode/tree/main/web) uses HTML, CSS and
+JavaScript. Its articles come from [Markdown](https://github.com/xmhrnx/giode/tree/main/docs).
+Use Go and Node.js 22.18 or newer to build and check the site from the repository root.
+Only the live component previews run as a Giode app.
 
 ```sh
-cd web
-npm install
-npm run dev
+node web/build.mjs
+node --test web/test/*.test.mjs
+python3 -m http.server --directory web/dist/site 8080
 ```
 
-Add a new page to `NAV` in `web/src/nav.js`.
+Add a new page to `Navigation` in `web/site/catalog/navigation.go`.
 
-After a merge to `main`, the [Next documentation](https://giode.dev/next/#/docs/index)
+After the next deployment from `main`, the [Next documentation](https://giode.dev/next/#/docs/index)
 shows the change. The [release documentation](https://giode.dev/#/docs/index) updates
 when a new Giode framework release is published.
 
 ## Adding your app to the examples
 
-Built something with Giode? Open a pull request adding it to `web/src/projects.js`, with a
-square icon in `web/public/examples/<name>/` and your app's website in the entry's `website`
-field: each card on the examples and home pages opens that website.
+Built something with Giode? Add a `Project` to `Projects` in
+`web/site/catalog/projects.go` and a square icon at `web/public/examples/<slug>/icon.png`.
+Use the project's current `Website` address or omit it to link to the GitHub
+repository in `Repo`. Keep previous slugs in `Aliases` for old links. Match
+`Platforms` to the app's build configuration and update the app table in the
+repository README. The apps release workflow reads `Repo` and `Platforms`.
+
+The homepage and Examples page follow the order of the Go slice. Both Release
+and Next use the catalog from `main` on the next website deployment.

@@ -4,7 +4,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { buildDocs } from "../doc-variants.mjs";
-import { render } from "../src/markdown.js";
+import { render } from "../markdown.mjs";
 
 const fence = (info, code) => ["```" + info, code, "```"].join("\n");
 const count = (html, token) => html.split(token).length - 1;

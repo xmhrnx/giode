@@ -12,6 +12,7 @@ import (
 	"gioui.org/op/paint"
 	"gioui.org/widget"
 
+	dom "github.com/xmhrnx/giode/v2/internal/webdom"
 	"github.com/xmhrnx/giode/v2/ui/components/input"
 	"github.com/xmhrnx/giode/v2/ui/elements"
 	"github.com/xmhrnx/giode/v2/ui/styles"
@@ -111,6 +112,7 @@ func (p *ColorPicker) Styles(st styles.Styles) *ColorPicker {
 // Value returns the color: "#RRGGBB", or "#RRGGBBAA" when it's
 // transparent.
 func (p *ColorPicker) Value() string {
+	dom.Observe(p)
 	return hexOf(p.c.rgb())
 }
 

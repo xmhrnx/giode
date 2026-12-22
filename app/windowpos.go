@@ -124,7 +124,7 @@ func (a *App) MoveTo(c Corner, margin float32) error {
 // goroutine.
 func (a *App) SetAlwaysOnTop(on bool) {
 	a.topMost.Store(on)
-	if !window.SetTopMost(a.NativeView(), on) {
+	if a.window != nil && !window.SetTopMost(a.NativeView(), on) {
 		a.window.Option(app.TopMost(on))
 	}
 }

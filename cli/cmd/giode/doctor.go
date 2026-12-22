@@ -314,6 +314,9 @@ func checkWindowsPackaging() []check {
 // asks for in giode.toml.
 func checkProject(c *config.Config) []check {
 	var checks []check
+	if _, err := htmlRenderer(c); err != nil {
+		checks = append(checks, check{area: "Web", name: "renderer", fix: err.Error()})
+	}
 	if w := c.Windows; w.CC != "" {
 		area := "Windows cgo (giode.toml windows.cc)"
 		for _, tool := range []struct{ name, fix string }{

@@ -18,6 +18,13 @@ in this conversation; the API is alpha and changes. Map:
 | Need | Read |
 | --- | --- |
 | GOX tags, events, and formatting | `references/gox.md`, `references/editors.md` |
+| DOM rendering, browser APIs and platform files | `references/web.md` |
+| Routing, nested paths and guards | `references/routing.md`. Keep one URL router, use local for embedded routes. Keep list controllers and stable row keys across frames. |
+| Memory, DOM Memo, thumbnail caching and performance budgets | `references/performance.md`. Use media/images only when needed. |
+| Storage, sessions, reconnecting sockets, transfers, offline queues and permissions | `references/platform.md`. Use the optional system and services imports explicitly and pass cancellable contexts. |
+| Location, BLE, contacts, calendar, sensors, battery, barcode decoding, speech, media controls and global hotkeys | Check the backend matrix in `references/platform.md` before using optional packages. |
+| Responsive style overrides, shared transitions, text floats, maps and docked panels | `references/elements.md`. Use the optional ui/maps or ui/workspace imports for those controls. See examples/conversations for a shared GOX workload. |
+| Cancellable component lifetime, debugging and UI tests | `references/state.md` and `references/cli/commands.md`. Use a stable component key and release subscriptions at unmount. |
 | First app, project layout | `references/getting-started.md`, `references/recipes.md` |
 | Box/Row/Stack/Text/Table/Canvas/Responsive | `references/elements.md` |
 | Every style property, colors, themes, `Mix` | `references/styles.md` |
@@ -69,6 +76,32 @@ in this conversation; the API is alpha and changes. Map:
   maps and custom views. Build Linux widgets with the current Giode CLI for
   X11 child window support. See `references/components/native.md` for lifecycle,
   permissions and platform-specific tags.
+- **Platform files** can share exported names in `dock/ios.gox`, `dock/android.go`,
+  `dock/windows.gox`, `dock/linux.go`, `dock/macos.gox` and `dock/web.gox`. Use the Giode CLI
+  to select the target. Both extensions work on all six platforms.
+- **Build for browsers** with `giode build web` or serve locally with `giode run web`.
+  Keep the existing `main`, `App.Run`, GOX or Go view, state and callbacks. The default
+  DOM backend uses HTML controls and CSS. Go starts once per page load in WebAssembly.
+  No web entry point, web config, Node.js or additional source files are required.
+  Dependencies must support js/wasm without cgo. Use platform files for native-only
+  operations. A custom Gio layout gets an individual WebGL drawing surface. Set
+  `[web]` `renderer = "canvas"` only for a full-window Gio surface.
+  Use `State.Set` and `app.Post` for background updates. Keep file dialogs,
+  clipboard, sharing, media, camera, audio, screen capture, WebRTC, notifications,
+  auth and passkeys in shared code. Use the same Giode packages and GOX handlers
+  across targets. Reserve `/web` for browser-specific operations. Use HTTPS,
+  request permissions from a user gesture and handle unsupported capabilities.
+  Browser paths are page-local. Leave the screen capture source empty. Use a
+  same-origin OAuth callback and keep secrets on the server. For Web Push set
+  `web.vapid_public_key`, then send the endpoint and keys to your server.
+  See `references/web.md` for browser limits and examples.
+- **Giode's documentation website** is a separate HTML, CSS and JavaScript site.
+  From the repository root run `node web/build.mjs`, then `node --test web/test/*.test.mjs`.
+  Serve `web/dist/site/` with a static server. Only the live gallery uses Giode.
+  The homepage, Examples and apps release use `web/site/catalog/projects.go`.
+  Check app websites against their published homepages and platforms against
+  their `giode.toml`. Keep the README app table and icons in sync. Both site
+  versions use the current catalog at deployment.
 - **Embed web content** with `<webview url={address} style={{Width: "fill", FlexGrow: 1}} />`
   or `html={trustedDocument}`. GOX imports the package on demand. Go uses
   `webview.New` from `github.com/xmhrnx/giode/v2/ui/components/webview`.

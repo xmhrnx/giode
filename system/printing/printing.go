@@ -7,7 +7,7 @@
 // the file to its default app's Print command. Linux shows the desktop's
 // print dialog through the print portal for PDFs, and sends other files
 // (or PDFs without a portal) to CUPS's lp, on the default printer. On the
-// web it returns giode.ErrNotSupported.
+// web the browser handles PDF and raster image printing.
 package printing
 
 import (

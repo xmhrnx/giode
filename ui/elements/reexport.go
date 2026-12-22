@@ -292,3 +292,8 @@ func NewKeyedCache[K comparable, V any]() *KeyedCache[K, V] {
 // InSelectionArea reports whether a SelectionArea is being laid out
 // around the caller: its text is part of that area's selection.
 func InSelectionArea() bool { return base.InSelectionArea() }
+
+type ComponentElement = base.ComponentElement
+
+var Component = base.Component
+var UnmountAll = base.UnmountAll

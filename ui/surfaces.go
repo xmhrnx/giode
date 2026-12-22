@@ -5,6 +5,7 @@ import (
 	"image"
 	"strings"
 
+	dom "github.com/xmhrnx/giode/v2/internal/webdom"
 	"github.com/xmhrnx/giode/v2/ui/elements"
 	"github.com/xmhrnx/giode/v2/ui/styles"
 	"github.com/xmhrnx/giode/v2/ui/styles/properties"
@@ -235,6 +236,10 @@ func ColorSwatch(color string, st ...Styles) *BoxElement {
 
 // VisuallyHidden exposes a description to accessibility without occupying space.
 func VisuallyHidden(text string) Element {
+	return dom.Alternative(nativeVisuallyHidden(text), func() dom.Node { return dom.El("span", dom.Attrs{"class": "g-sr"}, text) })
+}
+
+func nativeVisuallyHidden(text string) Element {
 	return Raw(func(gtx Context) Dimensions {
 		elements.RecordSemantic(gtx, SemanticNode{Kind: SemanticText, Label: text}, image.Pt(1, 1))
 		return Dimensions{}

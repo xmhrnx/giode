@@ -5,6 +5,9 @@ shows one the app connects itself, such as an SSH session or a serial port. It d
 program's screen and takes the keyboard for it. Create it once and lay it out every frame.
 It fills the space it's given and resizes the program's terminal to match.
 
+The [HTML renderer](../web.md) displays the terminal's text and forwards basic
+keys to an attached writer. A browser cannot start a local shell.
+
 ```go
 term := giode.Terminal().
 	OnTitle(func(title string) { tab.SetTitle(title) }).

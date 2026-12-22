@@ -31,7 +31,7 @@ func componentFile(fset *token.FileSet, path string, src []byte) *ast.File {
 	return f
 }
 
-func componentFiles(fset *token.FileSet, dir, pkg, skip string) []*ast.File {
+func componentFiles(fset *token.FileSet, dir, pkg, skip, goos string) []*ast.File {
 	var out []*ast.File
 	files, _ := os.ReadDir(dir)
 	for _, file := range files {
@@ -39,7 +39,7 @@ func componentFiles(fset *token.FileSet, dir, pkg, skip string) []*ast.File {
 		if strings.Contains(name, "_test.") && !strings.Contains(skip, "_test.") {
 			continue
 		}
-		if file.IsDir() || name == skip || strings.HasPrefix(name, ".") || strings.HasPrefix(name, "_") {
+		if !matchesPlatform(name, goos) || file.IsDir() || name == skip || strings.HasPrefix(name, ".") || strings.HasPrefix(name, "_") {
 			continue
 		}
 		path := filepath.Join(dir, name)
@@ -109,6 +109,7 @@ func ComponentParameters(path string, src []byte, tag string, cursor int) []stri
 		return nil
 	}
 	g := newGen(path, src, nil, path)
+	g.goos = PlatformFile(path)
 	if head, _, qualified := strings.Cut(tag, "."); qualified && strings.EqualFold(head, g.catalogImports().giode) {
 		return nil
 	}
@@ -154,6 +155,7 @@ func ComponentParameters(path string, src []byte, tag string, cursor int) []stri
 // Only read declarations for directly referenced packages. No build, export
 // data or recursive loading of the app's dependency graph is required.
 type componentTypes struct {
+	goos    string
 	fset    *token.FileSet
 	imports map[string]*types.Package
 	aliases map[*types.Package]string
@@ -207,6 +209,12 @@ func (ct *componentTypes) loadImports(dir string, f *ast.File, wanted map[string
 	}
 	cmd := exec.Command("go", args...)
 	cmd.Dir = dir
+	if ct.goos != "" {
+		cmd.Env = append(os.Environ(), "GOOS="+ct.goos)
+		if ct.goos == "js" {
+			cmd.Env = append(cmd.Env, "GOARCH=wasm")
+		}
+	}
 	data, _ := cmd.Output()
 	dec := json.NewDecoder(bytes.NewReader(data))
 	for dec.More() {
@@ -228,7 +236,7 @@ func (ct *componentTypes) loadImports(dir string, f *ast.File, wanted map[string
 		if meta.Dir == "" || !wanted[strings.ToLower(alias)] {
 			continue
 		}
-		files := componentFiles(ct.fset, meta.Dir, meta.Name, "")
+		files := componentFiles(ct.fset, meta.Dir, meta.Name, "", ct.goos)
 		if len(files) > 0 {
 			pkg := ct.check(meta.ImportPath, files, true)
 			ct.imports[meta.ImportPath] = pkg
@@ -243,6 +251,7 @@ func (g *gen) resolveComponents() (map[int]component, error) {
 		return nil, nil
 	}
 	ct := &componentTypes{
+		goos:    g.goos,
 		fset:    scope.fset,
 		imports: make(map[string]*types.Package),
 		aliases: make(map[*types.Package]string),
@@ -260,7 +269,7 @@ func (g *gen) resolveComponents() (map[int]component, error) {
 	ct.imports[giodePath] = framework
 	ct.aliases[framework] = giodeName
 	dir := filepath.Dir(g.path)
-	files := componentFiles(ct.fset, dir, scope.pkg, filepath.Base(g.path))
+	files := componentFiles(ct.fset, dir, scope.pkg, filepath.Base(g.path), g.goos)
 	files = append(files, scope.file)
 	// Follow bindings, not unrelated imports used elsewhere in view bodies.
 	wanted := make(map[string]bool)
