@@ -102,17 +102,6 @@ func TestSetTOMLValue_CRLF(t *testing.T) {
 	}
 }
 
-func TestReplaceExecutable(t *testing.T) {
-	p := filepath.Join(t.TempDir(), "giode")
-	os.WriteFile(p, []byte("old"), 0o755)
-	if err := replaceExecutable(p, []byte("new")); err != nil {
-		t.Fatal(err)
-	}
-	if b, _ := os.ReadFile(p); string(b) != "new" {
-		t.Errorf("content %q", b)
-	}
-}
-
 func TestZipTree(t *testing.T) {
 	root := t.TempDir()
 	os.MkdirAll(filepath.Join(root, "arm64-v8a"), 0o755)

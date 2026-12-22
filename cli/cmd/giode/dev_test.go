@@ -108,14 +108,11 @@ func (m *Model[T]) Load(n int){if n>0{m.Load(n-1)}}
 	}
 }
 
-func TestReleaseWithAsset(t *testing.T) {
-	releases := strings.NewReader(`[
- {"tag_name":"apps","assets":[{"name":"demo.zip"}]},
- {"tag_name":"draft","draft":true,"assets":[{"name":"giode_linux_amd64.tar.gz"}]},
- {"tag_name":"v2.1.0","assets":[{"name":"giode_linux_amd64.tar.gz"}]}
- ]`)
-	tag, err := releaseWithAsset(releases, "giode_linux_amd64.tar.gz")
-	if err != nil || tag != "v2.1.0" {
-		t.Fatal(tag, err)
+func TestSelfUpdateRejectsInvalidTag(t *testing.T) {
+	old := version
+	defer func() { version = old }()
+	version = "v2.1.0"
+	if err := cmdSelfUpdate([]string{"../invalid"}); err == nil {
+		t.Fatal("accepted invalid tag")
 	}
 }

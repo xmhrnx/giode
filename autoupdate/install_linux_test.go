@@ -5,10 +5,14 @@ package autoupdate
 import (
 	"archive/tar"
 	"bytes"
-	"os"
-	"path/filepath"
+	"context"
+	"io"
+	"net/http"
 	"strings"
+	"sync/atomic"
 	"testing"
+	"testing/synctest"
+	"time"
 )
 
 func TestStores(t *testing.T) {
@@ -22,24 +26,44 @@ func TestStores(t *testing.T) {
 	}
 }
 
-func TestStage(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "test")
-	p, err := os.ReadFile(executable())
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err = os.WriteFile(path, p, 0700); err != nil {
-		t.Fatal(err)
-	}
-	if err = stageBinary(path, strings.NewReader("invalid")); err == nil {
-		t.Fatal("accepted a bad executable")
-	}
-	if err = replace(path, executable()); err != nil {
-		t.Fatal(err)
-	}
-	if st, err := os.Stat(path); err != nil || st.Size() != int64(len(p)) || st.Mode().Perm() != 0700 {
-		t.Fatal(st, err)
-	}
+func TestStoreSchedulesAndManualCheck(t *testing.T) {
+	t.Setenv("FLATPAK_ID", "example.app")
+	old := client
+	t.Cleanup(func() { client = old })
+	synctest.Test(t, func(t *testing.T) {
+		var requests, notifications atomic.Int32
+		client = &http.Client{Transport: transport(func(r *http.Request) (*http.Response, error) {
+			if r.URL.Host != "api.github.com" {
+				t.Error("store requested an asset", r.URL)
+			}
+			requests.Add(1)
+			return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(`[{"tag_name":"v1.2.0"}]`))}, nil
+		})}
+		s := Config{Repo: "orchard", Name: "Orchard", Version: "v1.1.0", Notify: func(string) { notifications.Add(1) }}.Start()
+		defer s.Stop()
+		s.SetEnabled(true)
+		synctest.Wait()
+		time.Sleep(4 * time.Second)
+		synctest.Wait()
+		if requests.Load() != 1 || notifications.Load() != 1 {
+			t.Fatal(requests.Load(), notifications.Load())
+		}
+		time.Sleep(6 * time.Hour)
+		synctest.Wait()
+		if requests.Load() != 2 || notifications.Load() != 1 {
+			t.Fatal(requests.Load(), notifications.Load())
+		}
+		s.SetEnabled(false)
+		time.Sleep(7 * time.Hour)
+		synctest.Wait()
+		if requests.Load() != 2 {
+			t.Fatal("checked after opt-out")
+		}
+		msg, err := s.Check(context.Background())
+		if err != nil || !strings.Contains(msg, "store") || requests.Load() != 3 || notifications.Load() != 1 {
+			t.Fatal(msg, err, requests.Load(), notifications.Load())
+		}
+	})
 }
 
 func TestPortableDeb(t *testing.T) {

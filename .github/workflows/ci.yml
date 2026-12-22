@@ -35,6 +35,9 @@ jobs:
           giode fmt -check cli/internal/devtools/_view/window.gox
       - name: Vet
         run: go vet ./...
+      - name: Test shared release updater
+        working-directory: autoupdate
+        run: go test ./...
       - name: Test CLI and GOX compiler
         shell: bash
         run: bash .github/scripts/test.sh -race ./cli/...

@@ -6,8 +6,6 @@ import (
 	"os"
 	"path/filepath"
 	"time"
-
-	"github.com/xmhrnx/giode/autoupdate"
 )
 
 // Only release archives set main.version. Leave local go install builds,
@@ -44,10 +42,7 @@ func automaticUpdate(command string) {
 		return
 	}
 	f.Close()
-	cfg := autoupdate.Config{
-		Repo: "giode", Name: "giode", Version: version,
-		Notify: func(msg string) { fmt.Fprintln(os.Stderr, "giode:", msg) },
-	}
+	cfg := updateConfig(version)
 	if _, err = cfg.Run(context.Background()); err != nil {
 		fmt.Fprintln(os.Stderr, "giode update:", err)
 	}
