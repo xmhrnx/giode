@@ -2,7 +2,11 @@
 
 Apps embed their exact published GitHub tag at build time. An empty or
 development tag disables the worker. Use Config.Start at UI startup and
-Service.SetEnabled for the user's preference. Config.Run checks once.
+Service.SetEnabled for the user's preference. Apps with manual controls
+create one Config.NewService, call SetEnabled for their preference, and
+call Service.Check on that same instance for manual checks. Concurrent
+checks share the result and a staged install is reused until restart.
+Config.Run checks once for command-line programs.
 Keep Repo and Name fixed in code. Name is the release binary stem.
 
 The worker checks on launch and every six hours until an update is ready.

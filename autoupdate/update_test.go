@@ -11,6 +11,7 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+	"testing/synctest"
 )
 
 func TestVersions(t *testing.T) {
@@ -74,7 +75,7 @@ func TestPipeline(t *testing.T) {
 			case "no-digest":
 				a.Digest = ""
 			}
-			body, _ := json.Marshal([]release{{Tag: "v2.0.0", Draft: test == "unreleased", Assets: []asset{a}}})
+			body, _ := json.Marshal([]release{{Tag: "apps"}, {Tag: "v2.8.0"}, {Tag: "v2.9.0", Draft: true, Assets: []asset{a}}, {Tag: "v2.0.0", Draft: test == "unreleased", Assets: []asset{a}}})
 			requests, checks, applied := 0, 0, false
 			old := client
 			defer func() { client = old }()
@@ -91,7 +92,7 @@ func TestPipeline(t *testing.T) {
 				}
 				return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(b))}, nil
 			})}
-			tag, err := c.run(context.Background(), func() bool { checks++; return test == "store" || test == "store-at-install" && checks == 2 }, func(_ context.Context, _ Config, _ release, _, path string) error {
+			tag, err := c.run(context.Background(), selection{}, func() bool { checks++; return test == "store" || test == "store-at-install" && checks == 2 }, func(_ context.Context, _ Config, _ release, _, path string) error {
 				got, e := os.ReadFile(path)
 				if e != nil || string(got) != "release" {
 					t.Fatal("incorrect payload")
@@ -110,6 +111,75 @@ func TestPipeline(t *testing.T) {
 			if requests != want {
 				t.Fatalf("%d HTTP requests, want %d", requests, want)
 			}
+		})
+	}
+}
+
+func TestServiceChecks(t *testing.T) {
+	for _, managed := range []bool{true, false} {
+		t.Run(fmt.Sprint("managed=", managed), func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				notices, requests, installs := 0, 0, 0
+				s := Config{Repo: "giode", Name: "giode", Version: "v2.0.0", Notify: func(string) { notices++ }}.NewService()
+				store := func() bool { return managed }
+				apply := func(context.Context, Config, release, string, string) error { installs++; return nil }
+				ext := ".tar.gz"
+				if runtime.GOOS == "windows" {
+					ext = ".zip"
+				}
+				name := "giode_" + runtime.GOOS + "_" + runtime.GOARCH + ext
+				url := "https://github.com/xmhrnx/giode/releases/download/v2.1.0/" + name
+				data := "archive"
+				a := asset{Name: name, URL: url, State: "uploaded", Size: int64(len(data)), Digest: fmt.Sprintf("sha256:%x", sha256.Sum256([]byte(data)))}
+				r := release{Tag: "v2.1.0", Assets: []asset{a}}
+				body, _ := json.Marshal([]release{r})
+				old := client
+				defer func() { client = old }()
+				started, proceed := make(chan struct{}), make(chan struct{})
+				client = &http.Client{Transport: transport(func(req *http.Request) (*http.Response, error) {
+					requests++
+					if requests == 1 {
+						close(started)
+						<-proceed
+					}
+					b := string(body)
+					if req.URL.String() == url {
+						b = data
+					}
+					if strings.Contains(req.URL.Path, "/tags/") {
+						raw, _ := json.Marshal(r)
+						b = string(raw)
+					}
+					return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(b))}, nil
+				})}
+				ctx := context.Background()
+				first := make(chan string)
+				go func() { msg, _ := s.check(ctx, store, apply); first <- msg }()
+				<-started
+				canceled, cancel := context.WithCancel(ctx)
+				cancel()
+				if _, err := s.check(canceled, store, apply); err != context.Canceled {
+					t.Fatal(err)
+				}
+				second := make(chan string)
+				go func() { msg, _ := s.check(ctx, store, apply); second <- msg }()
+				synctest.Wait()
+				close(proceed)
+				message := <-first
+				if msg := <-second; msg != message {
+					t.Fatal(msg, message)
+				}
+				next, err := s.check(ctx, store, apply)
+				if err != nil || !strings.Contains(message, r.Tag) || message != next || requests != 2 || notices != 1 || installs != map[bool]int{true: 0, false: 1}[managed] {
+					t.Fatal(message, next, err, requests, notices, installs)
+				}
+				if _, err := s.cfg.run(ctx, selection{tag: r.Tag, force: true}, func() bool { return true }, apply); err != nil || requests != 3 {
+					t.Fatal("manual store check", err, requests)
+				}
+				if _, err := s.cfg.run(ctx, selection{tag: "../bad"}, store, apply); err == nil || requests != 3 {
+					t.Fatal("invalid tag", err, requests)
+				}
+			})
 		})
 	}
 }

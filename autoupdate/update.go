@@ -102,23 +102,48 @@ func get(ctx context.Context, url string) (io.ReadCloser, error) {
 	return res.Body, nil
 }
 
-func (c Config) latest(ctx context.Context) (release, error) {
+type selection struct {
+	tag   string
+	force bool
+}
+
+func (c Config) latest(ctx context.Context, want selection) (release, error) {
 	ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
 	defer cancel()
 	url := "https://api.github.com/repos/xmhrnx/" + c.Repo + "/releases?per_page=10"
+	if want.tag != "" {
+		if v, _ := version(want.tag); v == "" {
+			return release{}, errors.New("invalid release tag")
+		}
+		url = "https://api.github.com/repos/xmhrnx/" + c.Repo + "/releases/tags/" + want.tag
+	}
 	body, err := get(ctx, url)
 	if err != nil {
 		return release{}, err
 	}
 	defer body.Close()
 	var releases []release
-	if err = json.NewDecoder(io.LimitReader(body, 8<<20)).Decode(&releases); err != nil {
+	dec := json.NewDecoder(io.LimitReader(body, 8<<20))
+	if want.tag != "" {
+		var r release
+		if err := dec.Decode(&r); err != nil {
+			return release{}, err
+		}
+		if r.Tag != want.tag || r.Draft {
+			return release{}, errors.New("requested release is unavailable")
+		}
+		if !want.force && strings.TrimPrefix(c.Version, "v") == strings.TrimPrefix(r.Tag, "v") {
+			return release{}, nil
+		}
+		return r, nil
+	}
+	if err = dec.Decode(&releases); err != nil {
 		return release{}, err
 	}
 	var best release
 	for _, r := range releases {
 		v, _ := version(r.Tag)
-		if r.Draft || !newer(r.Tag, c.Version) {
+		if r.Draft || v == "" || (!newer(r.Tag, c.Version) && !(want.force && strings.TrimPrefix(r.Tag, "v") == strings.TrimPrefix(c.Version, "v"))) {
 			continue
 		}
 		if c.Repo == "giode" {
@@ -190,16 +215,26 @@ func Managed() bool { return managed(executable()) }
 // Run checks once. A nonempty tag means a store was notified or the
 // verified update was handed to the OS. No running process is terminated.
 func (c Config) Run(ctx context.Context) (string, error) {
-	return c.run(ctx, Managed, install)
+	return c.run(ctx, selection{}, Managed, install)
 }
 
-func (c Config) run(ctx context.Context, store func() bool, apply func(context.Context, Config, release, string, string) error) (string, error) {
+// RunTarget is for explicit requests such as giode self-update [version].
+// An empty tag follows the normal release channel. Force permits reinstalling
+// the current version. Neither option bypasses store or integrity checks.
+func (c Config) RunTarget(ctx context.Context, tag string, force bool) (string, error) {
+	if v, _ := version(c.Version); v == "" {
+		return "", errors.New("self-update requires a release build")
+	}
+	return c.run(ctx, selection{tag: tag, force: force}, Managed, install)
+}
+
+func (c Config) run(ctx context.Context, want selection, store func() bool, apply func(context.Context, Config, release, string, string) error) (string, error) {
 	if v, _ := version(c.Version); v == "" || !validName.MatchString(c.Repo) || !validName.MatchString(c.Name) {
 		return "", nil
 	}
 	ctx, cancel := context.WithTimeout(ctx, 30*time.Minute)
 	defer cancel()
-	r, err := c.latest(ctx)
+	r, err := c.latest(ctx, want)
 	if err != nil || r.Tag == "" {
 		return "", err
 	}
@@ -265,19 +300,86 @@ func (c Config) run(ctx context.Context, store func() bool, apply func(context.C
 	return r.Tag, nil
 }
 
-// Service serializes checks, including when the user toggles updates.
+// Service joins manual and scheduled checks for one running application.
 type Service struct {
-	cfg     Config
-	mu      sync.Mutex
-	cancel  context.CancelFunc
-	running sync.Mutex
-	done    bool
+	cfg       Config
+	mu        sync.Mutex
+	cancel    context.CancelFunc
+	active    *check
+	installed string
+	notified  string
 }
 
+type check struct {
+	done    chan struct{}
+	message string
+	err     error
+}
+
+// NewService starts with scheduling disabled. Check works independently
+// of the scheduling preference.
+func (c Config) NewService() *Service { return &Service{cfg: c} }
+
 func (c Config) Start() *Service {
-	s := &Service{cfg: c}
+	s := c.NewService()
 	s.SetEnabled(true)
 	return s
+}
+
+// Check returns a status for the UI. A successfully staged installation is
+// reused until restart. Store checks can discover later versions.
+func (s *Service) Check(ctx context.Context) (string, error) {
+	return s.check(ctx, Managed, install)
+}
+
+func (s *Service) check(ctx context.Context, store func() bool, apply func(context.Context, Config, release, string, string) error) (string, error) {
+	if v, _ := version(s.cfg.Version); v == "" {
+		return "Updates are disabled for development builds.", nil
+	}
+	s.mu.Lock()
+	if s.installed != "" {
+		s.mu.Unlock()
+		return s.installed, nil
+	}
+	if pending := s.active; pending != nil {
+		s.mu.Unlock()
+		select {
+		case <-pending.done:
+			return pending.message, pending.err
+		case <-ctx.Done():
+			return "", ctx.Err()
+		}
+	}
+	pending := &check{done: make(chan struct{})}
+	s.active = pending
+	s.mu.Unlock()
+
+	cfg := s.cfg
+	cfg.Notify = func(msg string) { pending.message = msg }
+	managed := false
+	tag, err := cfg.run(ctx, selection{}, func() bool { managed = store(); return managed }, apply)
+	pending.err = err
+	if err != nil {
+		pending.message = "Update failed. Please try again."
+	} else if tag == "" {
+		pending.message = "You’re up to date."
+	}
+
+	s.mu.Lock()
+	notify := tag != "" && tag != s.notified
+	if tag != "" {
+		s.notified = tag
+		if !managed {
+			s.installed = pending.message
+		}
+	}
+	s.active = nil
+	close(pending.done)
+	s.mu.Unlock()
+	if notify && s.cfg.Notify != nil {
+		s.cfg.Notify(pending.message)
+	}
+	return pending.message, err
 }
 
 func (s *Service) Stop() { s.SetEnabled(false) }
@@ -295,21 +397,24 @@ func (s *Service) SetEnabled(on bool) {
 	ctx, cancel := context.WithCancel(context.Background())
 	s.cancel = cancel
 	go func() {
-		s.running.Lock()
-		defer s.running.Unlock()
 		timer := time.NewTimer(3 * time.Second)
 		defer timer.Stop()
-		for !s.done {
+		for {
 			select {
 			case <-ctx.Done():
 				return
 			case <-timer.C:
 			}
-			tag, err := s.cfg.Run(ctx)
+			_, err := s.Check(ctx)
 			if err != nil && ctx.Err() == nil {
 				log.Printf("%s update: %v", s.cfg.Name, err)
 			}
-			s.done = tag != ""
+			s.mu.Lock()
+			done := s.installed != ""
+			s.mu.Unlock()
+			if done {
+				return
+			}
 			timer.Reset(6 * time.Hour)
 		}
 	}()
