@@ -26,6 +26,7 @@ func managed(target string) bool {
 	code, _, _ := api.Call(uintptr(unsafe.Pointer(&size)), 0)
 	return code != uintptr(windows.APPMODEL_ERROR_NO_PACKAGE)
 }
+
 func format(target string, c Config) string {
 	if c.Repo == "sonora" || c.Repo == "GoDownload" {
 		return "zip"
@@ -60,11 +61,15 @@ func afterExit(script string, env ...string) error {
 	if err = cmd.Start(); err != nil {
 		return err
 	}
-	return cmd.Process.Release()
+	// Once started the helper owns the installer until it finishes.
+	_ = cmd.Process.Release()
+	return nil
 }
+
 func removeAfterExit(path string) {
 	_ = afterExit("Remove-Item -LiteralPath $env:UPDATE_OLD", "UPDATE_OLD="+path)
 }
+
 func install(ctx context.Context, c Config, r release, target, path string) error {
 	if c.Repo == "giode" || format(target, c) != "setup" {
 		return portable(c, target, path)

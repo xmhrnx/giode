@@ -3,6 +3,7 @@ package autoupdate
 import (
 	"context"
 	"errors"
+
 	"gioui.org/app"
 	"git.wow.st/gmp/jni"
 )
@@ -26,6 +27,7 @@ func bridge(path string) bool {
 	})
 	return err == nil && allowed
 }
+
 func managed(string) bool          { return !bridge("") }
 func format(string, Config) string { return "apk" }
 func install(_ context.Context, _ Config, _ release, _, path string) error {

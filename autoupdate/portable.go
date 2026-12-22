@@ -22,7 +22,7 @@ func portable(c Config, target, path string) error {
 	if runtime.GOOS == "windows" {
 		name += ".exe"
 	}
-	if !strings.EqualFold(filepath.Base(target), name) {
+	if !strings.EqualFold(filepath.Base(target), name) && !(runtime.GOOS == "windows" && strings.EqualFold(filepath.Base(target), c.Name+"-"+runtime.GOARCH+".exe")) {
 		return errors.New("unexpected executable name")
 	}
 	if strings.HasSuffix(path, ".exe") {

@@ -24,7 +24,7 @@ func pick(c Config, r release, kind, arch string) asset {
 	case "apk":
 		names = []string{name + ".apk", name + "-" + tag + "-android.apk"}
 	case "dmg":
-		names = []string{name + "-" + short + "-universal.dmg", name + "-" + tag + "-macos-universal.dmg", name + "-" + ver + "-macos-" + arch + ".dmg"}
+		names = []string{name + "-" + short + "-universal.dmg", name + "-" + tag + "-macos-universal.dmg", name + "-" + ver + "-macos-" + arch + ".dmg", name + "-" + tag + "-darwin-" + arch + ".zip"}
 	case "setup":
 		names = []string{name + "-" + short + "-" + arch + "-setup.exe", name + "-" + tag + "-windows-" + arch + "-setup.exe", name + "-" + ver + "-windows-" + arch + "-setup.exe"}
 	case "zip":

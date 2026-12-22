@@ -3,8 +3,10 @@
 package autoupdate
 
 import (
+	"archive/tar"
 	"context"
 	"errors"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -52,6 +54,9 @@ func install(ctx context.Context, c Config, r release, target, path string) erro
 		pkg := strings.ToLower(c.Name)
 		args := []string{"/usr/bin/dpkg", "--install", path}
 		if filepath.Ext(path) == ".deb" {
+			if format(target, c) == "tar" {
+				return portableDeb(ctx, target, pkg, path)
+			}
 			owner, err := exec.CommandContext(ctx, "/usr/bin/dpkg-query", "-S", target).Output()
 			if err != nil || strings.TrimSpace(string(owner)) != pkg+": "+target {
 				return errors.New("unexpected Debian package owner")
@@ -74,4 +79,56 @@ func install(ctx context.Context, c Config, r release, target, path string) erro
 		return portable(c, target, path)
 	}
 }
+
 func removeAfterExit(string) {}
+
+// Extract a single regular executable from a verified DEB without
+// running package scripts or publishing a partially unpacked program.
+func portableDeb(ctx context.Context, target, name, path string) error {
+	home, err := os.UserHomeDir()
+	if err != nil || home == "/" || !strings.HasPrefix(target, filepath.Clean(home)+"/") || filepath.Base(target) != name {
+		return errors.New("unexpected portable installation path")
+	}
+	cmd := exec.CommandContext(ctx, "/usr/bin/dpkg-deb", "--fsys-tarfile", path)
+	src, err := cmd.StdoutPipe()
+	if err != nil {
+		return err
+	}
+	if err = cmd.Start(); err != nil {
+		return err
+	}
+	defer src.Close()
+	tmp, err := os.CreateTemp(filepath.Dir(path), "binary-*")
+	if err == nil {
+		err = extractDeb(src, tmp, name)
+		err = errors.Join(err, tmp.Close())
+	}
+	if err != nil {
+		src.Close()
+	}
+	if err = errors.Join(err, cmd.Wait()); err != nil {
+		return err
+	}
+	return replace(target, tmp.Name())
+}
+
+func extractDeb(src io.Reader, dst io.Writer, name string) error {
+	tr := tar.NewReader(io.LimitReader(src, 4<<30))
+	for {
+		h, err := tr.Next()
+		if err != nil {
+			return err
+		}
+		if strings.TrimPrefix(h.Name, "./") != "usr/bin/"+name {
+			continue
+		}
+		if h.Typeflag != tar.TypeReg || h.Size <= 0 || h.Size > maxSize {
+			return errors.New("unexpected package entry")
+		}
+		if _, err = io.Copy(dst, tr); err != nil {
+			return err
+		}
+		_, err = io.Copy(io.Discard, src)
+		return err
+	}
+}

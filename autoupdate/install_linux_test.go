@@ -3,6 +3,8 @@
 package autoupdate
 
 import (
+	"archive/tar"
+	"bytes"
 	"os"
 	"path/filepath"
 	"strings"
@@ -19,6 +21,7 @@ func TestStores(t *testing.T) {
 		})
 	}
 }
+
 func TestStage(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "test")
 	p, err := os.ReadFile(executable())
@@ -36,5 +39,22 @@ func TestStage(t *testing.T) {
 	}
 	if st, err := os.Stat(path); err != nil || st.Size() != int64(len(p)) || st.Mode().Perm() != 0700 {
 		t.Fatal(st, err)
+	}
+}
+
+func TestPortableDeb(t *testing.T) {
+	for _, name := range []string{"./usr/bin/coffer", "usr/bin/coffer", "../../usr/bin/coffer", "usr/bin/other"} {
+		var archive, dst bytes.Buffer
+		w := tar.NewWriter(&archive)
+		if err := w.WriteHeader(&tar.Header{Name: name, Mode: 0755, Size: 3, Typeflag: tar.TypeReg}); err != nil {
+			t.Fatal(err)
+		}
+		w.Write([]byte("app"))
+		w.Close()
+		err := extractDeb(&archive, &dst, "coffer")
+		valid := name == "./usr/bin/coffer" || name == "usr/bin/coffer"
+		if valid != (err == nil) || valid != (dst.String() == "app") {
+			t.Fatal(name, err)
+		}
 	}
 }

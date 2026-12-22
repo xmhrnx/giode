@@ -19,9 +19,13 @@ func managed(target string) bool {
 	if target == "" || os.Getenv("APP_SANDBOX_CONTAINER_ID") != "" || strings.Contains(os.Getenv("HOME"), "/Library/Containers/") {
 		return true
 	}
+	if !strings.HasSuffix(bundle(target), ".app") {
+		return false
+	}
 	_, err := os.Stat(filepath.Join(bundle(target), "Contents", "_MASReceipt"))
 	return !os.IsNotExist(err)
 }
+
 func format(string, Config) string { return "dmg" }
 func install(ctx context.Context, c Config, r release, target, path string) error {
 	if c.Repo == "giode" {
@@ -40,14 +44,20 @@ func install(ctx context.Context, c Config, r release, target, path string) erro
 	if err = os.Mkdir(mount, 0700); err != nil {
 		return err
 	}
-	if err = exec.CommandContext(ctx, "/usr/bin/hdiutil", "attach", "-readonly", "-nobrowse", "-noautoopen", "-mountpoint", mount, path).Run(); err != nil {
-		return err
+	if filepath.Ext(path) == ".zip" {
+		if err = exec.CommandContext(ctx, "/usr/bin/ditto", "-x", "-k", path, mount).Run(); err != nil {
+			return err
+		}
+	} else {
+		if err = exec.CommandContext(ctx, "/usr/bin/hdiutil", "attach", "-readonly", "-nobrowse", "-noautoopen", "-mountpoint", mount, path).Run(); err != nil {
+			return err
+		}
+		defer func() {
+			cleanup, stop := context.WithTimeout(context.Background(), 30*time.Second)
+			defer stop()
+			exec.CommandContext(cleanup, "/usr/bin/hdiutil", "detach", mount).Run()
+		}()
 	}
-	defer func() {
-		cleanup, stop := context.WithTimeout(context.Background(), 30*time.Second)
-		defer stop()
-		exec.CommandContext(cleanup, "/usr/bin/hdiutil", "detach", mount).Run()
-	}()
 	src := filepath.Join(mount, c.Name+".app")
 	if st, err := os.Lstat(src); err != nil || !st.IsDir() {
 		return errors.New("missing app in disk image")
@@ -94,4 +104,5 @@ func install(ctx context.Context, c Config, r release, target, path string) erro
 	}
 	return unix.RenamexNp(app, candidate, unix.RENAME_SWAP)
 }
+
 func removeAfterExit(string) {}

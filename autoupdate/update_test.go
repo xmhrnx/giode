@@ -27,11 +27,13 @@ func TestVersions(t *testing.T) {
 		}
 	}
 }
+
 func TestReleaseAssets(t *testing.T) {
 	for _, tc := range []struct{ name, kind, arch, file string }{
 		{"DataDoc", "deb", "amd64", "datadoc_1.0.1-18_amd64.deb"},
 		{"Orchard", "rpm", "arm64", "orchard-1.0.1-17.aarch64.rpm"},
 		{"AnyFile", "setup", "amd64", "AnyFile-v1.0.1-windows-amd64-setup.exe"},
+		{"Sonora", "dmg", "arm64", "sonora-v1.0.1-darwin-arm64.zip"},
 		{"Sonora", "zip", "arm64", "sonora-v1.0.1-windows-arm64.zip"},
 		{"Coffer", "dmg", "amd64", "Coffer-1.0.1-universal.dmg"},
 		{"GoPlay", "run", "arm64", "GoPlay-1.0.1-linux-arm64-setup.run"},

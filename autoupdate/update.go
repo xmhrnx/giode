@@ -122,6 +122,10 @@ func (c Config) latest(ctx context.Context) (release, error) {
 			continue
 		}
 		if c.Repo == "giode" {
+			current, _ := version(c.Version)
+			if semver.Prerelease(current) == "" && (r.Prerelease || semver.Prerelease(v) != "") {
+				continue
+			}
 			if !strings.HasPrefix(v, "v2.") || pick(c, r, "cli", runtime.GOARCH).Name == "" {
 				continue
 			}
@@ -188,6 +192,7 @@ func Managed() bool { return managed(executable()) }
 func (c Config) Run(ctx context.Context) (string, error) {
 	return c.run(ctx, Managed, install)
 }
+
 func (c Config) run(ctx context.Context, store func() bool, apply func(context.Context, Config, release, string, string) error) (string, error) {
 	if v, _ := version(c.Version); v == "" || !validName.MatchString(c.Repo) || !validName.MatchString(c.Name) {
 		return "", nil
@@ -210,10 +215,26 @@ func (c Config) run(ctx context.Context, store func() bool, apply func(context.C
 		kind = "cli"
 	}
 	a := pick(c, r, kind, runtime.GOARCH)
+	// Some desktop releases distribute only packages. A portable copy in
+	// the user's home must replace only itself, never install system-wide.
+	if a.Name == "" && kind == "tar" && runtime.GOOS == "linux" {
+		a = pick(c, r, "deb", runtime.GOARCH)
+	}
 	if a.Name == "" {
 		return "", fmt.Errorf("no compatible %s asset for %s", kind, r.Tag)
 	}
-	dir, err := os.MkdirTemp("", "giode-update-*")
+	// Android's default /data/local/tmp is inaccessible to ordinary apps.
+	var cache string
+	if runtime.GOOS == "android" {
+		cache, err = os.UserCacheDir()
+		if err != nil {
+			return "", err
+		}
+		if err = os.MkdirAll(cache, 0700); err != nil {
+			return "", err
+		}
+	}
+	dir, err := os.MkdirTemp(cache, "giode-update-*")
 	if err != nil {
 		return "", err
 	}
@@ -232,7 +253,14 @@ func (c Config) run(ctx context.Context, store func() bool, apply func(context.C
 		return "", err
 	}
 	if c.Notify != nil {
-		c.Notify(r.Tag + " update prepared. Restart to use the new version.")
+		switch {
+		case runtime.GOOS == "android":
+			c.Notify("Confirm " + r.Tag + " in the Android package installer.")
+		case kind == "setup":
+			c.Notify(r.Tag + " will install when you quit.")
+		default:
+			c.Notify(r.Tag + " installed. The next launch will use the new version.")
+		}
 	}
 	return r.Tag, nil
 }
@@ -246,12 +274,17 @@ type Service struct {
 	done    bool
 }
 
-func (c Config) Start() *Service { s := &Service{cfg: c}; s.SetEnabled(true); return s }
-func (s *Service) Stop()         { s.SetEnabled(false) }
+func (c Config) Start() *Service {
+	s := &Service{cfg: c}
+	s.SetEnabled(true)
+	return s
+}
+
+func (s *Service) Stop() { s.SetEnabled(false) }
 func (s *Service) SetEnabled(on bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if (s.cancel != nil) == on {
+	if v, _ := version(s.cfg.Version); v == "" || (s.cancel != nil) == on {
 		return
 	}
 	if !on {
