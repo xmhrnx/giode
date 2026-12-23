@@ -1,15 +1,17 @@
 # Release updater
 
 Apps embed their exact published GitHub tag at build time. An empty or
-development tag disables the worker. Use Config.Start at UI startup and
-Service.SetEnabled for the user's preference. Apps with manual controls
-create one Config.NewService, call SetEnabled for their preference, and
-call Service.Check on that same instance for manual checks. Concurrent
-checks share the result and a staged install is reused until restart.
-Config.Run checks once for command-line programs.
-Keep Repo and Name fixed in code. Name is the release binary stem.
+development tag disables the worker. Keep one Service per app. Use
+SetEnabled for the background check preference and Stop on shutdown.
+Scheduled checks and Service.Check read release metadata only. A new
+version prompts the user to open Settings. Render the current Status
+and call Begin with the action shown on the clicked button. Download
+and Install are separate actions. The verified package stays in private
+temporary storage until installation or shutdown. The service rechecks
+the file and installation source before handing it to the OS.
+Config.Run and RunTarget are reserved for command-line clients.
 
-The worker checks on launch and every six hours until an update is ready.
+The worker checks on launch and every six hours.
 It uses public GitHub metadata over HTTPS and requires the GitHub asset
 digest and byte count. This trusts the repository's release publishers.
 A release without a matching verified asset is skipped and retried.

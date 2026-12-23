@@ -10,7 +10,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"log"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -18,7 +17,6 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
-	"sync"
 	"time"
 
 	"golang.org/x/mod/semver"
@@ -244,6 +242,33 @@ func (c Config) run(ctx context.Context, want selection, store func() bool, appl
 		}
 		return r.Tag, nil
 	}
+	pkg, err := c.prepare(ctx, r)
+	if err != nil {
+		return "", err
+	}
+	defer pkg.discard()
+	if err = ctx.Err(); err != nil {
+		return "", err
+	}
+	if store() || pkg.target != executable() {
+		return "", errors.New("installation changed during download")
+	}
+	if err = apply(ctx, c, r, pkg.target, pkg.path); err != nil {
+		return "", err
+	}
+	if c.Notify != nil {
+		c.Notify(pkg.success())
+	}
+	return r.Tag, nil
+}
+
+type staged struct {
+	release                 release
+	asset                   asset
+	target, kind, dir, path string
+}
+
+func (c Config) prepare(ctx context.Context, r release) (*staged, error) {
 	target := executable()
 	kind := format(target, c)
 	if c.Repo == "giode" {
@@ -256,166 +281,65 @@ func (c Config) run(ctx context.Context, want selection, store func() bool, appl
 		a = pick(c, r, "deb", runtime.GOARCH)
 	}
 	if a.Name == "" {
-		return "", fmt.Errorf("no compatible %s asset for %s", kind, r.Tag)
+		return nil, fmt.Errorf("no compatible %s asset for %s", kind, r.Tag)
 	}
 	// Android's default /data/local/tmp is inaccessible to ordinary apps.
 	var cache string
+	var err error
 	if runtime.GOOS == "android" {
 		cache, err = os.UserCacheDir()
 		if err != nil {
-			return "", err
+			return nil, err
 		}
 		if err = os.MkdirAll(cache, 0700); err != nil {
-			return "", err
+			return nil, err
 		}
 	}
 	dir, err := os.MkdirTemp(cache, "giode-update-*")
 	if err != nil {
-		return "", err
+		return nil, err
 	}
-	defer os.RemoveAll(dir)
+
 	path, err := c.download(ctx, r, a, dir)
 	if err != nil {
-		return "", err
+		os.RemoveAll(dir)
+		return nil, err
 	}
-	if err = ctx.Err(); err != nil {
-		return "", err
-	}
-	if store() || target != executable() {
-		return "", errors.New("installation changed during download")
-	}
-	if err = apply(ctx, c, r, target, path); err != nil {
-		return "", err
-	}
-	if c.Notify != nil {
-		switch {
-		case runtime.GOOS == "android":
-			c.Notify("Confirm " + r.Tag + " in the Android package installer.")
-		case kind == "setup":
-			c.Notify(r.Tag + " will install when you quit.")
-		default:
-			c.Notify(r.Tag + " installed. The next launch will use the new version.")
-		}
-	}
-	return r.Tag, nil
+	return &staged{r, a, target, kind, dir, path}, nil
 }
 
-// Service joins manual and scheduled checks for one running application.
-type Service struct {
-	cfg       Config
-	mu        sync.Mutex
-	cancel    context.CancelFunc
-	active    *check
-	installed string
-	notified  string
-}
-
-type check struct {
-	done    chan struct{}
-	message string
-	err     error
-}
-
-// NewService starts with scheduling disabled. Check works independently
-// of the scheduling preference.
-func (c Config) NewService() *Service { return &Service{cfg: c} }
-
-func (c Config) Start() *Service {
-	s := c.NewService()
-	s.SetEnabled(true)
-	return s
-}
-
-// Check returns a status for the UI. A successfully staged installation is
-// reused until restart. Store checks can discover later versions.
-func (s *Service) Check(ctx context.Context) (string, error) {
-	return s.check(ctx, Managed, install)
-}
-
-func (s *Service) check(ctx context.Context, store func() bool, apply func(context.Context, Config, release, string, string) error) (string, error) {
-	if v, _ := version(s.cfg.Version); v == "" {
-		return "Updates are disabled for development builds.", nil
+func (p *staged) discard() {
+	if p != nil {
+		os.RemoveAll(p.dir)
 	}
-	s.mu.Lock()
-	if s.installed != "" {
-		s.mu.Unlock()
-		return s.installed, nil
-	}
-	if pending := s.active; pending != nil {
-		s.mu.Unlock()
-		select {
-		case <-pending.done:
-			return pending.message, pending.err
-		case <-ctx.Done():
-			return "", ctx.Err()
-		}
-	}
-	pending := &check{done: make(chan struct{})}
-	s.active = pending
-	s.mu.Unlock()
+}
 
-	cfg := s.cfg
-	cfg.Notify = func(msg string) { pending.message = msg }
-	managed := false
-	tag, err := cfg.run(ctx, selection{}, func() bool { managed = store(); return managed }, apply)
-	pending.err = err
+func (p *staged) success() string {
+	switch {
+	case runtime.GOOS == "android":
+		return "Confirm " + p.release.Tag + " in the Android package installer."
+	case p.kind == "setup":
+		return p.release.Tag + " will install when you quit."
+	default:
+		return p.release.Tag + " installed. The next launch will use the new version."
+	}
+}
+
+// Recheck the exact file after it has been waiting for the install click.
+func (p *staged) verify() error {
+	info, err := os.Lstat(p.path)
+	if err != nil || !info.Mode().IsRegular() || info.Size() != p.asset.Size {
+		return errors.New("downloaded package changed")
+	}
+	f, err := os.Open(p.path)
 	if err != nil {
-		pending.message = "Update failed. Please try again."
-	} else if tag == "" {
-		pending.message = "You’re up to date."
+		return err
 	}
-
-	s.mu.Lock()
-	notify := tag != "" && tag != s.notified
-	if tag != "" {
-		s.notified = tag
-		if !managed {
-			s.installed = pending.message
-		}
+	defer f.Close()
+	h := sha256.New()
+	n, err := io.Copy(h, io.LimitReader(f, p.asset.Size+1))
+	if err != nil || n != p.asset.Size || "sha256:"+hex.EncodeToString(h.Sum(nil)) != p.asset.Digest {
+		return errors.New("downloaded package failed verification")
 	}
-	s.active = nil
-	close(pending.done)
-	s.mu.Unlock()
-	if notify && s.cfg.Notify != nil {
-		s.cfg.Notify(pending.message)
-	}
-	return pending.message, err
-}
-
-func (s *Service) Stop() { s.SetEnabled(false) }
-func (s *Service) SetEnabled(on bool) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	if v, _ := version(s.cfg.Version); v == "" || (s.cancel != nil) == on {
-		return
-	}
-	if !on {
-		s.cancel()
-		s.cancel = nil
-		return
-	}
-	ctx, cancel := context.WithCancel(context.Background())
-	s.cancel = cancel
-	go func() {
-		timer := time.NewTimer(3 * time.Second)
-		defer timer.Stop()
-		for {
-			select {
-			case <-ctx.Done():
-				return
-			case <-timer.C:
-			}
-			_, err := s.Check(ctx)
-			if err != nil && ctx.Err() == nil {
-				log.Printf("%s update: %v", s.cfg.Name, err)
-			}
-			s.mu.Lock()
-			done := s.installed != ""
-			s.mu.Unlock()
-			if done {
-				return
-			}
-			timer.Reset(6 * time.Hour)
-		}
-	}()
+	return nil
 }

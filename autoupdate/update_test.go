@@ -12,6 +12,7 @@ import (
 	"strings"
 	"testing"
 	"testing/synctest"
+	"time"
 )
 
 func TestVersions(t *testing.T) {
@@ -116,8 +117,9 @@ func TestPipeline(t *testing.T) {
 }
 
 func TestServiceChecks(t *testing.T) {
-	for _, managed := range []bool{true, false} {
-		t.Run(fmt.Sprint("managed=", managed), func(t *testing.T) {
+	for _, scenario := range []string{"direct", "store", "changed", "tampered", "cancel"} {
+		managed := scenario == "store"
+		t.Run(scenario, func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
 				notices, requests, installs := 0, 0, 0
 				s := Config{Repo: "giode", Name: "giode", Version: "v2.0.0", Notify: func(string) { notices++ }}.NewService()
@@ -152,32 +154,63 @@ func TestServiceChecks(t *testing.T) {
 					}
 					return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(b))}, nil
 				})}
-				ctx := context.Background()
-				first := make(chan string)
-				go func() { msg, _ := s.check(ctx, store, apply); first <- msg }()
-				<-started
-				canceled, cancel := context.WithCancel(ctx)
-				cancel()
-				if _, err := s.check(canceled, store, apply); err != context.Canceled {
-					t.Fatal(err)
-				}
-				second := make(chan string)
-				go func() { msg, _ := s.check(ctx, store, apply); second <- msg }()
+				s.store = store
+				s.apply = apply
+				s.SetEnabled(true)
+				defer s.Stop()
 				synctest.Wait()
+				time.Sleep(4 * time.Second)
+				<-started
+				s.Begin(Check)
+				s.Begin(Download)
+				s.Begin(Install)
 				close(proceed)
-				message := <-first
-				if msg := <-second; msg != message {
-					t.Fatal(msg, message)
+				synctest.Wait()
+				if requests != 1 || notices != 1 || installs != 0 || !strings.Contains(s.Status().Message, r.Tag) {
+					t.Fatal("check must only request metadata", s.Status(), requests, notices, installs)
 				}
-				next, err := s.check(ctx, store, apply)
-				if err != nil || !strings.Contains(message, r.Tag) || message != next || requests != 2 || notices != 1 || installs != map[bool]int{true: 0, false: 1}[managed] {
-					t.Fatal(message, next, err, requests, notices, installs)
+				if managed {
+					s.Begin(Download)
+					s.Begin(Install)
+					synctest.Wait()
+					if requests != 1 || installs != 0 || s.Status().Action != Check {
+						t.Fatal("store bypass")
+					}
+					return
 				}
-				if _, err := s.cfg.run(ctx, selection{tag: r.Tag, force: true}, func() bool { return true }, apply); err != nil || requests != 3 {
-					t.Fatal("manual store check", err, requests)
+				if s.Status().Action != Download {
+					t.Fatal(s.Status())
 				}
-				if _, err := s.cfg.run(ctx, selection{tag: "../bad"}, store, apply); err == nil || requests != 3 {
-					t.Fatal("invalid tag", err, requests)
+				s.Begin(Install)
+				s.Begin(Download)
+				s.Begin(Download)
+				synctest.Wait()
+				if requests != 2 || installs != 0 || s.Status().Action != Install {
+					t.Fatal("download must wait for install", s.Status(), requests, installs)
+				}
+				path := s.pkg.path
+				expected := 1
+				switch scenario {
+				case "tampered":
+					if err := os.WriteFile(path, []byte("Archive"), 0600); err != nil {
+						t.Fatal(err)
+					}
+					expected = 0
+				case "changed":
+					managed = true
+					expected = 0
+				case "cancel":
+					s.Cancel()
+					expected = 0
+				}
+				s.Begin(Install)
+				s.Begin(Install)
+				synctest.Wait()
+				if _, err := os.Stat(path); !os.IsNotExist(err) {
+					t.Fatal("staged file retained")
+				}
+				if installs != expected || requests != 2 {
+					t.Fatal("unexpected installation", installs, requests)
 				}
 			})
 		})
