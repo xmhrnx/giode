@@ -115,7 +115,7 @@ func OverlayFor(root, work string, schema *Schema, goos string) (string, error) 
 		if err != nil {
 			return err
 		}
-		out, problems, err := checkFor(path, src, schema, true, logicalPath(path), goos)
+		out, problems, err := checkFor(path, src, schema, true, logicalPath(path), goos, true)
 		if err == nil {
 			err = errors.Join(problems...)
 		}

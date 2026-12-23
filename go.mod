@@ -15,6 +15,7 @@ require (
 	github.com/go-fonts/stix v0.2.2
 	github.com/go-text/typesetting v0.3.4
 	github.com/godbus/dbus/v5 v5.1.0
+	github.com/google/pprof v0.0.0-20251114195745-4902fdda35c8
 	github.com/google/rpmpack v0.7.1
 	github.com/google/uuid v1.6.0
 	github.com/jezek/xgb v1.3.1

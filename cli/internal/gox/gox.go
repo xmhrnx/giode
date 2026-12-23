@@ -148,6 +148,13 @@ func Generate(name string, src []byte, schema *Schema) ([]byte, error) {
 	return out, nil
 }
 
+// AnalysisSource lowers a single file with line directives for source
+// inspection. It never loads or type checks the project's dependencies.
+func AnalysisSource(name string, src []byte) []byte {
+	out, _, _ := checkFor(name, src, nil, false, filepath.Base(name), PlatformFile(name), true)
+	return out
+}
+
 // Check is Generate for editors. Mistakes in style values, which leave
 // the rest of the file's Go whole, are problems: out is the Go with those
 // fields left out. err is a mistake no Go can come from, and out is nil.
@@ -156,10 +163,10 @@ func Check(name string, src []byte, schema *Schema) ([]byte, []error, error) {
 }
 
 func check(name string, src []byte, schema *Schema, resolve bool, sourceName string) ([]byte, []error, error) {
-	return checkFor(name, src, schema, resolve, sourceName, PlatformFile(name))
+	return checkFor(name, src, schema, resolve, sourceName, PlatformFile(name), false)
 }
 
-func checkFor(name string, src []byte, schema *Schema, resolve bool, sourceName, goos string) ([]byte, []error, error) {
+func checkFor(name string, src []byte, schema *Schema, resolve bool, sourceName, goos string, keepLines bool) ([]byte, []error, error) {
 	if schema == nil {
 		schema = builtinSchema()
 	}
@@ -172,7 +179,7 @@ func checkFor(name string, src []byte, schema *Schema, resolve bool, sourceName,
 	if end != len(src) {
 		return nil, nil, g.errorf(end, "unexpected }")
 	}
-	b, _, err := g.format(body)
+	b, _, err := g.outputSource(body, keepLines)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -192,7 +199,7 @@ func checkFor(name string, src []byte, schema *Schema, resolve bool, sourceName,
 			if err != nil {
 				return nil, nil, err
 			}
-			return g.format(body)
+			return g.outputSource(body, keepLines)
 		}
 	}
 	return b, g.problems, nil
@@ -209,7 +216,7 @@ func newGen(name string, src []byte, schema *Schema, sourceName string) *gen {
 	return g
 }
 
-func (g *gen) format(body string) ([]byte, []error, error) {
+func (g *gen) outputSource(body string, keepLines bool) ([]byte, []error, error) {
 	var out bytes.Buffer
 	fmt.Fprintf(&out, "%s%s. DO NOT EDIT.\n\n//line %s:1\n", headerPrefix, filepath.Base(g.name), g.name)
 	out.WriteString(body)
@@ -217,6 +224,15 @@ func (g *gen) format(body string) ([]byte, []error, error) {
 		if err := g.addImports(&out); err != nil {
 			return nil, nil, err
 		}
+	}
+	// The build overlay and allocation inspector must agree on every
+	// line. Formatting can split semicolon-separated statements or collapse
+	// blank lines, moving ordinary Go between GOX line directives.
+	if keepLines {
+		if _, err := parser.ParseFile(token.NewFileSet(), "", out.Bytes(), parser.SkipObjectResolution); err != nil {
+			return nil, nil, err
+		}
+		return out.Bytes(), g.problems, nil
 	}
 	// Formatting also checks the Go; its errors name the .gox file,
 	// through the line directives.

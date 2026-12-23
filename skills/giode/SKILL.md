@@ -157,10 +157,18 @@ Use either the body or the `children` prop. Use `<giode.Button>` to select the
 framework control when a local component has the same name.
 Use scoped children for builder APIs, such as `<Accordion><item title="Help"><text>Details</text></item></Accordion>`.
 Create stateful controls once.
-For desktop profiling, run `giode dev` with a matching CLI and framework. Record an
+For desktop call timing, run `giode dev` with a matching CLI and framework. Record an
 interaction in **Profiler**. Functions shows inclusive timings for Go and GOX calls
 in the main module, Calls shows individual invocations, and Frames shows build and
 render timings. See `references/cli/commands.md` for limits.
+
+For memory, start with `giode memory -app -sort growth -html memory.html`
+on the matching source checkout. Repeat the suspect interaction and inspect
+the closest allocation lines. Omit `-app` for runtime and dependency sites.
+Assignment hints cannot establish ownership. For explicit sizes use the
+optional `devtools/memory.TrackSlice` or `TrackBytes` on every change.
+Keep names stable and free of private data. Compare process RAM with the Go
+heap before attributing growth to Go. See `references/performance.md`.
 
 Run `giode fmt -w .` to format views and `giode test ./...` to test the module.
 
@@ -367,6 +375,7 @@ scripts in the Giode CLI README).
 | --- | --- |
 | `giode new [dir]` | Scaffold a project (asks for platforms, id, name; `-y` skips) |
 | `giode dev` | Watch the desktop app with the element picker, function profiler and frame timeline in a separate window |
+| `giode memory` | Track sampled heap growth in an optimized build, inspect assignment hints and export HTML or pprof |
 | `giode run [target]` | Build and run: desktop by default, `android` (device), `ios-sim`, `web` |
 | `giode build [target...]` | Build into `dist/<platform>`; no target builds this computer's platform. Targets: `android`, `aab`, `ios`, `ios-sim`, `macos`, `dmg`, `windows`, `windows-installer`, `msix`, `winget`, `linux`, `deb`, `rpm`, `appimage`, `flatpak`, `web`, `desktop`, `all`. `-release` signs |
 | `giode doctor` | What this computer is missing per platform, with install commands |

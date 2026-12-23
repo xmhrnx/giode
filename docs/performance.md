@@ -13,6 +13,92 @@ called code. Use **Calls** to see individual durations and **Frames** to compare
 build and render times. These are inclusive wall-clock measurements.
 See [desktop development](cli/commands.md#desktop-development) for coverage and limits.
 
+## Trace memory in an optimized app
+
+From the project directory, run the app and use the screen or action you
+suspect is keeping memory alive.
+
+```sh
+giode memory -app -sort growth -o latest.pprof -html memory.html
+```
+
+The terminal shows a new snapshot every five seconds. The first snapshot
+is the baseline. Open `memory.html` in a browser, filter by a file, method
+or variable, then expand a row to see its largest sampled allocation stack.
+Refresh the file for the next snapshot. Both output files are optional and
+replaced on each capture. The report works offline.
+
+For example, open a gallery, close it and repeat a few times. If the live
+size at `gallery.gox:48` grows after each close, inspect that line and the
+callers shown in the stack. A high **Allocated** count with flat **Live**
+usually indicates short-lived allocations. Compare runs with the same
+workload, build and sample rate before drawing conclusions.
+
+| Reading | Meaning |
+| --- | --- |
+| Process RAM | Resident memory or Windows working set when available. Includes shared pages and native allocations. |
+| Go memory | Runtime-managed memory excluding pages released to the OS. Includes stacks, runtime metadata and unused heap capacity. |
+| Go heap | Bytes in Go heap objects at capture time, including objects still awaiting collection. |
+| Live and Objects | Estimated bytes and object count still live at each allocation site in the Go heap profile. |
+| Growth | Change in sampled live bytes since the first snapshot or a saved baseline. Freed sites can have negative growth. |
+| Allocated | Estimated cumulative bytes allocated since startup, including freed objects. |
+
+The totals overlap. Do not add them. If process RAM grows while the Go heap
+stays flat, investigate native libraries, mapped files and graphics resources.
+Go heap stacks cannot identify native or GPU allocations.
+
+### Which variable is it?
+
+Each sample is charged once to the nearest function in your module, including
+inlined calls. When the stack contains no project code, the report uses the
+allocator. Omit `-app` to include those sites. Totals always cover the process.
+
+For a statement such as `g.images = bytes.Repeat(pixel, count)`, the report
+can show `Gallery.Load → g.images` with the Go or GOX file and line. The
+assignment is a source hint. The heap profile records where the allocation
+happened. It cannot identify every reference keeping that allocation alive.
+Several assignments on one line can make the target ambiguous.
+
+For a specific buffer or cache, import
+`github.com/xmhrnx/giode/v2/devtools/memory` and update a stable name
+whenever its size changes. This works in ordinary functions and GOX handlers.
+
+```gox
+var pixels []byte
+load := <button onClick={func() {
+    pixels = make([]byte, 8<<20)
+    memory.TrackSlice("preview.pixels", pixels)
+}}>Load preview</button>
+clear := <button onClick={func() {
+    pixels = nil
+    memory.TrackBytes("preview.pixels", 0)
+}}>Clear preview</button>
+```
+
+**Named sizes** shows the last reported byte count, change and update site.
+`TrackSlice` multiplies capacity by element size. It excludes referenced
+objects and allocation padding. Shared backing arrays may overlap. Use
+`memory.TrackBytes("gallery.cache", cacheBytes)` for an existing byte count.
+Zero removes the entry. No buffer or object reference is retained.
+
+Use at most 1,024 distinct active names of up to 256 bytes each. Names are
+included in exports. Keep private data out of labels. Ordinary builds disable
+these calls. Guard expensive size calculations with `if memory.Enabled`
+because Go still evaluates function arguments.
+
+### Compare saved profiles
+
+```sh
+giode memory -base before.pprof -sort growth -html comparison.html after.pprof
+go tool pprof -top -inuse_space after.pprof
+```
+
+You can also open a standard Go heap profile saved by an existing release
+with `devtools/profile.WriteHeap(w)`. Run the command against the matching
+source checkout. Standard profiles lack Giode's extra process metrics and
+named measurements. Profile files and reports can contain source paths,
+function names and labels. Keep them private.
+
 ## Stateful components cache themselves
 
 Components you keep and lay out every frame - `Button`, `Checkbox`, `Switch`, `Slider`, and a

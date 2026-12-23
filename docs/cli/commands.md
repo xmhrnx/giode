@@ -7,6 +7,7 @@
 | `giode init` | Adds `giode.toml` to an existing Go module. |
 | `giode build <target>...` | Builds into `dist/<platform>`. Targets: `android` (APK), `aab` (Play bundle), `ios` (IPA), `ios-sim`, `macos` (universal), `dmg`, `mas` (Mac App Store package), `windows`, `windows-installer` (setup program), `msix`, `winget`, `linux`, `deb`, `rpm`, `appimage`, `flatpak`, `snap`, `flathub` (a Flathub submission built from source), `web`, `desktop` (this computer) and `all` (every target this computer has the tools and settings for, within `app.platforms`; it lists what it skips and why). `-release` signs with your certificates. Each step shows live as it runs, with a summary at the end. |
 | `giode dev [-C directory]` | Watches the desktop project and opens Elements and Profiler in a separate window. |
+| `giode memory [-C directory] [profile.pprof]` | [Trace memory](#profile-an-optimized-desktop-app) to Go and GOX functions and assignments in an optimized desktop app or saved profile. |
 | `giode debug [-C directory] [-o binary]` | Compiles a desktop debug binary and launches Delve. With `-o`, only writes the binary. |
 | `giode test [-C directory] [Go test flags and packages]` | Runs Go tests with GOX translated through a temporary overlay. |
 | `giode run [target]` | Builds for a target and runs it: `desktop` (default: `go build`, then the program), `linux`, `windows` (Wine off Windows), `windows-installer`, `macos`, `android` (builds the device's architecture, installs, launches, follows the log), `ios` (a connected iPhone or iPad: builds, signs with `ios.profile`, installs and launches with the app's output, through Xcode 15's `devicectl`; `-device` picks one by name or UDID), `ios-sim`, `web` (serves `dist/web`). `-mcp` starts giode's MCP server so an AI agent can drive the app. |
@@ -81,6 +82,37 @@ same reload behavior with just the app window.
 
 Use `giode build web` to produce `dist/web` or `giode run web` to serve the app locally.
 See [Web builds](../web.md) for renderer options and per-platform source files.
+
+### Profile an optimized desktop app
+
+```sh
+giode memory
+giode memory -interval 3s -app -sort growth -o latest.pprof -html memory.html
+giode memory -base before.pprof -sort growth after.pprof
+```
+
+`giode memory` compiles the current desktop target with Go optimizations,
+inlining, `-trimpath` and stripped symbols. It uses the project's Go and
+GOX sources and desktop settings. The temporary build adds a sampler and
+the `giode_memory` tag. There is no call timer, inspector window or listening
+port. Normal builds are unchanged. Close the app or press Ctrl+C to finish.
+
+| Option | Purpose |
+| --- | --- |
+| `-C dir` | Select the project. Output and profile paths are relative to the invoking directory. |
+| `-interval 5s` | Wait between captures. The minimum is 100 ms. The initial delay is the smaller of the interval and one second. |
+| `-gc=false` | Skip the forced GC before each capture to reduce interference. Samples can lag behind the app. |
+| `-rate 65536` | Sample about once per 64 KiB from process startup. The default keeps Go's rate. A rate of 1 records every allocation at significant cost. |
+| `-app` | Show sites with a frame from this module. Overall totals still cover the process. |
+| `-sort live`, `-sort growth`, `-sort alloc` | Rank sites by live bytes, change since baseline or cumulative allocations. |
+| `-top 12`, `-stacks` | Limit the terminal list and optionally show an example call stack per site. |
+| `-o latest.pprof`, `-html memory.html` | Replace these files on every capture. The searchable HTML report opens locally. |
+| `-base before.pprof` | Use a saved baseline for a live run or a comparison with a second profile. |
+| `-- args` | Pass arguments to the app. |
+
+Heap profiling measures sampled allocation sites. For interpreting results,
+tracking a particular variable and comparing profiles from existing builds,
+see [Trace memory in an optimized app](../performance.md#trace-memory-in-an-optimized-app).
 
 ### Source debugging and additional DevTools panels
 

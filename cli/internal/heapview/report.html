@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Giode · Memory</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#182529;--muted:#53696e;--line:#dce3e2;--accent:#006b53;--paper:#fff;--bg:#f4f7f6;--fill:#dcf4ed;--plus:#a33d13}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--ink:#edf5f4;--muted:#a7bcbc;--line:#334343;--accent:#67e3bc;--paper:#172325;--bg:#101b1e;--fill:#21433c;--plus:#ffac7c}}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,sans-serif}
+main{max-width:1400px;margin:auto;padding:28px clamp(14px,4vw,56px)}
+header,.toolbar,nav,.cards{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px}
+header{padding-bottom:18px;border-bottom:1px solid var(--line)}
+header b{font-size:17px;letter-spacing:-.4px}
+header span,small,p,.path{color:var(--muted)}
+h1{letter-spacing:-1px;font-size:32px;margin:28px 0 18px}
+.cards{gap:12px}
+article,.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+article{flex:1 1 185px;padding:16px 20px}
+article small{font-size:13px}
+strong{display:block;font-size:25px;letter-spacing:-.7px;font-weight:600;font-variant-numeric:tabular-nums}
+.panel{margin-top:24px}
+.toolbar{padding:14px 18px}
+input,button{font:inherit;color:inherit;border-radius:7px;cursor:pointer;background:none;border:1px solid transparent;padding:7px 12px}
+button{font-weight:600}button:hover,button[aria-pressed=true]{background:var(--fill);color:var(--accent)}
+nav{gap:4px}
+input{cursor:text;border-color:var(--line);width:min(100%,330px)}
+.scroll{overflow:auto;max-height:62vh}
+table{width:100%;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+th,td{text-align:right;white-space:nowrap;padding:12px 16px;border-top:1px solid var(--line)}
+th{position:sticky;top:0;z-index:1;background:var(--bg);color:var(--muted);font-size:12px;font-weight:600}
+th:first-child,td:first-child{text-align:left;width:100%;max-width:510px;white-space:normal;overflow-wrap:anywhere}
+th button{padding:0}
+tbody tr:hover{background:var(--bg)}
+code,.path{font:13px/1.6 ui-monospace,monospace}
+.path{display:block;font-size:12px;margin-left:16px}
+summary{cursor:pointer}
+ol{padding-left:26px;color:var(--muted)}
+.hint,.minus{color:var(--accent)}
+.plus{color:var(--plus)}
+.bar{height:4px;background:var(--fill);border-radius:4px;margin-top:5px}
+.bar div{background:var(--accent);height:100%;border-radius:4px}
+footer{padding:12px 18px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+@media(max-width:650px){
+ main{padding-top:16px}
+ h1{font-size:24px;margin:15px 0}
+ article{flex:1 1 42%;padding:10px 14px}
+ strong{font-size:19px}
+ th,td{padding:9px 11px}
+ th:first-child,td:first-child{min-width:185px}
+ .toolbar{padding:10px;gap:8px}
+ .cards{gap:8px}
+}
+</style>
+<main>
+<header><b>Giode &nbsp; / &nbsp; Memory</b><span id="time"></span></header>
+<h1>Heap snapshot</h1>
+<div class="cards" id="cards"></div>
+<section class="panel">
+<div class="toolbar">
+<nav aria-label="Report"><button id="sites" aria-pressed="true">Allocation sites</button><button id="variables" aria-pressed="false">Named sizes</button></nav>
+<input id="filter" type="search" aria-label="Filter results" placeholder="Find a function, file or variable">
+</div>
+<div class="scroll"><table><thead id="head"></thead><tbody id="body"></tbody></table></div>
+<footer id="note"></footer>
+</section>
+<p>Live bytes are estimates from Go heap sampling. Each sample is counted once at the closest application frame or at the allocator if no application frame was found. Select a function to see its largest sampled stack.</p>
+<p>Assignment names are source hints. Shared objects may have multiple references. Go memory excludes native and GPU allocations. Process RAM includes resident pages shared with other processes. Reload this file to see a newer export.</p>
+</main>
+<script>
+"use strict";
+const report={{.}};
+const byID=id=>document.getElementById(id);
+const add=(parent,tag,text,cls)=>{
+ const el=document.createElement(tag);
+ if(text!=null)el.textContent=text;
+ if(cls)el.className=cls;
+ parent.append(el);
+ return el;
+};
+function size(n,sign=false){
+ let i=0;
+ while(Math.abs(n)>=1024 && i<6){n/=1024;i++}
+ return (sign&&n>0?"+":"")+n.toFixed(i?1:0)+" "+["B","KiB","MiB","GiB","TiB","PiB","EiB"][i];
+}
+byID("time").textContent=new Date(report.At).toLocaleString();
+for(const [label,v] of [["Sampled live",report.Live],["Growth since baseline",report.Compared?report.Growth:null],["Process RAM",report.Resident||null],["Go heap",report.Heap||null],["Go memory",report.GoMemory||null],["Live objects",report.Objects]]){
+ if(v==null)continue;
+ const card=add(byID("cards"),"article");
+ add(card,"small",label);
+ add(card,"strong",label==="Live objects"?v.toLocaleString():size(v,label.startsWith("Growth")));
+}
+const initialSort=report.Order==="alloc"?"Alloc":report.Order==="growth"&&report.Compared?"Growth":"Live";
+let named=false,sort=initialSort,direction=-1;
+const locationOf=r=>r.File?r.File+":"+r.Line:"";
+function render(){
+ const query=byID("filter").value.toLowerCase().trim();
+ const all=(named?report.Measurements:report.Rows)||[];
+ const items=all.filter(r=>[r.Name,r.Function,r.File,r.Target].join(" ").toLowerCase().includes(query));
+ const fields=(named?[["Bytes","Reported"],["Growth","Growth"]]:[["Live","Live"],["Growth","Growth"],["Alloc","Allocated"],["Objects","Objects"]]).filter(([k])=>k!=="Growth"||report.Compared);
+ items.sort((a,b)=>direction*(a[sort]-b[sort]));
+ const head=byID("head"),body=byID("body");
+ head.replaceChildren();body.replaceChildren();
+ const row=add(head,"tr");
+ add(row,"th",named?"Variable and last update":"Function and assignment");
+ for(const [key,label] of fields){
+  const cell=add(row,"th");
+  if(key===sort)cell.setAttribute("aria-sort",direction<0?"descending":"ascending");
+  const b=add(cell,"button",label+(key===sort?(direction<0?" ↓":" ↑"):""));
+  b.onclick=()=>{direction=sort===key?-direction:-1;sort=key;render()};
+ }
+ const max=Math.max(1,items.reduce((n,r)=>Math.max(n,r.Live||r.Bytes||0),0));
+ for(const r of items){
+  const tr=add(body,"tr"),cell=add(tr,"td");
+  if(named){
+   add(cell,"code",r.Name);
+   add(cell,"span",r.Function+"  "+locationOf(r),"path");
+  }else{
+   const details=add(cell,"details"),summary=add(details,"summary");
+   add(summary,"code",r.Function);
+   if(r.Target)add(summary,"code","  →  "+r.Target,"hint");
+   add(summary,"span",locationOf(r),"path");
+   details.ontoggle=()=>{
+    if(details.open&&!details.querySelector("ol")){
+     const list=add(details,"ol");
+     for(const f of r.Stack)add(add(list,"li"),"code",f.Function+"  "+locationOf(f));
+    }
+   };
+  }
+  for(const [k] of fields){
+   const cell=add(tr,"td",k==="Objects"?r[k].toLocaleString():size(r[k],k==="Growth"));
+   if(k==="Growth"&&r[k])cell.className=r[k]>0?"plus":"minus";
+   if(k==="Live"||k==="Bytes")add(add(cell,"div",null,"bar"),"div").style.width=(r[k]/max*100)+"%";
+  }
+ }
+ byID("note").textContent=items.length+" of "+all.length+(named?" named sizes · Recorded separately with devtools/memory. Sizes may overlap.":" sites · Allocated includes objects already freed.");
+}
+function switchView(value){
+ named=value;
+ sort=named?"Bytes":initialSort;direction=-1;
+ byID("variables").setAttribute("aria-pressed",String(named));
+ byID("sites").setAttribute("aria-pressed",String(!named));
+ render();
+}
+byID("sites").onclick=()=>switchView(false);
+byID("variables").onclick=()=>switchView(true);
+byID("filter").oninput=render;
+render();
+</script>
+</html>
