@@ -41,13 +41,35 @@ func New(cfg autoupdate.Config, title string) *Controls {
 	return c
 }
 
-// Run attaches the availability prompt to the main window. The prompt and
-// the settings panel have separate click targets but share one service.
+// Run attaches the availability prompt to the main window and schedules
+// checks with the preference shown in Panel.
 func (c *Controls) Run(app *giode.App, view func() giode.Element) error {
-	c.window.Store(app)
-	defer c.window.Store(nil)
+	view = c.Wrap(app, view)
 	defer c.Stop()
 	c.SetEnabled(settings.Value(c.key, true))
+	return app.Run(view)
+}
+
+// Stop detaches the window, ends scheduled checks and discards a pending
+// download.
+func (c *Controls) Stop() {
+	c.window.Store(nil)
+	c.Service.Stop()
+}
+
+// Cancel closes the prompt and discards a pending download, for example
+// when a vault locks. Call it on the UI thread.
+func (c *Controls) Cancel() {
+	c.open = false
+	c.Service.Cancel()
+}
+
+// Wrap adds the availability prompt to view for apps that keep their own
+// preference. Such apps call SetEnabled, show Status with a button for
+// Begin in their settings, and call Stop on shutdown. The prompt and the
+// settings have separate click targets but share one service.
+func (c *Controls) Wrap(app *giode.App, view func() giode.Element) func() giode.Element {
+	c.window.Store(app)
 	dismiss := giode.Button("Later").Variant(giode.VariantOutlined).OnClick(func() { c.open = false })
 	body := c.content(true)
 	prompt := giode.Dialog(&c.open, func() giode.Element {
@@ -59,18 +81,22 @@ func (c *Controls) Run(app *giode.App, view func() giode.Element) error {
 		return giode.Stack(giode.Styles{Width: 300, Gap: 12}, body, dismiss.Label(label))
 	})
 	var wasOpen bool
-	return app.Run(func() giode.Element {
+	return func() giode.Element {
 		root := view()
-		if !c.open && !wasOpen {
-			return root
-		}
-		wasOpen = c.open
 		return giode.Raw(func(gtx giode.Context) giode.Dimensions {
 			dims := root.Layout(gtx)
-			prompt.Layout(gtx)
+			if c.open || wasOpen {
+				wasOpen = c.open
+				prompt.Layout(gtx)
+			}
+			// Keep every view of Status current while a step runs, including
+			// one started by a click in this frame.
+			if c.Status().Busy {
+				gtx.Execute(op.InvalidateCmd{At: gtx.Now.Add(150 * time.Millisecond)})
+			}
 			return dims
 		})
-	})
+	}
 }
 
 func (c *Controls) preference() giode.Element {
@@ -123,9 +149,7 @@ func (c *Controls) render(gtx giode.Context, state autoupdate.Status, prompt boo
 		giode.Text(title, giode.Styles{FontSize: 15, FontWeight: giode.FontWeightSemiBold}),
 		giode.Text(state.Message, giode.Styles{FontSize: 13}),
 	}
-	if state.Busy {
-		gtx.Execute(op.InvalidateCmd{At: gtx.Now.Add(150 * time.Millisecond)})
-	} else if button := actions[state.Action]; button != nil && !(prompt && state.Action == autoupdate.Check) {
+	if button := actions[state.Action]; button != nil && !state.Busy && !(prompt && state.Action == autoupdate.Check) {
 		rows = append(rows, button)
 	}
 	if !prompt {

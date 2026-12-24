@@ -4,7 +4,7 @@ go 1.26.6
 
 require (
 	gioui.org v0.10.2
-	github.com/xmhrnx/giode/autoupdate v0.0.0-20261223095212-03ffe4796b3d
+	github.com/xmhrnx/giode/autoupdate v0.0.0-20261224221919-4a6220df63a5
 	github.com/xmhrnx/giode/v2 v2.0.22-alpha.1
 )
 

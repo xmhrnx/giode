@@ -59,3 +59,37 @@ func TestSettingsActions(t *testing.T) {
 		t.Fatal("opt-out lost")
 	}
 }
+
+func TestWrap(t *testing.T) {
+	giode.UseGofont()
+	c := New(autoupdate.Config{Repo: "demo", Name: "Demo", Version: "dev"}, "Demo")
+	view := c.Wrap(new(giode.App), func() giode.Element { return giode.Text("App content") })
+	labels := func() map[string]bool {
+		elements.BeginFrame()
+		defer elements.EndFrame()
+		elements.BeginSemantics()
+		gtx := layout.Context{Ops: new(op.Ops), Now: time.Now(), Metric: unit.Metric{PxPerDp: 1, PxPerSp: 1}, Constraints: layout.Exact(image.Pt(600, 400))}
+		view().Layout(gtx)
+		elements.DrainPortals(gtx)
+		found := map[string]bool{}
+		for _, n := range elements.EndSemantics() {
+			found[n.Label] = true
+		}
+		return found
+	}
+	if got := labels(); !got["App content"] || got["OK"] {
+		t.Fatalf("closed prompt: %v", got)
+	}
+	c.open = true
+	if got := labels(); !got["App content"] || !got["OK"] {
+		t.Fatalf("open prompt: %v", got)
+	}
+	c.Cancel()
+	if c.open {
+		t.Fatal("prompt survived Cancel")
+	}
+	c.Stop()
+	if c.window.Load() != nil {
+		t.Fatal("window retained after Stop")
+	}
+}
