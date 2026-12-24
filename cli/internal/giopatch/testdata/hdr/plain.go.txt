@@ -1,0 +1,42 @@
+// Draws one frame of varied UI, on plain and patched Gio alike.
+package main
+
+import (
+	"image"
+	"image/color"
+	"os"
+
+	"gioui.org/app"
+	"gioui.org/f32"
+	"gioui.org/op"
+	"gioui.org/op/clip"
+	"gioui.org/op/paint"
+	"gioui.org/unit"
+)
+
+func main() {
+	go func() {
+		w := new(app.Window)
+		w.Option(app.Size(unit.Dp(200), unit.Dp(150)), app.Decorated(false))
+		var ops op.Ops
+		for {
+			switch e := w.Event().(type) {
+			case app.DestroyEvent:
+				os.Exit(1)
+			case app.FrameEvent:
+				ops.Reset()
+				paint.LinearGradientOp{
+					Color1: color.NRGBA{R: 0xff, G: 0x20, A: 0xff}, Color2: color.NRGBA{G: 0x40, B: 0xff, A: 0xff},
+					Stop2: f32.Pt(float32(e.Size.X), float32(e.Size.Y)),
+				}.Add(&ops)
+				paint.PaintOp{}.Add(&ops)
+				for i := range 8 {
+					r := image.Rect(i*20, i*12, i*20+60, i*12+40)
+					paint.FillShape(&ops, color.NRGBA{R: uint8(i * 36), G: 0x90, B: uint8(255 - i*30), A: 0xa0}, clip.UniformRRect(r, 9).Op(&ops))
+				}
+				e.Frame(&ops)
+			}
+		}
+	}()
+	app.Main()
+}

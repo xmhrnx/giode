@@ -408,7 +408,7 @@ Firebase reads, as Google's Gradle plugin does.
 ## Patched Gio
 
 `giode build` and `giode run` build against a copy of your Gio version with giode's
-patches, adding the `giode_gio` and `giode_gio2` build tags:
+patches, adding the `giode_gio`, `giode_gio2` and so on build tags:
 
 - **Underlay hooks**, on every platform: what giode's `Config.Underlay`,
   `Config.UnderlayRelease` and `Config.Renderer` use to draw video or 3D under the UI. The
@@ -418,6 +418,11 @@ patches, adding the `giode_gio` and `giode_gio2` build tags:
   and restores the GL state around its frames, and on Windows it can prefer OpenGL ES
   (ANGLE) over Direct3D. `renderer = "opengl"` under `[app]` adds the `nometal` tag to
   macOS and iOS builds, for Gio's OpenGL renderer there.
+- **HDR windows** with OpenGL, on Windows, macOS and Wayland: what `App.SetHDR` switches.
+  The window gets a floating point, linear surface, Gio's renderer writes its UI to it at
+  the system's SDR white instead of gamma-encoding it, and the underlay is told the
+  surface's color space and the display's brightness. Windows that don't ask for it draw
+  as before.
 - **File drags on Linux**: XDND on X11 and `wl_data_device`'s drag and drop on Wayland,
   for `Config.OnFileDrop` and `OnFileDrag`. Gio's event loop reads those protocols'
   messages, so they can't be handled outside it.

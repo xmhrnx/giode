@@ -2597,6 +2597,21 @@ const (
 	GPUVulkan     = app.GPUVulkan
 )
 
+// GPUColorSpace is what the values in a window's surface mean.
+type GPUColorSpace = app.GPUColorSpace
+
+const (
+	// GPUColorSRGB is the usual surface: sRGB in 8 bits a channel.
+	GPUColorSRGB = app.GPUColorSRGB
+	// GPUColorLinear is an HDR surface of 16 bit floats in extended linear
+	// sRGB: BT.709 primaries, no gamma, 1.0 at SDR white, brighter above
+	// it and outside BT.709 below 0. macOS and most Wayland compositors.
+	GPUColorLinear = app.GPUColorLinear
+	// GPUColorSCRGB is GPUColorLinear with 1.0 at 80 cd/m² rather than at
+	// SDR white. Windows.
+	GPUColorSCRGB = app.GPUColorSCRGB
+)
+
 // GPUTarget is the frame Config.Underlay draws into: the window's
 // render target, with its GPU context current.
 type GPUTarget = app.GPUTarget

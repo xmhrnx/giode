@@ -8,4 +8,5 @@ const (
 	glFramebuffer        = 0x8D40
 	glRGBA               = 0x1908
 	glUnsignedByte       = 0x1401
+	glFloat              = 0x1406
 )

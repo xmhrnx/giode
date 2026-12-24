@@ -334,6 +334,7 @@ type Config struct {
 	// any goroutine when a new frame is ready. Engines drawing with
 	// OpenGL set Renderer to RendererOpenGL. It needs giode's patched
 	// Gio (giode build and giode run); without it Run returns an error.
+	// App.SetHDR switches the window to HDR for it.
 	Underlay func(target GPUTarget)
 	// UnderlayRelease runs on the render thread with the GPU context
 	// still current, just before Gio releases its GPU resources: when

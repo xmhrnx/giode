@@ -1,0 +1,86 @@
+// The HDR tests' app: white and gray over an underlay, switching its
+// surface as told on its standard input.
+package main
+
+import (
+	"bufio"
+	"fmt"
+	"image"
+	"image/color"
+	"os"
+	"strings"
+	"unsafe"
+
+	"gioui.org/app"
+	"gioui.org/op"
+	"gioui.org/op/clip"
+	"gioui.org/op/paint"
+	"gioui.org/unit"
+)
+
+/*
+#cgo pkg-config: glesv2
+#include <GLES2/gl2.h>
+*/
+import "C"
+
+func main() {
+	w := new(app.Window)
+	w.Option(app.Size(unit.Dp(64), unit.Dp(64)), app.Decorated(false))
+	app.GiodeSetUnderlay(func(t app.GiodeTarget) {
+		fmt.Printf("target hdr=%v space=%d white=%v peak=%v\n", t.HDR, t.ColorSpace, t.SDRWhite, t.PeakBrightness)
+		v := C.GLfloat(0.5)
+		if t.HDR {
+			v = 4
+		}
+		C.glClearColor(v, v, v, 0.25)
+		C.glClear(C.GL_COLOR_BUFFER_BIT)
+	}, true)
+	app.GiodeSetUnderlayHooks(func() { fmt.Println("release") }, func(t app.GiodeTarget) {
+		// The top left quarter is the UI's white, the right one its gray,
+		// the bottom half the underlay's.
+		fmt.Print("pixels")
+		C.glBindFramebuffer(C.GL_FRAMEBUFFER, C.GLuint(t.Framebuffer))
+		for _, p := range []image.Point{{X: 1, Y: 3}, {X: 3, Y: 3}, {X: 2, Y: 1}} {
+			x, y := C.GLint(t.Width*p.X/4), C.GLint(t.Height*p.Y/4)
+			if t.HDR {
+				var v [4]float32
+				C.glReadPixels(x, y, 1, 1, C.GL_RGBA, C.GL_FLOAT, unsafe.Pointer(&v))
+				fmt.Printf(" %.3f/%.2f", v[0], v[3])
+			} else {
+				var v [4]uint8
+				C.glReadPixels(x, y, 1, 1, C.GL_RGBA, C.GL_UNSIGNED_BYTE, unsafe.Pointer(&v))
+				fmt.Printf(" %d", v[0])
+			}
+		}
+		fmt.Println(" gl error", C.glGetError())
+	})
+	go func() {
+		for s := bufio.NewScanner(os.Stdin); s.Scan(); {
+			switch s.Text() {
+			case "hdr on", "hdr off":
+				w.GiodeSetHDR(strings.HasSuffix(s.Text(), "on"))
+			}
+			w.Invalidate()
+		}
+		os.Exit(0)
+	}()
+	go func() {
+		var ops op.Ops
+		for {
+			switch e := w.Event().(type) {
+			case app.DestroyEvent:
+				fmt.Println("destroyed", e.Err)
+				os.Exit(1)
+			case app.FrameEvent:
+				ops.Reset()
+				c, m := image.Pt(e.Size.X/2, e.Size.Y/2), e.Size
+				paint.FillShape(&ops, color.NRGBA{R: 0xff, G: 0xff, B: 0xff, A: 0xff}, clip.Rect{Max: c}.Op())
+				paint.FillShape(&ops, color.NRGBA{R: 0x80, G: 0x80, B: 0x80, A: 0xff}, clip.Rect(image.Rect(c.X, 0, m.X, c.Y)).Op())
+				e.Frame(&ops)
+				fmt.Println("drawn")
+			}
+		}
+	}()
+	app.Main()
+}

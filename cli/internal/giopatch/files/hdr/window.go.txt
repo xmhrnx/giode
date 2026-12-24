@@ -1,0 +1,181 @@
+// Added by giode's Gio patches: windows with an HDR surface, floating
+// point and linear, made and dropped while the app runs.
+
+package app
+
+import (
+	"sync/atomic"
+	"time"
+)
+
+// The color spaces of GiodeTarget.
+const (
+	// giodeColorSRGB is sRGB, gamma-encoded, in 8 bits.
+	giodeColorSRGB = iota
+	// giodeColorLinear is extended linear sRGB with 1.0 at SDR white.
+	giodeColorLinear
+	// giodeColorSCRGB is extended linear sRGB with 1.0 at 80 cd/m²,
+	// Windows' scRGB.
+	giodeColorSCRGB
+)
+
+// giodeReferenceWhite is BT.2408's SDR white in cd/m², for systems that
+// tell brightness only relative to SDR white.
+const giodeReferenceWhite = 203
+
+// giodeDisplay describes a context's surface and the display it's on.
+type giodeDisplay struct {
+	// space is the surface's color space; anything but giodeColorSRGB
+	// is an HDR surface.
+	space int
+	// white and peak are the display's SDR white and highest brightness
+	// in cd/m², 0 when unknown.
+	white, peak float32
+	// alpha reports a surface whose alpha channel the system blends the
+	// window with.
+	alpha bool
+}
+
+// whiteValue is what SDR white is in the surface.
+func (d giodeDisplay) whiteValue() float32 {
+	if d.space == giodeColorSCRGB && d.white > 0 {
+		return d.white / 80
+	}
+	return 1
+}
+
+type giodeHDRSupport int
+
+const (
+	giodeHDRNo giodeHDRSupport = iota
+	// giodeHDRLater is still being found out: a frame is asked for once
+	// it's known.
+	giodeHDRLater
+	giodeHDRYes
+)
+
+// giodeHDRContext is implemented by contexts that can have an HDR
+// surface: OpenGL on macOS, Windows and Wayland.
+type giodeHDRContext interface {
+	// giodeHDR reports whether the surface is an HDR one.
+	giodeHDR() bool
+	// giodeCanHDR reports whether an HDR surface could be made, without
+	// touching the present one.
+	giodeCanHDR() giodeHDRSupport
+	// giodeDisplay is called each frame, before it's drawn.
+	giodeDisplay() giodeDisplay
+}
+
+// giodeHDRState is a window's HDR request.
+type giodeHDRState struct {
+	want atomic.Bool
+	// The rest belongs to the window's goroutine: asked is the request
+	// last acted on, create whether contexts are made with an HDR surface.
+	asked, create bool
+}
+
+// GiodeSetHDR asks for an HDR surface, or for the usual one again. The
+// next frame switches: its format can't be changed, so the GPU context is
+// made again, running the underlay's release hook for the old one. Where
+// HDR isn't to be had the window keeps its surface. Call it from any
+// goroutine, and Invalidate the window after.
+func (w *Window) GiodeSetHDR(on bool) { w.giodeHDR.want.Store(on) }
+
+// giodeWantHDR reports whether a new context should have an HDR surface.
+func (c *callbacks) giodeWantHDR() bool { return c.w.giodeHDR.create }
+
+// giodeSwitchHDR drops the GPU context when GiodeSetHDR asked for the
+// other kind of surface, for the frame about to be drawn to make it. It
+// only does so once it's known to be of use, so a system without HDR
+// never loses its context.
+func (w *Window) giodeSwitchHDR() {
+	h := &w.giodeHDR
+	want := h.want.Load()
+	if w.ctx == nil || w.nocontext || want == h.asked {
+		return
+	}
+	c, ok := w.ctx.(giodeHDRContext)
+	if !ok {
+		h.asked = want
+		return
+	}
+	if want && !c.giodeHDR() {
+		switch c.giodeCanHDR() {
+		case giodeHDRLater:
+			return
+		case giodeHDRNo:
+			h.asked = want
+			return
+		}
+	}
+	h.asked, h.create = want, want
+	if want != c.giodeHDR() {
+		w.destroyGPU()
+	}
+}
+
+// giodeHDRFallback drops a context whose HDR surface failed, for the next
+// one to be made with the usual surface, and reports whether it did. HDR
+// isn't tried again until it's asked for again.
+func (w *Window) giodeHDRFallback() bool {
+	c, ok := w.ctx.(giodeHDRContext)
+	if !ok || !c.giodeHDR() {
+		return false
+	}
+	w.giodeHDR.create = false
+	w.destroyGPU()
+	return true
+}
+
+// giodeHDRPresentFailed is giodeHDRFallback once the frame's operations
+// are the app's again: a new frame has to be drawn.
+func (w *Window) giodeHDRPresentFailed() bool {
+	if !w.giodeHDRFallback() {
+		return false
+	}
+	if d, ok := w.driver.(interface{ giodeFrameLost() }); ok {
+		d.giodeFrameLost()
+	}
+	// Start animating anew, for a frame even if no display callback comes.
+	w.animating = false
+	w.driver.SetAnimating(false)
+	w.setNextFrame(time.Time{})
+	return true
+}
+
+// giodeOutput is implemented by Gio's OpenGL renderer.
+type giodeOutput interface {
+	GiodeSetOutput(linear bool, white float32, opaque bool)
+}
+
+// giodePrepareOutput tells the renderer about the surface the next frame
+// goes to, and returns it.
+func (w *Window) giodePrepareOutput() giodeDisplay {
+	if h := &w.giodeHDR; h.want.Load() && !h.asked {
+		// The first frame's context was only just made: switch on the next.
+		if c, ok := w.ctx.(giodeHDRContext); ok && c.giodeCanHDR() == giodeHDRYes {
+			w.setNextFrame(time.Time{})
+		}
+	}
+	c, ok := w.ctx.(giodeHDRContext)
+	if !ok {
+		return giodeDisplay{}
+	}
+	d := c.giodeDisplay()
+	if o, ok := w.gpu.(giodeOutput); ok {
+		opaque := d.alpha
+		if c, ok := w.giodeClearColor(); ok && c.A != 0xff {
+			opaque = false // a window cleared to transparent on purpose
+		}
+		o.GiodeSetOutput(d.space != giodeColorSRGB, d.whiteValue(), opaque)
+	}
+	return d
+}
+
+// giodeDescribe adds the surface to the target an underlay gets.
+func (t *GiodeTarget) giodeDescribe(d giodeDisplay) {
+	t.HDR = d.space != giodeColorSRGB
+	t.ColorSpace = d.space
+	t.SDRWhite = d.white
+	t.PeakBrightness = d.peak
+}

@@ -1,0 +1,109 @@
+// Added by giode's Gio patches: drawing to linear, floating point
+// surfaces.
+
+package opengl
+
+import (
+	"gioui.org/internal/byteslice"
+	"gioui.org/internal/gl"
+)
+
+// giodeOutput describes the window's surface; the zero value is Gio's.
+type giodeOutput struct {
+	linear bool
+	white  float32
+	opaque bool
+}
+
+// GiodeSetOutput describes the window's surface for the frames from now
+// on: linear for a floating point one that takes linear values, with SDR
+// white at white; opaque to leave its alpha channel at 1.
+func (b *Backend) GiodeSetOutput(linear bool, white float32, opaque bool) {
+	b.giodeOut = giodeOutput{linear: linear, white: white, opaque: opaque}
+}
+
+// giodeBlit is the program that copies the UI to a linear surface.
+type giodeBlit struct {
+	ready         bool
+	prog          gl.Program
+	quad          gl.Buffer
+	scale, opaque gl.Uniform
+}
+
+func (g *giodeBlit) release(f *gl.Functions, state *glState) {
+	if g.ready {
+		state.deleteBuffer(f, g.quad)
+		state.deleteProgram(f, g.prog)
+		g.ready = false
+	}
+}
+
+// giodeBlitLinear is SRGBFBO.Blit for a linear surface: the values, which
+// the sRGB texture gives linear, go out without the gamma step, scaled to
+// the surface's SDR white.
+func (b *Backend) giodeBlitLinear() {
+	s, f, g := b.sRGBFBO, b.funcs, &b.sRGBFBO.giode
+	if !g.ready {
+		prog, err := gl.CreateProgram(f, blitVSrc, giodeBlitFSrc, []string{"pos", "uv"})
+		if err != nil {
+			panic(err)
+		}
+		g.prog = prog
+		b.glstate.useProgram(f, prog)
+		f.Uniform1i(f.GetUniformLocation(prog, "tex"), 0)
+		g.scale = f.GetUniformLocation(prog, "scale")
+		g.opaque = f.GetUniformLocation(prog, "opaque")
+		g.quad = f.CreateBuffer()
+		b.glstate.bindBuffer(f, gl.ARRAY_BUFFER, g.quad)
+		coords := byteslice.Slice([]float32{
+			-1, +1, 0, 1,
+			+1, +1, 1, 1,
+			-1, -1, 0, 0,
+			+1, -1, 1, 0,
+		})
+		f.BufferData(gl.ARRAY_BUFFER, len(coords), gl.STATIC_DRAW, coords)
+		g.ready = true
+	}
+	b.glstate.useProgram(f, g.prog)
+	f.Uniform1f(g.scale, b.giodeOut.white)
+	f.Uniform1f(g.opaque, 0)
+	b.glstate.bindTexture(f, 0, s.tex)
+	b.glstate.vertexAttribPointer(f, g.quad, 0 /* pos */, 2, gl.FLOAT, false, 4*4, 0)
+	b.glstate.vertexAttribPointer(f, g.quad, 1 /* uv */, 2, gl.FLOAT, false, 4*4, 4*2)
+	b.glstate.setVertexAttribArray(f, 0, true)
+	b.glstate.setVertexAttribArray(f, 1, true)
+	f.DrawArrays(gl.TRIANGLE_STRIP, 0, 4)
+	if b.giodeOut.opaque {
+		// The system blends the window by its alpha, which an underlay may
+		// leave as it likes: write 1 to it and leave the colors.
+		const zero, one = 0, 1
+		b.SetBlend(true)
+		f.BlendFuncSeparate(zero, one, one, zero)
+		f.Uniform1f(g.opaque, 1)
+		f.DrawArrays(gl.TRIANGLE_STRIP, 0, 4)
+		// Not what's tracked: have the next user set the function anew.
+		b.glstate.blend.srcRGB = ^gl.Enum(0)
+	}
+	b.glstate.bindFramebuffer(f, gl.FRAMEBUFFER, s.fbo)
+	f.InvalidateFramebuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0)
+}
+
+const giodeBlitFSrc = `
+#version 100
+
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+
+uniform sampler2D tex;
+uniform float scale;
+uniform float opaque;
+varying vec2 vUV;
+
+void main() {
+	vec4 col = texture2D(tex, vUV);
+	gl_FragColor = opaque > 0.5 ? vec4(0.0, 0.0, 0.0, 1.0) : vec4(col.rgb * scale, col.a);
+}
+`

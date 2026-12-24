@@ -1,0 +1,48 @@
+// Added by giode's Gio patches: HDR windows through ANGLE.
+
+//go:build !noopengl
+
+package app
+
+import "gioui.org/internal/egl"
+
+// giodeNewHDRContext makes w's OpenGL context with an scRGB surface.
+func giodeNewHDRContext(w *window) (context, error) {
+	ctx, err := egl.GiodeNewHDRContext(egl.NativeDisplayType(w.HDC()))
+	if err != nil {
+		return nil, err
+	}
+	win, _, _ := w.HWND()
+	if err := ctx.GiodeCreateHDRSurface(egl.NativeWindowType(win)); err != nil {
+		ctx.Release()
+		return nil, err
+	}
+	if err := ctx.MakeCurrent(); err != nil {
+		ctx.Release()
+		return nil, err
+	}
+	defer ctx.ReleaseCurrent()
+	ctx.EnableVSync(true)
+	return &glContext{win: w, Context: ctx}, nil
+}
+
+func (c *glContext) giodeHDR() bool { return c.Context.GiodeHDR() }
+
+func (c *glContext) giodeCanHDR() giodeHDRSupport {
+	if c.Context.GiodeCanHDR() {
+		return giodeHDRYes
+	}
+	return giodeHDRNo
+}
+
+func (c *glContext) giodeDisplay() giodeDisplay {
+	hdr := c.giodeHDR()
+	if !hdr && giodeUnderlay == nil {
+		return giodeDisplay{}
+	}
+	d := c.win.giodeMonitor.current(c.win)
+	if hdr {
+		d.space, d.alpha = giodeColorSCRGB, true
+	}
+	return d
+}

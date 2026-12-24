@@ -43,7 +43,7 @@ func (p patch) modulePath() string {
 
 // revision changes whenever the patches do, so cached copies made with
 // older patches aren't used.
-const revision = "28"
+const revision = "29"
 
 // androidPacing makes Android render at the display's refresh rate.
 // Gio asks the Choreographer for the next frame only after presenting
@@ -2196,7 +2196,7 @@ const TagAutofill = "giode_gio7"
 // All is every patch, for builds of any target: the Android ones only
 // touch Android's files. Builds against it have the giode_gio tag (see
 // Tag).
-var All = append(append(append(append(append(append(append(append(append(append(append(append(append(append(append(append(append(append(append(append(append(append(append([]patch{}, Android...), underlay...), windowsMinimized...), windowsFullscreen...), macosFullscreen...), fileDrag...), inject...), windowsBackground...), iosSimulatorShaders...), iosResize...), androidReattach...), iosKeyboard...), returnKey...), iosKeyboardInset...), iosTextInput...), inputPlain...), dragSource...), a11yAndroid...), autofill...), linuxWindow...), pinch...), windowsFrame...), clearColor...)
+var All = append(append(append(append(append(append(append(append(append(append(append(append(append(append(append(append(append(append(append(append(append(append(append(append([]patch{}, Android...), underlay...), windowsMinimized...), windowsFullscreen...), macosFullscreen...), fileDrag...), inject...), windowsBackground...), iosSimulatorShaders...), iosResize...), androidReattach...), iosKeyboard...), returnKey...), iosKeyboardInset...), iosTextInput...), inputPlain...), dragSource...), a11yAndroid...), autofill...), linuxWindow...), pinch...), windowsFrame...), clearColor...), hdr...)
 
 // windowsBackground fills a new Windows window with the app's background
 // color until its first frame: Gio skips the window's background erase,
@@ -2664,6 +2664,9 @@ const Tag2 = "giode_gio2"
 // GiodeSetBackground (revision 9 on), for giode versions that use it;
 // builds have Tag and Tag2 too.
 const Tag3 = "giode_gio3"
+
+// Tags are the tags of builds against All.
+var Tags = []string{Tag, Tag2, Tag3, TagReturnKey, TagDragSource, TagA11y, TagAutofill, TagWindow, TagFrame, TagClear, TagHDR}
 
 // ErrSkipped is returned, wrapped, when a module can't be patched:
 // it replaces or vendors Gio itself, or uses a workspace.

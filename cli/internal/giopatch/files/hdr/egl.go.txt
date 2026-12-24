@@ -1,0 +1,131 @@
+// Added by giode's Gio patches: floating point window surfaces.
+
+//go:build linux || windows || freebsd || openbsd
+
+package egl
+
+import (
+	"errors"
+	"fmt"
+	"runtime"
+	"strings"
+)
+
+const (
+	_EGL_COLOR_COMPONENT_TYPE_EXT       = 0x3339
+	_EGL_COLOR_COMPONENT_TYPE_FLOAT_EXT = 0x333B
+	_EGL_GL_COLORSPACE_SCRGB_LINEAR_EXT = 0x3350
+	_EGL_DIRECT_COMPOSITION_ANGLE       = 0x33A5
+)
+
+// GiodeNewHDRContext is NewContext with a floating point configuration of
+// 16 bits a channel. It fails where there's none.
+func GiodeNewHDRContext(disp NativeDisplayType) (*Context, error) {
+	if err := loadEGL(); err != nil {
+		return nil, err
+	}
+	eglDisp := eglGetDisplay(disp)
+	if eglDisp == nilEGLDisplay {
+		return nil, fmt.Errorf("eglGetDisplay failed: 0x%x", eglGetError())
+	}
+	if _, _, ok := eglInitialize(eglDisp); !ok {
+		return nil, fmt.Errorf("eglInitialize failed: 0x%x", eglGetError())
+	}
+	exts := giodeExtensions(eglDisp)
+	cfg, err := giodeFloatConfig(eglDisp, exts)
+	if err != nil {
+		return nil, err
+	}
+	var ctx _EGLContext
+	for _, version := range []_EGLint{3, 2} {
+		ctx = eglCreateContext(eglDisp, cfg, nilEGLContext, []_EGLint{_EGL_CONTEXT_CLIENT_VERSION, version, _EGL_NONE})
+		if ctx != nilEGLContext {
+			break
+		}
+	}
+	if ctx == nilEGLContext {
+		return nil, fmt.Errorf("eglCreateContext failed: 0x%x", eglGetError())
+	}
+	return &Context{
+		disp: eglDisp,
+		eglCtx: &eglContext{
+			config:      cfg,
+			ctx:         ctx,
+			surfaceless: hasExtension(exts, "EGL_KHR_surfaceless_context"),
+			giodeHDR:    true,
+		},
+	}, nil
+}
+
+// GiodeCanHDR reports whether GiodeNewHDRContext would work, asking the
+// context's display.
+func (c *Context) GiodeCanHDR() bool {
+	_, err := giodeFloatConfig(c.disp, giodeExtensions(c.disp))
+	return err == nil
+}
+
+// GiodeHDR reports a context from GiodeNewHDRContext.
+func (c *Context) GiodeHDR() bool { return c.eglCtx != nil && c.eglCtx.giodeHDR }
+
+// GiodeCreateHDRSurface is CreateSurface for a GiodeNewHDRContext context.
+func (c *Context) GiodeCreateHDRSurface(win NativeWindowType) error {
+	var attribs []_EGLint
+	if runtime.GOOS == "windows" {
+		exts := giodeExtensions(c.disp)
+		if hasExtension(exts, "EGL_EXT_gl_colorspace_scrgb_linear") {
+			attribs = append(attribs, _EGL_GL_COLORSPACE_KHR, _EGL_GL_COLORSPACE_SCRGB_LINEAR_EXT)
+		}
+		// Without that extension, which ANGLE's Direct3D 11 renderer lacks,
+		// the surface is scRGB still: that's what DXGI takes a floating
+		// point swap chain for. But Windows shows more than SDR only from
+		// flip model swap chains, which ANGLE makes for DirectComposition.
+		attribs = append(attribs, _EGL_DIRECT_COMPOSITION_ANGLE, 1)
+	}
+	attribs = append(attribs, _EGL_NONE)
+	surf := eglCreateWindowSurface(c.disp, c.eglCtx.config, win, attribs)
+	if surf == nilEGLSurface {
+		return fmt.Errorf("eglCreateWindowSurface failed 0x%x (float)", eglGetError())
+	}
+	c.eglSurf = surf
+	return nil
+}
+
+func giodeExtensions(disp _EGLDisplay) []string {
+	return strings.Split(eglQueryString(disp, _EGL_EXTENSIONS), " ")
+}
+
+// giodeFloatConfig finds a window configuration of 16 bit floats.
+func giodeFloatConfig(disp _EGLDisplay, exts []string) (_EGLConfig, error) {
+	attribs := []_EGLint{
+		_EGL_RENDERABLE_TYPE, _EGL_OPENGL_ES2_BIT,
+		_EGL_SURFACE_TYPE, _EGL_WINDOW_BIT,
+		_EGL_BLUE_SIZE, 16,
+		_EGL_GREEN_SIZE, 16,
+		_EGL_RED_SIZE, 16,
+		_EGL_CONFIG_CAVEAT, _EGL_NONE,
+	}
+	if runtime.GOOS == "windows" && !hasExtension(exts, "EGL_ANGLE_direct_composition") {
+		return nilEGLConfig, errors.New("no EGL_ANGLE_direct_composition")
+	}
+	switch {
+	case hasExtension(exts, "EGL_EXT_pixel_format_float"):
+		attribs = append(attribs, _EGL_COLOR_COMPONENT_TYPE_EXT, _EGL_COLOR_COMPONENT_TYPE_FLOAT_EXT)
+	case runtime.GOOS != "windows":
+		return nilEGLConfig, errors.New("no EGL_EXT_pixel_format_float")
+	}
+	if GiodeAlpha {
+		attribs = append(attribs, _EGL_ALPHA_SIZE, 16)
+	}
+	attribs = append(attribs, _EGL_NONE)
+	cfg, ok := eglChooseConfig(disp, attribs)
+	if !ok {
+		return nilEGLConfig, fmt.Errorf("eglChooseConfig failed: 0x%x", eglGetError())
+	}
+	if cfg == nilEGLConfig {
+		return nilEGLConfig, errors.New("no floating point configuration")
+	}
+	if bits, ok := eglGetConfigAttrib(disp, cfg, _EGL_RED_SIZE); !ok || bits != 16 {
+		return nilEGLConfig, errors.New("no 16 bit floating point configuration")
+	}
+	return cfg, nil
+}

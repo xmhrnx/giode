@@ -1,0 +1,99 @@
+// Added by giode's Gio patches: HDR windows (EDR) on macOS.
+
+//go:build darwin && !ios && nometal
+
+#import <AppKit/AppKit.h>
+#include <CoreFoundation/CoreFoundation.h>
+#include <CoreGraphics/CoreGraphics.h>
+#include <OpenGL/OpenGL.h>
+#include "_cgo_export.h"
+
+static NSOpenGLPixelFormat *giodeFloatFormat(void) {
+	NSOpenGLPixelFormatAttribute attr[] = {
+		NSOpenGLPFAOpenGLProfile, NSOpenGLProfileVersion3_2Core,
+		NSOpenGLPFAColorSize,     64,
+		NSOpenGLPFAColorFloat,
+		NSOpenGLPFAAccelerated,
+		// Opt-in to automatic GPU switching. CGL-only property.
+		kCGLPFASupportsAutomaticGraphicsSwitching,
+		NSOpenGLPFAAllowOfflineRenderers,
+		0
+	};
+	return [[NSOpenGLPixelFormat alloc] initWithAttributes:attr];
+}
+
+int gio_giodeCanHDR(void) {
+	@autoreleasepool {
+		return giodeFloatFormat() != nil;
+	}
+}
+
+CFTypeRef gio_giodeCreateHDRContext(void) {
+	@autoreleasepool {
+		NSOpenGLPixelFormat *format = giodeFloatFormat();
+		if (format == nil) {
+			return NULL;
+		}
+		NSOpenGLContext *ctx = [[NSOpenGLContext alloc] initWithFormat:format shareContext:nil];
+		return ctx != nil ? CFBridgingRetain(ctx) : NULL;
+	}
+}
+
+// gio_giodeSetHDRView lets the view's OpenGL surface go brighter than SDR
+// white, and takes its values as extended linear sRGB, with 1.0 at SDR
+// white. The window's color space is the surface's.
+void gio_giodeSetHDRView(CFTypeRef viewRef, int on) {
+	@autoreleasepool {
+		NSView *view = (__bridge NSView *)viewRef;
+		[view setWantsExtendedDynamicRangeOpenGLSurface:on ? YES : NO];
+		NSColorSpace *space = nil;
+		if (on) {
+			CGColorSpaceRef cg = CGColorSpaceCreateWithName(kCGColorSpaceExtendedLinearSRGB);
+			if (cg != NULL) {
+				space = [[NSColorSpace alloc] initWithCGColorSpace:cg];
+				CGColorSpaceRelease(cg);
+			}
+		}
+		// nil is the window's default.
+		[view.window setColorSpace:space];
+	}
+}
+
+// gio_giodeObserveScreens redraws the app's windows when a display
+// changes: its brightness, or HDR switched in the system settings.
+void gio_giodeObserveScreens(void) {
+	static dispatch_once_t once;
+	dispatch_once(&once, ^{
+		[[NSNotificationCenter defaultCenter] addObserverForName:NSApplicationDidChangeScreenParametersNotification
+		                                                  object:nil
+		                                                   queue:[NSOperationQueue mainQueue]
+		                                              usingBlock:^(NSNotification *note) {
+			Class gioView = NSClassFromString(@"GioView");
+			for (NSWindow *window in [NSApp windows]) {
+				if ([window.contentView isKindOfClass:gioView]) {
+					[window.contentView setNeedsDisplay:YES];
+				}
+			}
+		}];
+	});
+}
+
+// gio_giodeHeadroom is how many times brighter than SDR white the view's
+// display goes, 1 for an SDR one. Until something on screen is that bright
+// macOS leaves the present headroom at 1, and tells what it could be.
+double gio_giodeHeadroom(CFTypeRef viewRef) {
+	@autoreleasepool {
+		NSView *view = (__bridge NSView *)viewRef;
+		NSScreen *screen = view.window.screen;
+		if (screen == nil) {
+			screen = [NSScreen mainScreen];
+		}
+		CGFloat headroom = screen.maximumExtendedDynamicRangeColorComponentValue;
+		if (headroom <= 1) {
+			if (@available(macOS 10.15, *)) {
+				headroom = screen.maximumPotentialExtendedDynamicRangeColorComponentValue;
+			}
+		}
+		return headroom > 1 ? headroom : 1;
+	}
+}

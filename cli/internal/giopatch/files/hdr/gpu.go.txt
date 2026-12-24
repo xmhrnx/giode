@@ -1,0 +1,14 @@
+// Added by giode's Gio patches.
+
+package gpu
+
+// GiodeSetOutput describes the window's surface for the frames from now
+// on: linear for a floating point one that takes linear values, with SDR
+// white at white; opaque to leave its alpha channel at 1.
+func (g *gpu) GiodeSetOutput(linear bool, white float32, opaque bool) {
+	if d, ok := g.ctx.(interface {
+		GiodeSetOutput(linear bool, white float32, opaque bool)
+	}); ok {
+		d.GiodeSetOutput(linear, white, opaque)
+	}
+}

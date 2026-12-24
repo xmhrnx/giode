@@ -1,0 +1,66 @@
+// Added by giode's Gio patches: HDR windows on Wayland.
+
+//go:build ((linux && !android) || freebsd) && !nowayland && !noopengl
+
+package app
+
+import (
+	"errors"
+	"unsafe"
+
+	"gioui.org/internal/egl"
+)
+
+/*
+#include <EGL/egl.h>
+#include <wayland-client.h>
+#include <wayland-egl.h>
+*/
+import "C"
+
+// giodeNewHDRContext makes w's OpenGL context with a floating point
+// surface, described to the compositor.
+func giodeNewHDRContext(w *window) (context, error) {
+	ctx, err := egl.GiodeNewHDRContext(egl.NativeDisplayType(unsafe.Pointer(w.display())))
+	if err != nil {
+		return nil, err
+	}
+	c := &wlContext{Context: ctx, win: w}
+	surf, width, height := w.surface()
+	if surf == nil {
+		c.Release()
+		return nil, errors.New("wayland: no surface")
+	}
+	c.eglWin = C.wl_egl_window_create(surf, C.int(width), C.int(height))
+	if c.eglWin == nil {
+		c.Release()
+		return nil, errors.New("wayland: wl_egl_window_create failed")
+	}
+	if err := ctx.GiodeCreateHDRSurface(egl.NativeWindowType(uintptr(unsafe.Pointer(c.eglWin)))); err != nil {
+		c.Release()
+		return nil, err
+	}
+	ctx.EnableVSync(false) // As for the usual surface.
+	if err := w.giodeColorApply(); err != nil {
+		c.Release()
+		return nil, err
+	}
+	return c, nil
+}
+
+func (c *wlContext) giodeHDR() bool { return c.Context.GiodeHDR() }
+
+func (c *wlContext) giodeCanHDR() giodeHDRSupport {
+	if !c.Context.GiodeCanHDR() {
+		return giodeHDRNo
+	}
+	return c.win.giodeColorSupport()
+}
+
+func (c *wlContext) giodeDisplay() giodeDisplay {
+	hdr := c.giodeHDR()
+	if !hdr && giodeUnderlay == nil {
+		return giodeDisplay{}
+	}
+	return c.win.giodeColorDisplay(hdr)
+}

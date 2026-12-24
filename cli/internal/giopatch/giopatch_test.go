@@ -87,9 +87,23 @@ func TestPrepare(t *testing.T) {
 		"os_wayland.go":          "giodePinchBind(s)",
 		"giode_pinch_x11.go":     "static int giode_xi_init(Display *dpy, Window win) {",
 		"os_x11.go":              "w.giodeXIEvent(xev)",
+		// HDR surfaces.
+		"window.go":              "w.giodeSwitchHDR()",
+		"egl_windows.go":         "giodeNewHDRContext(w)",
+		"egl_wayland.go":         "giodeNewHDRContext(w)",
+		"gl_macos.go":            "c.giodeReleaseHDR()",
+		"giode_hdr_macos.m":      "setWantsExtendedDynamicRangeOpenGLSurface:",
+		"giode_color_wayland.go": "func giode_",
 	} {
 		if b, err := os.ReadFile(filepath.Join(dir, file)); err != nil || !strings.Contains(string(b), want) {
 			t.Errorf("%s lacks %q (%v)", file, want, err)
+		}
+	}
+
+	// macOS files don't build here, but parse.
+	for _, file := range []string{"gl_macos.go", "giode_hdr_macos.go"} {
+		if _, err := parser.ParseFile(token.NewFileSet(), filepath.Join(dir, file), nil, 0); err != nil {
+			t.Errorf("patched %s doesn't parse: %v", file, err)
 		}
 	}
 
@@ -160,12 +174,13 @@ func TestPrepare(t *testing.T) {
 import "gioui.org/app"
 
 func main() {
-	app.GiodeSetUnderlay(func(t app.GiodeTarget) { _ = t.Framebuffer }, true)
+	app.GiodeSetUnderlay(func(t app.GiodeTarget) { _, _ = t.Framebuffer, t.HDR }, true)
 	app.GiodeSetUnderlayHooks(func() {}, func(app.GiodeTarget) {})
 	app.GiodeSetFileDrag(func(kind int, x, y float32, uris string) {})
 	app.GiodeSetBackground(0x11, 0x22, 0x33, true)
 	app.GiodeSetReturnKeyDone(true)
 	new(app.Window).GiodeInject(nil)
+	new(app.Window).GiodeSetHDR(true)
 	app.GiodeStartDrag([]string{"/tmp/a"}, "text", func(bool) {})
 	app.GiodeSetA11yProvider(nil)
 }

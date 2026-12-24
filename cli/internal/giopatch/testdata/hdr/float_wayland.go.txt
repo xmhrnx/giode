@@ -1,0 +1,37 @@
+// For the HDR tests: Mesa's software renderer has no floating point
+// window surfaces, so an HDR context's frames go to a floating point
+// framebuffer of its own instead. The window's buffers stay empty.
+
+//go:build linux && !nowayland && !noopengl
+
+package app
+
+/*
+#cgo pkg-config: glesv2
+#include <GLES3/gl3.h>
+*/
+import "C"
+
+import "gioui.org/gpu"
+
+var giodeTestFBOs = map[*wlContext]C.GLuint{}
+
+func (c *wlContext) RenderTarget() (gpu.RenderTarget, error) {
+	if !c.giodeHDR() {
+		return c.Context.RenderTarget()
+	}
+	fbo := giodeTestFBOs[c]
+	if fbo == 0 {
+		var tex C.GLuint
+		_, w, h := c.win.surface()
+		C.glGenTextures(1, &tex)
+		C.glBindTexture(C.GL_TEXTURE_2D, tex)
+		C.glTexStorage2D(C.GL_TEXTURE_2D, 1, C.GL_RGBA16F, C.GLsizei(w), C.GLsizei(h))
+		C.glGenFramebuffers(1, &fbo)
+		C.glBindFramebuffer(C.GL_FRAMEBUFFER, fbo)
+		C.glFramebufferTexture2D(C.GL_FRAMEBUFFER, C.GL_COLOR_ATTACHMENT0, C.GL_TEXTURE_2D, tex, 0)
+		giodeTestFBOs[c] = fbo
+	}
+	C.glBindFramebuffer(C.GL_FRAMEBUFFER, fbo)
+	return gpu.OpenGLRenderTarget{V: uint(fbo)}, nil
+}

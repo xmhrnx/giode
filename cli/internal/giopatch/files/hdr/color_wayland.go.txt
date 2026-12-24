@@ -1,0 +1,388 @@
+// Added by giode's Gio patches: HDR windows on Wayland, whose compositor
+// is told what a surface holds with the color-management protocol.
+
+//go:build ((linux && !android) || freebsd) && !nowayland
+
+package app
+
+/*
+#include <wayland-client.h>
+#include "wayland_color_management.h"
+
+extern const struct wp_color_manager_v1_listener giode_color_manager_listener;
+extern const struct wp_color_management_surface_feedback_v1_listener giode_color_feedback_listener;
+extern const struct wp_image_description_v1_listener giode_image_description_listener;
+extern const struct wp_image_description_info_v1_listener giode_image_info_listener;
+*/
+import "C"
+
+import (
+	"errors"
+	"syscall"
+	"unsafe"
+)
+
+// giodeColorManager is the compositor's wp_color_manager_v1 and what it
+// supports, as bits.
+type giodeColorManager struct {
+	mgr                      *C.struct_wp_color_manager_v1
+	features, tfs, primaries uint64
+	done                     bool
+}
+
+// giodeColorBind takes the compositor's color manager, in version 1: the
+// later ones' additions aren't used.
+func (d *wlDisplay) giodeColorBind(reg *C.struct_wl_registry, name C.uint32_t) {
+	if d.giodeColor.mgr != nil {
+		return
+	}
+	m := (*C.struct_wp_color_manager_v1)(C.wl_registry_bind(reg, name, &C.wp_color_manager_v1_interface, 1))
+	if m == nil {
+		return
+	}
+	d.giodeColor.mgr = m
+	C.wp_color_manager_v1_add_listener(m, &C.giode_color_manager_listener, unsafe.Pointer(d.disp))
+}
+
+// space is the color space for HDR surfaces the compositor supports, or
+// giodeColorSRGB for none.
+func (m *giodeColorManager) space() int {
+	has := func(set uint64, bits ...uint) bool {
+		for _, b := range bits {
+			if set&(1<<b) == 0 {
+				return false
+			}
+		}
+		return true
+	}
+	switch {
+	case m.mgr == nil || !m.done:
+		return giodeColorSRGB
+	case has(m.features, C.WP_COLOR_MANAGER_V1_FEATURE_PARAMETRIC,
+		C.WP_COLOR_MANAGER_V1_FEATURE_SET_LUMINANCES,
+		C.WP_COLOR_MANAGER_V1_FEATURE_SET_MASTERING_DISPLAY_PRIMARIES,
+		C.WP_COLOR_MANAGER_V1_FEATURE_EXTENDED_TARGET_VOLUME) &&
+		has(m.tfs, C.WP_COLOR_MANAGER_V1_TRANSFER_FUNCTION_EXT_LINEAR) &&
+		has(m.primaries, C.WP_COLOR_MANAGER_V1_PRIMARIES_SRGB):
+		return giodeColorLinear
+	case has(m.features, C.WP_COLOR_MANAGER_V1_FEATURE_WINDOWS_SCRGB):
+		return giodeColorSCRGB
+	}
+	return giodeColorSRGB
+}
+
+// giodeColorInfo is what the compositor says of a surface's display.
+// Minimum luminances are in 1/10000 cd/m², the others in cd/m².
+type giodeColorInfo struct {
+	reference, min, max uint32
+	primaries           [8]int32
+}
+
+// giodeDescription is an image description on its way: the display's, or
+// one for the window's HDR surface.
+type giodeDescription struct {
+	w       *window
+	d       *C.struct_wp_image_description_v1
+	content bool
+	info    giodeColorInfo
+}
+
+// giodeColorSurface is a window's color management.
+type giodeColorSurface struct {
+	started  bool
+	surf     *C.struct_wp_color_management_surface_v1
+	feedback *C.struct_wp_color_management_surface_feedback_v1
+	info     giodeColorInfo
+	// display is the display's description being read, next the surface's
+	// being made, ready the last one made and applied the one the surface
+	// has, all but display and next being nil for none.
+	display, next, ready, applied *giodeDescription
+	failed                        bool
+}
+
+func (g *giodeDescription) listen() {
+	callbackStore(unsafe.Pointer(g.d), g)
+	C.wp_image_description_v1_add_listener(g.d, &C.giode_image_description_listener, unsafe.Pointer(g.d))
+}
+
+func (g *giodeDescription) destroy() {
+	if g != nil && g.d != nil {
+		callbackDelete(unsafe.Pointer(g.d))
+		C.wp_image_description_v1_destroy(g.d)
+		g.d = nil
+	}
+}
+
+// giodeColorStart begins to follow the window's display, once.
+func (w *window) giodeColorStart() {
+	c, m := &w.giodeColor, &w.disp.giodeColor
+	if c.started || m.space() == giodeColorSRGB {
+		return
+	}
+	c.started = true
+	c.feedback = C.wp_color_manager_v1_get_surface_feedback(m.mgr, w.surf)
+	C.wp_color_management_surface_feedback_v1_add_listener(c.feedback, &C.giode_color_feedback_listener, unsafe.Pointer(w.surf))
+	w.giodeReadDisplay()
+}
+
+// giodeReadDisplay asks for the description of the window's display.
+func (w *window) giodeReadDisplay() {
+	c := &w.giodeColor
+	c.display.destroy()
+	g := &giodeDescription{w: w}
+	if w.disp.giodeColor.features&(1<<C.WP_COLOR_MANAGER_V1_FEATURE_PARAMETRIC) != 0 {
+		g.d = C.wp_color_management_surface_feedback_v1_get_preferred_parametric(c.feedback)
+	} else {
+		g.d = C.wp_color_management_surface_feedback_v1_get_preferred(c.feedback)
+	}
+	c.display = g
+	g.listen()
+}
+
+// giodeDisplayRead takes in the display's description, and has one for the
+// window's surface made to match.
+func (w *window) giodeDisplayRead(info giodeColorInfo) {
+	c := &w.giodeColor
+	first := c.ready == nil && c.next == nil
+	if !first && info == c.info {
+		return
+	}
+	c.info = info
+	w.Invalidate()
+	m := &w.disp.giodeColor
+	var g *giodeDescription
+	switch m.space() {
+	case giodeColorSCRGB:
+		if !first {
+			return // It's the same for every display.
+		}
+		g = &giodeDescription{w: w, content: true, d: C.wp_color_manager_v1_create_windows_scrgb(m.mgr)}
+	case giodeColorLinear:
+		p := C.wp_color_manager_v1_create_parametric_creator(m.mgr)
+		C.wp_image_description_creator_params_v1_set_tf_named(p, C.WP_COLOR_MANAGER_V1_TRANSFER_FUNCTION_EXT_LINEAR)
+		C.wp_image_description_creator_params_v1_set_primaries_named(p, C.WP_COLOR_MANAGER_V1_PRIMARIES_SRGB)
+		// 1.0 is SDR white, which the compositor matches to its own.
+		C.wp_image_description_creator_params_v1_set_luminances(p, 0, giodeReferenceWhite, giodeReferenceWhite)
+		// The app fits its picture to the display it's told of, so the
+		// compositor, told the same, has nothing left to compress.
+		if x := info.primaries; info.usable() {
+			C.wp_image_description_creator_params_v1_set_mastering_display_primaries(p,
+				C.int32_t(x[0]), C.int32_t(x[1]), C.int32_t(x[2]), C.int32_t(x[3]),
+				C.int32_t(x[4]), C.int32_t(x[5]), C.int32_t(x[6]), C.int32_t(x[7]))
+			scale := giodeReferenceWhite / float64(info.white())
+			C.wp_image_description_creator_params_v1_set_mastering_luminance(p,
+				C.uint32_t(float64(info.min)*scale), C.uint32_t(float64(info.max)*scale+.5))
+		}
+		g = &giodeDescription{w: w, content: true, d: C.wp_image_description_creator_params_v1_create(p)}
+	default:
+		return
+	}
+	c.next.destroy()
+	c.next = g
+	g.listen()
+}
+
+func (i giodeColorInfo) white() uint32 {
+	if i.reference == 0 {
+		return giodeReferenceWhite
+	}
+	return i.reference
+}
+
+// usable reports whether the display told its range.
+func (i giodeColorInfo) usable() bool {
+	return i.primaries != [8]int32{} && float64(i.max)*giodeReferenceWhite/float64(i.white()) > float64(i.min)/10000+1
+}
+
+// giodeColorApply gives the surface its HDR description, with the next
+// commit.
+func (w *window) giodeColorApply() error {
+	c := &w.giodeColor
+	if c.ready == nil {
+		return errors.New("wayland: no image description")
+	}
+	if c.applied == c.ready {
+		return nil
+	}
+	if c.surf == nil {
+		c.surf = C.wp_color_manager_v1_get_surface(w.disp.giodeColor.mgr, w.surf)
+	}
+	C.wp_color_management_surface_v1_set_image_description(c.surf, c.ready.d, C.WP_COLOR_MANAGER_V1_RENDER_INTENT_PERCEPTUAL)
+	c.applied = c.ready
+	return nil
+}
+
+// giodeColorReset makes the surface sRGB again with the next commit.
+func (w *window) giodeColorReset() {
+	if c := &w.giodeColor; c.applied != nil {
+		C.wp_color_management_surface_v1_unset_image_description(c.surf)
+		c.applied = nil
+	}
+}
+
+// giodeColorDestroy runs before the window's surface is destroyed.
+func (w *window) giodeColorDestroy() {
+	c := &w.giodeColor
+	c.display.destroy()
+	c.next.destroy()
+	c.ready.destroy()
+	if c.feedback != nil {
+		C.wp_color_management_surface_feedback_v1_destroy(c.feedback)
+	}
+	if c.surf != nil {
+		C.wp_color_management_surface_v1_destroy(c.surf)
+	}
+	*c = giodeColorSurface{started: true}
+}
+
+// giodeFrameLost forgets the callback of a frame that wasn't presented:
+// without its commit it won't come, and the window waits for it to draw.
+func (w *window) giodeFrameLost() {
+	if w.lastFrameCallback != nil {
+		C.wl_callback_destroy(w.lastFrameCallback)
+		w.lastFrameCallback = nil
+	}
+}
+
+// giodeColorSupport reports whether the compositor takes HDR surfaces.
+func (w *window) giodeColorSupport() giodeHDRSupport {
+	w.giodeColorStart()
+	switch c := &w.giodeColor; {
+	case !c.started || c.failed:
+		return giodeHDRNo
+	case c.ready == nil:
+		return giodeHDRLater
+	}
+	return giodeHDRYes
+}
+
+// giodeColorDisplay describes the window's surface and display.
+func (w *window) giodeColorDisplay(hdr bool) giodeDisplay {
+	w.giodeColorStart()
+	i := w.giodeColor.info
+	var d giodeDisplay
+	if i.max != 0 {
+		d.white, d.peak = float32(i.white()), max(float32(i.max), float32(i.white()))
+	}
+	if !hdr {
+		return d
+	}
+	w.giodeColorApply()
+	d.space = w.disp.giodeColor.space()
+	if d.white == 0 {
+		d.white, d.peak = giodeReferenceWhite, giodeReferenceWhite
+	}
+	if d.space == giodeColorSCRGB {
+		// The compositor takes 203 cd/m² for its SDR white.
+		d.peak *= giodeReferenceWhite / d.white
+		d.white = giodeReferenceWhite
+	}
+	return d
+}
+
+//export giode_onColorIntent
+func giode_onColorIntent(data unsafe.Pointer, m *C.struct_wp_color_manager_v1, intent C.uint32_t) {
+	// The perceptual one, always there, is what's used.
+}
+
+//export giode_onColorFeature
+func giode_onColorFeature(data unsafe.Pointer, m *C.struct_wp_color_manager_v1, feature C.uint32_t) {
+	callbackLoad(data).(*wlDisplay).giodeColor.features |= 1 << feature
+}
+
+//export giode_onColorTF
+func giode_onColorTF(data unsafe.Pointer, m *C.struct_wp_color_manager_v1, tf C.uint32_t) {
+	callbackLoad(data).(*wlDisplay).giodeColor.tfs |= 1 << tf
+}
+
+//export giode_onColorPrimaries
+func giode_onColorPrimaries(data unsafe.Pointer, m *C.struct_wp_color_manager_v1, primaries C.uint32_t) {
+	callbackLoad(data).(*wlDisplay).giodeColor.primaries |= 1 << primaries
+}
+
+//export giode_onColorDone
+func giode_onColorDone(data unsafe.Pointer, m *C.struct_wp_color_manager_v1) {
+	callbackLoad(data).(*wlDisplay).giodeColor.done = true
+}
+
+//export giode_onColorPreferred
+func giode_onColorPreferred(data unsafe.Pointer, f *C.struct_wp_color_management_surface_feedback_v1, identity C.uint32_t) {
+	// The window moved to another display, or HDR was switched there.
+	callbackLoad(data).(*window).giodeReadDisplay()
+}
+
+//export giode_onDescriptionFailed
+func giode_onDescriptionFailed(data unsafe.Pointer, d *C.struct_wp_image_description_v1, cause C.uint32_t, msg *C.char) {
+	g := callbackLoad(data).(*giodeDescription)
+	c := &g.w.giodeColor
+	g.destroy()
+	if !g.content {
+		c.display = nil
+		g.w.giodeDisplayRead(giodeColorInfo{})
+		return
+	}
+	c.next = nil
+	c.failed = c.ready == nil
+	g.w.Invalidate()
+}
+
+//export giode_onDescriptionReady
+func giode_onDescriptionReady(data unsafe.Pointer, d *C.struct_wp_image_description_v1, identity C.uint32_t) {
+	g := callbackLoad(data).(*giodeDescription)
+	c := &g.w.giodeColor
+	if g.content {
+		c.ready.destroy()
+		c.ready, c.next = g, nil
+		g.w.Invalidate()
+		return
+	}
+	info := C.wp_image_description_v1_get_information(g.d)
+	callbackStore(unsafe.Pointer(info), g)
+	C.wp_image_description_info_v1_add_listener(info, &C.giode_image_info_listener, unsafe.Pointer(info))
+}
+
+//export giode_onInfoDone
+func giode_onInfoDone(data unsafe.Pointer, i *C.struct_wp_image_description_info_v1) {
+	g := callbackLoad(data).(*giodeDescription)
+	callbackDelete(data)
+	// The event destroys the object in the compositor.
+	C.wp_image_description_info_v1_destroy(i)
+	c := &g.w.giodeColor
+	if c.display != g {
+		return // A later description replaced it.
+	}
+	c.display = nil
+	g.destroy()
+	g.w.giodeDisplayRead(g.info)
+}
+
+//export giode_onInfoICC
+func giode_onInfoICC(data unsafe.Pointer, i *C.struct_wp_image_description_info_v1, icc C.int32_t, size C.uint32_t) {
+	syscall.Close(int(icc))
+}
+
+//export giode_onInfoIgnored
+func giode_onInfoIgnored(data unsafe.Pointer, i *C.struct_wp_image_description_info_v1, v C.uint32_t) {
+}
+
+//export giode_onInfoPrimaries
+func giode_onInfoPrimaries(data unsafe.Pointer, i *C.struct_wp_image_description_info_v1, rx, ry, gx, gy, bx, by, wx, wy C.int32_t) {
+}
+
+//export giode_onInfoLuminances
+func giode_onInfoLuminances(data unsafe.Pointer, i *C.struct_wp_image_description_info_v1, min, max, reference C.uint32_t) {
+	callbackLoad(data).(*giodeDescription).info.reference = uint32(reference)
+}
+
+//export giode_onInfoTargetPrimaries
+func giode_onInfoTargetPrimaries(data unsafe.Pointer, i *C.struct_wp_image_description_info_v1, rx, ry, gx, gy, bx, by, wx, wy C.int32_t) {
+	callbackLoad(data).(*giodeDescription).info.primaries = [8]int32{
+		int32(rx), int32(ry), int32(gx), int32(gy), int32(bx), int32(by), int32(wx), int32(wy),
+	}
+}
+
+//export giode_onInfoTargetLuminance
+func giode_onInfoTargetLuminance(data unsafe.Pointer, i *C.struct_wp_image_description_info_v1, min, max C.uint32_t) {
+	g := callbackLoad(data).(*giodeDescription)
+	g.info.min, g.info.max = uint32(min), uint32(max)
+}

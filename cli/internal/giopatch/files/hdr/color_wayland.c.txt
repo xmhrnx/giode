@@ -1,0 +1,42 @@
+// Added by giode's Gio patches.
+
+//go:build ((linux && !android) || freebsd) && !nowayland
+
+#include <wayland-client.h>
+#include "wayland_xdg_shell.h"
+#include "wayland_xdg_decoration.h"
+#include "wayland_text_input.h"
+#include "wayland_color_management.h"
+#include "_cgo_export.h"
+
+const struct wp_color_manager_v1_listener giode_color_manager_listener = {
+	.supported_intent = giode_onColorIntent,
+	.supported_feature = giode_onColorFeature,
+	.supported_tf_named = giode_onColorTF,
+	.supported_primaries_named = giode_onColorPrimaries,
+	.done = giode_onColorDone,
+};
+
+const struct wp_color_management_surface_feedback_v1_listener giode_color_feedback_listener = {
+	.preferred_changed = giode_onColorPreferred,
+};
+
+const struct wp_image_description_v1_listener giode_image_description_listener = {
+	// Cast away the const of the message.
+	.failed = (void (*)(void *, struct wp_image_description_v1 *, uint32_t, const char *))giode_onDescriptionFailed,
+	.ready = giode_onDescriptionReady,
+};
+
+const struct wp_image_description_info_v1_listener giode_image_info_listener = {
+	.done = giode_onInfoDone,
+	.icc_file = giode_onInfoICC,
+	.primaries = giode_onInfoPrimaries,
+	.primaries_named = giode_onInfoIgnored,
+	.tf_power = giode_onInfoIgnored,
+	.tf_named = giode_onInfoIgnored,
+	.luminances = giode_onInfoLuminances,
+	.target_primaries = giode_onInfoTargetPrimaries,
+	.target_luminance = giode_onInfoTargetLuminance,
+	.target_max_cll = giode_onInfoIgnored,
+	.target_max_fall = giode_onInfoIgnored,
+};

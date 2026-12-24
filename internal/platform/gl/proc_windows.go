@@ -42,6 +42,16 @@ func ptr(addr uintptr) unsafe.Pointer {
 // ReadPixels reads framebuffer fb's pixels, bottom row first, into
 // out (w*h*4 bytes of RGBA).
 func ReadPixels(fb uint32, w, h int, out []byte) bool {
+	return readPixels(fb, w, h, glUnsignedByte, unsafe.Pointer(&out[0]))
+}
+
+// ReadPixelsFloat is ReadPixels for a floating point framebuffer, whose
+// pixels OpenGL ES doesn't give as bytes.
+func ReadPixelsFloat(fb uint32, w, h int, out []float32) bool {
+	return readPixels(fb, w, h, glFloat, unsafe.Pointer(&out[0]))
+}
+
+func readPixels(fb uint32, w, h int, typ uintptr, out unsafe.Pointer) bool {
 	getiv, bind, read := GetProcAddress("glGetIntegerv"), GetProcAddress("glBindFramebuffer"), GetProcAddress("glReadPixels")
 	if getiv == nil || bind == nil || read == nil {
 		return false
@@ -49,7 +59,7 @@ func ReadPixels(fb uint32, w, h int, out []byte) bool {
 	var prev int32
 	syscall.SyscallN(uintptr(getiv), glFramebufferBinding, uintptr(unsafe.Pointer(&prev)))
 	syscall.SyscallN(uintptr(bind), glFramebuffer, uintptr(fb))
-	syscall.SyscallN(uintptr(read), 0, 0, uintptr(w), uintptr(h), glRGBA, glUnsignedByte, uintptr(unsafe.Pointer(&out[0])))
+	syscall.SyscallN(uintptr(read), 0, 0, uintptr(w), uintptr(h), glRGBA, typ, uintptr(out))
 	syscall.SyscallN(uintptr(bind), glFramebuffer, uintptr(prev))
 	return true
 }
