@@ -9,12 +9,15 @@ and call Begin with the action shown on the clicked button. Download
 and Install are separate actions. The verified package stays in private
 temporary storage until installation or shutdown. The service rechecks
 the file and installation source before handing it to the OS.
+Package controls supplies the window prompt and a Settings panel. Apps
+with their own preference use Controls.Wrap instead of Controls.Run.
 Config.Run and RunTarget are reserved for command-line clients.
 
 The worker checks on launch and every six hours.
 It uses public GitHub metadata over HTTPS and requires the GitHub asset
 digest and byte count. This trusts the repository's release publishers.
-A release without a matching verified asset is skipped and retried.
+A direct install skips releases without a package for its platform, such
+as one that is still building, and looks again at the next check.
 Windows setup waits for exit. Replacement binaries and macOS bundles
 take effect on the next launch. Linux package installations use polkit.
 The existing process is never killed.

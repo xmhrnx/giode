@@ -216,3 +216,44 @@ func TestServiceChecks(t *testing.T) {
 		})
 	}
 }
+
+// Releases are published before their packages finish building.
+func TestLatestNeedsPackage(t *testing.T) {
+	kind := format(executable(), Config{Repo: "demo", Name: "Demo"})
+	file := map[string]string{
+		"tar": "Demo-v1.1.0-linux-" + runtime.GOARCH + ".tar.gz",
+		"dmg": "Demo-1.1.0-universal.dmg",
+		"exe": "Demo.exe",
+	}[kind]
+	if file == "" || kind == "exe" && runtime.GOARCH != "amd64" {
+		t.Skip("no fixture for " + kind)
+	}
+	ready := asset{Name: file, State: "uploaded"}
+	for _, tc := range []struct {
+		name    string
+		managed bool
+		newest  []asset
+		want    string
+	}{
+		{"no packages yet", false, nil, "v1.1.0"},
+		{"other platform only", false, []asset{{Name: "Demo.ipa", State: "uploaded"}}, "v1.1.0"},
+		{"upload in progress", false, []asset{{Name: strings.Replace(file, "1.1.0", "1.2.0", 1), State: "starter"}}, "v1.1.0"},
+		{"store", true, nil, "v1.2.0"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			body, err := json.Marshal([]release{{Tag: "v1.2.0", Assets: tc.newest}, {Tag: "v1.1.0", Assets: []asset{ready}}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			old := client
+			t.Cleanup(func() { client = old })
+			client = &http.Client{Transport: transport(func(*http.Request) (*http.Response, error) {
+				return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(string(body)))}, nil
+			})}
+			r, err := Config{Repo: "demo", Name: "Demo", Version: "v1.0.0"}.latest(t.Context(), selection{}, tc.managed)
+			if err != nil || r.Tag != tc.want {
+				t.Fatalf("got %q, %v; want %q", r.Tag, err, tc.want)
+			}
+		})
+	}
+}

@@ -31,14 +31,11 @@ func format(target string, c Config) string {
 	if c.Repo == "sonora" || c.Repo == "GoDownload" {
 		return "zip"
 	}
-	if c.Repo == "gocode" {
-		return "exe"
-	}
 	if _, err := os.Stat(filepath.Join(filepath.Dir(target), "Uninstall.exe")); err != nil {
 		switch c.Repo {
 		case "anyfile", "goplay":
 			return "zip"
-		case "coffer", "DesignTool":
+		case "coffer", "DesignTool", "gocode":
 			return "setup"
 		default:
 			return "exe"

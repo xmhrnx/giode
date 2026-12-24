@@ -105,7 +105,10 @@ type selection struct {
 	force bool
 }
 
-func (c Config) latest(ctx context.Context, want selection) (release, error) {
+// latest skips releases this installation cannot use, such as one whose
+// packages are still building. Stores publish their own packages, so managed
+// copies only compare versions.
+func (c Config) latest(ctx context.Context, want selection, managed bool) (release, error) {
 	ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
 	defer cancel()
 	url := "https://api.github.com/repos/xmhrnx/" + c.Repo + "/releases?per_page=10"
@@ -154,6 +157,10 @@ func (c Config) latest(ctx context.Context, want selection) (release, error) {
 			}
 		} else if r.Prerelease || semver.Prerelease(v) != "" {
 			continue
+		} else if !managed {
+			if _, _, err := c.match(r, executable()); err != nil {
+				continue
+			}
 		}
 		if best.Tag == "" || newer(r.Tag, best.Tag) {
 			best = r
@@ -232,11 +239,12 @@ func (c Config) run(ctx context.Context, want selection, store func() bool, appl
 	}
 	ctx, cancel := context.WithTimeout(ctx, 30*time.Minute)
 	defer cancel()
-	r, err := c.latest(ctx, want)
+	managed := store()
+	r, err := c.latest(ctx, want, managed)
 	if err != nil || r.Tag == "" {
 		return "", err
 	}
-	if store() {
+	if managed {
 		if c.Notify != nil {
 			c.Notify(r.Tag + " is available. Check your store for updates.")
 		}
@@ -268,8 +276,8 @@ type staged struct {
 	target, kind, dir, path string
 }
 
-func (c Config) prepare(ctx context.Context, r release) (*staged, error) {
-	target := executable()
+// match finds the uploaded package for the installation at target.
+func (c Config) match(r release, target string) (asset, string, error) {
 	kind := format(target, c)
 	if c.Repo == "giode" {
 		kind = "cli"
@@ -280,12 +288,20 @@ func (c Config) prepare(ctx context.Context, r release) (*staged, error) {
 	if a.Name == "" && kind == "tar" && runtime.GOOS == "linux" {
 		a = pick(c, r, "deb", runtime.GOARCH)
 	}
-	if a.Name == "" {
-		return nil, fmt.Errorf("no compatible %s asset for %s", kind, r.Tag)
+	if a.Name == "" || a.State != "uploaded" {
+		return asset{}, kind, fmt.Errorf("no compatible %s asset for %s", kind, r.Tag)
+	}
+	return a, kind, nil
+}
+
+func (c Config) prepare(ctx context.Context, r release) (*staged, error) {
+	target := executable()
+	a, kind, err := c.match(r, target)
+	if err != nil {
+		return nil, err
 	}
 	// Android's default /data/local/tmp is inaccessible to ordinary apps.
 	var cache string
-	var err error
 	if runtime.GOOS == "android" {
 		cache, err = os.UserCacheDir()
 		if err != nil {

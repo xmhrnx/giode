@@ -3,6 +3,7 @@ package autoupdate
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"sync"
 	"time"
 )
@@ -71,7 +72,8 @@ func (s *Service) SetEnabled(on bool) {
 			case <-ctx.Done():
 				return
 			case <-timer.C:
-				s.Check(ctx)
+				_, err := s.Check(ctx)
+				s.report(err)
 				timer.Reset(6 * time.Hour)
 			}
 		}
@@ -107,7 +109,18 @@ func (s *Service) Check(ctx context.Context) (string, error) {
 // Begin starts an explicit settings action without blocking the UI.
 func (s *Service) Begin(a Action) {
 	if run := s.begin(context.Background(), a); run != nil {
-		go run()
+		go func() {
+			_, err := run()
+			s.report(err)
+		}()
+	}
+}
+
+// report logs the cause of a failure when no caller receives the error. The
+// UI only shows the general message in Status.
+func (s *Service) report(err error) {
+	if err != nil && !errors.Is(err, context.Canceled) {
+		slog.Warn("app update failed", "app", s.cfg.Name, "error", err)
 	}
 }
 
@@ -133,11 +146,12 @@ func (s *Service) begin(parent context.Context, a Action) func() (string, error)
 		next := Status{Message: "You’re up to date."}
 		switch a {
 		case Check:
-			r, err = s.cfg.latest(ctx, selection{})
+			managed := s.store()
+			r, err = s.cfg.latest(ctx, selection{}, managed)
 			if err != nil {
 				next.Message = "Couldn’t check for updates. Try again."
 			} else if r.Tag != "" {
-				if s.store() {
+				if managed {
 					next.Message = r.Tag + " is available. Check your store for updates."
 				} else {
 					next.Action = Download
