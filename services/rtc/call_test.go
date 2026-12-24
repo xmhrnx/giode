@@ -8,6 +8,7 @@ import (
 	"image/color"
 	"math"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -268,5 +269,56 @@ func TestVP8Call(t *testing.T) {
 	// The red corner survives the trip.
 	if got := b.RemoteVideo().Snapshot().RGBAAt(300, 20); got.R < 190 || got.G > 70 || got.B > 80 {
 		t.Errorf("pixel %v", got)
+	}
+}
+
+// closeVideo's encoder reports being used after Close, which in a codec
+// backed by C is a use after free.
+type closeVideo struct {
+	rawVideo
+	encoding chan struct{}
+	misused  *atomic.Bool
+}
+
+func (c closeVideo) NewEncoder(w, h, fps int) (VideoEncoder, error) { return &closeEnc{c: c}, nil }
+
+type closeEnc struct {
+	c      closeVideo
+	closed atomic.Bool
+}
+
+func (e *closeEnc) Encode(f *image.RGBA, key bool) ([]byte, error) {
+	select {
+	case e.c.encoding <- struct{}{}:
+	default:
+	}
+	time.Sleep(50 * time.Millisecond)
+	if e.closed.Load() {
+		e.c.misused.Store(true)
+	}
+	return []byte{1}, nil
+}
+func (e *closeEnc) Close() { e.closed.Store(true) }
+
+func TestSendAfterClose(t *testing.T) {
+	codec := closeVideo{encoding: make(chan struct{}, 1), misused: new(atomic.Bool)}
+	c, err := New(context.Background(), nil, Config{SendAudio: true, SendVideo: true, VideoCodecs: []VideoCodec{codec}, loopback: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	frame := image.NewRGBA(image.Rect(0, 0, 4, 4))
+	done := make(chan struct{})
+	go func() { defer close(done); c.SendVideo(frame) }()
+	<-codec.encoding
+	c.Close()
+	<-done
+	if err := c.SendVideo(frame); err == nil {
+		t.Error("SendVideo after Close succeeded")
+	}
+	if codec.misused.Load() {
+		t.Error("an encoder was used after its Close")
+	}
+	if err := c.WriteAudio(make([]int16, 160)); err == nil {
+		t.Error("WriteAudio after Close succeeded")
 	}
 }

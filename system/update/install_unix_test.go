@@ -79,3 +79,34 @@ func TestUnzipAppLinks(t *testing.T) {
 		}
 	}
 }
+
+// TestUnzipAppLinkChain: links that each look inside the bundle by their
+// path can lead out of it together.
+func TestUnzipAppLinkChain(t *testing.T) {
+	dir := t.TempDir()
+	bad := filepath.Join(dir, "bad.zip")
+	writeZip(t, bad, [][2]string{
+		{"My.app/d/up", "->../.."},
+		{"My.app/d/up/out", "->.."},
+		{"My.app/d/up/out/evil", "pwned"},
+	})
+	if _, err := unzipApp(bad, filepath.Join(dir, "x")); err == nil {
+		t.Error("a chain of links out of the bundle was extracted")
+	}
+	if _, err := os.Stat(filepath.Join(dir, "evil")); err == nil {
+		t.Error("a file was written outside the bundle")
+	}
+}
+
+func TestUnzipAppDotsInName(t *testing.T) {
+	dir := t.TempDir()
+	good := filepath.Join(dir, "good.zip")
+	writeZip(t, good, [][2]string{{"My.app/Contents/a..b", "x"}})
+	app, err := unzipApp(good, filepath.Join(dir, "x"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if b, err := os.ReadFile(filepath.Join(app, "Contents", "a..b")); err != nil || string(b) != "x" {
+		t.Errorf("%q, %v", b, err)
+	}
+}

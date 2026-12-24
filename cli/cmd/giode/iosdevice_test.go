@@ -151,3 +151,31 @@ func TestUnzipAppLinks(t *testing.T) {
 		}
 	}
 }
+
+// TestUnzipAppLinkChain: links that each look inside the folder by their
+// path can lead out of it together.
+func TestUnzipAppLinkChain(t *testing.T) {
+	dir := t.TempDir()
+	ipa := filepath.Join(dir, "Notes.ipa")
+	f, err := os.Create(ipa)
+	if err != nil {
+		t.Fatal(err)
+	}
+	z := zip.NewWriter(f)
+	for _, l := range [][2]string{{"Payload/Notes.app/up", "../.."}, {"Payload/Notes.app/up/out", ".."}} {
+		h := &zip.FileHeader{Name: l[0]}
+		h.SetMode(os.ModeSymlink | 0o777)
+		w, _ := z.CreateHeader(h)
+		w.Write([]byte(l[1]))
+	}
+	w, _ := z.Create("Payload/Notes.app/up/out/evil")
+	w.Write([]byte("pwned"))
+	z.Close()
+	f.Close()
+	if _, err := unzipApp(ipa, filepath.Join(dir, "out")); err == nil {
+		t.Error("a chain of links out of the folder was extracted")
+	}
+	if _, err := os.Stat(filepath.Join(dir, "evil")); err == nil {
+		t.Error("a file was written outside the folder")
+	}
+}

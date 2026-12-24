@@ -72,10 +72,11 @@ func (m Manager) Download(ctx context.Context, url, path string) error {
 		// Keep the file bytes and HTTP byte offsets in the same encoding.
 		req.Header.Set("Accept-Encoding", "identity")
 		var start int64
+		partial := false
 		meta, _ := os.ReadFile(tmp + ".etag")
 		if u, tag, ok := strings.Cut(string(meta), "\n"); ok && u == url && strings.HasPrefix(tag, "\"") {
 			if st, err := os.Stat(tmp); err == nil && st.Size() > 0 {
-				start = st.Size()
+				start, partial = st.Size(), true
 				req.Header.Set("Range", fmt.Sprintf("bytes=%d-", start))
 				req.Header.Set("If-Range", tag)
 			}
@@ -83,6 +84,18 @@ func (m Manager) Download(ctx context.Context, url, path string) error {
 		res, err := client.Do(req)
 		if err != nil {
 			return err
+		}
+		if res.StatusCode == http.StatusRequestedRangeNotSatisfiable && partial {
+			// Nothing follows the partial data: the last download stopped
+			// before its rename. Start over rather than fail every time.
+			res.Body.Close()
+			os.Remove(tmp + ".etag")
+			start = 0
+			req.Header.Del("Range")
+			req.Header.Del("If-Range")
+			if res, err = client.Do(req); err != nil {
+				return err
+			}
 		}
 		defer res.Body.Close()
 		flags := os.O_CREATE | os.O_WRONLY

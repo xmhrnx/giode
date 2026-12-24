@@ -53,3 +53,31 @@ func TestRunWaitsForRegister(t *testing.T) {
 		t.Error(err)
 	}
 }
+
+// TestRescheduleWhileRunning: a one-shot run that ends after its task was
+// scheduled again leaves the new schedule cancelable.
+func TestRescheduleWhileRunning(t *testing.T) {
+	var n atomic.Int32
+	started, release := make(chan struct{}, 1), make(chan struct{})
+	Register("again", func(ctx context.Context) error {
+		if n.Add(1) == 1 {
+			started <- struct{}{}
+			<-release
+		}
+		return nil
+	})
+	if err := Schedule("again", Options{}); err != nil {
+		t.Fatal(err)
+	}
+	<-started
+	if err := Schedule("again", Options{Delay: 150 * time.Millisecond}); err != nil {
+		t.Fatal(err)
+	}
+	close(release)
+	time.Sleep(50 * time.Millisecond)
+	Cancel("again")
+	time.Sleep(200 * time.Millisecond)
+	if got := n.Load(); got != 1 {
+		t.Errorf("ran %d times, want 1: Cancel didn't stop the new schedule", got)
+	}
+}

@@ -187,3 +187,41 @@ func TestUnifiedPush(t *testing.T) {
 		t.Error(err)
 	}
 }
+
+// TestConcurrentToken: an endpoint reaches every registration waiting for
+// it, such as Listen's at start and the app's Token.
+func TestConcurrentToken(t *testing.T) {
+	dir := t.TempDir()
+	lin.Lock()
+	lin.dataDir, lin.st = dir, state{Token: "tok"}
+	lin.Unlock()
+	t.Cleanup(func() {
+		lin.Lock()
+		lin.dataDir, lin.st = "", state{}
+		lin.Unlock()
+		mu.Lock()
+		queued = nil // the endpoint's Token event
+		mu.Unlock()
+	})
+	a, stopA := wait()
+	b, stopB := wait()
+	defer stopB()
+	onEndpoint("tok", "https://push.example/1")
+	for _, w := range []*waiter{a, b} {
+		select {
+		case ep := <-w.endpoint:
+			if ep != "https://push.example/1" {
+				t.Error(ep)
+			}
+		default:
+			t.Error("a waiting registration didn't get the endpoint")
+		}
+	}
+	stopA()
+	onUnregistered("tok")
+	select {
+	case <-b.failed:
+	default:
+		t.Error("one registration ending took the other's wait with it")
+	}
+}

@@ -26,6 +26,7 @@ func schedule(name string, o Options) error {
 	timers.stop[name] = stop
 	timers.Unlock()
 	go func() {
+		defer stop()
 		wait := o.Delay
 		for {
 			select {
@@ -36,7 +37,10 @@ func schedule(name string, o Options) error {
 			run(ctx, name)
 			if o.Interval <= 0 {
 				timers.Lock()
-				delete(timers.stop, name)
+				// Canceled, the entry is a newer schedule's or gone.
+				if ctx.Err() == nil {
+					delete(timers.stop, name)
+				}
 				timers.Unlock()
 				return
 			}

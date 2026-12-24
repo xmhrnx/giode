@@ -54,13 +54,34 @@ type state struct {
 
 var lin struct {
 	sync.Mutex
-	conn     *dbus.Conn
-	st       state
-	key      webPushKey
-	endpoint chan string
-	failed   chan string
+	conn    *dbus.Conn
+	st      state
+	key     webPushKey
+	waiters map[*waiter]bool
 	// dataDir overrides where state is kept, in tests.
 	dataDir string
+}
+
+// waiter is a registration waiting for the distributor's answer, which
+// comes to all of them: Listen's at start and Token's can overlap.
+type waiter struct {
+	endpoint, failed chan string
+}
+
+// wait adds a waiter; stop removes it.
+func wait() (w *waiter, stop func()) {
+	w = &waiter{make(chan string, 1), make(chan string, 1)}
+	lin.Lock()
+	defer lin.Unlock()
+	if lin.waiters == nil {
+		lin.waiters = map[*waiter]bool{}
+	}
+	lin.waiters[w] = true
+	return w, func() {
+		lin.Lock()
+		defer lin.Unlock()
+		delete(lin.waiters, w)
+	}
 }
 
 func statePath() (string, error) {
@@ -217,14 +238,13 @@ func onEndpoint(tok, ep string) {
 	changed := lin.st.Endpoint != ep
 	lin.st.Endpoint = ep
 	save()
-	ch := lin.endpoint
-	lin.Unlock()
-	if ch != nil {
+	for w := range lin.waiters {
 		select {
-		case ch <- ep:
+		case w.endpoint <- ep:
 		default:
 		}
 	}
+	lin.Unlock()
 	if changed {
 		deliver(event{kind: evToken, token: ep})
 	}
@@ -237,14 +257,13 @@ func onUnregistered(tok string) {
 	lin.Lock()
 	lin.st.Endpoint = ""
 	save()
-	ch := lin.failed
-	lin.Unlock()
-	if ch != nil {
+	for w := range lin.waiters {
 		select {
-		case ch <- "unregistered by the distributor":
+		case w.failed <- "unregistered by the distributor":
 		default:
 		}
 	}
+	lin.Unlock()
 }
 
 // connect exports the connector and takes the app's bus name, once.
@@ -369,14 +388,9 @@ func register(ctx context.Context) (string, error) {
 	}
 	lin.Lock()
 	tok := lin.st.Token
-	epc, failc := make(chan string, 1), make(chan string, 1)
-	lin.endpoint, lin.failed = epc, failc
 	lin.Unlock()
-	defer func() {
-		lin.Lock()
-		lin.endpoint, lin.failed = nil, nil
-		lin.Unlock()
-	}()
+	w, stop := wait()
+	defer stop()
 	obj := conn.Object(d, distributorPath)
 	desc := appName()
 	var res map[string]dbus.Variant
@@ -405,9 +419,9 @@ func register(ctx context.Context) (string, error) {
 	ep := lin.st.Endpoint
 	lin.Unlock()
 	select {
-	case e := <-epc:
+	case e := <-w.endpoint:
 		return e, nil
-	case msg := <-failc:
+	case msg := <-w.failed:
 		return "", errors.New("push: " + msg)
 	case <-ctx.Done():
 		if ep != "" {

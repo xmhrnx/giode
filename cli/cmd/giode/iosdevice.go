@@ -338,21 +338,32 @@ func unzipApp(ipa, dir string) (string, error) {
 		return "", err
 	}
 	defer r.Close()
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return "", err
+	}
+	// Writing through root keeps every entry in dir, even past links that
+	// lead out of it only together.
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		return "", err
+	}
+	defer root.Close()
 	app := ""
 	for _, f := range r.File {
-		name := filepath.FromSlash(f.Name)
-		if !strings.HasPrefix(name, "Payload"+string(filepath.Separator)) || strings.Contains(name, "..") {
+		name := filepath.Clean(filepath.FromSlash(f.Name))
+		if !strings.HasPrefix(name, "Payload"+string(filepath.Separator)) {
 			continue
 		}
-		dst := filepath.Join(dir, name)
 		if rest := strings.TrimPrefix(name, "Payload"+string(filepath.Separator)); app == "" && strings.Contains(rest, ".app") {
 			app = filepath.Join(dir, "Payload", rest[:strings.Index(rest, ".app")+4])
 		}
 		if f.FileInfo().IsDir() {
-			os.MkdirAll(dst, 0o755)
+			if err := root.MkdirAll(name, 0o755); err != nil {
+				return "", err
+			}
 			continue
 		}
-		if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
+		if err := root.MkdirAll(filepath.Dir(name), 0o755); err != nil {
 			return "", err
 		}
 		if f.Mode()&os.ModeSymlink != 0 {
@@ -367,10 +378,10 @@ func unzipApp(ipa, dir string) (string, error) {
 			}
 			// Links stay inside the app: one leading out would let a
 			// later entry write anywhere through it.
-			if !linkInside(dir, dst, string(target)) {
+			if !linkInside(dir, filepath.Join(dir, name), string(target)) {
 				return "", fmt.Errorf("%s: link %q points outside the app", ipa, f.Name)
 			}
-			if err := os.Symlink(string(target), dst); err != nil {
+			if err := root.Symlink(string(target), name); err != nil {
 				return "", err
 			}
 			continue
@@ -379,14 +390,16 @@ func unzipApp(ipa, dir string) (string, error) {
 		if err != nil {
 			return "", err
 		}
-		w, err := os.OpenFile(dst, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, f.Mode().Perm()|0o200)
+		w, err := root.OpenFile(name, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, f.Mode().Perm()|0o200)
 		if err != nil {
 			rc.Close()
 			return "", err
 		}
 		_, err = io.Copy(w, rc)
 		rc.Close()
-		w.Close()
+		if cerr := w.Close(); err == nil {
+			err = cerr
+		}
 		if err != nil {
 			return "", err
 		}

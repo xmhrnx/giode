@@ -6,7 +6,9 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
+	"time"
 )
 
 func TestResume(t *testing.T) {
@@ -66,5 +68,27 @@ func TestResumeRejectsChangedEntity(t *testing.T) {
 		if got, err := os.ReadFile(name); err != nil || string(got) != want {
 			t.Fatalf("%s contains %q, want %q, error %v", name, got, want, err)
 		}
+	}
+}
+
+// A download interrupted between its last byte and the rename leaves a
+// complete .part, whose next range the server can't satisfy.
+func TestResumeCompletePart(t *testing.T) {
+	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("ETag", `"a"`)
+		http.ServeContent(w, r, "", time.Time{}, strings.NewReader("abcdef"))
+	}))
+	defer s.Close()
+	path := filepath.Join(t.TempDir(), "file")
+	for name, value := range map[string]string{path + ".part": "abcdef", path + ".part.etag": s.URL + "\n" + `"a"`} {
+		if err := os.WriteFile(name, []byte(value), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := (Manager{}).Download(t.Context(), s.URL, path); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := os.ReadFile(path); err != nil || string(got) != "abcdef" {
+		t.Fatalf("downloaded %q, %v", got, err)
 	}
 }

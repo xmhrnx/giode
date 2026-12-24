@@ -28,6 +28,10 @@ import (
 
 const frameDur = 20 * time.Millisecond
 
+// errClosed is returned for media sent after Close, which frees the
+// encoders.
+var errClosed = errors.New("rtc: the call is closed")
+
 // Call is one peer connection.
 type Call struct {
 	app *giode.App
@@ -378,6 +382,9 @@ func (c *Call) WriteAudio(pcm []int16) error {
 	}
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	if c.closed {
+		return errClosed
+	}
 	if c.encCodec != codec {
 		if c.enc != nil {
 			c.enc.Close()
@@ -437,7 +444,7 @@ func (c *Call) openMicrophone() {
 		return
 	}
 	c.mu.Lock()
-	if c.closed {
+	if c.closed || c.mic != nil {
 		c.mu.Unlock()
 		in.Close()
 		return
@@ -463,8 +470,15 @@ func (c *Call) receiveAudio(t *webrtc.TrackRemote) {
 		})
 		if err == nil {
 			c.mu.Lock()
-			c.speaker = out
+			closed := c.closed
+			if !closed {
+				c.speaker = out
+			}
 			c.mu.Unlock()
+			if closed {
+				out.Close()
+				return
+			}
 		}
 	}
 	var last uint16
@@ -568,6 +582,9 @@ func (c *Call) SendVideo(frame *image.RGBA) error {
 	}
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	if c.closed {
+		return errClosed
+	}
 	size := frame.Rect.Size()
 	if c.vEnc == nil || c.vEncSize != size {
 		if c.vEnc != nil {

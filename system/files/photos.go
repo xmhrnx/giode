@@ -48,10 +48,13 @@ func photosFromFiles(ctx context.Context, a *app.App, opts PhotoOptions, limit i
 		files = files[:limit]
 	}
 	var out []app.PickedFile
-	for _, f := range files {
+	for i, f := range files {
 		data, err := picker.ToJPEG(f, opts.MaxSide)
 		f.Close()
 		if err != nil {
+			for _, rest := range files[i+1:] {
+				rest.Close()
+			}
 			return nil, fmt.Errorf("%s: %w", f.Name, err)
 		}
 		out = append(out, jpegFile(f.Name, data))

@@ -41,6 +41,8 @@ func install(target, download, kind string) error {
 			return fmt.Errorf("update: %w", err)
 		}
 		os.Remove(download)
+		// restart exits, skipping the deferred call.
+		os.RemoveAll(tmp)
 		exe := filepath.Join(target, "Contents", "MacOS", filepath.Base(os.Args[0]))
 		if _, err := os.Stat(exe); err != nil {
 			// The program's name changed: take the bundle's only one.
@@ -63,20 +65,30 @@ func unzipApp(zipPath, dir string) (string, error) {
 		return "", fmt.Errorf("update: %w", err)
 	}
 	defer r.Close()
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return "", err
+	}
+	// Writing through root keeps every entry in dir, even past links that
+	// lead out of it only together.
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		return "", err
+	}
+	defer root.Close()
 	app := ""
 	for _, f := range r.File {
 		name := filepath.FromSlash(f.Name)
-		if strings.Contains(name, "..") || filepath.IsAbs(name) {
+		if !filepath.IsLocal(name) {
 			return "", fmt.Errorf("update: bad path %q in the archive", f.Name)
 		}
-		p := filepath.Join(dir, name)
+		name = filepath.Clean(name)
 		if top, _, _ := strings.Cut(filepath.ToSlash(name), "/"); strings.HasSuffix(top, ".app") {
 			app = filepath.Join(dir, top)
 		}
 		mode := f.Mode()
 		switch {
 		case f.FileInfo().IsDir():
-			if err := os.MkdirAll(p, 0o755); err != nil {
+			if err := root.MkdirAll(name, 0o755); err != nil {
 				return "", err
 			}
 			continue
@@ -92,25 +104,25 @@ func unzipApp(zipPath, dir string) (string, error) {
 			}
 			// A link may only point inside the bundle: one leading out
 			// would let a later entry write anywhere through it.
-			if !linkInside(dir, p, string(link)) {
+			if !linkInside(dir, filepath.Join(dir, name), string(link)) {
 				return "", fmt.Errorf("update: link %q in the archive points outside it", f.Name)
 			}
-			if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			if err := root.MkdirAll(filepath.Dir(name), 0o755); err != nil {
 				return "", err
 			}
-			if err := os.Symlink(string(link), p); err != nil {
+			if err := root.Symlink(string(link), name); err != nil {
 				return "", err
 			}
 			continue
 		}
-		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+		if err := root.MkdirAll(filepath.Dir(name), 0o755); err != nil {
 			return "", err
 		}
 		rc, err := f.Open()
 		if err != nil {
 			return "", err
 		}
-		out, err := os.OpenFile(p, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, mode.Perm()|0o200)
+		out, err := root.OpenFile(name, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, mode.Perm()|0o200)
 		if err != nil {
 			rc.Close()
 			return "", err
