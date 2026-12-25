@@ -29,6 +29,10 @@ func targetOverlay(c *config.Config, target string, extend func(string) error) (
 		target = "darwin"
 	}
 	root := moduleRoot(c.Dir)
+	fonts, err := packFonts(c)
+	if err != nil {
+		return nil, err
+	}
 	work, err := os.MkdirTemp("", "giode-gox-")
 	if err != nil {
 		return nil, err
@@ -39,7 +43,7 @@ func targetOverlay(c *config.Config, target string, extend func(string) error) (
 		cleanup()
 		return nil, err
 	}
-	if overlay == "" && extend != nil {
+	if overlay == "" && (extend != nil || len(fonts) > 0) {
 		overlay = filepath.Join(work, "overlay.json")
 		if err := os.WriteFile(overlay, []byte(`{"Replace":{}}`), 0600); err != nil {
 			cleanup()
@@ -49,6 +53,12 @@ func targetOverlay(c *config.Config, target string, extend func(string) error) (
 	if overlay == "" {
 		cleanup()
 		return func() {}, nil
+	}
+	if len(fonts) > 0 {
+		if err := addToOverlay(overlay, fonts); err != nil {
+			cleanup()
+			return nil, err
+		}
 	}
 	old, set := os.LookupEnv("GOFLAGS")
 	cmd := exec.Command("go", "env", "GOFLAGS")

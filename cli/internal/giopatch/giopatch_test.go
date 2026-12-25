@@ -87,6 +87,7 @@ func TestPrepare(t *testing.T) {
 		"os_wayland.go":          "giodePinchBind(s)",
 		"giode_pinch_x11.go":     "static int giode_xi_init(Display *dpy, Window win) {",
 		"os_x11.go":              "w.giodeXIEvent(xev)",
+		"giode_nogofont.go":      "var GiodeDecorationFonts func() []font.FontFace",
 		// HDR surfaces.
 		"d3d11_windows.go":       "giodeHDRSwapChain(w, dev, hwnd)",
 		"metal_darwin.go":        "giodeSetupHDR(w, layer)",
@@ -215,6 +216,18 @@ func main() {
 		if out, err := cmd.CombinedOutput(); err != nil {
 			t.Errorf("%v: %v\n%s", env, err, out)
 		}
+	}
+
+	// Without the Go fonts.
+	list := exec.Command("go", "list", "-modfile="+modfile, "-tags="+TagNoGoFont, "-deps", ".")
+	list.Dir = app
+	if out, err := list.CombinedOutput(); err != nil || strings.Contains(string(out), "gofont") {
+		t.Errorf("Go fonts in an app with %s (%v)\n%s", TagNoGoFont, err, out)
+	}
+	vet := exec.Command("go", "build", "-modfile="+modfile, "-tags="+TagNoGoFont, "-o", os.DevNull, ".")
+	vet.Dir = app
+	if out, err := vet.CombinedOutput(); err != nil {
+		t.Errorf("building with %s: %v\n%s", TagNoGoFont, err, out)
 	}
 
 	// A second build reuses the copy.

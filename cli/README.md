@@ -202,6 +202,11 @@ gio_patches = true            # build against Gio with giode's patches (default 
 ldflags = ""                  # extra linker flags; {version}, {build} and {id} are replaced
 output = "dist"
 
+[fonts]                       # smaller fonts; see docs/cli/config.md
+files = ["fonts/*.ttf"]       # font files the app embeds: builds compress them
+characters = ["latin"]        # and keep only these characters (default all)
+go = false                    # leave the Go fonts out of the app (default true)
+
 [android]
 min_sdk = 21
 target_sdk = 35
@@ -696,6 +701,8 @@ patches, adding the `giode_gio`, `giode_gio2` and so on build tags:
   whether it was on top, until something else told it. An option set before the first
   frame, such as a title, could put Gio's own title bar over the system's, and any later
   one took an always-on-top window back to the normal level. The patched copy keeps both.
+- **Apps without the Go fonts** (`go = false` under `[fonts]`): Gio links Go Regular for the
+  title bar it draws where the system has none. The patched copy uses the app's fonts there.
 - **Input from automation**: the MCP server's `ui_pointer` and `ui_key` deliver pointer
   and key events to the window's input as the platform would.
 - **Trackpad pinches**: Gio drops a touchpad's pinch. The patched copy delivers it on

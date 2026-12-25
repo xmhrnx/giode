@@ -51,6 +51,38 @@ dependencies = ["com.squareup.okhttp3:okhttp:4.12.0"]  # Maven libraries built i
 libraries = ["libs/vendor.aar"]   # local .aar and .jar files built in
 ```
 
+## Fonts
+
+Fonts embedded in the app are most of a small app's own weight. `[fonts]` makes them
+smaller at build time; the files in the project stay as they are, and `//go:embed` and
+`RegisterFont` need no changes.
+
+```toml
+[fonts]
+files = ["fonts/*.ttf"]       # the TTF and OTF files the app embeds
+characters = ["latin", "U+2713"]  # keep these; leave it out to keep all
+go = false                    # leave the Go fonts out of the app
+```
+
+- `files` are compressed (WOFF), without hinting and glyph names, which Gio doesn't use.
+  Text looks the same. The app gets the smaller copy wherever it embeds the file, so leave
+  out fonts it also hands to code that can't read WOFF, such as a PDF writer. Fonts
+  embedded by other modules and `.ttc` files can't be packed.
+- `characters` takes sets - `latin` (with punctuation, currency signs and arrows),
+  `latin-ext` (Vietnamese and transliteration), `greek`, `cyrillic` - and ranges like
+  `U+E000-F8FF`, which many icon fonts use. They apply to all of `files`. Ligatures and
+  alternates of the characters stay. Other characters come from the app's other fonts or
+  the system's, so keep all of them in a font for text people write in any language. Color,
+  math and Apple-layout fonts keep all their characters.
+- `go = false` saves about 0.6 MB. Text without a `FontFamily` then uses the app's first
+  registered font, or `Config.Font`, and the system's font if there's none; code (`Go Mono`)
+  uses the system's monospaced font, unless the app registers a `Go Mono`. Browsers have no
+  system fonts for Gio to use, so register one for `renderer = "canvas"` and for raw drawing.
+  It adds the build tag `giode_nogofont`, which works in plain Go builds too.
+
+Carlito Regular, a 614 KB file, takes 154 KB packed and 80 KB with only `latin`. The packed
+copies are cached. Flathub builds from source, without `files`' smaller copies.
+
 ## Web
 
 `giode build web` uses the DOM backend for both shared and web-specific entry

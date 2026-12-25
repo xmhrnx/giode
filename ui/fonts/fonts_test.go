@@ -84,6 +84,7 @@ func TestResolve(t *testing.T) {
 
 // With no fonts registered, text gets the Go fonts rather than nothing.
 func TestDefaultFonts(t *testing.T) {
+	needsGoFonts(t)
 	defer Register(nil)
 	shaper.Store(nil)
 	collection = nil
@@ -110,6 +111,7 @@ func TestDefaultFonts(t *testing.T) {
 // SetDefaultFont gives text without a family the default family's
 // faces, by weight; "" goes back to the Go fonts.
 func TestSetDefaultFont(t *testing.T) {
+	needsGoFonts(t)
 	defer Register(nil)
 	defer SetDefaultFont("")
 	UseGofont()
@@ -155,6 +157,7 @@ func sameFace(a, b font.Font) bool {
 // A family's missing characters come from the app's other registered
 // fonts, the default first, before the system's.
 func TestFallbackFamilies(t *testing.T) {
+	needsGoFonts(t)
 	defer Register(nil)
 	defer SetDefaultFont("")
 	UseGofont()
@@ -168,5 +171,12 @@ func TestFallbackFamilies(t *testing.T) {
 	}
 	if got := Resolve(font.Font{}); Primary(got) != "Go" {
 		t.Errorf("no family: %s", got.Typeface)
+	}
+}
+
+func needsGoFonts(t *testing.T) {
+	t.Helper()
+	if !goFonts {
+		t.Skip("built without the Go fonts")
 	}
 }

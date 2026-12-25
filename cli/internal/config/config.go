@@ -29,6 +29,9 @@ type Config struct {
 	Linux   Linux   `toml:"linux"`
 	Web     Web     `toml:"web"`
 
+	// Fonts makes the fonts in the app smaller.
+	Fonts Fonts `toml:"fonts"`
+
 	// Update configures self-updates of desktop builds.
 	Update Update `toml:"update"`
 
@@ -951,6 +954,7 @@ func Load(path string) (*Config, error) {
 }
 
 func (c *Config) setDefaults() {
+	c.App.Tags = c.Fonts.setTag(c.App.Tags)
 	if c.App.Version == "" {
 		c.App.Version = "1.0.0"
 	}
@@ -1068,6 +1072,7 @@ func (c *Config) Validate() error {
 	if r := c.App.Renderer; r != "" && r != "opengl" {
 		errs = append(errs, fmt.Errorf("app.renderer is %q; the only choice is opengl (leave it out for Gio's default)", r))
 	}
+	errs = append(errs, c.Fonts.validate()...)
 	for _, a := range c.CI.Arch {
 		if a != "amd64" && a != "arm64" {
 			errs = append(errs, fmt.Errorf("ci.arch: %q; giode ci builds amd64 and arm64", a))

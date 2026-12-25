@@ -450,6 +450,8 @@ patches, adding the `giode_gio`, `giode_gio2` and so on build tags:
   whether it was on top, until something else told it. An option set before the first
   frame, such as a title, could put Gio's own title bar over the system's, and any later
   one took an always-on-top window back to the normal level. The patched copy keeps both.
+- **Apps without the Go fonts** (`go = false` under `[fonts]`): Gio links Go Regular for the
+  title bar it draws where the system has none. The patched copy uses the app's fonts there.
 - **Input from automation**: the MCP server's `ui_pointer` and `ui_key` deliver pointer
   and key events to the window's input as the platform would.
 - **Trackpad pinches**: Gio drops a touchpad's pinch. The patched copy delivers it on

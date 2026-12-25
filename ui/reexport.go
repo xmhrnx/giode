@@ -935,7 +935,7 @@ type (
 var (
 	UseGofont     = fonts.UseGofont
 	RegisterFonts = fonts.Register
-	// RegisterFont adds TTF, OTF or TTC font files by family, weight
+	// RegisterFont adds TTF, OTF, TTC or WOFF font files by family, weight
 	// and style; see fonts.RegisterFont.
 	RegisterFont = fonts.RegisterFont
 	// SetDefaultFont makes a registered family the font of all text

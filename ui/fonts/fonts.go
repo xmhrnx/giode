@@ -2,11 +2,13 @@
 //
 // Text uses the Go fonts unless the app registers its own (Register,
 // RegisterFont); characters a font lacks fall back to the system's
-// fonts where the platform has them.
+// fonts where the platform has them. Apps built without the Go fonts
+// (fonts.go = false in giode.toml) use the system's by default.
 package fonts
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -114,8 +116,8 @@ func Shaper() *text.Shaper {
 // fonts were registered.
 var defaultFonts sync.Once
 
-// File is a font file to register with RegisterFont: the TTF, OTF or
-// TTC data, and the family, weight and style Styles select it by
+// File is a font file to register with RegisterFont: the TTF, OTF,
+// TTC or WOFF (not WOFF2) data, and the family, weight and style Styles select it by
 // (FontFamily, FontWeight, FontStyle "italic").
 type File struct {
 	Family string
@@ -231,6 +233,9 @@ func Resolve(f font.Font) font.Font {
 	if f.Typeface == "" {
 		f.Typeface = defaultFamily
 	}
+	if !goFonts && f.Typeface == goMono && !registered(goMono) {
+		f.Typeface = "monospace"
+	}
 	best, found := alias{}, false
 	score := func(a alias) int {
 		d := int(a.weight) - int(f.Weight)
@@ -256,6 +261,16 @@ func Resolve(f font.Font) font.Font {
 		f = best.font
 	}
 	return withFallbacks(f)
+}
+
+// goMono is the family Giode's components show code in.
+const goMono = "Go Mono"
+
+// registered reports whether the app registered family. The caller holds
+// mu.
+func registered(family font.Typeface) bool {
+	return slices.ContainsFunc(aliases, func(a alias) bool { return a.family == family }) ||
+		slices.ContainsFunc(collection, func(c font.FontFace) bool { return c.Font.Typeface == family })
 }
 
 // fallbacks is the app's registered families after its default, quoted
@@ -299,6 +314,10 @@ func withFallbacks(f font.Font) font.Font {
 		add(def)
 		for _, c := range collection {
 			add(c.Font.Typeface)
+		}
+		if len(fallbacks) == 0 {
+			// No fonts at all: the system's, before its emoji.
+			add("sans-serif")
 		}
 	}
 	if list, ok := familyLists[f.Typeface]; ok {
@@ -366,9 +385,10 @@ func Primary(f font.Font) string {
 // and Gio finds none of them for the weights between - medium,
 // semibold - drawing the text as empty boxes. While text uses the Go
 // fonts, whose Latin, Greek and Cyrillic don't need a fallback, text
-// with characters past them gets the nearest of regular and bold.
+// with characters past them gets the nearest of regular and bold. So
+// does all text in apps with no fonts at all.
 func ForText(f font.Font, s string) font.Font {
-	if w := f.Weight; w != font.Normal && w != font.Bold && f.Typeface == "" && usingGoFonts() && needsFallback(s) {
+	if w := f.Weight; w != font.Normal && w != font.Bold && f.Typeface == "" && usingGoFonts() && (needsFallback(s) || !goFonts && len(Collection()) == 0) {
 		if w >= font.SemiBold {
 			f.Weight = font.Bold
 		} else {

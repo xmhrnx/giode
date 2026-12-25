@@ -231,7 +231,7 @@ Styles compose with `Merge(base, overrides...)` or the method form
 
 ### Custom fonts
 
-`RegisterFont` adds TTF, OTF or TTC files under the family, weight and style `Styles`
+`RegisterFont` adds TTF, OTF, TTC or WOFF (not WOFF2) files under the family, weight and style `Styles`
 select them by - no Gio font types needed:
 
 ```go
@@ -265,6 +265,9 @@ app := giode.New(giode.Config{Title: "Studio", Font: "Inter"})
 `FontWeight` still picks among the family's registered weights, and an explicit
 `FontFamily` (a monospaced code font, say) still wins. `SetDefaultFont("")` goes back to the
 Go fonts.
+
+`[fonts]` in giode.toml shrinks the font files an app embeds, and can leave the Go fonts out;
+see [giode.toml](cli/config.md#fonts).
 
 ## Interaction
 

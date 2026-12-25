@@ -7,6 +7,7 @@ import (
 )
 
 func TestForText(t *testing.T) {
+	needsGoFonts(t)
 	UseGofont()
 	SetDefaultFont("")
 	if f := ForText(font.Font{Weight: font.SemiBold}, "آبان"); f.Weight != font.Bold {
