@@ -446,6 +446,10 @@ patches, adding the `giode_gio`, `giode_gio2` and so on build tags:
   copy leaves the fullscreen bit to AppKit, doesn't resize during transitions, reports the
   mode when a transition ends, and puts a window back to the normal level when `TopMost`
   is turned off.
+- **Title bars on macOS**: Gio forgot whether a window had the system's title bar, and
+  whether it was on top, until something else told it. An option set before the first
+  frame, such as a title, could put Gio's own title bar over the system's, and any later
+  one took an always-on-top window back to the normal level. The patched copy keeps both.
 - **Input from automation**: the MCP server's `ui_pointer` and `ui_key` deliver pointer
   and key events to the window's input as the platform would.
 - **Trackpad pinches**: Gio drops a touchpad's pinch. The patched copy delivers it on

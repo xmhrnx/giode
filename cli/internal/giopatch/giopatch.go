@@ -43,7 +43,7 @@ func (p patch) modulePath() string {
 
 // revision changes whenever the patches do, so cached copies made with
 // older patches aren't used.
-const revision = "30"
+const revision = "31"
 
 // androidPacing makes Android render at the display's refresh rate.
 // Gio asks the Choreographer for the next frame only after presenting
@@ -1126,6 +1126,21 @@ var macosFullscreen = []patch{
 	// the one the window has now, after any toggle above.
 	mask = mask&^C.NSWindowStyleMaskFullScreen | C.getWindowStyleMask(window)&C.NSWindowStyleMaskFullScreen
 	C.setWindowStyleMask(window, mask)
+`,
+	},
+	{
+		file: "app/os_macos.go",
+		old: `	C.resetLayerFrame(w.view)
+}
+`,
+		new: `	C.resetLayerFrame(w.view)
+	// giode: remember what was applied and tell the window, as on the
+	// other platforms. Otherwise an option set before the first frame
+	// takes the system's title bar away, for Gio's own.
+	w.config.Decorated = cnf.Decorated
+	w.config.TopMost = cnf.TopMost
+	w.ProcessEvent(ConfigEvent{Config: w.config})
+}
 `,
 	},
 	{

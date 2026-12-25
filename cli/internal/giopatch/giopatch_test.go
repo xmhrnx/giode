@@ -104,6 +104,11 @@ func TestPrepare(t *testing.T) {
 		}
 	}
 
+	// macOS windows keep the options applied to them.
+	if b, err := os.ReadFile(filepath.Join(dir, "os_macos.go")); err != nil || !strings.Contains(string(b), "	w.config.Decorated = cnf.Decorated\n	w.config.TopMost = cnf.TopMost\n	w.ProcessEvent(ConfigEvent{Config: w.config})\n}\n") {
+		t.Errorf("os_macos.go doesn't store the applied options (%v)", err)
+	}
+
 	// Apple's and Android's files don't build here, but parse.
 	for _, file := range []string{"gl_macos.go", "giode_hdr_macos.go", "metal_darwin.go", "giode_hdr_metal_darwin.go", "egl_android.go", "giode_hdr_android.go"} {
 		if _, err := parser.ParseFile(token.NewFileSet(), filepath.Join(dir, file), nil, 0); err != nil {
