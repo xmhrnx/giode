@@ -25,15 +25,21 @@ func hdrFile(name string) string {
 // than SDR white, for an underlay's HDR video, and switch to and from it
 // while it's open:
 //
-//   - Windows: a 16 bit float ANGLE surface, scRGB, through DirectComposition.
-//   - macOS: a 64 bit float NSOpenGLContext in a window with EDR and
-//     extended linear sRGB, in builds with the nometal tag.
+//   - Windows: a 16 bit float surface, scRGB, through DirectComposition,
+//     with Direct3D 11 or ANGLE.
+//   - macOS and iOS: a floating point CAMetalLayer with EDR and extended
+//     linear sRGB; on macOS in builds with the nometal tag, a 64 bit float
+//     NSOpenGLContext in such a window.
+//   - Android 15 on: a 16 bit float EGL surface, scRGB, in a SurfaceView
+//     that asks for HDR headroom.
 //   - Wayland: a 16 bit float EGL surface, described with the
 //     color-management protocol.
 //
-// Gio draws its UI in linear light to an sRGB texture and gamma-encodes it
-// into a surface that doesn't do so itself. For these surfaces that last
-// step passes on linear values scaled to SDR white. Everything else goes
+// Gio's OpenGL renderer draws its UI in linear light to an sRGB texture and
+// gamma-encodes it into a surface that doesn't do so itself. For these
+// surfaces that last step passes on linear values scaled to SDR white. The
+// Direct3D and Metal ones draw to the surface, which encodes: a linear one
+// takes the same values, scaled in blending for Direct3D's scRGB. Everything else goes
 // the way it did: windows not asking for HDR run none of this but the
 // checks for it.
 var hdr = []patch{
@@ -50,6 +56,13 @@ var hdr = []patch{
 	{file: "app/wayland_color_management.c", new: hdrFile("wayland_color_management.c")},
 	{file: "app/giode_hdr_macos.go", new: hdrFile("hdr/gl_macos.go.txt")},
 	{file: "app/giode_hdr_macos.m", new: hdrFile("hdr/gl_macos.m.txt")},
+	{file: "app/giode_screen_macos.m", new: hdrFile("hdr/screen_macos.m.txt")},
+	{file: "app/giode_screen_ios.m", new: hdrFile("hdr/screen_ios.m.txt")},
+	{file: "app/giode_hdr_metal_darwin.go", new: hdrFile("hdr/metal_darwin.go.txt")},
+	{file: "app/giode_hdr_metal_darwin.m", new: hdrFile("hdr/metal_darwin.m.txt")},
+	{file: "app/giode_hdr_d3d11_windows.go", new: hdrFile("hdr/d3d11_windows.go.txt")},
+	{file: "gpu/internal/d3d11/giode_hdr_windows.go", new: hdrFile("hdr/d3d11_output_windows.go.txt")},
+	{file: "app/giode_hdr_android.go", new: hdrFile("hdr/egl_android.go.txt")},
 
 	// The window: switching, falling back, and telling the underlay and
 	// the renderer about the surface.
@@ -99,7 +112,7 @@ var hdr = []patch{
 		new: `					// this frame and wait for the next.
 					return nil
 				}
-				if w.giodeHDRFallback() {
+				if w.giodeHDRFallback(err) {
 					continue
 				}
 				w.destroyGPU()`,
@@ -109,7 +122,7 @@ var hdr = []patch{
 		old: `			if err := w.ctx.Lock(); err != nil {
 				w.destroyGPU()`,
 		new: `			if err := w.ctx.Lock(); err != nil {
-				if w.giodeHDRFallback() {
+				if w.giodeHDRFallback(err) {
 					continue
 				}
 				w.destroyGPU()`,
@@ -122,7 +135,7 @@ var hdr = []patch{
 			}
 			w.gpu = gpu`,
 		new: `				w.ctx.Unlock()
-				if w.giodeHDRFallback() {
+				if w.giodeHDRFallback(err) {
 					continue
 				}
 				w.destroyGPU()
@@ -139,7 +152,7 @@ var hdr = []patch{
 		new: `					sync = true
 					continue
 				}
-				if w.giodeHDRFallback() {
+				if w.giodeHDRFallback(err) {
 					continue
 				}
 				w.destroyGPU()`,
@@ -153,7 +166,7 @@ var hdr = []patch{
 		new: `			err = w.ctx.Present()
 			w.ctx.Unlock()
 		}
-		if err != nil && w.giodeHDRPresentFailed() {
+		if err != nil && w.giodeHDRPresentFailed(err) {
 			return nil
 		}
 		return err`,
@@ -284,6 +297,99 @@ var hdr = []patch{
 `,
 	},
 
+	// Direct3D 11.
+	{
+		file: "app/d3d11_windows.go",
+		old: `	width, height int
+}`,
+		new: `	width, height int
+
+	giodeIsHDR bool
+	giodeComp  giodeComposition
+}`,
+	},
+	{
+		file: "app/d3d11_windows.go",
+		old: `			swchain, err := d3d11.CreateSwapChain(dev, hwnd)
+`,
+		new: `			if w.w.giodeWantHDR() {
+				if swchain, comp, err := giodeHDRSwapChain(w, dev, hwnd); err == nil {
+					return &d3d11Context{win: w, dev: dev, ctx: ctx, swchain: swchain, giodeIsHDR: true, giodeComp: comp}, nil
+				}
+			}
+			swchain, err := d3d11.CreateSwapChain(dev, hwnd)
+`,
+	},
+	{
+		file: "app/d3d11_windows.go",
+		old:  `	if err := c.swchain.ResizeBuffers(0, 0, 0, d3d11.DXGI_FORMAT_UNKNOWN, 0); err != nil {`,
+		new: `	if c.giodeIsHDR {
+		if err := c.giodeResize(width, height); err != nil {
+			return err
+		}
+	} else if err := c.swchain.ResizeBuffers(0, 0, 0, d3d11.DXGI_FORMAT_UNKNOWN, 0); err != nil {`,
+	},
+	{
+		file: "app/d3d11_windows.go",
+		old: `func (c *d3d11Context) Release() {
+	c.releaseFBO()
+`,
+		new: `func (c *d3d11Context) Release() {
+	c.releaseFBO()
+	c.giodeComp.release()
+`,
+	},
+	{
+		file: "gpu/internal/d3d11/d3d11_windows.go",
+		old: `	floatFormat uint32
+}`,
+		new: `	floatFormat uint32
+
+	giodeOut giodeOutput
+}`,
+	},
+	{
+		file: "gpu/internal/d3d11/d3d11_windows.go",
+		old: `	topology driver.Topology
+}`,
+		new: `	topology driver.Topology
+
+	giodeOutput bool // draws to the window
+}`,
+	},
+	{
+		file: "gpu/internal/d3d11/d3d11_windows.go",
+		old: `		topology: desc.Topology,
+	}, nil`,
+		new: `		topology: desc.Topology,
+
+		giodeOutput: desc.PixelFormat == driver.TextureFormatOutput,
+	}, nil`,
+	},
+	{
+		file: "gpu/internal/d3d11/d3d11_windows.go",
+		old:  `	b.ctx.OMSetBlendState(p.blend, nil, 0xffffffff)`,
+		new: `	if !b.giodeBlend(p) {
+		b.ctx.OMSetBlendState(p.blend, nil, 0xffffffff)
+	}`,
+	},
+	{
+		file: "gpu/internal/d3d11/d3d11_windows.go",
+		old: `		b.clearColor = [4]float32{c.R, c.G, c.B, c.A}
+`,
+		new: `		b.clearColor = [4]float32{c.R, c.G, c.B, c.A}
+		b.giodeClearColor(t)
+`,
+	},
+	{
+		file: "gpu/internal/d3d11/d3d11_windows.go",
+		old: `func (b *Backend) Release() {
+`,
+		new: `func (b *Backend) Release() {
+	b.giodeOut.release()
+`,
+	},
+
 	// Wayland.
 	{
 		file: "app/egl_wayland.go",
@@ -378,5 +484,252 @@ var hdr = []patch{
 		C.gio_clearCurrentContext()
 		c.giodeReleaseHDR()
 		C.CFRelease(c.ctx)`,
+	},
+
+	// Metal.
+	{
+		file: "app/metal_darwin.go",
+		old: `	texture  C.CFTypeRef
+}`,
+		new: `	texture  C.CFTypeRef
+
+	giodeIsHDR bool
+}`,
+	},
+	{
+		file: "app/metal_darwin.go",
+		old: `	C.setupLayer(layer, dev)
+`,
+		new: `	C.setupLayer(layer, dev)
+	giodeIsHDR := giodeSetupHDR(w, layer)
+`,
+	},
+	{
+		file: "app/metal_darwin.go",
+		old: `		queue: queue,
+	}
+	return c, nil`,
+		new: `		queue: queue,
+
+		giodeIsHDR: giodeIsHDR,
+	}
+	return c, nil`,
+	},
+	{
+		file: "app/metal_darwin.go",
+		old: `func (c *mtlContext) API() gpu.API {
+`,
+		new: `func (c *mtlContext) API() gpu.API {
+	if c.giodeIsHDR {
+		return gpu.Metal{
+			Device:      uintptr(c.dev),
+			Queue:       uintptr(c.queue),
+			PixelFormat: int(C.MTLPixelFormatRGBA16Float),
+		}
+	}
+`,
+	},
+	{
+		file: "app/metal_darwin.go",
+		old: `func (c *mtlContext) Release() {
+`,
+		new: `func (c *mtlContext) Release() {
+	c.giodeReleaseHDR()
+`,
+	},
+
+	// Android.
+	{
+		file: "app/egl_android.go",
+		old: `	newAndroidGLESContext = func(w *window) (context, error) {
+`,
+		new: `	newAndroidGLESContext = func(w *window) (context, error) {
+		if w.callbacks.giodeWantHDR() {
+			if ctx, err := giodeNewHDRContext(w); err == nil {
+				return ctx, nil
+			}
+		}
+`,
+	},
+	{
+		file: "app/egl_android.go",
+		old:  `		if err := c.Context.CreateSurface(c.eglSurf); err != nil {`,
+		new:  `		if err := c.giodeCreateSurface(c.eglSurf); err != nil {`,
+	},
+	{
+		file: "app/egl_android.go",
+		old: `	if c.Context != nil {
+		c.Context.Release()`,
+		new: `	if c.Context != nil {
+		if c.giodeHDR() {
+			c.win.giodeRequestHDR(false)
+		}
+		c.Context.Release()`,
+	},
+	{
+		file: "app/os_android.go",
+		old: `	updateCaret        C.jmethodID
+}`,
+		new: `	updateCaret        C.jmethodID
+	giodeHeadroom      C.jmethodID
+	giodeRequestHDR    C.jmethodID
+}`,
+	},
+	{
+		file: "app/os_android.go",
+		old: `		m.updateCaret = getMethodID(env, class, "updateCaret", "(FFFFFFFFFF)V")
+`,
+		new: `		m.updateCaret = getMethodID(env, class, "updateCaret", "(FFFFFFFFFF)V")
+		m.giodeHeadroom = getMethodID(env, class, "giodeHeadroom", "()F")
+		m.giodeRequestHDR = getMethodID(env, class, "giodeRequestHDR", "(Z)V")
+`,
+	},
+	{
+		file: "app/os_android.go",
+		old: `//export Java_org_gioui_GioView_giodeReturnDone
+`,
+		new: `// giodeHeadroom is how many times brighter than SDR white the view's
+// display goes, 1 for one without HDR.
+func (w *window) giodeHeadroom() (headroom float32) {
+	runInJVM(javaVM(), func(env *C.JNIEnv) {
+		headroom = float32(C.jni_CallFloatMethod(env, w.view, gioView.giodeHeadroom))
+	})
+	return headroom
+}
+
+// giodeRequestHDR asks for the display's HDR brightness for the view's
+// surface, or no longer.
+func (w *window) giodeRequestHDR(on bool) {
+	arg := jvalue(C.JNI_FALSE)
+	if on {
+		arg = C.JNI_TRUE
+	}
+	runInJVM(javaVM(), func(env *C.JNIEnv) {
+		callVoidMethod(env, w.view, gioView.giodeRequestHDR, arg)
+	})
+}
+
+//export Java_org_gioui_GioView_giodeHDRChanged
+func Java_org_gioui_GioView_giodeHDRChanged(env *C.JNIEnv, class C.jclass, view C.jlong) {
+	if w, ok := cgo.Handle(view).Value().(*window); ok {
+		w.callbacks.Invalidate()
+	}
+}
+
+//export Java_org_gioui_GioView_giodeReturnDone
+`,
+	},
+	{
+		file: "app/GioView.java",
+		old: `	static private native boolean giodeReturnDone();
+`,
+		new: `	static private native boolean giodeReturnDone();
+	static private native void giodeHDRChanged(long handle);
+`,
+	},
+	{
+		file: "app/GioView.java",
+		old: `	protected void unregister() {
+`,
+		new: `	// giode: HDR surfaces, from Android 15 on, whose methods are called by
+	// name for apps built with an older SDK.
+	private static final int GIODE_HDR_SDK = 35;
+	private Display giodeHDRDisplay;
+	private Object giodeHDRListener;
+	private float giodeHighestHeadroom = 1;
+	private boolean giodeHDROn;
+
+	// giodeHeadroom is how many times brighter than SDR white the display
+	// goes, 1 for one without HDR. Until something asks for it Android
+	// leaves the present headroom at 1; it's what it could be then.
+	float giodeHeadroom() {
+		if (Build.VERSION.SDK_INT < GIODE_HDR_SDK) {
+			return 1;
+		}
+		Display d = getDisplay();
+		if (d == null) {
+			return 1;
+		}
+		try {
+			if (d != giodeHDRDisplay) {
+				giodeWatchHDR(d);
+			}
+			if (giodeHighestHeadroom <= 1) {
+				return 1;
+			}
+			float now = (Float)Display.class.getMethod("getHdrSdrRatio").invoke(d);
+			return now > 1 ? now : giodeHighestHeadroom;
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return 1;
+		}
+	}
+
+	// giodeWatchHDR reads what a display could do, and draws a frame when
+	// its headroom changes.
+	private void giodeWatchHDR(Display d) throws ReflectiveOperationException {
+		giodeUnwatchHDR();
+		giodeHDRDisplay = d;
+		giodeHighestHeadroom = 1;
+		if (!(Boolean)Display.class.getMethod("isHdrSdrRatioAvailable").invoke(d)) {
+			return;
+		}
+		if (Build.VERSION.SDK_INT >= 36) {
+			giodeHighestHeadroom = (Float)Display.class.getMethod("getHighestHdrSdrRatio").invoke(d);
+		} else if (d.getHdrCapabilities() != null) {
+			// Relative to BT.2408's SDR white.
+			giodeHighestHeadroom = d.getHdrCapabilities().getDesiredMaxLuminance() / 203;
+		}
+		if (giodeHDROn) {
+			giodeRequestHDR(true);
+		}
+		java.util.concurrent.Executor ui = new java.util.concurrent.Executor() {
+			@Override public void execute(Runnable r) { post(r); }
+		};
+		java.util.function.Consumer<Display> listener = new java.util.function.Consumer<Display>() {
+			@Override public void accept(Display d) {
+				if (nhandle != 0) {
+					giodeHDRChanged(nhandle);
+				}
+			}
+		};
+		Display.class.getMethod("registerHdrSdrRatioChangedListener", java.util.concurrent.Executor.class, java.util.function.Consumer.class).invoke(d, ui, listener);
+		giodeHDRListener = listener;
+	}
+
+	private void giodeUnwatchHDR() {
+		if (giodeHDRListener != null) {
+			try {
+				Display.class.getMethod("unregisterHdrSdrRatioChangedListener", java.util.function.Consumer.class).invoke(giodeHDRDisplay, giodeHDRListener);
+			} catch (ReflectiveOperationException | RuntimeException e) {
+				// The display is gone.
+			}
+		}
+		giodeHDRListener = null;
+		giodeHDRDisplay = null;
+	}
+
+	// giodeRequestHDR asks for the display's highest brightness for the
+	// surface, or no longer. Its extended range values have 1.0 at SDR white.
+	void giodeRequestHDR(boolean on) {
+		giodeHDROn = on;
+		if (Build.VERSION.SDK_INT < GIODE_HDR_SDK) {
+			return;
+		}
+		// Not in the middle of drawing a frame: it updates the surface.
+		post(new Runnable() {
+			@Override public void run() {
+				float headroom = giodeHDROn ? Math.max(1, Math.min(giodeHighestHeadroom, 10000)) : 0;
+				try {
+					SurfaceView.class.getMethod("setDesiredHdrHeadroom", float.class).invoke(GioView.this, headroom);
+				} catch (ReflectiveOperationException | RuntimeException e) {
+					// The system chooses.
+				}
+			}
+		});
+	}
+
+	protected void unregister() {
+		giodeUnwatchHDR();
+`,
 	},
 }

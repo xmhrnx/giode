@@ -849,7 +849,7 @@ Underlay: func(t giode.GPUTarget) {
 | `GPUTarget` | |
 | --- | --- |
 | `HDR` | Whether this frame's surface is an HDR one: 16 bit floats, linear. |
-| `ColorSpace` | `GPUColorSRGB` (SDR), `GPUColorLinear` (extended linear sRGB, 1.0 is SDR white; macOS and most Wayland compositors) or `GPUColorSCRGB` (the same, 1.0 is 80 cd/m²; Windows, and Wayland compositors that offer only that). |
+| `ColorSpace` | `GPUColorSRGB` (SDR), `GPUColorLinear` (extended linear sRGB, 1.0 is SDR white; macOS, iOS, Android and most Wayland compositors) or `GPUColorSCRGB` (the same, 1.0 is 80 cd/m²; Windows, and Wayland compositors that offer only that). |
 | `SDRWhite`, `PeakBrightness` | The display's SDR white and highest brightness in cd/m², 0 when unknown. |
 | `SDRWhiteValue()` | SDR white as a value in the surface. An engine whose 1.0 is SDR white multiplies its output by it. |
 
@@ -857,18 +857,24 @@ The brightness fields are filled in with the usual surface too, so an app can te
 HDR is worth asking for: the display shows it when `PeakBrightness` is above `SDRWhite`.
 They follow the window to another display, and HDR or brightness changes in the system
 settings, with a frame drawn for each; Windows doesn't announce its SDR brightness slider,
-so that one is read once a second while frames are drawn. macOS tells only how much
-brighter than SDR white a display goes: there `SDRWhite` is always 203.
+so that one is read once a second while frames are drawn. macOS, iOS and Android tell only how
+much brighter than SDR white a display goes: there `SDRWhite` is always 203.
 
 | Platform | HDR |
 | --- | --- |
-| Windows | With `RendererOpenGL`: an scRGB surface through ANGLE and DirectComposition. It covers native child views, such as `webview`'s, while it's on. |
-| macOS | With `renderer = "opengl"` in `giode.toml`: extended dynamic range. |
+| Windows | An scRGB surface shown through DirectComposition, with Direct3D 11 (the default) or, with `RendererOpenGL`, ANGLE. ANGLE's covers native child views, such as `webview`'s, while it's on; Direct3D's goes under them. |
+| macOS | Extended dynamic range, with Metal (the default) or with `renderer = "opengl"` in `giode.toml`. |
+| iOS | Extended dynamic range with Metal, from iOS 16 on. Not with `renderer = "opengl"`. |
+| Android | OpenGL ES, from Android 15 on, on displays that report HDR headroom and drivers with scRGB surfaces. |
 | Linux | On Wayland, with a compositor that has the color-management protocol (`wp_color_manager_v1`) and a driver with floating point surfaces. Not on X11. |
-| Android, iOS, web, Metal and Direct3D | None: `SetHDR` does nothing. |
+| Web, Vulkan | None: `SetHDR` does nothing. |
+
+With Metal and Direct3D, `Texture` is a 16 bit float one (`MTLPixelFormatRGBA16Float`,
+`DXGI_FORMAT_R16G16B16A16_FLOAT`) while `HDR` is set, and an sRGB one otherwise: an engine
+builds its render pipelines for the format it gets.
 
 The MCP `screenshot` tool converts an HDR frame to sRGB, cutting off what's brighter than
-SDR white.
+SDR white. With Metal and Direct3D it shows the UI alone, as in SDR.
 
 ## Portal windows
 

@@ -1,0 +1,51 @@
+// Added by giode's Gio patches: the brightness of iOS displays.
+
+//go:build ios
+
+@import UIKit;
+
+#include <CoreFoundation/CoreFoundation.h>
+#include <TargetConditionals.h>
+#include "_cgo_export.h"
+
+// gio_giodeObserveScreens redraws the view when the screen's brightness
+// changes, which changes how far above SDR white it goes.
+void gio_giodeObserveScreens(CFTypeRef viewRef) {
+#if TARGET_OS_IOS
+	static __weak UIView *current;
+	static dispatch_once_t once;
+	current = (__bridge UIView *)viewRef;
+	dispatch_once(&once, ^{
+		[[NSNotificationCenter defaultCenter] addObserverForName:UIScreenBrightnessDidChangeNotification
+		                                                  object:nil
+		                                                   queue:[NSOperationQueue mainQueue]
+		                                              usingBlock:^(NSNotification *note) {
+			// Its view controller draws after layout.
+			[current.superview setNeedsLayout];
+		}];
+	});
+#endif
+}
+
+// gio_giodeHeadroom is how many times brighter than SDR white the view's
+// display goes, 1 for an SDR one. Until something on screen is that bright
+// iOS leaves the present headroom at 1, and tells what it could be.
+double gio_giodeHeadroom(CFTypeRef viewRef) {
+#if TARGET_OS_IOS && __IPHONE_OS_VERSION_MAX_ALLOWED >= 160000
+	@autoreleasepool {
+		if (@available(iOS 16.0, *)) {
+			UIView *view = (__bridge UIView *)viewRef;
+			UIScreen *screen = view.window.windowScene.screen;
+			if (screen == nil) {
+				return 1;
+			}
+			CGFloat headroom = screen.currentEDRHeadroom;
+			if (headroom <= 1) {
+				headroom = screen.potentialEDRHeadroom;
+			}
+			return headroom > 1 ? headroom : 1;
+		}
+	}
+#endif
+	return 1;
+}

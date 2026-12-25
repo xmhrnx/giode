@@ -1,0 +1,135 @@
+// The HDR tests' app for Direct3D 11: white and gray over an underlay,
+// switching its surface as told on its standard input.
+package main
+
+import (
+	"bufio"
+	"fmt"
+	"image"
+	"image/color"
+	"math"
+	"os"
+	"strings"
+	"syscall"
+	"unsafe"
+
+	"gioui.org/app"
+	"gioui.org/op"
+	"gioui.org/op/clip"
+	"gioui.org/op/paint"
+	"gioui.org/unit"
+)
+
+type com struct{ vtbl *[64]uintptr }
+
+func (o *com) call(method int, args ...uintptr) uintptr {
+	r, _, _ := syscall.SyscallN(o.vtbl[method], append([]uintptr{uintptr(unsafe.Pointer(o))}, args...)...)
+	return r
+}
+
+type desc struct{ width, height, mips, array, format, samples, quality, usage, bind, cpu, misc uint32 }
+
+func half(h uint16) float32 {
+	e, m := int(h>>10&31), float64(h&1023)
+	if e == 0 {
+		return float32(math.Ldexp(m, -24))
+	}
+	return float32(math.Ldexp(m+1024, e-25))
+}
+
+// pixels prints the finished frame's: the top left quarter is the UI's
+// white, the right one its gray, the bottom half the underlay's.
+func pixels(t app.GiodeTarget) {
+	rtv := *(**com)(unsafe.Pointer(&t.Handle))
+	var dev, ctx, tex, staging *com
+	rtv.call(3, uintptr(unsafe.Pointer(&dev)))  // GetDevice
+	rtv.call(7, uintptr(unsafe.Pointer(&tex)))  // GetResource
+	dev.call(40, uintptr(unsafe.Pointer(&ctx))) // GetImmediateContext
+	defer func() {
+		for _, o := range []*com{staging, tex, ctx, dev} {
+			if o != nil {
+				o.call(2)
+			}
+		}
+	}()
+	var d desc
+	tex.call(10, uintptr(unsafe.Pointer(&d)))                 // GetDesc
+	d.usage, d.bind, d.cpu, d.misc = 3, 0, 0x20000, 0         // staging, read
+	if hr := dev.call(5, uintptr(unsafe.Pointer(&d)), 0, uintptr(unsafe.Pointer(&staging))); hr != 0 {
+		fmt.Printf("pixels staging %x\n", hr)
+		return
+	}
+	ctx.call(47, uintptr(unsafe.Pointer(staging)), uintptr(unsafe.Pointer(tex))) // CopyResource
+	var m struct {
+		data       unsafe.Pointer
+		row, depth uint32
+	}
+	if hr := ctx.call(14, uintptr(unsafe.Pointer(staging)), 0, 1, 0, uintptr(unsafe.Pointer(&m))); hr != 0 {
+		fmt.Printf("pixels map %x\n", hr)
+		return
+	}
+	fmt.Print("pixels")
+	for _, p := range []image.Point{{X: 1, Y: 1}, {X: 3, Y: 1}, {X: 2, Y: 3}} {
+		row := unsafe.Add(m.data, int(d.height)*p.Y/4*int(m.row))
+		x := int(d.width) * p.X / 4
+		if d.format == 10 { // R16G16B16A16_FLOAT
+			fmt.Printf(" %.3f", half(*(*uint16)(unsafe.Add(row, 8*x))))
+		} else {
+			fmt.Printf(" %d", *(*uint8)(unsafe.Add(row, 4*x)))
+		}
+	}
+	fmt.Printf(" size %v\n", int(d.width) == t.Width && int(d.height) == t.Height)
+	ctx.call(15, uintptr(unsafe.Pointer(staging)), 0) // Unmap
+}
+
+func main() {
+	w := new(app.Window)
+	w.Option(app.Size(unit.Dp(200), unit.Dp(200)))
+	app.GiodeSetUnderlay(func(t app.GiodeTarget) {
+		fmt.Printf("target api=%d hdr=%v space=%d white=%v peak=%v\n", t.API, t.HDR, t.ColorSpace, t.SDRWhite, t.PeakBrightness)
+		v := float32(0.5)
+		if t.HDR {
+			v = 4
+		}
+		rtv := *(**com)(unsafe.Pointer(&t.Handle))
+		var dev, ctx *com
+		rtv.call(3, uintptr(unsafe.Pointer(&dev)))
+		dev.call(40, uintptr(unsafe.Pointer(&ctx)))
+		ctx.call(50, uintptr(unsafe.Pointer(rtv)), uintptr(unsafe.Pointer(&[4]float32{v, v, v, 0.25}))) // ClearRenderTargetView
+		ctx.call(2)
+		dev.call(2)
+	}, false)
+	app.GiodeSetUnderlayHooks(func() { fmt.Println("release") }, pixels)
+	go func() {
+		for s := bufio.NewScanner(os.Stdin); s.Scan(); {
+			switch f := strings.Fields(s.Text()); {
+			case len(f) == 2 && f[0] == "hdr":
+				w.GiodeSetHDR(f[1] == "on")
+			case len(f) == 2 && f[0] == "size":
+				var n int
+				fmt.Sscan(f[1], &n)
+				w.Option(app.Size(unit.Dp(n), unit.Dp(n)))
+			}
+			w.Invalidate()
+		}
+		os.Exit(0)
+	}()
+	go func() {
+		var ops op.Ops
+		for {
+			switch e := w.Event().(type) {
+			case app.DestroyEvent:
+				fmt.Println("destroyed", e.Err)
+				os.Exit(1)
+			case app.FrameEvent:
+				ops.Reset()
+				c, m := image.Pt(e.Size.X/2, e.Size.Y/2), e.Size
+				paint.FillShape(&ops, color.NRGBA{R: 0xff, G: 0xff, B: 0xff, A: 0xff}, clip.Rect{Max: c}.Op())
+				paint.FillShape(&ops, color.NRGBA{R: 0x80, G: 0x80, B: 0x80, A: 0xff}, clip.Rect(image.Rect(c.X, 0, m.X, c.Y)).Op())
+				e.Frame(&ops)
+				fmt.Println("drawn")
+			}
+		}
+	}()
+	app.Main()
+}

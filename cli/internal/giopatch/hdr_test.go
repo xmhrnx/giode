@@ -64,6 +64,9 @@ func TestHDRLeavesSDRCode(t *testing.T) {
 		{"gpu/internal/opengl/srgb.go", "blitFSrc = `", "`"},
 		{"internal/egl/egl.go", "func createSurface(", "\n}\n"},
 		{"internal/egl/egl.go", "func NewContext(", "\n}\n"},
+		{"internal/d3d11/d3d11_windows.go", "func CreateSwapChain(", "\n}\n"},
+		{"gpu/internal/d3d11/d3d11_windows.go", "func (b *Backend) newBlendState(", "\n}\n"},
+		{"app/metal_darwin.go", "static void setupLayer(", "\n}\n"},
 	} {
 		if section(read(t, m.Dir, c.file), c.from, c.to) != section(read(t, dir, c.file), c.from, c.to) {
 			t.Errorf("%s: %s was changed", c.file, c.from)
@@ -76,9 +79,11 @@ func TestHDRLeavesSDRCode(t *testing.T) {
 	// Each platform tries HDR first only when asked, and goes on to its
 	// usual surface when that fails.
 	for file, want := range map[string]string{
-		"app/egl_windows.go": "if w.w.giodeWantHDR() {\n\t\t\t\tif ctx, err := giodeNewHDRContext(w); err == nil {\n\t\t\t\t\treturn ctx, nil\n\t\t\t\t}\n\t\t\t}",
-		"app/egl_wayland.go": "if w.w.giodeWantHDR() {\n\t\t\tif ctx, err := giodeNewHDRContext(w); err == nil {\n\t\t\t\treturn ctx, nil\n\t\t\t}\n\t\t}\n\t\tw.giodeColorReset()",
-		"app/gl_macos.go":    "giodeCreateContext(w, func() C.CFTypeRef { return C.gio_createGLContext() })",
+		"app/egl_windows.go":   "if w.w.giodeWantHDR() {\n\t\t\t\tif ctx, err := giodeNewHDRContext(w); err == nil {\n\t\t\t\t\treturn ctx, nil\n\t\t\t\t}\n\t\t\t}",
+		"app/egl_wayland.go":   "if w.w.giodeWantHDR() {\n\t\t\tif ctx, err := giodeNewHDRContext(w); err == nil {\n\t\t\t\treturn ctx, nil\n\t\t\t}\n\t\t}\n\t\tw.giodeColorReset()",
+		"app/d3d11_windows.go": "			swchain, err := d3d11.CreateSwapChain(dev, hwnd)\n			if err != nil {",
+		"app/egl_android.go":   "if w.callbacks.giodeWantHDR() {\n			if ctx, err := giodeNewHDRContext(w); err == nil {\n				return ctx, nil\n			}\n		}\n		ctx, err := egl.NewContext(nil)",
+		"app/gl_macos.go":      "giodeCreateContext(w, func() C.CFTypeRef { return C.gio_createGLContext() })",
 	} {
 		if !strings.Contains(read(t, dir, file), want) {
 			t.Errorf("%s lacks %q", file, want)
@@ -414,5 +419,164 @@ func (l *hdrLab) testPlain(t *testing.T) {
 	}
 	if frames[0] != frames[1] {
 		t.Errorf("patched Gio draws\n%s, plain Gio\n%s", frames[1], frames[0])
+	}
+}
+
+// winePatches let Gio open windows in Wine, whose touch functions fail,
+// and stand in for what it lacks: a window's own swap chain for the
+// DirectComposition one, and an HDR display of 200 and 1000 cd/m².
+var winePatches = []patch{
+	{file: "app/os_windows.go", old: "windows.RegisterTouchWindow(hwnd, 0); err != nil {", new: "windows.RegisterTouchWindow(hwnd, 0); false && err != nil {"},
+	{file: "app/os_windows.go", old: "windows.EnableMouseInPointer(1); err != nil {", new: "windows.EnableMouseInPointer(1); false && err != nil {"},
+	{file: "app/giode_display_windows.go", old: "	if !m.hdr {", new: `	if os.Getenv("HDR_DISPLAY") != "" {
+		return giodeDisplay{white: 200, peak: 1000}
+	}
+	if !m.hdr {`},
+	{file: "app/giode_display_windows.go", old: "	\"math\"\n", new: "	\"math\"\n	\"os\"\n"},
+	{file: "app/giode_hdr_d3d11_windows.go", old: "	var dxgi, adapter, factory *giodeCOM\n", new: `	if os.Getenv("HDR_STANDIN") != "" {
+		sc, err := d3d11.GiodeTestSwapChain(dev, hwnd)
+		return sc, comp, err
+	}
+	var dxgi, adapter, factory *giodeCOM
+`},
+	{file: "app/giode_hdr_d3d11_windows.go", old: "	\"fmt\"\n", new: "	\"fmt\"\n	\"os\"\n"},
+	{file: "app/giode_hdr_d3d11_windows.go", old: "&& support&need == need", new: "&& (os.Getenv(\"HDR_STANDIN\") != \"\" || support&need == need)"},
+	{file: "app/giode_hdr_d3d11_windows.go", old: "&& giodeDCompositionCreateDevice.Find() == nil", new: "&& (os.Getenv(\"HDR_STANDIN\") != \"\" || giodeDCompositionCreateDevice.Find() == nil)"},
+	{file: "app/d3d11_windows.go", old: "	return wrapErr(c.swchain.Present(1, 0))", new: `	if c.giodeIsHDR && os.Getenv("HDR_FAIL") == "present" {
+		return errors.New("no")
+	}
+	return wrapErr(c.swchain.Present(1, 0))`},
+	{file: "app/d3d11_windows.go", old: "	\"fmt\"\n", new: "	\"errors\"\n	\"fmt\"\n	\"os\"\n"},
+	{file: "internal/d3d11/d3d11_windows.go", old: "func CreateSwapChain(dev *Device, hwnd windows.Handle) (*IDXGISwapChain, error) {\n", new: `func GiodeTestSwapChain(dev *Device, hwnd windows.Handle) (*IDXGISwapChain, error) {
+	giodeTestFormat = DXGI_FORMAT_R16G16B16A16_FLOAT
+	defer func() { giodeTestFormat = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB }()
+	return CreateSwapChain(dev, hwnd)
+}
+
+var giodeTestFormat uint32 = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB
+
+func CreateSwapChain(dev *Device, hwnd windows.Handle) (*IDXGISwapChain, error) {
+`},
+	{file: "internal/d3d11/d3d11_windows.go", old: "				Format: DXGI_FORMAT_R8G8B8A8_UNORM_SRGB,", new: "				Format: giodeTestFormat,"},
+}
+
+// TestHDRDirect3D switches a window's Direct3D 11 surface to HDR and back
+// in Wine, and checks the pixels it's drawn with.
+func TestHDRDirect3D(t *testing.T) {
+	const wine64 = "/usr/lib/wine/wine64" // Debian's; other wines are whole
+	wine, err := exec.LookPath("wine")
+	if err != nil {
+		t.Skip("needs Wine")
+	}
+	if _, err := os.Stat(wine64); err == nil {
+		wine = wine64
+	}
+	xvfb, err := exec.LookPath("Xvfb")
+	if err != nil {
+		t.Skip("needs Xvfb")
+	}
+	l := &hdrLab{dir: t.TempDir()}
+	l.env = append(os.Environ(), "GOFLAGS=-mod=mod", "GOWORK=off", "GOOS=windows", "GOARCH=amd64", "CGO_ENABLED=0")
+	bin := l.build(t, "d3d11.go.txt", patchedGio(t, append(slices.Clone(All), winePatches...)))
+
+	// Wine 9 crashes on some environments, so it gets one of its own.
+	home := filepath.Join(l.dir, "home")
+	if err := os.Mkdir(home, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	l.env = []string{"PATH=" + os.Getenv("PATH"), "HOME=" + home, "WINEPREFIX=" + filepath.Join(l.dir, "wine"), "WINEDEBUG=-all", "LIBGL_ALWAYS_SOFTWARE=1"}
+	r, w, err := os.Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	x := exec.Command(xvfb, "-displayfd", "3", "-screen", "0", "1024x768x24", "-nolisten", "tcp")
+	x.ExtraFiles = []*os.File{w}
+	if err := x.Start(); err != nil {
+		t.Skipf("Xvfb: %v", err)
+	}
+	t.Cleanup(func() { x.Process.Kill(); x.Wait() })
+	w.Close()
+	display, err := bufio.NewReader(r).ReadString('\n')
+	if err != nil {
+		t.Skipf("Xvfb didn't start: %v", err)
+	}
+	l.env = append(l.env, "DISPLAY=:"+strings.TrimSpace(display))
+	boot := exec.Command(wine, "wineboot", "-i")
+	boot.Env = l.env
+	if out, err := boot.CombinedOutput(); err != nil {
+		t.Skipf("wineboot: %v\n%s", err, out)
+	}
+	t.Cleanup(func() {
+		// The prefix can only be deleted once its server is gone.
+		stop := exec.Command("wineserver", "-k", "-w")
+		if _, err := exec.LookPath("wineserver"); err != nil {
+			stop = exec.Command("/usr/lib/wine/wineserver64", "-k", "-w")
+		}
+		stop.Env = l.env
+		stop.Run()
+	})
+
+	const sdr = "pixels 255 128 188 size true"
+	t.Run("switch", func(t *testing.T) {
+		app := l.start(t, "app", []string{"HDR_STANDIN=1", "HDR_DISPLAY=1"}, wine, bin)
+		app.wait("target api=3 hdr=false space=0 white=200 peak=1000")
+		if s := app.wait("pixels"); s != sdr {
+			t.Errorf("SDR frame: %s, want %s", s, sdr)
+		}
+		hdr := func() {
+			t.Helper()
+			s := app.wait("pixels")
+			var v [3]float64
+			if _, err := fmt.Sscanf(s, "pixels %f %f %f size true", &v[0], &v[1], &v[2]); err != nil {
+				t.Fatalf("HDR frame: %s", s)
+			}
+			// SDR white is 200/80.
+			for i, want := range []float64{2.5, 0.5397, 4} {
+				if math.Abs(v[i]-want) > want/100 {
+					t.Errorf("HDR frame: %s, want 2.5 0.540 4", s)
+				}
+			}
+		}
+		for i := range 2 {
+			app.drain()
+			app.send("hdr on")
+			app.wait("release")
+			app.wait("target api=3 hdr=true space=2 white=200 peak=1000")
+			hdr()
+			app.drain()
+			app.send(fmt.Sprintf("size %d", 240+40*i))
+			app.wait("target api=3 hdr=true")
+			hdr()
+			if s := strings.Join(app.drain(), "\n"); strings.Contains(s, "release") {
+				t.Errorf("resizing lost the surface:\n%s", s)
+			}
+			app.send("hdr off")
+			app.wait("release")
+			app.wait("target api=3 hdr=false space=0")
+			if s := app.wait("pixels"); s != sdr {
+				t.Errorf("SDR frame after HDR: %s, want %s", s, sdr)
+			}
+		}
+	})
+	// Wine has no DirectComposition to speak of, so the real code fails.
+	for name, env := range map[string][]string{"unavailable": nil, "present": {"HDR_STANDIN=1", "HDR_FAIL=present"}} {
+		t.Run(name, func(t *testing.T) {
+			app := l.start(t, "app", env, wine, bin)
+			app.wait("drawn")
+			app.drain()
+			app.send("hdr on")
+			lines := app.drain()
+			app.send("")
+			lines = append(lines, app.drain()...)
+			if s := strings.Join(lines, "\n"); strings.Contains(s, "destroyed") || !slices.Contains(lines, sdr) {
+				t.Errorf("the window didn't go on in SDR:\n%s", s)
+			} else if tried := strings.Contains(s, "hdr=true"); tried != (name == "present") {
+				t.Errorf("HDR frame drawn: %v\n%s", tried, s)
+			}
+			app.send("")
+			if s := strings.Join(app.drain(), "\n"); strings.Contains(s, "release") || !strings.Contains(s, "target api=3 hdr=false") {
+				t.Errorf("after falling back:\n%s", s)
+			}
+		})
 	}
 }

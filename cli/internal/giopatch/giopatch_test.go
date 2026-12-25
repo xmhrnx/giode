@@ -88,6 +88,10 @@ func TestPrepare(t *testing.T) {
 		"giode_pinch_x11.go":     "static int giode_xi_init(Display *dpy, Window win) {",
 		"os_x11.go":              "w.giodeXIEvent(xev)",
 		// HDR surfaces.
+		"d3d11_windows.go":       "giodeHDRSwapChain(w, dev, hwnd)",
+		"metal_darwin.go":        "giodeSetupHDR(w, layer)",
+		"egl_android.go":         "giodeNewHDRContext(w)",
+		"os_android.go":          "func Java_org_gioui_GioView_giodeHDRChanged(",
 		"window.go":              "w.giodeSwitchHDR()",
 		"egl_windows.go":         "giodeNewHDRContext(w)",
 		"egl_wayland.go":         "giodeNewHDRContext(w)",
@@ -100,8 +104,8 @@ func TestPrepare(t *testing.T) {
 		}
 	}
 
-	// macOS files don't build here, but parse.
-	for _, file := range []string{"gl_macos.go", "giode_hdr_macos.go"} {
+	// Apple's and Android's files don't build here, but parse.
+	for _, file := range []string{"gl_macos.go", "giode_hdr_macos.go", "metal_darwin.go", "giode_hdr_metal_darwin.go", "egl_android.go", "giode_hdr_android.go"} {
 		if _, err := parser.ParseFile(token.NewFileSet(), filepath.Join(dir, file), nil, 0); err != nil {
 			t.Errorf("patched %s doesn't parse: %v", file, err)
 		}
@@ -192,6 +196,12 @@ func main() {
 		envs = append(envs, []string{"GOOS=linux"})
 	} else {
 		t.Log("not building for Linux: needs Linux with Gio's development packages")
+	}
+	// Android's need its NDK.
+	if cc, _ := filepath.Glob(filepath.Join(os.Getenv("ANDROID_NDK_HOME"), "toolchains/llvm/prebuilt/*/bin/aarch64-linux-android24-clang")); os.Getenv("ANDROID_NDK_HOME") != "" && len(cc) > 0 {
+		envs = append(envs, []string{"GOOS=android", "GOARCH=arm64", "CGO_ENABLED=1", "CC=" + cc[0]})
+	} else {
+		t.Log("not building for Android: needs ANDROID_NDK_HOME")
 	}
 	for _, env := range envs {
 		cmd := exec.Command("go", "build", "-modfile="+modfile, "-o", os.DevNull, ".")

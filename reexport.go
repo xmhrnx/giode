@@ -2605,7 +2605,8 @@ const (
 	GPUColorSRGB = app.GPUColorSRGB
 	// GPUColorLinear is an HDR surface of 16 bit floats in extended linear
 	// sRGB: BT.709 primaries, no gamma, 1.0 at SDR white, brighter above
-	// it and outside BT.709 below 0. macOS and most Wayland compositors.
+	// it and outside BT.709 below 0. macOS, iOS, Android and most Wayland
+	// compositors.
 	GPUColorLinear = app.GPUColorLinear
 	// GPUColorSCRGB is GPUColorLinear with 1.0 at 80 cd/m² rather than at
 	// SDR white. Windows.

@@ -1,0 +1,46 @@
+// Added by giode's Gio patches: the brightness of macOS displays.
+
+//go:build darwin && !ios
+
+#import <AppKit/AppKit.h>
+#include <CoreFoundation/CoreFoundation.h>
+#include "_cgo_export.h"
+
+// gio_giodeObserveScreens redraws the app's windows when a display
+// changes: its brightness, or HDR switched in the system settings.
+void gio_giodeObserveScreens(CFTypeRef viewRef) {
+	static dispatch_once_t once;
+	dispatch_once(&once, ^{
+		[[NSNotificationCenter defaultCenter] addObserverForName:NSApplicationDidChangeScreenParametersNotification
+		                                                  object:nil
+		                                                   queue:[NSOperationQueue mainQueue]
+		                                              usingBlock:^(NSNotification *note) {
+			Class gioView = NSClassFromString(@"GioView");
+			for (NSWindow *window in [NSApp windows]) {
+				if ([window.contentView isKindOfClass:gioView]) {
+					[window.contentView setNeedsDisplay:YES];
+				}
+			}
+		}];
+	});
+}
+
+// gio_giodeHeadroom is how many times brighter than SDR white the view's
+// display goes, 1 for an SDR one. Until something on screen is that bright
+// macOS leaves the present headroom at 1, and tells what it could be.
+double gio_giodeHeadroom(CFTypeRef viewRef) {
+	@autoreleasepool {
+		NSView *view = (__bridge NSView *)viewRef;
+		NSScreen *screen = view.window.screen;
+		if (screen == nil) {
+			screen = [NSScreen mainScreen];
+		}
+		CGFloat headroom = screen.maximumExtendedDynamicRangeColorComponentValue;
+		if (headroom <= 1) {
+			if (@available(macOS 10.15, *)) {
+				headroom = screen.maximumPotentialExtendedDynamicRangeColorComponentValue;
+			}
+		}
+		return headroom > 1 ? headroom : 1;
+	}
+}

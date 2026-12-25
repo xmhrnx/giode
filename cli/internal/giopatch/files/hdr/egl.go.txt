@@ -46,10 +46,15 @@ func GiodeNewHDRContext(disp NativeDisplayType) (*Context, error) {
 	if ctx == nilEGLContext {
 		return nil, fmt.Errorf("eglCreateContext failed: 0x%x", eglGetError())
 	}
+	visID, ok := eglGetConfigAttrib(eglDisp, cfg, _EGL_NATIVE_VISUAL_ID)
+	if !ok {
+		return nil, fmt.Errorf("eglGetConfigAttrib for _EGL_NATIVE_VISUAL_ID failed: 0x%x", eglGetError())
+	}
 	return &Context{
 		disp: eglDisp,
 		eglCtx: &eglContext{
 			config:      cfg,
+			visualID:    int(visID),
 			ctx:         ctx,
 			surfaceless: hasExtension(exts, "EGL_KHR_surfaceless_context"),
 			giodeHDR:    true,
@@ -81,6 +86,9 @@ func (c *Context) GiodeCreateHDRSurface(win NativeWindowType) error {
 		// flip model swap chains, which ANGLE makes for DirectComposition.
 		attribs = append(attribs, _EGL_DIRECT_COMPOSITION_ANGLE, 1)
 	}
+	if runtime.GOOS == "android" {
+		attribs = append(attribs, _EGL_GL_COLORSPACE_KHR, _EGL_GL_COLORSPACE_SCRGB_LINEAR_EXT)
+	}
 	attribs = append(attribs, _EGL_NONE)
 	surf := eglCreateWindowSurface(c.disp, c.eglCtx.config, win, attribs)
 	if surf == nilEGLSurface {
@@ -107,13 +115,16 @@ func giodeFloatConfig(disp _EGLDisplay, exts []string) (_EGLConfig, error) {
 	if runtime.GOOS == "windows" && !hasExtension(exts, "EGL_ANGLE_direct_composition") {
 		return nilEGLConfig, errors.New("no EGL_ANGLE_direct_composition")
 	}
+	if runtime.GOOS == "android" && !hasExtension(exts, "EGL_EXT_gl_colorspace_scrgb_linear") {
+		return nilEGLConfig, errors.New("no EGL_EXT_gl_colorspace_scrgb_linear")
+	}
 	switch {
 	case hasExtension(exts, "EGL_EXT_pixel_format_float"):
 		attribs = append(attribs, _EGL_COLOR_COMPONENT_TYPE_EXT, _EGL_COLOR_COMPONENT_TYPE_FLOAT_EXT)
 	case runtime.GOOS != "windows":
 		return nilEGLConfig, errors.New("no EGL_EXT_pixel_format_float")
 	}
-	if GiodeAlpha {
+	if GiodeAlpha || runtime.GOOS == "android" {
 		attribs = append(attribs, _EGL_ALPHA_SIZE, 16)
 	}
 	attribs = append(attribs, _EGL_NONE)

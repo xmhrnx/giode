@@ -1,0 +1,57 @@
+// Added by giode's Gio patches: HDR windows on Android.
+
+//go:build !noopengl
+
+package app
+
+import (
+	"errors"
+
+	"gioui.org/internal/egl"
+)
+
+// giodeNewHDRContext makes an OpenGL context for an scRGB surface, whose
+// 1.0 Android shows at SDR white, and asks the display for the brightness
+// above it.
+func giodeNewHDRContext(w *window) (context, error) {
+	if w.giodeHeadroom() <= 1 {
+		return nil, errors.New("no HDR display")
+	}
+	ctx, err := egl.GiodeNewHDRContext(nil)
+	if err != nil {
+		return nil, err
+	}
+	w.giodeRequestHDR(true)
+	return &androidContext{win: w, Context: ctx}, nil
+}
+
+// giodeCreateSurface is CreateSurface for either kind of context.
+func (c *androidContext) giodeCreateSurface(win egl.NativeWindowType) error {
+	if c.giodeHDR() {
+		return c.Context.GiodeCreateHDRSurface(win)
+	}
+	return c.Context.CreateSurface(win)
+}
+
+func (c *androidContext) giodeHDR() bool { return c.Context != nil && c.Context.GiodeHDR() }
+
+func (c *androidContext) giodeCanHDR() giodeHDRSupport {
+	if c.win.giodeHeadroom() > 1 && c.Context.GiodeCanHDR() {
+		return giodeHDRYes
+	}
+	return giodeHDRNo
+}
+
+// giodeDisplay reads the display's HDR headroom. Android tells it relative
+// to SDR white, which is taken for BT.2408's.
+func (c *androidContext) giodeDisplay() giodeDisplay {
+	hdr := c.giodeHDR()
+	if !hdr && giodeUnderlay == nil {
+		return giodeDisplay{}
+	}
+	d := giodeDisplay{white: giodeReferenceWhite, peak: giodeReferenceWhite * c.win.giodeHeadroom()}
+	if hdr {
+		d.space = giodeColorLinear
+	}
+	return d
+}

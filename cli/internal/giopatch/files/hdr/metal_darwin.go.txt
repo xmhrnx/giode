@@ -1,0 +1,60 @@
+// Added by giode's Gio patches: HDR windows (EDR) with Metal, on macOS and
+// iOS.
+
+//go:build !nometal
+
+package app
+
+/*
+#include <CoreFoundation/CoreFoundation.h>
+
+__attribute__ ((visibility ("hidden"))) int gio_giodeCanHDRLayer(void);
+__attribute__ ((visibility ("hidden"))) void gio_giodeSetHDRLayer(CFTypeRef layer, int on);
+__attribute__ ((visibility ("hidden"))) void gio_giodeObserveScreens(CFTypeRef view);
+__attribute__ ((visibility ("hidden"))) double gio_giodeHeadroom(CFTypeRef view);
+*/
+import "C"
+
+// giodeSetupHDR gives a window's layer a floating point format and
+// extended linear sRGB when an HDR surface is wanted, and reports whether
+// it did. Gio's shaders put out linear values, with 1.0 at SDR white, which
+// is what such a layer takes.
+func giodeSetupHDR(w *window, layer C.CFTypeRef) bool {
+	if !w.w.giodeWantHDR() || C.gio_giodeCanHDRLayer() == 0 {
+		return false
+	}
+	C.gio_giodeSetHDRLayer(layer, 1)
+	return true
+}
+
+// giodeReleaseHDR gives the layer, which the next context gets too, its
+// usual colors again.
+func (c *mtlContext) giodeReleaseHDR() {
+	if c.giodeIsHDR {
+		C.gio_giodeSetHDRLayer(c.layer, 0)
+		c.giodeIsHDR = false
+	}
+}
+
+func (c *mtlContext) giodeHDR() bool { return c.giodeIsHDR }
+
+func (c *mtlContext) giodeCanHDR() giodeHDRSupport {
+	if C.gio_giodeCanHDRLayer() != 0 {
+		return giodeHDRYes
+	}
+	return giodeHDRNo
+}
+
+// giodeDisplay reads the display's EDR headroom each frame, as the OpenGL
+// context does: the system doesn't tell cd/m², so SDR white is BT.2408's.
+func (c *mtlContext) giodeDisplay() giodeDisplay {
+	if !c.giodeIsHDR && giodeUnderlay == nil {
+		return giodeDisplay{}
+	}
+	C.gio_giodeObserveScreens(c.view)
+	d := giodeDisplay{white: giodeReferenceWhite, peak: giodeReferenceWhite * float32(C.gio_giodeHeadroom(c.view))}
+	if c.giodeIsHDR {
+		d.space = giodeColorLinear
+	}
+	return d
+}

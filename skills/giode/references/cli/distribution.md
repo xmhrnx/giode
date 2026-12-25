@@ -418,9 +418,10 @@ patches, adding the `giode_gio`, `giode_gio2` and so on build tags:
   and restores the GL state around its frames, and on Windows it can prefer OpenGL ES
   (ANGLE) over Direct3D. `renderer = "opengl"` under `[app]` adds the `nometal` tag to
   macOS and iOS builds, for Gio's OpenGL renderer there.
-- **HDR windows** with OpenGL, on Windows, macOS and Wayland: what `App.SetHDR` switches.
-  The window gets a floating point, linear surface, Gio's renderer writes its UI to it at
-  the system's SDR white instead of gamma-encoding it, and the underlay is told the
+- **HDR windows** on Windows, macOS, iOS, Android and Wayland, with Direct3D 11, Metal and
+  OpenGL: what `App.SetHDR` switches. The window gets a floating point, linear surface,
+  Gio's renderer writes its UI to it at the system's SDR white instead of gamma-encoding
+  it, and the underlay is told the
   surface's color space and the display's brightness. Windows that don't ask for it draw
   as before.
 - **File drags on Linux**: XDND on X11 and `wl_data_device`'s drag and drop on Wayland,

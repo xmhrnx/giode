@@ -111,6 +111,18 @@ func (m *giodeMonitorInfo) current(w *window) giodeDisplay {
 	return d
 }
 
+// giodeWindowDisplay describes w's display, and its surface: scRGB with hdr.
+func (w *window) giodeWindowDisplay(hdr bool) giodeDisplay {
+	if !hdr && giodeUnderlay == nil {
+		return giodeDisplay{}
+	}
+	d := w.giodeMonitor.current(w)
+	if hdr {
+		d.space = giodeColorSCRGB
+	}
+	return d
+}
+
 // giodeMonitorWhite is the SDR white level of a display in HDR mode, in
 // cd/m², or 0.
 func giodeMonitorWhite(monitor uintptr) float32 {

@@ -36,13 +36,8 @@ func (c *glContext) giodeCanHDR() giodeHDRSupport {
 }
 
 func (c *glContext) giodeDisplay() giodeDisplay {
-	hdr := c.giodeHDR()
-	if !hdr && giodeUnderlay == nil {
-		return giodeDisplay{}
-	}
-	d := c.win.giodeMonitor.current(c.win)
-	if hdr {
-		d.space, d.alpha = giodeColorSCRGB, true
-	}
+	d := c.win.giodeWindowDisplay(c.giodeHDR())
+	// DirectComposition blends ANGLE's surfaces by their alpha.
+	d.alpha = c.giodeHDR()
 	return d
 }

@@ -4,8 +4,11 @@
 package app
 
 import (
+	"errors"
 	"sync/atomic"
 	"time"
+
+	"gioui.org/gpu"
 )
 
 // The color spaces of GiodeTarget.
@@ -55,7 +58,8 @@ const (
 )
 
 // giodeHDRContext is implemented by contexts that can have an HDR
-// surface: OpenGL on macOS, Windows and Wayland.
+// surface: Metal, Direct3D 11, and OpenGL on macOS, Windows, Wayland and
+// Android.
 type giodeHDRContext interface {
 	// giodeHDR reports whether the surface is an HDR one.
 	giodeHDR() bool
@@ -116,10 +120,11 @@ func (w *Window) giodeSwitchHDR() {
 
 // giodeHDRFallback drops a context whose HDR surface failed, for the next
 // one to be made with the usual surface, and reports whether it did. HDR
-// isn't tried again until it's asked for again.
-func (w *Window) giodeHDRFallback() bool {
+// isn't tried again until it's asked for again. A lost device says nothing
+// about HDR: it's for Gio to make again.
+func (w *Window) giodeHDRFallback(err error) bool {
 	c, ok := w.ctx.(giodeHDRContext)
-	if !ok || !c.giodeHDR() {
+	if !ok || !c.giodeHDR() || errors.Is(err, gpu.ErrDeviceLost) {
 		return false
 	}
 	w.giodeHDR.create = false
@@ -129,8 +134,8 @@ func (w *Window) giodeHDRFallback() bool {
 
 // giodeHDRPresentFailed is giodeHDRFallback once the frame's operations
 // are the app's again: a new frame has to be drawn.
-func (w *Window) giodeHDRPresentFailed() bool {
-	if !w.giodeHDRFallback() {
+func (w *Window) giodeHDRPresentFailed(err error) bool {
+	if !w.giodeHDRFallback(err) {
 		return false
 	}
 	if d, ok := w.driver.(interface{ giodeFrameLost() }); ok {

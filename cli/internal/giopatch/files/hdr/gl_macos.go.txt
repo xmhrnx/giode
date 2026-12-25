@@ -10,7 +10,7 @@ package app
 __attribute__ ((visibility ("hidden"))) CFTypeRef gio_giodeCreateHDRContext(void);
 __attribute__ ((visibility ("hidden"))) int gio_giodeCanHDR(void);
 __attribute__ ((visibility ("hidden"))) void gio_giodeSetHDRView(CFTypeRef view, int on);
-__attribute__ ((visibility ("hidden"))) void gio_giodeObserveScreens(void);
+__attribute__ ((visibility ("hidden"))) void gio_giodeObserveScreens(CFTypeRef view);
 __attribute__ ((visibility ("hidden"))) double gio_giodeHeadroom(CFTypeRef view);
 */
 import "C"
@@ -51,7 +51,7 @@ func (c *glContext) giodeDisplay() giodeDisplay {
 	if !c.giodeIsHDR && giodeUnderlay == nil {
 		return giodeDisplay{}
 	}
-	C.gio_giodeObserveScreens()
+	C.gio_giodeObserveScreens(c.view)
 	d := giodeDisplay{white: giodeReferenceWhite, peak: giodeReferenceWhite * float32(C.gio_giodeHeadroom(c.view))}
 	if c.giodeIsHDR {
 		d.space = giodeColorLinear

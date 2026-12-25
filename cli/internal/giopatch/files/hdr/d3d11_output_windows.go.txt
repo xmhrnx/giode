@@ -1,0 +1,76 @@
+// Added by giode's Gio patches: drawing to linear, floating point
+// surfaces.
+
+package d3d11
+
+import (
+	"unsafe"
+
+	"gioui.org/internal/d3d11"
+	"gioui.org/internal/f32color"
+)
+
+// giodeOutput describes the window's surface; the zero value is Gio's.
+type giodeOutput struct {
+	linear bool
+	white  float32
+	// blend is Gio's blending with the source's colors times the blend
+	// factor.
+	blend *d3d11.BlendState
+}
+
+// GiodeSetOutput describes the window's surface for the frames from now
+// on: linear for a floating point one that takes linear values, with SDR
+// white at white. Its swap chain sees to the alpha channel.
+func (b *Backend) GiodeSetOutput(linear bool, white float32, opaque bool) {
+	b.giodeOut.linear, b.giodeOut.white = linear, white
+}
+
+// giodeBlend sets the blending for a pipeline that draws to the window's
+// linear surface, and reports whether it did. The shaders put out linear
+// values, for the usual surface to encode; here they only need scaling to
+// SDR white. All of these pipelines blend premultiplied colors, which the
+// blend factor scales on the way: floating point targets don't clamp it.
+func (b *Backend) giodeBlend(p *Pipeline) bool {
+	if !p.giodeOutput || !b.giodeOut.linear {
+		return false
+	}
+	if b.giodeOut.blend == nil {
+		const blendFactor = 14 // D3D11_BLEND_BLEND_FACTOR
+		var desc d3d11.BLEND_DESC
+		desc.RenderTarget[0] = d3d11.RENDER_TARGET_BLEND_DESC{
+			BlendEnable:           1,
+			SrcBlend:              blendFactor,
+			DestBlend:             d3d11.BLEND_INV_SRC_ALPHA,
+			BlendOp:               d3d11.BLEND_OP_ADD,
+			SrcBlendAlpha:         d3d11.BLEND_ONE,
+			DestBlendAlpha:        d3d11.BLEND_INV_SRC_ALPHA,
+			BlendOpAlpha:          d3d11.BLEND_OP_ADD,
+			RenderTargetWriteMask: d3d11.COLOR_WRITE_ENABLE_ALL,
+		}
+		blend, err := b.dev.CreateBlendState(&desc)
+		if err != nil {
+			return false
+		}
+		b.giodeOut.blend = blend
+	}
+	w := b.giodeOut.white
+	b.ctx.OMSetBlendState(b.giodeOut.blend, &f32color.RGBA{R: w, G: w, B: w, A: 1}, 0xffffffff)
+	return true
+}
+
+// giodeClearColor scales what the window's linear surface is cleared to.
+func (b *Backend) giodeClearColor(t *Texture) {
+	if t.foreign && b.giodeOut.linear {
+		for i := range 3 {
+			b.clearColor[i] *= b.giodeOut.white
+		}
+	}
+}
+
+func (o *giodeOutput) release() {
+	if o.blend != nil {
+		d3d11.IUnknownRelease(unsafe.Pointer(o.blend), o.blend.Vtbl.Release)
+		o.blend = nil
+	}
+}

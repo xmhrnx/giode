@@ -1,0 +1,168 @@
+// Added by giode's Gio patches: HDR windows with Direct3D 11.
+
+package app
+
+import (
+	"errors"
+	"fmt"
+	"unsafe"
+
+	gowindows "golang.org/x/sys/windows"
+
+	"gioui.org/internal/d3d11"
+)
+
+var giodeDCompositionCreateDevice = gowindows.NewLazySystemDLL("dcomp.dll").NewProc("DCompositionCreateDevice")
+
+var (
+	giodeIIDDXGIDevice  = gowindows.GUID{Data1: 0x54ec77fa, Data2: 0x1377, Data3: 0x44e6, Data4: [8]byte{0x8c, 0x32, 0x88, 0xfd, 0x5f, 0x44, 0xc8, 0x4c}}
+	giodeIIDFactory2    = gowindows.GUID{Data1: 0x50c83a1c, Data2: 0xe072, Data3: 0x4c48, Data4: [8]byte{0x87, 0xb0, 0x36, 0x30, 0xfa, 0x36, 0xa6, 0xd0}}
+	giodeIIDDCompDevice = gowindows.GUID{Data1: 0xc37ea93a, Data2: 0xe7aa, Data3: 0x450d, Data4: [8]byte{0xb1, 0x6f, 0x97, 0x46, 0xcb, 0x04, 0x07, 0xf3}}
+)
+
+// giodeComposition shows a swap chain in a window through
+// DirectComposition.
+type giodeComposition struct {
+	device, target, visual *giodeCOM
+}
+
+func (c *giodeComposition) release() {
+	// Without its content and target first, the window would keep the last
+	// frame over what's drawn next.
+	if c.visual != nil {
+		c.visual.call(15, 0) // SetContent
+	}
+	if c.target != nil {
+		c.target.call(3, 0) // SetRoot
+	}
+	if c.device != nil {
+		c.device.call(3) // Commit
+	}
+	for _, o := range []*giodeCOM{c.visual, c.target, c.device} {
+		if o != nil {
+			o.release()
+		}
+	}
+	*c = giodeComposition{}
+}
+
+func giodeHRESULT(name string, hr uintptr) error {
+	if int32(hr) < 0 {
+		return d3d11.ErrorCode{Name: name, Code: uint32(hr)}
+	}
+	return nil
+}
+
+// giodeHDRSwapChain makes an scRGB swap chain for w: 16 bit floats, which
+// DXGI takes for linear values with 1.0 at 80 cd/m².
+//
+// Windows shows more than SDR white only from flip model swap chains. One
+// made for the window itself would rule out Gio's usual kind there for
+// good and ignore a transparent window's alpha, so this one is shown through
+// DirectComposition: under the window's child windows, and over what its
+// usual surface showed.
+func giodeHDRSwapChain(w *window, dev *d3d11.Device, hwnd gowindows.Handle) (*d3d11.IDXGISwapChain, giodeComposition, error) {
+	var comp giodeComposition
+	fail := func(err error) (*d3d11.IDXGISwapChain, giodeComposition, error) {
+		comp.release()
+		return nil, giodeComposition{}, err
+	}
+	if !giodeCanHDRDevice(dev) {
+		return fail(errors.New("d3d11: no floating point swap chains"))
+	}
+	var dxgi, adapter, factory *giodeCOM
+	if err := giodeHRESULT("QueryInterface(IDXGIDevice)", (*giodeCOM)(unsafe.Pointer(dev)).call(0, uintptr(unsafe.Pointer(&giodeIIDDXGIDevice)), uintptr(unsafe.Pointer(&dxgi)))); err != nil {
+		return fail(err)
+	}
+	defer dxgi.release()
+	if err := giodeHRESULT("IDXGIDeviceGetAdapter", dxgi.call(7, uintptr(unsafe.Pointer(&adapter)))); err != nil {
+		return fail(err)
+	}
+	defer adapter.release()
+	if err := giodeHRESULT("IDXGIObjectGetParent(IDXGIFactory2)", adapter.call(6, uintptr(unsafe.Pointer(&giodeIIDFactory2)), uintptr(unsafe.Pointer(&factory)))); err != nil {
+		return fail(err)
+	}
+	defer factory.release()
+
+	_, width, height := w.HWND()
+	// DXGI_SWAP_CHAIN_DESC1.
+	desc := struct {
+		width, height, format, stereo    uint32
+		samples, quality, usage, buffers uint32
+		scaling, effect, alpha, flags    uint32
+	}{
+		width: uint32(max(width, 1)), height: uint32(max(height, 1)),
+		format:  d3d11.DXGI_FORMAT_R16G16B16A16_FLOAT,
+		samples: 1,
+		usage:   d3d11.DXGI_USAGE_RENDER_TARGET_OUTPUT,
+		buffers: 2,
+		effect:  3, // DXGI_SWAP_EFFECT_FLIP_SEQUENTIAL
+		alpha:   3, // DXGI_ALPHA_MODE_IGNORE: an underlay may leave any
+	}
+	if c, ok := w.w.w.giodeClearColor(); ok && c.A != 0xff {
+		desc.alpha = 1 // DXGI_ALPHA_MODE_PREMULTIPLIED
+	}
+	var swchain *d3d11.IDXGISwapChain
+	if err := giodeHRESULT("CreateSwapChainForComposition", factory.call(24, uintptr(unsafe.Pointer(dev)), uintptr(unsafe.Pointer(&desc)), 0, uintptr(unsafe.Pointer(&swchain)))); err != nil {
+		return fail(err)
+	}
+	failChain := func(err error) (*d3d11.IDXGISwapChain, giodeComposition, error) {
+		sc, c, err := fail(err)
+		(*giodeCOM)(unsafe.Pointer(swchain)).release()
+		return sc, c, err
+	}
+	hr, _, _ := giodeDCompositionCreateDevice.Call(uintptr(unsafe.Pointer(dxgi)), uintptr(unsafe.Pointer(&giodeIIDDCompDevice)), uintptr(unsafe.Pointer(&comp.device)))
+	if err := giodeHRESULT("DCompositionCreateDevice", hr); err != nil {
+		return failChain(err)
+	}
+	const underChildren = 0 // topmost = FALSE
+	for _, step := range []struct {
+		name string
+		do   func() uintptr
+	}{
+		{"CreateTargetForHwnd", func() uintptr {
+			return comp.device.call(6, uintptr(hwnd), underChildren, uintptr(unsafe.Pointer(&comp.target)))
+		}},
+		{"CreateVisual", func() uintptr { return comp.device.call(7, uintptr(unsafe.Pointer(&comp.visual))) }},
+		{"SetContent", func() uintptr { return comp.visual.call(15, uintptr(unsafe.Pointer(swchain))) }},
+		{"SetRoot", func() uintptr { return comp.target.call(3, uintptr(unsafe.Pointer(comp.visual))) }},
+		{"Commit", func() uintptr { return comp.device.call(3) }},
+	} {
+		if err := giodeHRESULT("IDComposition "+step.name, step.do()); err != nil {
+			return failChain(err)
+		}
+	}
+	return swchain, comp, nil
+}
+
+// giodeCanHDRDevice reports whether dev can show floating point swap chains
+// through DirectComposition.
+func giodeCanHDRDevice(dev *d3d11.Device) bool {
+	const need = d3d11.FORMAT_SUPPORT_RENDER_TARGET | 0x80000 // D3D11_FORMAT_SUPPORT_DISPLAY
+	support, err := dev.CheckFormatSupport(d3d11.DXGI_FORMAT_R16G16B16A16_FLOAT)
+	return err == nil && support&need == need && giodeDCompositionCreateDevice.Find() == nil
+}
+
+// giodeResize is ResizeBuffers for an HDR swap chain, which has no window
+// to take its size from.
+func (c *d3d11Context) giodeResize(width, height int) error {
+	// The frames before must be done with the buffers.
+	c.ctx.OMSetRenderTargets(nil, nil)
+	if err := c.swchain.ResizeBuffers(0, uint32(max(width, 1)), uint32(max(height, 1)), d3d11.DXGI_FORMAT_UNKNOWN, 0); err != nil {
+		return fmt.Errorf("HDR: %w", err)
+	}
+	return nil
+}
+
+func (c *d3d11Context) giodeHDR() bool { return c.giodeIsHDR }
+
+func (c *d3d11Context) giodeCanHDR() giodeHDRSupport {
+	if giodeCanHDRDevice(c.dev) {
+		return giodeHDRYes
+	}
+	return giodeHDRNo
+}
+
+func (c *d3d11Context) giodeDisplay() giodeDisplay {
+	return c.win.giodeWindowDisplay(c.giodeIsHDR)
+}

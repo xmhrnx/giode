@@ -1,0 +1,44 @@
+// Added by giode's Gio patches: HDR windows (EDR) with Metal, on macOS and
+// iOS.
+
+//go:build !nometal
+
+#import <Metal/Metal.h>
+#import <QuartzCore/CAMetalLayer.h>
+#include <CoreFoundation/CoreFoundation.h>
+#include <CoreGraphics/CoreGraphics.h>
+#include <TargetConditionals.h>
+#include "_cgo_export.h"
+
+// iOS has it from 16 on, in its SDK too.
+#if TARGET_OS_OSX || (TARGET_OS_IOS && __IPHONE_OS_VERSION_MAX_ALLOWED >= 160000)
+#define GIODE_EDR 1
+#endif
+
+int gio_giodeCanHDRLayer(void) {
+#ifdef GIODE_EDR
+	if (@available(macOS 10.12, iOS 16.0, *)) {
+		return 1;
+	}
+#endif
+	return 0;
+}
+
+// gio_giodeSetHDRLayer lets a layer go brighter than SDR white and takes
+// its values as extended linear sRGB, with 1.0 at SDR white.
+void gio_giodeSetHDRLayer(CFTypeRef layerRef, int on) {
+#ifdef GIODE_EDR
+	@autoreleasepool {
+		if (@available(macOS 10.12, iOS 16.0, *)) {
+			CAMetalLayer *layer = (__bridge CAMetalLayer *)layerRef;
+			CGColorSpaceRef space = on ? CGColorSpaceCreateWithName(kCGColorSpaceExtendedLinearSRGB) : NULL;
+			layer.wantsExtendedDynamicRangeContent = on ? YES : NO;
+			layer.colorspace = space; // NULL is the default
+			layer.pixelFormat = on ? MTLPixelFormatRGBA16Float : MTLPixelFormatBGRA8Unorm_sRGB;
+			if (space != NULL) {
+				CGColorSpaceRelease(space);
+			}
+		}
+	}
+#endif
+}

@@ -27,7 +27,8 @@ const (
 	GPUColorSRGB GPUColorSpace = iota
 	// GPUColorLinear is an HDR surface of 16 bit floats in extended linear
 	// sRGB: BT.709 primaries, no gamma, 1.0 at SDR white, brighter above
-	// it and outside BT.709 below 0. macOS and most Wayland compositors.
+	// it and outside BT.709 below 0. macOS, iOS, Android and most Wayland
+	// compositors.
 	GPUColorLinear
 	// GPUColorSCRGB is GPUColorLinear with 1.0 at 80 cd/m² rather than at
 	// SDR white. Windows.
@@ -56,9 +57,9 @@ type GPUTarget struct {
 	// peak isn't above SDR white, the display shows no HDR now. They change
 	// when the window moves to another display and when HDR or the
 	// brightness is changed in the system settings, for which a frame is
-	// drawn; fit the picture to them each frame. macOS tells only how the
-	// two relate: there SDR white counts as 203. They're 0 when unknown,
-	// as with any renderer but OpenGL, or without an up to date giode CLI.
+	// drawn; fit the picture to them each frame. macOS, iOS and Android
+	// tell only how the two relate: there SDR white counts as 203. They're
+	// 0 when unknown, as on X11 or without an up to date giode CLI.
 	SDRWhite, PeakBrightness float32
 	// GetProcAddress looks up an OpenGL (ES) function of the window's
 	// context by name - what engines ask for to load GL themselves
