@@ -256,7 +256,7 @@ Platform notes: on Linux, hiding works under X11, and under Wayland with `giode 
 Gio patches: the window is unmapped, and shown again as a new toplevel. `ShowWindow` raises it
 with xdg-activation where the compositor has it (KDE, GNOME, Sway), using the token the app
 was launched with the first time; compositors may only flash it in the taskbar otherwise.
-`CloseToTray` on Linux needs the patches too: plain Gio closes the window directly. Android,
+Where the window can't hide (Wayland without the patches), `CloseToTray` closes it. Android,
 iOS and the web have no tray: `TraySupported()` reports false and the calls do nothing.
 
 `SetCloseToTray(on)` and `SetMinimizeToTray(on)` change those options while the app runs,
@@ -407,9 +407,9 @@ app = giode.New(giode.Config{
 })
 ```
 
-It runs on the UI goroutine. `App.Close` and `App.Quit` don't ask. On Linux it needs
-`giode build`'s Gio patches, which pass the window manager's close (X11's
-`WM_DELETE_WINDOW`, Wayland's toplevel close) to it.
+It runs on the UI goroutine. `App.Close` and `App.Quit` don't ask. It works on
+Windows, macOS and Linux, in plain `go build` builds too. `Config.OnEvent` also sees each
+close as Gio's `*app.ClosingEvent`.
 
 `NoMinimize`, `NoMaximize` and `NoClose` take those buttons away: window styles and the
 system menu on Windows, the window's style mask and zoom button on macOS, Motif hints on

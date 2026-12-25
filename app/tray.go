@@ -4,7 +4,6 @@ import (
 	"image"
 	"runtime"
 	"sync"
-	"sync/atomic"
 
 	"gioui.org/app"
 	"github.com/xmhrnx/giode/v2/internal/platform/a11y"
@@ -373,9 +372,7 @@ func (a *App) minimizesToTray() bool {
 // runs: closing the window then hides it to the tray, or ends the app.
 // It may be called from any goroutine.
 func (a *App) SetCloseToTray(on bool) {
-	if a.closeToTray.Swap(on) != on && on {
-		a.applyTrayOptions()
-	}
+	a.closeToTray.Store(on)
 }
 
 // CloseToTray reports whether closing the window hides it to the tray.
@@ -458,16 +455,7 @@ func (a *App) platformInit() {
 	if a.cfg.MenuBarApp {
 		window.MenuBarApp()
 	}
-	window.Init(a.host(), a.cfg.Transparent, func() bool {
-		if a.vetoClose() {
-			return false
-		}
-		if a.closesToTray() {
-			a.HideWindow()
-			return false
-		}
-		return true
-	})
+	window.Init(a.cfg.Transparent)
 	if launchHook != nil {
 		launchHook(a)
 	}
@@ -476,41 +464,20 @@ func (a *App) platformInit() {
 // launchHook, where set, runs at platformInit (macOS's Services).
 var launchHook func(*App)
 
-// trayView sets up closing and Dock re-opening once the window exists.
+// trayView sets up Dock re-opening once the window exists.
 func (a *App) trayView(app.ViewEvent) {
-	window.Shown(a.host(), a.closeToTray.Load() || a.cfg.OnCloseRequest != nil || a.cfg.NoClose)
+	window.Shown(a.host())
 }
 
-// applyTrayOptions applies CloseToTray and MinimizeToTray once turned on.
+// applyTrayOptions applies MinimizeToTray once turned on.
 func (a *App) applyTrayOptions() {
-	if a.closeToTray.Load() {
-		window.InterceptClose(a.host())
-	}
 	// Windows: the window procedure that hides the window, if the
 	// window isn't subclassed yet.
 	window.Subclass(a.host(), a.NativeView(), a.subclassOptions())
-	a.warnTrayLimits()
-}
-
-// trayCloseWarned limits the CloseToTray warning to once.
-var trayCloseWarned atomic.Bool
-
-func (a *App) warnTrayLimits() {
-	if a.closeToTray.Load() && window.CloseNeedsPatch && trayCloseWarned.CompareAndSwap(false, true) {
-		a.logf(LogLevelWarning, "giode: CloseToTray on Linux needs giode build's Gio patches; closing the window quits")
-	}
 }
 
 func init() {
-	window.Hooks.VetoClose = func() bool {
-		a := currentApp.Load()
-		return a != nil && a.vetoClose()
-	}
-	window.Hooks.HideOnClose = func() bool {
-		a := currentApp.Load()
-		return a != nil && a.closesToTray()
-	}
-	window.Hooks.HiddenOnClose = func() {
+	window.Hooks.HiddenToTray = func() {
 		if a := currentApp.Load(); a != nil {
 			a.windowHiddenNatively()
 		}

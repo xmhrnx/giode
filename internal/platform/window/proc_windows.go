@@ -14,7 +14,7 @@ import (
 // subclasses its own window: DragAcceptFiles makes Explorer send
 // WM_DROPFILES, which a replacement window procedure turns into paths
 // and hands to the UI goroutine. The same procedure hides the window
-// to the tray on close or minimize (see trayWndProc). Every other
+// to the tray on minimize (see trayWndProc). Every other
 // message goes on to Gio's original procedure.
 
 var (
@@ -44,8 +44,8 @@ var (
 type dropTarget struct {
 	h       platform.Host
 	oldProc uintptr
-	// portal is set for a portal window, which closing and minimizing
-	// to the tray leave alone; under when its content runs under its
+	// portal is set for a portal window, which minimizing to the tray
+	// leaves alone; under when its content runs under its
 	// title bar.
 	portal, under bool
 	maximized     bool // accessed only by the window thread
@@ -55,15 +55,15 @@ type dropTarget struct {
 // drag enter, over and leave through OLE.
 type SubclassOptions struct {
 	AcceptFiles, DragEvents bool
-	// Portal subclasses a portal window: the tray's handling of closing
-	// and minimizing is the main window's.
+	// Portal subclasses a portal window: the tray's handling of
+	// minimizing is the main window's.
 	Portal bool
 	// UnderTitleBar gives the caption area to the client after subclassing.
 	UnderTitleBar bool
 }
 
 // Subclass replaces the window's procedure, once, to receive dropped
-// files, close and minimize to the tray, drag out, the share sheet and
+// files, minimize to the tray, drag out, the share sheet and
 // UI Automation.
 //
 // It runs on its own goroutine: the view event that delivers hwnd is
@@ -183,31 +183,20 @@ func dropWndProc(hwnd, msg, wparam, lparam uintptr) uintptr {
 	return r
 }
 
-// trayWndProc handles the window messages the tray changes: closing and
-// minimizing hide the window instead. It reports whether it handled msg.
+// trayWndProc hides the window instead of minimizing it, with
+// MinimizeToTray. It reports whether it handled msg.
 func trayWndProc(hwnd, msg, wparam uintptr) bool {
-	ask := func(f func() bool) bool { return f != nil && f() }
-	hidden := func() {
-		HideHWND(hwnd)
-		if Hooks.HiddenOnClose != nil {
-			Hooks.HiddenOnClose()
-		}
+	if msg != wmSysCommand || wparam&0xFFF0 != scMinimize || Hooks.MinimizeToTray == nil || !Hooks.MinimizeToTray() {
+		return false
 	}
-	switch {
-	case msg == wmClose && ask(Hooks.VetoClose):
-		return true
-	case msg == wmClose && ask(Hooks.HideOnClose):
-		hidden()
-		return true
-	case msg == wmSysCommand && wparam&0xFFF0 == scMinimize && ask(Hooks.MinimizeToTray):
-		hidden()
-		return true
+	HideHWND(hwnd)
+	if Hooks.HiddenToTray != nil {
+		Hooks.HiddenToTray()
 	}
-	return false
+	return true
 }
 
 const (
-	wmClose         = 0x0010
 	wmSysCommand    = 0x0112
 	scMinimize      = 0xF020
 	wmGetObject     = 0x003D

@@ -4,8 +4,8 @@ go 1.26.6
 
 require (
 	fyne.io/systray v1.12.2
-	gioui.org v0.10.2
-	gioui.org/x v0.10.2
+	gioui.org v0.10.3
+	gioui.org/x v0.10.3
 	git.wow.st/gmp/jni v0.0.0-20210610011705-34026c7e22d0
 	github.com/BurntSushi/toml v1.6.0
 	github.com/akavel/rsrc v0.10.1
@@ -13,8 +13,8 @@ require (
 	github.com/emersion/go-ical v0.0.0-20261112170022-46c5b53a1723
 	github.com/emersion/go-vcard v0.1.0
 	github.com/go-fonts/stix v0.2.2
-	github.com/go-text/typesetting v0.3.4
-	github.com/godbus/dbus/v5 v5.1.0
+	github.com/go-text/typesetting v0.3.5
+	github.com/godbus/dbus/v5 v5.2.2
 	github.com/google/pprof v0.0.0-20251114195745-4902fdda35c8
 	github.com/google/rpmpack v0.7.1
 	github.com/google/uuid v1.6.0

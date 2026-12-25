@@ -43,7 +43,7 @@ func (p patch) modulePath() string {
 
 // revision changes whenever the patches do, so cached copies made with
 // older patches aren't used.
-const revision = "32"
+const revision = "33"
 
 // androidPacing makes Android render at the display's refresh rate.
 // Gio asks the Choreographer for the next frame only after presenting
@@ -474,11 +474,11 @@ func GiodeSetFileDrag(f func(kind int, x, y float32, uris string)) {
 	},
 	{
 		file: "app/os_x11.go",
-		old: `	wakeups chan struct{}
-	handler x11EventHandler
+		old: `	dispatchFns chan func()
+	handler     x11EventHandler
 `,
-		new: `	wakeups chan struct{}
-	handler x11EventHandler
+		new: `	dispatchFns chan func()
+	handler     x11EventHandler
 	// giode: file drags (XDND).
 	giodeXdnd giodeXdnd
 `,
@@ -937,6 +937,32 @@ func (s *wlSeat) giodeDndDrop() {
 // earlier place and state.
 var windowsFullscreen = []patch{
 	{
+		file: "app/internal/windows/giode_monitor.go",
+		new: `// Added by giode's Gio patches.
+
+package windows
+
+import (
+	"unsafe"
+
+	syscall "golang.org/x/sys/windows"
+)
+
+var _GiodeMonitorFromWindow = user32.NewProc("MonitorFromWindow")
+
+// GiodeWindowMonitor is the monitor a window is on or, minimized, was on.
+// (Gio's GetMonitorInfo finds a rectangle's, and a minimized window's is
+// off every screen.)
+func GiodeWindowMonitor(hwnd syscall.Handle) MonitorInfo {
+	var mi MonitorInfo
+	mi.cbSize = uint32(unsafe.Sizeof(mi))
+	m, _, _ := _GiodeMonitorFromWindow.Call(uintptr(hwnd), MONITOR_DEFAULTTOPRIMARY)
+	_GetMonitorInfo.Call(m, uintptr(unsafe.Pointer(&mi)))
+	return mi
+}
+`,
+	},
+	{
 		file: "app/os_windows.go",
 		old: `	frameDims image.Point
 	loop      *eventLoop
@@ -982,7 +1008,7 @@ const giodeWSPopup = 0x80000000
 			w.giodeFullscreen = true
 		}
 		style = style&^windows.WS_MAXIMIZE | giodeWSPopup
-		mi := windows.GetMonitorInfo(w.hwnd)
+		mi := windows.GiodeWindowMonitor(w.hwnd)
 		x, y = mi.Monitor.Left, mi.Monitor.Top
 		width, height = mi.Monitor.Right-mi.Monitor.Left, mi.Monitor.Bottom-mi.Monitor.Top
 		swpStyle &^= windows.SWP_NOZORDER

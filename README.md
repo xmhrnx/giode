@@ -53,7 +53,7 @@ func main() {
 | Layout | Flex rows and stacks, gap, padding, positioning, breakpoints | `layout.Flex`, `Inset`, `Stack` | Containers (Border, Grid, VBox, …) | CSS |
 | Components | 40+, from buttons to virtual lists, tree views, menus, sheets and toasts | A handful; you build the rest | A large standard set | The web's |
 | Model | Immediate: the view is rebuilt from your state each frame; components keep their own | Immediate | Retained widget tree, with data binding | Your frontend framework's |
-| Platforms | Windows, macOS, Linux, Android, iOS, web | The same | The same, plus BSD | Windows, macOS, Linux |
+| Platforms | Windows, macOS, Linux, Android, iOS, web | The same, plus FreeBSD and OpenBSD | The same, plus BSD | Windows, macOS, Linux |
 | Packaging | `giode` CLI: installers, MSIX, DMG, deb, rpm, AppImage, Flatpak, APK, AAB, IPA, PWA, signing | `gogio`: APK, IPA, web | `fyne` CLI: packages and store builds | `wails` CLI: app bundles, NSIS installer |
 
 **Coming from Gio:** Giode is Gio with styling, components and app services on top, not a

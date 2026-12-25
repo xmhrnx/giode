@@ -15,11 +15,8 @@ const (
 	swRestore = 9
 )
 
-// CloseNeedsPatch is Linux's.
-const CloseNeedsPatch = false
-
-// Init: closing goes through the window procedure the app subclasses.
-func Init(h platform.Host, transparent bool, closeRequest func() bool) {}
+// Init is Linux's.
+func Init(transparent bool) {}
 
 // MenuBarApp is macOS's.
 func MenuBarApp() {}
@@ -75,8 +72,5 @@ func Show(h platform.Host) {
 	go procSetForegroundWindow.Call(hwnd)
 }
 
-// Shown: the window procedure handles closing.
-func Shown(h platform.Host, interceptClose bool) {}
-
-// InterceptClose: the window procedure handles closing.
-func InterceptClose(h platform.Host) {}
+// Shown is macOS's.
+func Shown(h platform.Host) {}

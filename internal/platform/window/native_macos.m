@@ -94,33 +94,6 @@ void giodeShowWindow(uintptr_t view) {
 	});
 }
 
-static BOOL giodeWindowShouldClose(id self, SEL _cmd, NSWindow *sender) {
-	if (giodeVetoClose()) {
-		return NO;
-	}
-	if (giodeShouldHideOnClose()) {
-		giodeHidden = YES;
-		[sender orderOut:nil];
-		giodeHiddenOnClose();
-		return NO;
-	}
-	return YES;
-}
-
-// giodeInterceptClose gives Gio's window delegate a windowShouldClose:
-// that asks Config.OnCloseRequest, and hides the window instead for
-// CloseToTray.
-void giodeInterceptClose(uintptr_t view) {
-	dispatch_async(dispatch_get_main_queue(), ^{
-		id del = windowOf(view).delegate;
-		if (del == nil) {
-			return;
-		}
-		struct objc_method_description d = protocol_getMethodDescription(@protocol(NSWindowDelegate), @selector(windowShouldClose:), NO, YES);
-		class_replaceMethod([del class], @selector(windowShouldClose:), (IMP)giodeWindowShouldClose, d.types);
-	});
-}
-
 static BOOL giodeShouldHandleReopen(id self, SEL _cmd, NSApplication *app, BOOL visible) {
 	giodeReopen();
 	return YES;

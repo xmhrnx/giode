@@ -165,7 +165,6 @@ type Config struct {
 	// close button) and decides: true closes it (or hides it to the tray
 	// with CloseToTray), false keeps it open - to ask about unsaved work,
 	// say, and call App.Close later. App.Close and App.Quit don't ask.
-	// Linux needs giode build's Gio patches.
 	OnCloseRequest func() bool
 	// NoMinimize, NoMaximize and NoClose take the window's minimize,
 	// maximize (zoom) and close buttons away or disable them (Windows,
@@ -259,9 +258,9 @@ type Config struct {
 	// changes it while the app runs.
 	MinimizeToTray bool
 	// CloseToTray hides the window when the user closes it, instead of
-	// ending the app; Quit (a tray menu item, say) ends it. Windows and
-	// macOS; on Linux, where Gio can't keep a closed window, closing
-	// still quits. App.SetCloseToTray changes it while the app runs.
+	// ending the app; Quit (a tray menu item, say) ends it. On
+	// Wayland without giode build's Gio patches, which can't hide a
+	// window, closing still quits. App.SetCloseToTray changes it while the app runs.
 	CloseToTray bool
 	// StartInTray starts the app with its window hidden, in the tray:
 	// StartInTrayAtLogin when the system started it at login (see

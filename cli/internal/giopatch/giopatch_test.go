@@ -27,7 +27,7 @@ func TestPrepare(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	write("go.mod", "module example.com/app\n\ngo 1.24\n\nrequire gioui.org v0.10.2\n")
+	write("go.mod", "module example.com/app\n\ngo 1.24\n\nrequire gioui.org v0.10.3\n")
 	write("main.go", "package main\n\nimport _ \"gioui.org/app\"\n\nfunc main() {}\n")
 	if out, err := exec.Command("sh", "-c", "cd "+app+" && go mod tidy").CombinedOutput(); err != nil {
 		t.Skipf("can't fetch Gio: %v\n%s", err, out)

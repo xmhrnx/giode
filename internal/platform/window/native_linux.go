@@ -45,10 +45,7 @@ func Show(h platform.Host) {
 func Raise(h platform.Host) bool { return false }
 
 // Shown has nothing to set up once the window exists.
-func Shown(h platform.Host, interceptClose bool) {}
-
-// InterceptClose: closing goes through Init's closeRequest.
-func InterceptClose(h platform.Host) {}
+func Shown(h platform.Host) {}
 
 // MenuBarApp is macOS's.
 func MenuBarApp() {}

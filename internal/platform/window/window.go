@@ -27,15 +27,15 @@ var ErrNoWindowYet = errors.New("giode: the window isn't shown yet")
 // web): the caller works the screen out from its frames.
 var ErrFillsScreen = errors.New("giode: the window fills the screen")
 
-// Hooks answer the window's delegate (macOS's, native_macos.m): whether a close
-// is vetoed or hides the window instead, that it hid, and the Dock
-// icon's click.
+// Hooks answer the platform's window code.
 var Hooks struct {
-	VetoClose, HideOnClose func() bool
-	HiddenOnClose, Reopen  func()
+	// Reopen is the Dock icon's click (macOS).
+	Reopen func()
 	// MinimizeToTray reports whether minimizing hides the window
-	// instead (Windows' window procedure).
+	// instead, and HiddenToTray hears that it did (Windows' window
+	// procedure).
 	MinimizeToTray func() bool
+	HiddenToTray   func()
 	// GetObject answers UI Automation's WM_GETOBJECT for the window,
 	// and WindowGone lets go of its providers (Windows).
 	GetObject  func(hwnd, wparam, lparam uintptr) (uintptr, bool)

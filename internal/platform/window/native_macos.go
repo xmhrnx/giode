@@ -9,7 +9,6 @@ package window
 
 void giodeHideWindow(uintptr_t view);
 void giodeShowWindow(uintptr_t view);
-void giodeInterceptClose(uintptr_t view);
 void giodeHandleReopen(void);
 void giodeMenuBarApp(void);
 */
@@ -21,11 +20,8 @@ import (
 	"github.com/xmhrnx/giode/v2/internal/platform"
 )
 
-// CloseNeedsPatch is Linux's.
-const CloseNeedsPatch = false
-
-// Init: closing goes through Shown's interception.
-func Init(h platform.Host, transparent bool, closeRequest func() bool) {}
+// Init is Linux's.
+func Init(transparent bool) {}
 
 // MenuBarApp removes the Dock icon and app menu, before the app
 // finishes launching.
@@ -51,24 +47,10 @@ func Show(h platform.Host) {
 // Raise reports false: raising goes through Gio here.
 func Raise(h platform.Host) bool { return false }
 
-// Shown sets up closing (through Hooks, when interceptClose) and Dock
-// re-opening once the window exists.
-func Shown(h platform.Host, interceptClose bool) {
-	v := h.NativeHandle()
-	if v == 0 {
-		return
-	}
-	if interceptClose {
-		C.giodeInterceptClose(C.uintptr_t(v))
-	}
-	C.giodeHandleReopen()
-}
-
-// InterceptClose routes closing through Hooks; it asks them each time,
-// so turning CloseToTray off needs nothing.
-func InterceptClose(h platform.Host) {
-	if v := h.NativeHandle(); v != 0 {
-		C.giodeInterceptClose(C.uintptr_t(v))
+// Shown sets up Dock re-opening once the window exists.
+func Shown(h platform.Host) {
+	if h.NativeHandle() != 0 {
+		C.giodeHandleReopen()
 	}
 }
 
@@ -83,23 +65,6 @@ func boolC(b bool) C.int {
 func giodeFirstMouse(view C.uintptr_t, x, y C.int) C.int {
 	f := Hooks.FirstMouse
 	return boolC(f != nil && f(uintptr(view), image.Pt(int(x), int(y))))
-}
-
-//export giodeShouldHideOnClose
-func giodeShouldHideOnClose() C.int {
-	return boolC(Hooks.HideOnClose != nil && Hooks.HideOnClose())
-}
-
-//export giodeVetoClose
-func giodeVetoClose() C.int {
-	return boolC(Hooks.VetoClose != nil && Hooks.VetoClose())
-}
-
-//export giodeHiddenOnClose
-func giodeHiddenOnClose() {
-	if Hooks.HiddenOnClose != nil {
-		Hooks.HiddenOnClose()
-	}
 }
 
 //export giodeReopen

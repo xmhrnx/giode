@@ -417,14 +417,9 @@ func (a *App) Close() {
 // to the tray, otherwise it ends the app, as Close does. TitleBar's close button calls it. It may be
 // called from any goroutine.
 func (a *App) RequestClose() {
-	if a.vetoClose() {
-		return
+	if a.mayClose() {
+		a.Close()
 	}
-	if a.closesToTray() {
-		a.HideWindow()
-		return
-	}
-	a.Close()
 }
 
 // Window exposes the underlying *app.Window for low-level

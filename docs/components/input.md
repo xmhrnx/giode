@@ -95,7 +95,8 @@ the touch edit menu offers them. `SetText` starts the history over. Ctrl+Left an
 Ctrl+Delete delete a word; words are letters of any script, so Persian, Arabic and CJK text
 step as English does. Input methods work as the platform's own fields: Chinese, Japanese and
 Korean composition, Persian and Arabic keyboards, and Android and iOS predictive text and
-autocorrect replacing the word being typed. Mixed right-to-left and left-to-right text
+autocorrect replacing the word being typed. On Linux, composition works on Wayland
+compositors with text-input-v3, and on X11 with IBus (`XMODIFIERS=@im=ibus`). Mixed right-to-left and left-to-right text
 moves the caret through every position and selects by logical order.
 
 **Spell checking.** `SpellCheck(true)` underlines misspelled words in red once typing pauses,

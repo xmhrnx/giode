@@ -10,20 +10,11 @@ import (
 	"github.com/xmhrnx/giode/v2/internal/platform"
 )
 
-// Built against giode's Gio patches (giode build): the window manager's
-// close goes through OnCloseRequest and CloseToTray, Wayland windows hide,
+// Built against giode's Gio patches (giode build): Wayland windows hide,
 // raise and can be transparent.
 
-// CloseNeedsPatch reports whether CloseToTray can't intercept closing
-// here: Linux without giode's Gio patches.
-const CloseNeedsPatch = false
-
-// Init sets the window up before it opens: transparency, and closing
-// through closeRequest, which reports whether the window may close.
-func Init(h platform.Host, transparent bool, closeRequest func() bool) {
-	app.GiodeSetTransparent(transparent)
-	app.GiodeSetCloseRequest(closeRequest)
-}
+// Init sets the window up before it opens: its transparency.
+func Init(transparent bool) { app.GiodeSetTransparent(transparent) }
 
 // waylandSetHidden hides or shows a Wayland window, on the UI goroutine.
 func waylandSetHidden(h platform.Host, hide bool) bool {

@@ -181,7 +181,7 @@ func (l *hdrLab) build(t *testing.T, file, gio string) string {
 	}
 	for name, s := range map[string]string{
 		"main.go": read(t, "testdata/hdr", file),
-		"go.mod":  "module example.com/hdr\n\ngo 1.24\n\nrequire gioui.org v0.10.2\n\nreplace gioui.org => " + quote(gio) + "\n",
+		"go.mod":  "module example.com/hdr\n\ngo 1.24\n\nrequire gioui.org v0.10.3\n\nreplace gioui.org => " + quote(gio) + "\n",
 		"go.sum":  read(t, gio, "go.sum"),
 	} {
 		if err := os.WriteFile(filepath.Join(src, name), []byte(s), 0o644); err != nil {

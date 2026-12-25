@@ -17,7 +17,7 @@ import (
 
 const data = `[
   {"module": "Go standard library", "type": "BSD-3-Clause", "text": "Copyright (c) 2009 The Go Authors."},
-  {"module": "gioui.org", "version": "v0.10.2", "type": "Unlicense OR MIT", "text": "This is free and unencumbered software."}
+  {"module": "gioui.org", "version": "v0.10.3", "type": "Unlicense OR MIT", "text": "This is free and unencumbered software."}
 ]`
 
 func TestView(t *testing.T) {

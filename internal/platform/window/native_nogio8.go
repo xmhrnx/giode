@@ -4,9 +4,7 @@ package window
 
 import "github.com/xmhrnx/giode/v2/internal/platform"
 
-const CloseNeedsPatch = true
-
-func Init(h platform.Host, transparent bool, closeRequest func() bool) {}
+func Init(transparent bool) {}
 
 func waylandSetHidden(h platform.Host, hide bool) bool { return false }
 func waylandActivate(h platform.Host) bool             { return false }

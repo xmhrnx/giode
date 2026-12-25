@@ -70,7 +70,6 @@ func (a *App) Run(view func() elements.Element) error {
 	if len(a.cfg.MenuBar) > 0 {
 		a.SetMenuBar(a.cfg.MenuBar...)
 	}
-	a.warnTrayLimits()
 	if a.instance != nil {
 		a.instance.Serve(a.handleLaunch)
 	}
@@ -151,6 +150,10 @@ func (a *App) runLoop(view func() elements.Element) error {
 			a.cfg.OnEvent(ev)
 		}
 		switch e := ev.(type) {
+		case *app.ClosingEvent:
+			if !a.mayClose() {
+				e.Abort()
+			}
 		case app.DestroyEvent:
 			a.detachNativeViews(a.host())
 			if a.cfg.OnBeforeClose != nil {

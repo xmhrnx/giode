@@ -24,7 +24,7 @@ func TestTypeCheck(t *testing.T) {
 		{"macos", "darwin", ""},
 		{"macos-opengl", "darwin", "nometal"},
 		{"ios", "ios", ""},
-		// Not iOS with nometal: Gio 0.10.2's gl_ios.go doesn't compile.
+		// Not iOS with nometal: Gio 0.10.3's gl_ios.go doesn't compile.
 		{"android", "android", ""},
 	} {
 		t.Run(c.name, func(t *testing.T) {
@@ -51,6 +51,23 @@ func TestTypeCheck(t *testing.T) {
 			}
 			if _, err := im.check("gioui.org/app"); err != nil {
 				t.Error(err)
+			}
+		})
+	}
+}
+
+// TestBuild builds patched Gio for the platforms that need no SDK.
+func TestBuild(t *testing.T) {
+	dir := patchedGio(t, All)
+	for _, target := range []string{"windows/amd64", "windows/arm64", "js/wasm"} {
+		t.Run(target, func(t *testing.T) {
+			t.Parallel()
+			goos, goarch, _ := strings.Cut(target, "/")
+			cmd := exec.Command("go", "build", "./app")
+			cmd.Dir = dir
+			cmd.Env = append(os.Environ(), "GOOS="+goos, "GOARCH="+goarch, "CGO_ENABLED=0", "GOFLAGS=-mod=mod", "GOWORK=off")
+			if out, err := cmd.CombinedOutput(); err != nil {
+				t.Errorf("%v\n%s", err, out)
 			}
 		})
 	}

@@ -19,9 +19,9 @@ var (
 // linuxWindow gives Linux windows what Windows and macOS windows have:
 //
 //   - The app decides on a close the window manager asks for (X11's
-//     WM_DELETE_WINDOW, Wayland's toplevel close): keeping the window open
-//     to ask about unsaved work, or hiding it to the tray. The app's own
-//     close goes ahead.
+//     WM_DELETE_WINDOW, Wayland's toplevel close). Giode uses Gio's own
+//     ClosingEvent since Gio 0.10.3; GiodeSetCloseRequest stays for older
+//     giode versions built with a newer Gio.
 //   - Transparent windows on Wayland: no opaque region, and an EGL
 //     configuration with alpha.
 //   - Hiding a Wayland window, by unmapping it (a null buffer), and showing
@@ -130,15 +130,14 @@ func (w *Window) GiodeActivate(token string) bool {
 	{
 		file: "app/os_x11.go",
 		old: `			case C.long(w.atoms.evDelWindow):
-				w.shutdown(nil)
-				return false`,
+				if w.closing != nil {
+					return true
+				}`,
 		new: `			case C.long(w.atoms.evDelWindow):
 				// giode: the app may keep the window (GiodeSetCloseRequest).
-				if !giodeAllowClose() {
-					break
-				}
-				w.shutdown(nil)
-				return false`,
+				if w.closing != nil || !giodeAllowClose() {
+					return true
+				}`,
 	},
 	{
 		file: "app/os_x11.go",
@@ -152,13 +151,13 @@ func (w *Window) GiodeActivate(token string) bool {
 		file: "app/os_wayland.go",
 		old: `func gio_onToplevelClose(data unsafe.Pointer, topLvl *C.struct_xdg_toplevel) {
 	w := callbackLoad(data).(*window)
-	w.closing = true
+	w.requestClose()
 }`,
 		new: `func gio_onToplevelClose(data unsafe.Pointer, topLvl *C.struct_xdg_toplevel) {
 	w := callbackLoad(data).(*window)
 	// giode: the app may keep the window (GiodeSetCloseRequest).
 	if giodeAllowClose() {
-		w.closing = true
+		w.requestClose()
 	}
 }`,
 	},
